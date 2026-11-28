@@ -1137,7 +1137,7 @@
   "src": "stedi: no death on record"
  },
  "17476874": {
-  "checked": "2026-10-28",
+  "checked": "2026-11-25",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1604,7 +1604,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "23159": {
-  "checked": "2026-11-25",
+  "checked": "2026-11-28",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1793,6 +1793,11 @@
   "checked": "2026-09-22",
   "dod": null,
   "src": "stedi: no death on record"
+ },
+ "25710": {
+  "checked": "2026-11-25",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
  },
  "25827": {
   "checked": "2026-10-13",
