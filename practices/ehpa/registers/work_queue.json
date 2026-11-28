@@ -1,7 +1,7 @@
 {
  "schema": "work-queue/1",
  "version": "2026-11-26.1",
- "planned": "2026-11-28T06:48:38Z",
+ "planned": "2026-11-28T12:59:56Z",
  "today": "2026-11-28",
  "rows": [
   {
@@ -1168,102 +1168,6 @@
    "paid_on": "2026-10-15"
   },
   {
-   "visitid": "19423458",
-   "pid": "17474200",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-14",
-   "cpts": "99233",
-   "codes": [],
-   "rarc": [],
-   "amount": 22.92,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423740",
-   "pid": "17474200",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-16",
-   "cpts": "99233",
-   "codes": [],
-   "rarc": [],
-   "amount": 22.92,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423882",
-   "pid": "17474200",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-17",
-   "cpts": "99233",
-   "codes": [],
-   "rarc": [],
-   "amount": 22.92,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19424037",
-   "pid": "17474200",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-18",
-   "cpts": "99233",
-   "codes": [],
-   "rarc": [],
-   "amount": 22.92,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
    "visitid": "19456917",
    "pid": "17471388",
    "charge": "",
@@ -1408,29 +1312,6 @@
    "paid_on": "2026-11-13"
   },
   {
-   "visitid": "19456171",
-   "pid": "17476036",
-   "charge": "",
-   "payer": "MCAD",
-   "dos": "2026-09-20",
-   "cpts": "99487 99489",
-   "codes": [],
-   "rarc": [],
-   "amount": 21.3,
-   "step": "WRITE_OFF",
-   "rule": "WO-CCM-MEDICAID-0911",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-10-16",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WONCS"
-  },
-  {
    "visitid": "19458852",
    "pid": "17477851",
    "charge": "",
@@ -1501,30 +1382,6 @@
    "basis": "2026-11-16",
    "secondary": "VACCN",
    "paid_on": "2026-09-09"
-  },
-  {
-   "visitid": "19397392",
-   "pid": "20729",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2024-12-10",
-   "cpts": "99309",
-   "codes": [],
-   "rarc": [],
-   "amount": 18.12,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2025-04-18",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
   },
   {
    "visitid": "19407411",
@@ -1743,30 +1600,6 @@
    "paid_on": "2026-09-09"
   },
   {
-   "visitid": "19424025",
-   "pid": "20716",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-17",
-   "cpts": "99309",
-   "codes": [],
-   "rarc": [],
-   "amount": 17.65,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2025-11-24",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
    "visitid": "19423853",
    "pid": "17471791",
    "charge": "",
@@ -1783,126 +1616,6 @@
    "tries": 0,
    "icn": "",
    "sent": "2026-06-09",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19422860",
-   "pid": "17474200",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-06",
-   "cpts": "99309",
-   "codes": [],
-   "rarc": [],
-   "amount": 17.65,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423386",
-   "pid": "17474200",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-13",
-   "cpts": "99309",
-   "codes": [],
-   "rarc": [],
-   "amount": 17.65,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19422691",
-   "pid": "20796",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-04",
-   "cpts": "99309",
-   "codes": [],
-   "rarc": [],
-   "amount": 17.65,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423393",
-   "pid": "17474080",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-04",
-   "cpts": "99309",
-   "codes": [],
-   "rarc": [],
-   "amount": 17.65,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19424013",
-   "pid": "17474080",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-17",
-   "cpts": "99309",
-   "codes": [],
-   "rarc": [],
-   "amount": 17.65,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
    "source": [
     "aging"
    ],
@@ -2150,102 +1863,6 @@
    "days_silent": 589
   },
   {
-   "visitid": "19423457",
-   "pid": "17474200",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-15",
-   "cpts": "99233",
-   "codes": [],
-   "rarc": [],
-   "amount": 15.41,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423189",
-   "pid": "17474646",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-11",
-   "cpts": "99232",
-   "codes": [],
-   "rarc": [],
-   "amount": 15.41,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423202",
-   "pid": "17474646",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-12",
-   "cpts": "99232",
-   "codes": [],
-   "rarc": [],
-   "amount": 15.41,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19405542",
-   "pid": "20729",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-05-09",
-   "cpts": "99232",
-   "codes": [],
-   "rarc": [],
-   "amount": 15.41,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2025-05-12",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
    "visitid": "19385939",
    "pid": "25423",
    "charge": "",
@@ -2366,30 +1983,6 @@
    "paid_on": "2026-09-09"
   },
   {
-   "visitid": "19392822",
-   "pid": "20729",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2024-10-22",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 12.52,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2025-04-18",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
    "visitid": "19399383",
    "pid": "12179890",
    "charge": "",
@@ -2438,174 +2031,6 @@
    "paid_on": "2026-10-15"
   },
   {
-   "visitid": "19423419",
-   "pid": "17469078",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-04",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 12.14,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2025-11-16",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423838",
-   "pid": "46051",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-07",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 12.14,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2025-11-24",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "19423435",
-   "pid": "17474080",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2025-11-11",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 12.14,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-10",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)"
-  },
-  {
-   "visitid": "13965180",
-   "pid": "22845",
-   "charge": "",
-   "payer": "TRI05",
-   "dos": "2022-11-14",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 11.67,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-10-14",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "secondary balance, primary remit > 12 months old -> WOCLTREQ / WOINS"
-  },
-  {
-   "visitid": "13965198",
-   "pid": "22845",
-   "charge": "",
-   "payer": "TRI05",
-   "dos": "2022-11-17",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 11.67,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-10-14",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "secondary balance, primary remit > 12 months old -> WOCLTREQ / WOINS"
-  },
-  {
-   "visitid": "13965336",
-   "pid": "22845",
-   "charge": "",
-   "payer": "TRI05",
-   "dos": "2022-11-27",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 11.67,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-10-14",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "secondary balance, primary remit > 12 months old -> WOCLTREQ / WOINS"
-  },
-  {
-   "visitid": "13965574",
-   "pid": "22845",
-   "charge": "",
-   "payer": "TRI05",
-   "dos": "2022-12-20",
-   "cpts": "99308",
-   "codes": [],
-   "rarc": [],
-   "amount": 11.67,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-10-14",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "secondary balance, primary remit > 12 months old -> WOCLTREQ / WOINS"
-  },
-  {
    "visitid": "19453809",
    "pid": "17472517",
    "charge": "",
@@ -2628,30 +2053,6 @@
    "basis": "2026-11-16",
    "secondary": "HUM01",
    "paid_on": "2026-09-22"
-  },
-  {
-   "visitid": "13965318",
-   "pid": "22845",
-   "charge": "",
-   "payer": "TRI05",
-   "dos": "2022-11-21",
-   "cpts": "99307",
-   "codes": [],
-   "rarc": [],
-   "amount": 7.38,
-   "step": "WRITE_OFF",
-   "rule": "WO-OLD-1102",
-   "turn": "claude",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-10-14",
-   "source": [
-    "aging"
-   ],
-   "basis": "2026-11-16",
-   "code": "WOCLTREQ",
-   "aging_rule": "secondary balance, primary remit > 12 months old -> WOCLTREQ / WOINS"
   },
   {
    "visitid": "13965408",
@@ -3445,35 +2846,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
-  },
-  {
-   "visitid": "19448753",
-   "pid": "17476748",
-   "charge": "23358111",
-   "payer": "UNI20",
-   "dos": "2026-07-17",
-   "cpts": "99487 99489",
-   "codes": [
-    "CO24",
-    "CO29"
-   ],
-   "rarc": [
-    "N549"
-   ],
-   "amount": 315.0,
-   "step": "CASCADE",
-   "rule": "COB-WRONG-PAYER",
-   "turn": "run",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-10-28",
-   "source": [
-    "denials",
-    "era"
-   ],
-   "basis": "2026-11-25"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19448810",
@@ -3504,28 +2877,32 @@
    "basis": "2026-11-16"
   },
   {
-   "visitid": "19460349",
-   "pid": "17478331",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-04",
-   "cpts": "99223",
+   "visitid": "19448753",
+   "pid": "17476748",
+   "charge": "23358111",
+   "payer": "UNI20",
+   "dos": "2026-07-17",
+   "cpts": "99487 99489",
    "codes": [
-    "PR22"
+    "CO24",
+    "CO29"
    ],
-   "rarc": [],
-   "amount": 310.0,
+   "rarc": [
+    "N549"
+   ],
+   "amount": 315.0,
    "step": "CASCADE",
    "rule": "COB-WRONG-PAYER",
    "turn": "run",
    "due": "2026-11-28",
    "tries": 0,
    "icn": "",
-   "sent": "2026-11-11",
+   "sent": "2026-10-28",
    "source": [
-    "denials"
+    "denials",
+    "era"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-25"
   },
   {
    "visitid": "19451463",
@@ -3549,7 +2926,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19442858",
@@ -3682,6 +3059,30 @@
    "basis": "2026-11-16"
   },
   {
+   "visitid": "19460349",
+   "pid": "17478331",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-04",
+   "cpts": "99223",
+   "codes": [
+    "PR22"
+   ],
+   "rarc": [],
+   "amount": 310.0,
+   "step": "CASCADE",
+   "rule": "COB-WRONG-PAYER",
+   "turn": "run",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-11",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28"
+  },
+  {
    "visitid": "19458844",
    "pid": "23069",
    "charge": "",
@@ -3779,7 +3180,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19460541",
@@ -3803,7 +3204,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19459070",
@@ -3827,7 +3228,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19459068",
@@ -3851,7 +3252,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19458962",
@@ -3874,6 +3275,34 @@
    "sent": "2026-11-04",
    "source": [
     "aging"
+   ],
+   "basis": "2026-11-16"
+  },
+  {
+   "visitid": "19448615",
+   "pid": "22322",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2026-07-16",
+   "cpts": "G0439",
+   "codes": [
+    "119",
+    "200",
+    "PR119",
+    "PR200"
+   ],
+   "rarc": [],
+   "amount": 204.0,
+   "step": "CASCADE",
+   "rule": "COB-WRONG-PAYER",
+   "turn": "run",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-09-30",
+   "source": [
+    "aging",
+    "denials"
    ],
    "basis": "2026-11-16"
   },
@@ -3904,34 +3333,6 @@
     "era"
    ],
    "basis": "2026-11-25"
-  },
-  {
-   "visitid": "19448615",
-   "pid": "22322",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2026-07-16",
-   "cpts": "G0439",
-   "codes": [
-    "119",
-    "200",
-    "PR119",
-    "PR200"
-   ],
-   "rarc": [],
-   "amount": 204.0,
-   "step": "CASCADE",
-   "rule": "COB-WRONG-PAYER",
-   "turn": "run",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-09-30",
-   "source": [
-    "aging",
-    "denials"
-   ],
-   "basis": "2026-11-16"
   },
   {
    "visitid": "19439703",
@@ -4199,7 +3600,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19457354",
@@ -4223,7 +3624,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26"
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19460489",
@@ -4248,78 +3649,6 @@
     "aging"
    ],
    "basis": "2026-11-16"
-  },
-  {
-   "visitid": "19460342",
-   "pid": "17478331",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-05",
-   "cpts": "99232",
-   "codes": [
-    "PR22"
-   ],
-   "rarc": [],
-   "amount": 111.0,
-   "step": "CASCADE",
-   "rule": "COB-WRONG-PAYER",
-   "turn": "run",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-11",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26"
-  },
-  {
-   "visitid": "19460404",
-   "pid": "17478331",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-06",
-   "cpts": "99232",
-   "codes": [
-    "PR22"
-   ],
-   "rarc": [],
-   "amount": 111.0,
-   "step": "CASCADE",
-   "rule": "COB-WRONG-PAYER",
-   "turn": "run",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26"
-  },
-  {
-   "visitid": "19460528",
-   "pid": "17478331",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-07",
-   "cpts": "99232",
-   "codes": [
-    "PR22"
-   ],
-   "rarc": [],
-   "amount": 111.0,
-   "step": "CASCADE",
-   "rule": "COB-WRONG-PAYER",
-   "turn": "run",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26"
   },
   {
    "visitid": "19442855",
@@ -4736,6 +4065,78 @@
     "denials"
    ],
    "basis": "2026-11-16"
+  },
+  {
+   "visitid": "19460342",
+   "pid": "17478331",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-05",
+   "cpts": "99232",
+   "codes": [
+    "PR22"
+   ],
+   "rarc": [],
+   "amount": 111.0,
+   "step": "CASCADE",
+   "rule": "COB-WRONG-PAYER",
+   "turn": "run",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-11",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28"
+  },
+  {
+   "visitid": "19460404",
+   "pid": "17478331",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-06",
+   "cpts": "99232",
+   "codes": [
+    "PR22"
+   ],
+   "rarc": [],
+   "amount": 111.0,
+   "step": "CASCADE",
+   "rule": "COB-WRONG-PAYER",
+   "turn": "run",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28"
+  },
+  {
+   "visitid": "19460528",
+   "pid": "17478331",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-07",
+   "cpts": "99232",
+   "codes": [
+    "PR22"
+   ],
+   "rarc": [],
+   "amount": 111.0,
+   "step": "CASCADE",
+   "rule": "COB-WRONG-PAYER",
+   "turn": "run",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28"
   },
   {
    "visitid": "19454441",
@@ -5182,7 +4583,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "kind": "appeal: CO-167"
   },
   {
@@ -5417,356 +4818,6 @@
    "kind": "correction: CO-16 (remark not on file)"
   },
   {
-   "visitid": "19459720",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-10-31",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-01",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19459890",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-02",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-03",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19459905",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-07",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-09",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19460161",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-01",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-05",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19460193",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-03",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-05",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19460225",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-04",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-05",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19460332",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-05",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-06",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19460394",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-06",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-07",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19460673",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-08",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-10",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19461028",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-11",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-12",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19461053",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-10",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-12",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19461073",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-09",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-12",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19461130",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-12",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-13",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
-   "visitid": "19461264",
-   "pid": "17478223",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-11-13",
-   "cpts": "99233",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "OWNER",
-   "rule": "OWNER-REVIEW",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-15",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "review: CO-204"
-  },
-  {
    "visitid": "19421896",
    "pid": "24510",
    "charge": "",
@@ -5788,7 +4839,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER"
   },
   {
@@ -5813,7 +4864,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER"
   },
   {
@@ -5838,8 +4889,358 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER"
+  },
+  {
+   "visitid": "19459720",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-10-31",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-01",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19459890",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-02",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-03",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19459905",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-07",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-09",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19460161",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-01",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-05",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19460193",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-03",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-05",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19460225",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-04",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-05",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19460332",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-05",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-06",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19460394",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-06",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-07",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19460673",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-08",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-10",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19461028",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-11",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-12",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19461053",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-10",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-12",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19461073",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-09",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-12",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19461130",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-12",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-13",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
+  },
+  {
+   "visitid": "19461264",
+   "pid": "17478223",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-11-13",
+   "cpts": "99233",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-REVIEW",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-15",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "review: CO-204"
   },
   {
    "visitid": "19457471",
@@ -6888,6 +6289,33 @@
    "kind": "claim status handed off (not matched)"
   },
   {
+   "visitid": "19430798",
+   "pid": "23493",
+   "charge": "",
+   "payer": "MCAD",
+   "dos": "2026-01-27",
+   "cpts": "99487",
+   "codes": [
+    "CO170",
+    "CO45",
+    "PR1"
+   ],
+   "rarc": [],
+   "amount": 125.29,
+   "step": "OWNER",
+   "rule": "OWNER-CRED",
+   "turn": "william",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "kind": "credentialing"
+  },
+  {
    "visitid": "19430589",
    "pid": "17471131",
    "charge": "",
@@ -6911,35 +6339,8 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "kind": "appeal: CO-96"
-  },
-  {
-   "visitid": "19430798",
-   "pid": "23493",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2026-01-27",
-   "cpts": "99487",
-   "codes": [
-    "CO170",
-    "CO45",
-    "PR1"
-   ],
-   "rarc": [],
-   "amount": 125.29,
-   "step": "OWNER",
-   "rule": "OWNER-CRED",
-   "turn": "william",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "kind": "credentialing"
   },
   {
    "visitid": "19451918",
@@ -7359,7 +6760,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "kind": "correction: CO-16 (remark not on file)"
   },
   {
@@ -14698,7 +14099,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "OWNER-PAST-12M-1120",
    "card_made": "2026-11-27"
   },
@@ -15002,32 +14403,6 @@
    "card_made": "2026-11-27"
   },
   {
-   "visitid": "19458935",
-   "pid": "17477498",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-10-22",
-   "cpts": "99487 99489",
-   "codes": [
-    "PR204"
-   ],
-   "rarc": [],
-   "amount": 315.0,
-   "step": "HOLD",
-   "rule": "HOLD-OPEN-CARD",
-   "turn": "hold",
-   "due": "2026-11-28",
-   "tries": 0,
-   "icn": "",
-   "sent": "2026-11-11",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "was": "OWNER-REVIEW",
-   "card_made": "2026-11-27"
-  },
-  {
    "visitid": "19446224",
    "pid": "17475392",
    "charge": "",
@@ -15049,8 +14424,34 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "OWNER-APPEAL",
+   "card_made": "2026-11-27"
+  },
+  {
+   "visitid": "19458935",
+   "pid": "17477498",
+   "charge": "",
+   "payer": "BCBS",
+   "dos": "2026-10-22",
+   "cpts": "99487 99489",
+   "codes": [
+    "PR204"
+   ],
+   "rarc": [],
+   "amount": 315.0,
+   "step": "HOLD",
+   "rule": "HOLD-OPEN-CARD",
+   "turn": "hold",
+   "due": "2026-11-28",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-11-11",
+   "source": [
+    "denials"
+   ],
+   "basis": "2026-11-28",
+   "was": "OWNER-REVIEW",
    "card_made": "2026-11-27"
   },
   {
@@ -20332,7 +19733,7 @@
    "visitid": "19458947",
    "pid": "48449",
    "charge": "",
-   "payer": "BCBS",
+   "payer": "FLO02",
    "dos": "2026-10-22",
    "cpts": "99487",
    "codes": [
@@ -20351,7 +19752,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-02"
   },
@@ -20383,7 +19784,7 @@
    "visitid": "19452567",
    "pid": "48449",
    "charge": "",
-   "payer": "BCBS",
+   "payer": "FLO02",
    "dos": "2026-08-23",
    "cpts": "99487",
    "codes": [
@@ -20402,7 +19803,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-02"
   },
@@ -22198,7 +21599,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22224,7 +21625,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22250,7 +21651,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22276,7 +21677,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22375,7 +21776,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22401,7 +21802,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22427,7 +21828,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22453,7 +21854,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22479,7 +21880,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22505,85 +21906,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-11-26",
-   "was": "COB-WRONG-PAYER",
-   "last_action": "2026-11-25"
-  },
-  {
-   "visitid": "19461449",
-   "pid": "17475970",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2026-11-16",
-   "cpts": "99233",
-   "codes": [
-    "PR27"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "WAIT",
-   "rule": "WAIT-ACTED-30D",
-   "turn": "wait",
-   "due": "2026-12-25",
-   "tries": 0,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "was": "COB-WRONG-PAYER",
-   "last_action": "2026-11-25"
-  },
-  {
-   "visitid": "19461629",
-   "pid": "17475970",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2026-11-17",
-   "cpts": "99233",
-   "codes": [
-    "PR27"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "WAIT",
-   "rule": "WAIT-ACTED-30D",
-   "turn": "wait",
-   "due": "2026-12-25",
-   "tries": 0,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
-   "was": "COB-WRONG-PAYER",
-   "last_action": "2026-11-25"
-  },
-  {
-   "visitid": "19461858",
-   "pid": "17475970",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2026-11-18",
-   "cpts": "99233",
-   "codes": [
-    "PR27"
-   ],
-   "rarc": [],
-   "amount": 160.0,
-   "step": "WAIT",
-   "rule": "WAIT-ACTED-30D",
-   "turn": "wait",
-   "due": "2026-12-25",
-   "tries": 0,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
+   "basis": "2026-11-28",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -22777,8 +22100,7 @@
    "dos": "2026-05-22",
    "cpts": "99223 99497",
    "codes": [
-    "22",
-    "PR22"
+    "22"
    ],
    "rarc": [],
    "amount": 443.0,
@@ -22790,36 +22112,9 @@
    "icn": "",
    "sent": "2026-09-04",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
-   "was": "COB-WRONG-PAYER",
-   "last_action": "2026-11-27"
-  },
-  {
-   "visitid": "19429263",
-   "pid": "17475209",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-01-14",
-   "cpts": "99344",
-   "codes": [
-    "PR22"
-   ],
-   "rarc": [],
-   "amount": 433.0,
-   "step": "WAIT",
-   "rule": "WAIT-ACTED-30D",
-   "turn": "wait",
-   "due": "2026-12-27",
-   "tries": 1,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-27"
   },
@@ -22831,8 +22126,7 @@
    "dos": "2026-02-02",
    "cpts": "99344 99497",
    "codes": [
-    "22",
-    "PR22"
+    "22"
    ],
    "rarc": [],
    "amount": 433.0,
@@ -22844,8 +22138,7 @@
    "icn": "",
    "sent": "2026-09-04",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "COB-WRONG-PAYER",
@@ -22859,8 +22152,7 @@
    "dos": "2025-12-15",
    "cpts": "99306 99497",
    "codes": [
-    "27",
-    "PR27"
+    "27"
    ],
    "rarc": [],
    "amount": 389.0,
@@ -22872,36 +22164,9 @@
    "icn": "",
    "sent": "2026-09-04",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
-   "was": "COB-WRONG-PAYER",
-   "last_action": "2026-11-27"
-  },
-  {
-   "visitid": "19433842",
-   "pid": "17475209",
-   "charge": "",
-   "payer": "BCBS",
-   "dos": "2026-02-26",
-   "cpts": "99487",
-   "codes": [
-    "PR22"
-   ],
-   "rarc": [],
-   "amount": 315.0,
-   "step": "WAIT",
-   "rule": "WAIT-ACTED-30D",
-   "turn": "wait",
-   "due": "2026-12-27",
-   "tries": 1,
-   "icn": "",
-   "sent": "",
-   "source": [
-    "denials"
-   ],
-   "basis": "2026-11-26",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-27"
   },
@@ -22913,8 +22178,7 @@
    "dos": "2026-02-26",
    "cpts": "99487 99489",
    "codes": [
-    "22",
-    "PR22"
+    "22"
    ],
    "rarc": [],
    "amount": 315.0,
@@ -22926,8 +22190,7 @@
    "icn": "",
    "sent": "2026-09-04",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "COB-WRONG-PAYER",
@@ -22988,10 +22251,7 @@
    "payer": "FLO02",
    "dos": "2026-01-27",
    "cpts": "99487 99489",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
+   "codes": [],
    "rarc": [],
    "amount": 220.45,
    "step": "WAIT",
@@ -23002,8 +22262,7 @@
    "icn": "",
    "sent": "2026-01-31",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "RESEND-SILENT-NOROUTE-1015",
@@ -25564,10 +24823,7 @@
    "payer": "FLO02",
    "dos": "2026-01-27",
    "cpts": "99487 99489",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
+   "codes": [],
    "rarc": [],
    "amount": 125.29,
    "step": "WAIT",
@@ -25578,8 +24834,7 @@
    "icn": "",
    "sent": "2026-01-31",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "RESEND-SILENT-NOROUTE-1015",
@@ -25592,10 +24847,7 @@
    "payer": "FLO02",
    "dos": "2026-01-27",
    "cpts": "99487 99489",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
+   "codes": [],
    "rarc": [],
    "amount": 125.29,
    "step": "WAIT",
@@ -25606,8 +24858,7 @@
    "icn": "",
    "sent": "2026-01-31",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "RESEND-SILENT-NOROUTE-1015",
@@ -25638,44 +24889,13 @@
    "last_action": "2026-11-28"
   },
   {
-   "visitid": "19439774",
-   "pid": "25592",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2026-04-21",
-   "cpts": "99349",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
-   "rarc": [],
-   "amount": 113.02,
-   "step": "WAIT",
-   "rule": "WAIT-ACTED-30D",
-   "turn": "wait",
-   "due": "2026-12-28",
-   "tries": 1,
-   "icn": "",
-   "sent": "2026-04-24",
-   "source": [
-    "aging",
-    "denials"
-   ],
-   "basis": "2026-11-16",
-   "was": "RESEND-SILENT-NOROUTE-1015",
-   "last_action": "2026-11-28"
-  },
-  {
    "visitid": "19440506",
    "pid": "46354",
    "charge": "",
    "payer": "FLO02",
    "dos": "2026-04-29",
    "cpts": "99349",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
+   "codes": [],
    "rarc": [],
    "amount": 113.02,
    "step": "WAIT",
@@ -25686,8 +24906,31 @@
    "icn": "",
    "sent": "2026-05-01",
    "source": [
-    "aging",
-    "denials"
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "RESEND-SILENT-NOROUTE-1015",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19439774",
+   "pid": "25592",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2026-04-21",
+   "cpts": "99349",
+   "codes": [],
+   "rarc": [],
+   "amount": 113.02,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-04-24",
+   "source": [
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "RESEND-SILENT-NOROUTE-1015",
@@ -25724,10 +24967,7 @@
    "payer": "FLO02",
    "dos": "2026-01-15",
    "cpts": "99309",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
+   "codes": [],
    "rarc": [],
    "amount": 84.64,
    "step": "WAIT",
@@ -25738,36 +24978,7 @@
    "icn": "",
    "sent": "2026-01-31",
    "source": [
-    "aging",
-    "denials"
-   ],
-   "basis": "2026-11-16",
-   "was": "RESEND-SILENT-NOROUTE-1015",
-   "last_action": "2026-11-28"
-  },
-  {
-   "visitid": "19432527",
-   "pid": "17473004",
-   "charge": "",
-   "payer": "FLO02",
-   "dos": "2026-02-10",
-   "cpts": "99309",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
-   "rarc": [],
-   "amount": 84.64,
-   "step": "WAIT",
-   "rule": "WAIT-ACTED-30D",
-   "turn": "wait",
-   "due": "2026-12-28",
-   "tries": 1,
-   "icn": "",
-   "sent": "2026-02-16",
-   "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "RESEND-SILENT-NOROUTE-1015",
@@ -25780,10 +24991,7 @@
    "payer": "FLO02",
    "dos": "2026-01-20",
    "cpts": "99309",
-   "codes": [
-    "CO45",
-    "PR1"
-   ],
+   "codes": [],
    "rarc": [],
    "amount": 84.64,
    "step": "WAIT",
@@ -25794,8 +25002,7 @@
    "icn": "",
    "sent": "2026-01-31",
    "source": [
-    "aging",
-    "denials"
+    "aging"
    ],
    "basis": "2026-11-16",
    "was": "RESEND-SILENT-NOROUTE-1015",
@@ -25818,6 +25025,30 @@
    "tries": 1,
    "icn": "",
    "sent": "2026-06-09",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "RESEND-SILENT-NOROUTE-1015",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19432527",
+   "pid": "17473004",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2026-02-10",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 84.64,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-02-16",
    "source": [
     "aging"
    ],
@@ -25962,6 +25193,606 @@
    "tries": 1,
    "icn": "",
    "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423458",
+   "pid": "17474200",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-14",
+   "cpts": "99233",
+   "codes": [],
+   "rarc": [],
+   "amount": 22.92,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423740",
+   "pid": "17474200",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-16",
+   "cpts": "99233",
+   "codes": [],
+   "rarc": [],
+   "amount": 22.92,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423882",
+   "pid": "17474200",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-17",
+   "cpts": "99233",
+   "codes": [],
+   "rarc": [],
+   "amount": 22.92,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19424037",
+   "pid": "17474200",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-18",
+   "cpts": "99233",
+   "codes": [],
+   "rarc": [],
+   "amount": 22.92,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19456171",
+   "pid": "17476036",
+   "charge": "",
+   "payer": "MCAD",
+   "dos": "2026-09-20",
+   "cpts": "99487 99489",
+   "codes": [],
+   "rarc": [],
+   "amount": 21.3,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-10-16",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-CCM-MEDICAID-0911",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19397392",
+   "pid": "20729",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2024-12-10",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 18.12,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2025-04-18",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19424025",
+   "pid": "20716",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-17",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 17.65,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2025-11-24",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19422860",
+   "pid": "17474200",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-06",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 17.65,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423386",
+   "pid": "17474200",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-13",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 17.65,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19422691",
+   "pid": "20796",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-04",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 17.65,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423393",
+   "pid": "17474080",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-04",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 17.65,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19424013",
+   "pid": "17474080",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-17",
+   "cpts": "99309",
+   "codes": [],
+   "rarc": [],
+   "amount": 17.65,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423457",
+   "pid": "17474200",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-15",
+   "cpts": "99233",
+   "codes": [],
+   "rarc": [],
+   "amount": 15.41,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423189",
+   "pid": "17474646",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-11",
+   "cpts": "99232",
+   "codes": [],
+   "rarc": [],
+   "amount": 15.41,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423202",
+   "pid": "17474646",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-12",
+   "cpts": "99232",
+   "codes": [],
+   "rarc": [],
+   "amount": 15.41,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19405542",
+   "pid": "20729",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-05-09",
+   "cpts": "99232",
+   "codes": [],
+   "rarc": [],
+   "amount": 15.41,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2025-05-12",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19392822",
+   "pid": "20729",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2024-10-22",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 12.52,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2025-04-18",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423419",
+   "pid": "17469078",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-04",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 12.14,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2025-11-16",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423838",
+   "pid": "46051",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-07",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 12.14,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2025-11-24",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "19423435",
+   "pid": "17474080",
+   "charge": "",
+   "payer": "FLO02",
+   "dos": "2025-11-11",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 12.14,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-09-10",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "13965180",
+   "pid": "22845",
+   "charge": "",
+   "payer": "TRI05",
+   "dos": "2022-11-14",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 11.67,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-10-14",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "13965198",
+   "pid": "22845",
+   "charge": "",
+   "payer": "TRI05",
+   "dos": "2022-11-17",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 11.67,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-10-14",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "13965336",
+   "pid": "22845",
+   "charge": "",
+   "payer": "TRI05",
+   "dos": "2022-11-27",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 11.67,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-10-14",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "13965574",
+   "pid": "22845",
+   "charge": "",
+   "payer": "TRI05",
+   "dos": "2022-12-20",
+   "cpts": "99308",
+   "codes": [],
+   "rarc": [],
+   "amount": 11.67,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-10-14",
+   "source": [
+    "aging"
+   ],
+   "basis": "2026-11-16",
+   "was": "WO-OLD-1102",
+   "last_action": "2026-11-28"
+  },
+  {
+   "visitid": "13965318",
+   "pid": "22845",
+   "charge": "",
+   "payer": "TRI05",
+   "dos": "2022-11-21",
+   "cpts": "99307",
+   "codes": [],
+   "rarc": [],
+   "amount": 7.38,
+   "step": "WAIT",
+   "rule": "WAIT-ACTED-30D",
+   "turn": "wait",
+   "due": "2026-12-28",
+   "tries": 1,
+   "icn": "",
+   "sent": "2026-10-14",
    "source": [
     "aging"
    ],
@@ -32030,11 +31861,11 @@
  ],
  "counts": {
   "RESEND-SILENT-NOROUTE-1015": 12,
-  "WO-OLD-1102": 34,
+  "WO-OLD-1102": 10,
   "WO-PAID-NOT-POSTED-1102": 12,
   "BILL-SECONDARY-1015": 55,
   "WO-CROSSOVER-0911": 7,
-  "WO-CCM-MEDICAID-0911": 2,
+  "WO-CCM-MEDICAID-0911": 1,
   "FIX-HOSPICE-0920": 1,
   "HOLD-CROSSOVER-1127": 20,
   "COB-WRONG-PAYER": 64,
@@ -32043,8 +31874,8 @@
   "OWNER-APPEAL": 5,
   "OWNER-CROSSOVER-SILENT-0921": 185,
   "OWNER-AUTH": 10,
-  "OWNER-REVIEW": 16,
   "OWNER-PAST-12M-1120": 3,
+  "OWNER-REVIEW": 16,
   "OWNER-HANDOFF-1110": 28,
   "OWNER-CRED": 1,
   "OWNER-TWO-SECONDARIES": 98,
@@ -32055,17 +31886,17 @@
   "STATUS-BY-NEED-1110": 24,
   "STATUS-CROSSOVER-1127": 21,
   "WAIT-SILENT": 72,
-  "WAIT-ACTED-30D": 159,
+  "WAIT-ACTED-30D": 179,
   "WAIT-COSTSHARE-12M": 270,
   "WAIT-CROSSOVER-0921": 3
  },
  "dollars": {
   "RESEND-SILENT-NOROUTE-1015": 2067.52,
-  "WO-OLD-1102": 924.02,
+  "WO-OLD-1102": 543.68,
   "WO-PAID-NOT-POSTED-1102": 1832.95,
   "BILL-SECONDARY-1015": 2010.3,
   "WO-CROSSOVER-0911": 960.0,
-  "WO-CCM-MEDICAID-0911": 65.39,
+  "WO-CCM-MEDICAID-0911": 44.09,
   "FIX-HOSPICE-0920": 0.0,
   "HOLD-CROSSOVER-1127": 1386.41,
   "COB-WRONG-PAYER": 10025.35,
@@ -32074,8 +31905,8 @@
   "OWNER-APPEAL": 632.29,
   "OWNER-CROSSOVER-SILENT-0921": 5041.07,
   "OWNER-AUTH": 1603.0,
-  "OWNER-REVIEW": 2271.94,
   "OWNER-PAST-12M-1120": 480.0,
+  "OWNER-REVIEW": 2271.94,
   "OWNER-HANDOFF-1110": 3179.63,
   "OWNER-CRED": 125.29,
   "OWNER-TWO-SECONDARIES": 2424.18,
@@ -32086,33 +31917,33 @@
   "STATUS-BY-NEED-1110": 1898.24,
   "STATUS-CROSSOVER-1127": 392.51,
   "WAIT-SILENT": 13987.67,
-  "WAIT-ACTED-30D": 15053.67,
+  "WAIT-ACTED-30D": 14227.31,
   "WAIT-COSTSHARE-12M": 11533.22,
   "WAIT-CROSSOVER-0921": 92.42
  },
  "by_step": {
   "RESEND": 12,
-  "WRITE_OFF": 43,
+  "WRITE_OFF": 18,
   "WOINSBANK": 12,
   "SECONDARY": 55,
   "HOSPICE_GV": 1,
-  "WAIT": 569,
+  "WAIT": 589,
   "CASCADE": 64,
   "OWNER": 383,
   "HOLD": 198
  },
  "by_turn": {
-  "claude": 143,
+  "claude": 118,
   "run": 64,
   "william": 383,
   "hold": 198,
   "payer": 120,
-  "wait": 429
+  "wait": 449
  },
  "sources": {
   "denials": {
    "file": "/home/claude/effinger-billing-backend/reports/button/working_denials_latest.json",
-   "asof": "2026-11-26 18:54 UTC"
+   "asof": "2026-11-28 12:58 UTC"
   },
   "aging": {
    "file": "/home/claude/effinger-billing-backend/reports/button/aging_latest.json",
@@ -32126,7 +31957,7 @@
    "rows": 96
   },
   "claimstatus_files": 4,
-  "act_lines": 161,
+  "act_lines": 186,
   "board_turn": "board_turn_2026-11-28T0039Z.json",
   "watch_visits": 37,
   "appeals_sent": 0
