@@ -1,51 +1,51 @@
 {
  "schema": "outstanding-claims/1",
- "at": "2026-11-29T00:47:35Z",
+ "at": "2026-11-29T06:48:05Z",
  "as_of": "2026-11-29",
- "total": 379613.08,
- "visits": 2894,
- "charts": 529,
+ "total": 380278.78,
+ "visits": 2878,
+ "charts": 527,
  "over_365": {
-  "n": 521,
-  "dollars": 25795.2
+  "n": 514,
+  "dollars": 25175.64
  },
  "by_bucket": {
   "0-30": {
-   "n": 881,
-   "dollars": 178827.36
+   "n": 894,
+   "dollars": 181359.36
   },
   "31-60": {
-   "n": 368,
-   "dollars": 57273.19
+   "n": 354,
+   "dollars": 56948.68
   },
   "61-90": {
-   "n": 195,
-   "dollars": 25423.18
+   "n": 188,
+   "dollars": 24815.95
   },
   "91-180": {
-   "n": 366,
-   "dollars": 35770.6
+   "n": 365,
+   "dollars": 35455.6
   },
   "181-365": {
    "n": 563,
    "dollars": 56523.55
   },
   "over 365": {
-   "n": 521,
-   "dollars": 25795.2
+   "n": 514,
+   "dollars": 25175.64
   }
  },
  "by_carrier": [
   {
    "carrier": "FLO02",
    "name": "[name]",
-   "n": 1355,
-   "dollars": 173426.04,
+   "n": 1331,
+   "dollars": 172509.06,
    "buckets": {
-    "0-30": 90040.52,
-    "31-60": 17138.43,
-    "61-90": 9433.7,
-    "91-180": 21838.2,
+    "0-30": 90482.52,
+    "31-60": 16701.68,
+    "61-90": 8826.47,
+    "91-180": 21523.2,
     "181-365": 28110.44,
     "over 365": 6864.75
    },
@@ -54,10 +54,10 @@
   {
    "carrier": "UNI20",
    "name": "[name]",
-   "n": 265,
-   "dollars": 52567.67,
+   "n": 266,
+   "dollars": 53010.67,
    "buckets": {
-    "0-30": 31816.0,
+    "0-30": 32259.0,
     "31-60": 10830.0,
     "61-90": 1502.0,
     "91-180": 3109.2,
@@ -84,15 +84,15 @@
   {
    "carrier": "BCBS",
    "name": "[name]",
-   "n": 356,
-   "dollars": 24104.09,
+   "n": 357,
+   "dollars": 24163.09,
    "buckets": {
-    "0-30": 10337.0,
+    "0-30": 10817.0,
     "31-60": 3602.53,
     "61-90": 1546.57,
     "91-180": 1767.96,
     "181-365": 2316.71,
-    "over 365": 4533.32
+    "over 365": 4112.32
    },
    "oldest_days": 1077
   },
@@ -114,10 +114,10 @@
   {
    "carrier": "CAP07",
    "name": "[name]",
-   "n": 63,
-   "dollars": 14766.0,
+   "n": 67,
+   "dollars": 15349.0,
    "buckets": {
-    "0-30": 12599.0,
+    "0-30": 13182.0,
     "31-60": 456.0,
     "61-90": 315.0,
     "91-180": 975.0,
@@ -129,10 +129,10 @@
   {
    "carrier": "HUM01",
    "name": "[name]",
-   "n": 90,
-   "dollars": 14704.1,
+   "n": 91,
+   "dollars": 14845.1,
    "buckets": {
-    "0-30": 8676.53,
+    "0-30": 8817.53,
     "31-60": 3254.0,
     "61-90": 2127.69,
     "91-180": 56.49,
@@ -187,27 +187,12 @@
    "oldest_days": 995
   },
   {
-   "carrier": "CIG09",
-   "name": "CIGNA HEALTH PLANS HMO/PPO/OTR",
-   "n": 32,
-   "dollars": 4246.94,
-   "buckets": {
-    "0-30": 17.37,
-    "31-60": 1268.0,
-    "61-90": 1144.01,
-    "91-180": 1198.0,
-    "181-365": 421.0,
-    "over 365": 198.56
-   },
-   "oldest_days": 830
-  },
-  {
    "carrier": "SIM01",
    "name": "[name]",
-   "n": 18,
-   "dollars": 3930.0,
+   "n": 19,
+   "dollars": 4373.0,
    "buckets": {
-    "0-30": 1385.0,
+    "0-30": 1828.0,
     "31-60": 2198.0,
     "61-90": 347.0,
     "91-180": 0.0,
@@ -215,6 +200,21 @@
     "over 365": 0.0
    },
    "oldest_days": 70
+  },
+  {
+   "carrier": "CIG09",
+   "name": "CIGNA HEALTH PLANS HMO/PPO/OTR",
+   "n": 27,
+   "dollars": 4048.38,
+   "buckets": {
+    "0-30": 17.37,
+    "31-60": 1268.0,
+    "61-90": 1144.01,
+    "91-180": 1198.0,
+    "181-365": 421.0,
+    "over 365": 0.0
+   },
+   "oldest_days": 195
   },
   {
    "carrier": "RET01",
@@ -232,6 +232,21 @@
    "oldest_days": 391
   },
   {
+   "carrier": "TRI05",
+   "name": "[name]",
+   "n": 72,
+   "dollars": 2646.13,
+   "buckets": {
+    "0-30": 0.0,
+    "31-60": 281.95,
+    "61-90": 236.85,
+    "91-180": 362.91,
+    "181-365": 541.93,
+    "over 365": 1222.49
+   },
+   "oldest_days": 820
+  },
+  {
    "carrier": "UMR",
    "name": "[name]",
    "n": 17,
@@ -245,21 +260,6 @@
     "over 365": 0.0
    },
    "oldest_days": 76
-  },
-  {
-   "carrier": "TRI05",
-   "name": "[name]",
-   "n": 68,
-   "dollars": 2558.93,
-   "buckets": {
-    "0-30": 0.0,
-    "31-60": 194.75,
-    "61-90": 236.85,
-    "91-180": 362.91,
-    "181-365": 541.93,
-    "over 365": 1222.49
-   },
-   "oldest_days": 820
   },
   {
    "carrier": "AET07",
@@ -459,11 +459,11 @@
   {
    "carrier": "AAR01",
    "name": "AARP",
-   "n": 5,
-   "dollars": 374.8,
+   "n": 6,
+   "dollars": 399.84,
    "buckets": {
     "0-30": 0.0,
-    "31-60": 83.39,
+    "31-60": 108.43,
     "61-90": 0.0,
     "91-180": 291.41,
     "181-365": 0.0,
@@ -655,8 +655,8 @@
   },
   {
    "month": "2024-08",
-   "n": 39,
-   "dollars": 1372.44
+   "n": 34,
+   "dollars": 1173.88
   },
   {
    "month": "2024-09",
@@ -730,8 +730,8 @@
   },
   {
    "month": "2025-11",
-   "n": 47,
-   "dollars": 3968.58
+   "n": 45,
+   "dollars": 3547.58
   },
   {
    "month": "2025-12",
@@ -770,8 +770,8 @@
   },
   {
    "month": "2026-07",
-   "n": 143,
-   "dollars": 14938.16
+   "n": 142,
+   "dollars": 14623.16
   },
   {
    "month": "2026-08",
@@ -780,18 +780,18 @@
   },
   {
    "month": "2026-09",
-   "n": 197,
-   "dollars": 25861.36
+   "n": 190,
+   "dollars": 25254.13
   },
   {
    "month": "2026-10",
-   "n": 380,
-   "dollars": 58978.81
+   "n": 366,
+   "dollars": 58654.3
   },
   {
    "month": "2026-11",
-   "n": 864,
-   "dollars": 176031.76
+   "n": 877,
+   "dollars": 178563.76
   }
  ],
  "oldest": [
@@ -2200,14 +2200,6 @@
    "dos": "2024-08-20"
   },
   {
-   "visitid": 19388440,
-   "patientid": 17472043,
-   "carriercode": "CIG09",
-   "insbalance": 34.48,
-   "days": 830,
-   "dos": "2024-08-21"
-  },
-  {
    "visitid": 19388556,
    "patientid": 45052,
    "carriercode": "BCBS",
@@ -2235,14 +2227,6 @@
    "visitid": 19388448,
    "patientid": 17471979,
    "carriercode": "BCBS",
-   "insbalance": 15.7,
-   "days": 829,
-   "dos": "2024-08-22"
-  },
-  {
-   "visitid": 19388439,
-   "patientid": 17472043,
-   "carriercode": "CIG09",
    "insbalance": 15.7,
    "days": 829,
    "dos": "2024-08-22"
@@ -2280,14 +2264,6 @@
    "dos": "2024-08-23"
   },
   {
-   "visitid": 19388612,
-   "patientid": 17472043,
-   "carriercode": "CIG09",
-   "insbalance": 49.46,
-   "days": 827,
-   "dos": "2024-08-24"
-  },
-  {
    "visitid": 19388604,
    "patientid": 17471979,
    "carriercode": "FLO02",
@@ -2312,14 +2288,6 @@
    "dos": "2024-08-25"
   },
   {
-   "visitid": 19388611,
-   "patientid": 17472043,
-   "carriercode": "CIG09",
-   "insbalance": 49.46,
-   "days": 826,
-   "dos": "2024-08-25"
-  },
-  {
    "visitid": 19388597,
    "patientid": 17472046,
    "carriercode": "BCBS",
@@ -2332,14 +2300,6 @@
    "patientid": 17472061,
    "carriercode": "FLO02",
    "insbalance": 174.86,
-   "days": 825,
-   "dos": "2024-08-26"
-  },
-  {
-   "visitid": 19388610,
-   "patientid": 17472043,
-   "carriercode": "CIG09",
-   "insbalance": 49.46,
    "days": 825,
    "dos": "2024-08-26"
   },
@@ -5488,14 +5448,6 @@
    "dos": "2025-11-15"
   },
   {
-   "visitid": 19424006,
-   "patientid": 17474713,
-   "carriercode": "BCBS",
-   "insbalance": 310.0,
-   "days": 377,
-   "dos": "2025-11-17"
-  },
-  {
    "visitid": 19461761,
    "patientid": 17469549,
    "carriercode": "FLO99",
@@ -5518,14 +5470,6 @@
    "insbalance": 17.65,
    "days": 377,
    "dos": "2025-11-17"
-  },
-  {
-   "visitid": 19424038,
-   "patientid": 17474713,
-   "carriercode": "BCBS",
-   "insbalance": 111.0,
-   "days": 376,
-   "dos": "2025-11-18"
   },
   {
    "visitid": 19424030,
@@ -11352,14 +11296,6 @@
    "dos": "2026-07-17"
   },
   {
-   "visitid": 19448810,
-   "patientid": 48449,
-   "carriercode": "FLO02",
-   "insbalance": 315.0,
-   "days": 135,
-   "dos": "2026-07-17"
-  },
-  {
    "visitid": 19448837,
    "patientid": 46673,
    "carriercode": "FLO02",
@@ -13200,14 +13136,6 @@
    "dos": "2026-09-02"
   },
   {
-   "visitid": 19453781,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 265.47,
-   "days": 88,
-   "dos": "2026-09-02"
-  },
-  {
    "visitid": 19453769,
    "patientid": 20863,
    "carriercode": "FLO99",
@@ -13312,14 +13240,6 @@
    "dos": "2026-09-03"
   },
   {
-   "visitid": 19453778,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 74.54,
-   "days": 87,
-   "dos": "2026-09-03"
-  },
-  {
    "visitid": 19453768,
    "patientid": 20863,
    "carriercode": "FLO99",
@@ -13356,14 +13276,6 @@
    "patientid": 17477648,
    "carriercode": "SUR99",
    "insbalance": 160.0,
-   "days": 86,
-   "dos": "2026-09-04"
-  },
-  {
-   "visitid": 19453758,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 74.54,
    "days": 86,
    "dos": "2026-09-04"
   },
@@ -13408,14 +13320,6 @@
    "dos": "2026-09-05"
   },
   {
-   "visitid": 19453854,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 74.54,
-   "days": 85,
-   "dos": "2026-09-05"
-  },
-  {
    "visitid": 19453855,
    "patientid": 20863,
    "carriercode": "FLO99",
@@ -13430,14 +13334,6 @@
    "insbalance": 21.8,
    "days": 85,
    "dos": "2026-09-05"
-  },
-  {
-   "visitid": 19453835,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 74.54,
-   "days": 84,
-   "dos": "2026-09-06"
   },
   {
    "visitid": 19453836,
@@ -13496,14 +13392,6 @@
    "dos": "2026-09-07"
   },
   {
-   "visitid": 19453950,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
-   "days": 83,
-   "dos": "2026-09-07"
-  },
-  {
    "visitid": 19454098,
    "patientid": 17475970,
    "carriercode": "VACCN",
@@ -13514,14 +13402,6 @@
   {
    "visitid": 19454094,
    "patientid": 17475638,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
-   "days": 82,
-   "dos": "2026-09-08"
-  },
-  {
-   "visitid": 19454091,
-   "patientid": 17477650,
    "carriercode": "FLO02",
    "insbalance": 21.8,
    "days": 82,
@@ -15120,14 +15000,6 @@
    "dos": "2026-10-05"
   },
   {
-   "visitid": 19457343,
-   "patientid": 17475697,
-   "carriercode": "FLO02",
-   "insbalance": 16.93,
-   "days": 55,
-   "dos": "2026-10-05"
-  },
-  {
    "visitid": 19457342,
    "patientid": 17477843,
    "carriercode": "FLO02",
@@ -15696,26 +15568,10 @@
    "dos": "2026-10-14"
   },
   {
-   "visitid": 19458856,
-   "patientid": 17476874,
-   "carriercode": "FLO02",
-   "insbalance": 33.27,
-   "days": 46,
-   "dos": "2026-10-14"
-  },
-  {
    "visitid": 19458733,
    "patientid": 17476869,
    "carriercode": "FLO02",
    "insbalance": 21.8,
-   "days": 46,
-   "dos": "2026-10-14"
-  },
-  {
-   "visitid": 19458862,
-   "patientid": 45447,
-   "carriercode": "FLO02",
-   "insbalance": 19.92,
    "days": 46,
    "dos": "2026-10-14"
   },
@@ -15936,14 +15792,6 @@
    "dos": "2026-10-19"
   },
   {
-   "visitid": 19458836,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 31.94,
-   "days": 41,
-   "dos": "2026-10-19"
-  },
-  {
    "visitid": 19458833,
    "patientid": 17477405,
    "carriercode": "FLO02",
@@ -16002,14 +15850,6 @@
   {
    "visitid": 19458842,
    "patientid": 17477405,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
-   "days": 40,
-   "dos": "2026-10-20"
-  },
-  {
-   "visitid": 19458835,
-   "patientid": 17477650,
    "carriercode": "FLO02",
    "insbalance": 21.8,
    "days": 40,
@@ -16088,14 +15928,6 @@
    "dos": "2026-10-21"
   },
   {
-   "visitid": 19458902,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
-   "days": 39,
-   "dos": "2026-10-21"
-  },
-  {
    "visitid": 19459278,
    "patientid": 17476869,
    "carriercode": "FLO02",
@@ -16108,14 +15940,6 @@
    "patientid": 17476358,
    "carriercode": "SUN01",
    "insbalance": 21.59,
-   "days": 39,
-   "dos": "2026-10-21"
-  },
-  {
-   "visitid": 19459163,
-   "patientid": 17476874,
-   "carriercode": "FLO02",
-   "insbalance": 19.92,
    "days": 39,
    "dos": "2026-10-21"
   },
@@ -16800,22 +16624,6 @@
    "dos": "2026-10-22"
   },
   {
-   "visitid": 19458921,
-   "patientid": 45447,
-   "carriercode": "FLO02",
-   "insbalance": 25.06,
-   "days": 38,
-   "dos": "2026-10-22"
-  },
-  {
-   "visitid": 19458985,
-   "patientid": 17475697,
-   "carriercode": "FLO02",
-   "insbalance": 25.06,
-   "days": 38,
-   "dos": "2026-10-22"
-  },
-  {
    "visitid": 19459022,
    "patientid": 21483,
    "carriercode": "FLO02",
@@ -16826,14 +16634,6 @@
   {
    "visitid": 19458984,
    "patientid": 45008,
-   "carriercode": "FLO02",
-   "insbalance": 25.06,
-   "days": 38,
-   "dos": "2026-10-22"
-  },
-  {
-   "visitid": 19458911,
-   "patientid": 17476874,
    "carriercode": "FLO02",
    "insbalance": 25.06,
    "days": 38,
@@ -16866,14 +16666,6 @@
   {
    "visitid": 19459082,
    "patientid": 17477405,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
-   "days": 38,
-   "dos": "2026-10-22"
-  },
-  {
-   "visitid": 19459080,
-   "patientid": 17477650,
    "carriercode": "FLO02",
    "insbalance": 21.8,
    "days": 38,
@@ -16960,10 +16752,10 @@
    "dos": "2026-10-23"
   },
   {
-   "visitid": 19459127,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
+   "visitid": 19459183,
+   "patientid": 17477280,
+   "carriercode": "AAR01",
+   "insbalance": 25.04,
    "days": 37,
    "dos": "2026-10-23"
   },
@@ -17010,15 +16802,7 @@
   {
    "visitid": 19459581,
    "patientid": 17473747,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
-   "days": 36,
-   "dos": "2026-10-24"
-  },
-  {
-   "visitid": 19459115,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
+   "carriercode": "TRI05",
    "insbalance": 21.8,
    "days": 36,
    "dos": "2026-10-24"
@@ -17088,14 +16872,6 @@
    "dos": "2026-10-25"
   },
   {
-   "visitid": 19459154,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 21.8,
-   "days": 35,
-   "dos": "2026-10-25"
-  },
-  {
    "visitid": 19459152,
    "patientid": 17473747,
    "carriercode": "TRI05",
@@ -17154,16 +16930,8 @@
   {
    "visitid": 19459566,
    "patientid": 17473747,
-   "carriercode": "FLO02",
+   "carriercode": "TRI05",
    "insbalance": 21.8,
-   "days": 34,
-   "dos": "2026-10-26"
-  },
-  {
-   "visitid": 19459565,
-   "patientid": 17477650,
-   "carriercode": "FLO02",
-   "insbalance": 21.59,
    "days": 34,
    "dos": "2026-10-26"
   },
@@ -17354,7 +17122,7 @@
   {
    "visitid": 19459557,
    "patientid": 17473747,
-   "carriercode": "FLO02",
+   "carriercode": "TRI05",
    "insbalance": 21.8,
    "days": 33,
    "dos": "2026-10-27"
@@ -17450,7 +17218,7 @@
   {
    "visitid": 19459598,
    "patientid": 17473747,
-   "carriercode": "FLO02",
+   "carriercode": "TRI05",
    "insbalance": 21.8,
    "days": 32,
    "dos": "2026-10-28"
@@ -20504,6 +20272,14 @@
    "dos": "2026-11-17"
   },
   {
+   "visitid": 19462775,
+   "patientid": 17472396,
+   "carriercode": "HUM01",
+   "insbalance": 141.0,
+   "days": 12,
+   "dos": "2026-11-17"
+  },
+  {
    "visitid": 19462087,
    "patientid": 17477183,
    "carriercode": "SUN01",
@@ -21698,6 +21474,14 @@
   {
    "visitid": 19462311,
    "patientid": 17477311,
+   "carriercode": "CAP07",
+   "insbalance": 160.0,
+   "days": 6,
+   "dos": "2026-11-23"
+  },
+  {
+   "visitid": 19462839,
+   "patientid": 17472250,
    "carriercode": "CAP07",
    "insbalance": 160.0,
    "days": 6,
@@ -24240,10 +24024,42 @@
    "dos": "2026-11-25"
   },
   {
+   "visitid": 19462841,
+   "patientid": 17477403,
+   "carriercode": "SIM01",
+   "insbalance": 443.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
    "visitid": 19462787,
    "patientid": 12183340,
    "carriercode": "UNI20",
    "insbalance": 443.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462842,
+   "patientid": 17472228,
+   "carriercode": "UNI20",
+   "insbalance": 443.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462819,
+   "patientid": 17472826,
+   "carriercode": "BCBS",
+   "insbalance": 160.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462817,
+   "patientid": 17473090,
+   "carriercode": "BCBS",
+   "insbalance": 160.0,
    "days": 4,
    "dos": "2026-11-25"
   },
@@ -24408,12 +24224,60 @@
    "dos": "2026-11-25"
   },
   {
+   "visitid": 19462846,
+   "patientid": 17478318,
+   "carriercode": "CAP07",
+   "insbalance": 141.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462845,
+   "patientid": 17472922,
+   "carriercode": "CAP07",
+   "insbalance": 141.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462844,
+   "patientid": 17476680,
+   "carriercode": "CAP07",
+   "insbalance": 141.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462847,
+   "patientid": 25710,
+   "carriercode": "FLO02",
+   "insbalance": 141.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462843,
+   "patientid": 17476874,
+   "carriercode": "FLO02",
+   "insbalance": 141.0,
+   "days": 4,
+   "dos": "2026-11-25"
+  },
+  {
    "visitid": 19462816,
    "patientid": 17478523,
    "carriercode": "FLO02",
    "insbalance": 111.0,
    "days": 4,
    "dos": "2026-11-25"
+  },
+  {
+   "visitid": 19462796,
+   "patientid": 17472826,
+   "carriercode": "BCBS",
+   "insbalance": 160.0,
+   "days": 3,
+   "dos": "2026-11-26"
   },
   {
    "visitid": 19462807,
@@ -24458,6 +24322,14 @@
   {
    "visitid": 19462804,
    "patientid": 17478524,
+   "carriercode": "FLO02",
+   "insbalance": 160.0,
+   "days": 3,
+   "dos": "2026-11-26"
+  },
+  {
+   "visitid": 19462840,
+   "patientid": 23159,
    "carriercode": "FLO02",
    "insbalance": 160.0,
    "days": 3,

@@ -1,17 +1,27 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-11-29T0535Z",
+ "stamp": "2026-11-29T0644Z",
  "mode": "live",
  "status": "warn",
- "headline": "ERA 2 checks $185.87 -> 2 checks $185.87",
+ "headline": "Columns 0/3/54/10 -> 0/0/22/10; ERA 2 checks $185.87 -> 2 checks $185.87; recovered this week $0.00 on 0 claims",
  "note": "",
  "run_url": "",
- "started": "2026-11-29T06:06:08Z",
- "ended": "2026-11-29T06:06:27Z",
+ "started": "2026-11-29T06:44:03Z",
+ "ended": "2026-11-29T06:53:37Z",
  "summary": {
   "columns": {
-   "before": {},
-   "after": {}
+   "before": {
+    "charge_review": 0,
+    "claim_inspector": 3,
+    "unbilled": 54,
+    "exclusions": 10
+   },
+   "after": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 22,
+    "exclusions": 10
+   }
   },
   "era": {
    "before": {
@@ -41,6 +51,34 @@
    "applied": 0,
    "refused": 0,
    "skipped": 0
+  },
+  "outstanding": {
+   "total": 380278.78,
+   "visits": 2878,
+   "charts": 527,
+   "over_365": {
+    "n": 514,
+    "dollars": 25175.64
+   }
+  },
+  "denials": {
+   "visits": 7883,
+   "actionable": 95,
+   "actionable_amt": 17663.32,
+   "asof": "2026-11-29 06:53 UTC",
+   "recovered": {
+    "week": "2026-11-23..2026-11-29",
+    "recovered": 0.0,
+    "claims": 0,
+    "resent": 9073.51,
+    "written_off": {
+     "WOCLTREQ": 1055.45,
+     "WOINS": 1710.0,
+     "WONCS": 651.3
+    },
+    "written_off_total": 3416.75,
+    "line": "Recovered this week (11/23 - 11/29): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $9073.51; written off $3416.75 by code (WOCLTREQ $1055.45, WOINS $1710.00, WONCS $651.30)"
+   }
   }
  },
  "steps": [
@@ -51,7 +89,7 @@
    "summary": "1559 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1559,
-    "registers": 5,
+    "registers": 2149,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
@@ -59,8 +97,93 @@
    "errors": [
     "no STEDI_API_KEY - the Stedi steps (precheck, sweep) are skipped"
    ],
-   "started": "2026-11-29T06:06:08Z",
-   "ended": "2026-11-29T06:06:09Z"
+   "started": "2026-11-29T06:44:03Z",
+   "ended": "2026-11-29T06:44:04Z"
+  },
+  {
+   "name": "columns",
+   "title": "Claims Center columns",
+   "status": "ok",
+   "summary": "CR 0->0, CI 3->0, Unbilled 54->22, Exclusions 10->10",
+   "counts": {
+    "charge review": 0,
+    "claim inspector": 3,
+    "unbilled": 54,
+    "exclusions": 10,
+    "inspector advisories to bypass": 3,
+    "inspector held (not advisory)": 0,
+    "inspector bypasses sent": 3,
+    "unbilled reason-code rows": 0,
+    "unbilled prior-payor rows": 30,
+    "unbilled rows left alone": 22,
+    "unbilled released": 0,
+    "exclusions dup run 1700294": 0,
+    "exclusions crossover run 1700294": "see log",
+    "exclusions dup run 1700413": 0,
+    "exclusions crossover run 1700413": "see log",
+    "exclusions dup run 1700415": 0,
+    "exclusions crossover run 1700415": "nothing to complete"
+   },
+   "dollars": {},
+   "lines": [
+    {
+     "column": "claim inspector",
+     "kind": "advisory",
+     "visits": 3,
+     "ids": "v19458985 v19448810 v19457343"
+    },
+    {
+     "column": "unbilled",
+     "kind": "A payment from the prior payor is required before another claim can be",
+     "visits": 30,
+     "ids": "v19364723 v19364735 v19364840 v19369676 v19369706 v19369726 v19370060 v19370081 v19370099 v19384132 v19384238 v19388904 v19388905 v19389211 v19392347 v19452223 v19453682 v19455351 v19455362 v19455872 v19455895 v19455907 v19455935 v19455951 v19461773"
+    },
+    {
+     "column": "unbilled",
+     "kind": "Date of service is outside insurance coverage effective dates",
+     "visits": 21,
+     "ids": "v19390716 v19395842 v19398126 v19402238 v19403545 v19404184 v19405204 v19405350 v19405942 v19405966 v19406723 v19406752 v19406828 v19406829 v19418040 v19419580 v19425343 v19429015 v19435210 v19453356 v19453498"
+    },
+    {
+     "column": "unbilled",
+     "kind": "?",
+     "visits": 2,
+     "ids": "v19392347 v19452223"
+    },
+    {
+     "column": "unbilled",
+     "kind": "Insurance order is missing on visit",
+     "visits": 1,
+     "ids": "v19462480"
+    },
+    {
+     "column": "exclusions run 1700294",
+     "kind": "AET12 CH FH  PREF0288:INVALID PAYER ID/CPID    814723941",
+     "visits": 1,
+     "ids": "v19455937"
+    },
+    {
+     "column": "exclusions run 1700413",
+     "kind": "SUN01 PA CATEGORY: ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM",
+     "visits": 1,
+     "ids": "v19455295"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "BCBS CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM",
+     "visits": 7,
+     "ids": "v19389101 v19389662 v19389758 v19392348 v19392514 v19393295 v19398876"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "VACCN PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
+     "visits": 1,
+     "ids": "v19444459"
+    }
+   ],
+   "errors": [],
+   "started": "2026-11-29T06:44:04Z",
+   "ended": "2026-11-29T06:47:48Z"
   },
   {
    "name": "era",
@@ -99,13 +222,225 @@
     }
    ],
    "errors": [],
-   "started": "2026-11-29T06:06:09Z",
-   "ended": "2026-11-29T06:06:27Z"
+   "started": "2026-11-29T06:47:48Z",
+   "ended": "2026-11-29T06:48:03Z"
+  },
+  {
+   "name": "packages",
+   "title": "Approval packages",
+   "status": "ok",
+   "summary": "no approved package in the register",
+   "counts": {},
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-11-29T06:48:03Z",
+   "ended": "2026-11-29T06:48:03Z"
+  },
+  {
+   "name": "outstanding",
+   "title": "Outstanding claims summary",
+   "status": "ok",
+   "summary": "2878 visits on 527 charts, $380278.78 open; 514 over a year ($25175.64)",
+   "counts": {
+    "visits": 2878,
+    "charts": 527,
+    "over 365 days": 514
+   },
+   "dollars": {
+    "open insurance balance": 380278.78,
+    "over 365 days": 25175.64
+   },
+   "lines": [
+    {
+     "carrier": "FLO02",
+     "name": "[name]",
+     "visits": 1331,
+     "dollars": 172509.06,
+     "oldest_days": 1042
+    },
+    {
+     "carrier": "UNI20",
+     "name": "[name]",
+     "visits": 266,
+     "dollars": 53010.67,
+     "oldest_days": 1206
+    },
+    {
+     "carrier": "FLO99",
+     "name": "[name]",
+     "visits": 176,
+     "dollars": 31198.7,
+     "oldest_days": 447
+    },
+    {
+     "carrier": "BCBS",
+     "name": "[name]",
+     "visits": 357,
+     "dollars": 24163.09,
+     "oldest_days": 1077
+    },
+    {
+     "carrier": "UHCMA",
+     "name": "[name]",
+     "visits": 105,
+     "dollars": 22057.4,
+     "oldest_days": 1179
+    },
+    {
+     "carrier": "CAP07",
+     "name": "[name]",
+     "visits": 67,
+     "dollars": 15349.0,
+     "oldest_days": 296
+    },
+    {
+     "carrier": "HUM01",
+     "name": "[name]",
+     "visits": 91,
+     "dollars": 14845.1,
+     "oldest_days": 683
+    },
+    {
+     "carrier": "SUN01",
+     "name": "[name]",
+     "visits": 53,
+     "dollars": 6407.13,
+     "oldest_days": 275
+    },
+    {
+     "carrier": "MCAD",
+     "name": "[name]",
+     "visits": 48,
+     "dollars": 4981.89,
+     "oldest_days": 359
+    },
+    {
+     "carrier": "VACCN",
+     "name": "[name]",
+     "visits": 26,
+     "dollars": 4685.16,
+     "oldest_days": 995
+    },
+    {
+     "carrier": "SIM01",
+     "name": "[name]",
+     "visits": 19,
+     "dollars": 4373.0,
+     "oldest_days": 70
+    },
+    {
+     "carrier": "CIG09",
+     "name": "CIGNA HEALTH PLANS HMO/PPO/O",
+     "visits": 27,
+     "dollars": 4048.38,
+     "oldest_days": 195
+    }
+   ],
+   "errors": [],
+   "started": "2026-11-29T06:48:03Z",
+   "ended": "2026-11-29T06:48:05Z"
+  },
+  {
+   "name": "denials",
+   "title": "Working Denials refresh",
+   "status": "ok",
+   "summary": "7883 denied visits on 895 charts; 95 actionable $17663.32 (90 inside 12 months $16667.32); WRITTEN-OFF 2999, RESOLVED 4579, RESUBMITTED 195, OPEN 110; Recovered this week (11/23 - 11/29): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $9073.51; written off $3416.75 by code (WOCLTREQ $1055.45, WOINS $1710.00, WONCS $651.30)",
+   "counts": {
+    "charts read": 895,
+    "denial lines": 13269,
+    "visits": 7883,
+    "actionable": 95,
+    "inside 12 months": 90,
+    "status WRITTEN-OFF": 2999,
+    "status RESOLVED": 4579,
+    "status RESUBMITTED": 195,
+    "status OPEN": 110,
+    "recovered claims": 0
+   },
+   "dollars": {
+    "actionable": 17663.32,
+    "inside 12 months": 16667.32,
+    "resubmitted": 34476.02,
+    "resolved since": 699152.7,
+    "recovered this week": 0.0
+   },
+   "lines": [
+    {
+     "disposition": "COB",
+     "visits": 2355,
+     "dollars": 378023.15,
+     "patients": 208
+    },
+    {
+     "disposition": "CRED",
+     "visits": 1357,
+     "dollars": 228894.3,
+     "patients": 135
+    },
+    {
+     "disposition": "FIX",
+     "visits": 1291,
+     "dollars": 202638.23,
+     "patients": 219
+    },
+    {
+     "disposition": "REVIEW",
+     "visits": 1037,
+     "dollars": 165611.27,
+     "patients": 234
+    },
+    {
+     "disposition": "DUPLICATE",
+     "visits": 485,
+     "dollars": 92027.14,
+     "patients": 220
+    },
+    {
+     "disposition": "INFO",
+     "visits": 323,
+     "dollars": 53251.35,
+     "patients": 52
+    },
+    {
+     "disposition": "TIMELY",
+     "visits": 216,
+     "dollars": 36619.38,
+     "patients": 94
+    },
+    {
+     "disposition": "CONTRACTUAL",
+     "visits": 466,
+     "dollars": 31956.18,
+     "patients": 67
+    },
+    {
+     "disposition": "PATIENT",
+     "visits": 264,
+     "dollars": 23984.21,
+     "patients": 127
+    },
+    {
+     "disposition": "WRITEOFF",
+     "visits": 69,
+     "dollars": 14214.0,
+     "patients": 25
+    },
+    {
+     "disposition": "UNCLASSIFIED",
+     "visits": 20,
+     "dollars": 3466.0,
+     "patients": 13
+    }
+   ],
+   "errors": [],
+   "started": "2026-11-29T06:48:05Z",
+   "ended": "2026-11-29T06:53:37Z"
   }
  ],
  "packages": [],
  "waiting": [
-  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-11-29T0535Z_live.json",
+  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-11-29T0644Z_live.json",
   "ERA check 1053664 held by era_clear: HUM01 207771193261125 $171.41: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the l",
   "ERA check 1053683 held by era_clear: HUM01 207971156261127 $97.59: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the li"
  ],
