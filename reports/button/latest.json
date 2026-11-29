@@ -1,32 +1,32 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-11-28T1840Z",
+ "stamp": "20261129T0041Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns 0/0/22/11 -> 0/0/22/11; ERA 4 checks $581.05 -> 2 checks $185.87; recovered this week $0.00 on 0 claims",
- "note": "6-hourly columns run 1:39 PM ET",
+ "headline": "Columns 0/0/22/15 -> 0/0/22/15; ERA 3 checks $185.87 -> 2 checks $185.87; recovered this week $0.00 on 0 claims",
+ "note": "backend billing run 7:39 PM ET 11/28 evening slot",
  "run_url": "",
- "started": "2026-11-28T18:45:39Z",
- "ended": "2026-11-28T18:54:44Z",
+ "started": "2026-11-29T00:44:11Z",
+ "ended": "2026-11-29T00:52:51Z",
  "summary": {
   "columns": {
    "before": {
     "charge_review": 0,
     "claim_inspector": 0,
     "unbilled": 22,
-    "exclusions": 11
+    "exclusions": 15
    },
    "after": {
     "charge_review": 0,
     "claim_inspector": 0,
     "unbilled": 22,
-    "exclusions": 11
+    "exclusions": 15
    }
   },
   "era": {
    "before": {
-    "checks": 4,
-    "unposted": 581.05
+    "checks": 3,
+    "unposted": 185.87
    },
    "after": {
     "checks": 2,
@@ -34,7 +34,7 @@
    }
   },
   "posted": {
-   "pay": 395.18,
+   "pay": 0.0,
    "woins": 0.0,
    "wocaid2nd": 0.0,
    "wolate": 0.0
@@ -53,8 +53,8 @@
    "skipped": 0
   },
   "outstanding": {
-   "total": 379638.12,
-   "visits": 2895,
+   "total": 379613.08,
+   "visits": 2894,
    "charts": 529,
    "over_365": {
     "n": 521,
@@ -65,7 +65,7 @@
    "visits": 7883,
    "actionable": 95,
    "actionable_amt": 17663.32,
-   "asof": "2026-11-28 18:54 UTC",
+   "asof": "2026-11-29 00:52 UTC",
    "recovered": {
     "week": "2026-11-23..2026-11-29",
     "recovered": 0.0,
@@ -86,28 +86,28 @@
    "name": "bootstrap",
    "title": "Workspace from the repository",
    "status": "ok",
-   "summary": "1557 helpers into /home/claude/unbilled",
+   "summary": "1558 helpers into /home/claude/unbilled",
    "counts": {
-    "helpers copied": 1557,
-    "registers": 2142,
+    "helpers copied": 1558,
+    "registers": 2144,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-11-28T18:45:39Z",
-   "ended": "2026-11-28T18:45:40Z"
+   "started": "2026-11-29T00:44:11Z",
+   "ended": "2026-11-29T00:44:12Z"
   },
   {
    "name": "columns",
    "title": "Claims Center columns",
    "status": "ok",
-   "summary": "CR 0->0, CI 0->0, Unbilled 22->22, Exclusions 11->11",
+   "summary": "CR 0->0, CI 0->0, Unbilled 22->22, Exclusions 15->15",
    "counts": {
     "charge review": 0,
     "claim inspector": 0,
     "unbilled": 22,
-    "exclusions": 11,
+    "exclusions": 15,
     "inspector advisories to bypass": 0,
     "inspector held (not advisory)": 0,
     "inspector bypasses sent": 0,
@@ -156,40 +156,38 @@
     },
     {
      "column": "exclusions run 1700415",
-     "kind": "VACCN PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
-     "visits": 1,
-     "ids": "v19444459"
+     "kind": "CIG09 PA  ACK,REJCTD FOR INVAL [name] HAS INVAL INFO AS",
+     "visits": 5,
+     "ids": "v19388439 v19388440 v19388610 v19388611 v19388612"
     },
     {
      "column": "exclusions run 1700415",
-     "kind": "UNI20 PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
+     "kind": "VACCN PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
      "visits": 1,
-     "ids": "v19459183"
+     "ids": "v19444459"
     }
    ],
    "errors": [],
-   "started": "2026-11-28T18:45:40Z",
-   "ended": "2026-11-28T18:48:46Z"
+   "started": "2026-11-29T00:44:12Z",
+   "ended": "2026-11-29T00:47:13Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "4 checks / $581.05 -> 2 checks / $185.87",
+   "summary": "3 checks / $185.87 -> 2 checks / $185.87",
    "counts": {
-    "era_post lines": 2,
-    "checks the Post button posted or was offered": 2,
-    "co45 lines corrected": 0,
-    "co45 lines for review": 0,
+    "era_post lines": 0,
+    "checks the Post button posted or was offered": 0,
     "fallback orphan": 2,
     "checks dismissed": 1,
     "checks held": 2,
-    "denial lines recorded": 5
+    "denial lines recorded": 4
    },
    "dollars": {
-    "unposted before": 581.05,
+    "unposted before": 185.87,
     "unposted after": 185.87,
-    "posted this run": 395.18
+    "posted this run": 0.0
    },
    "lines": [
     {
@@ -209,25 +207,17 @@
      "stage": "before"
     },
     {
-     "check": 1053687,
-     "payer": "UNITED HEALTHCARE",
-     "checknumber": "W3221168",
+     "check": 1053689,
+     "payer": "HUMANA",
+     "checknumber": "NO-PAY-202611270004732",
      "amount": 0.0,
-     "unposted": 284.95,
-     "stage": "before"
-    },
-    {
-     "check": 1053688,
-     "payer": "TRICARE EAST",
-     "checknumber": "0010227851ER7",
-     "amount": 0.0,
-     "unposted": 110.23,
+     "unposted": 0.0,
      "stage": "before"
     }
    ],
    "errors": [],
-   "started": "2026-11-28T18:48:46Z",
-   "ended": "2026-11-28T18:49:24Z"
+   "started": "2026-11-29T00:47:13Z",
+   "ended": "2026-11-29T00:47:33Z"
   },
   {
    "name": "packages",
@@ -238,21 +228,21 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-11-28T18:49:24Z",
-   "ended": "2026-11-28T18:49:24Z"
+   "started": "2026-11-29T00:47:33Z",
+   "ended": "2026-11-29T00:47:33Z"
   },
   {
    "name": "outstanding",
    "title": "Outstanding claims summary",
    "status": "ok",
-   "summary": "2895 visits on 529 charts, $379638.12 open; 521 over a year ($25795.20)",
+   "summary": "2894 visits on 529 charts, $379613.08 open; 521 over a year ($25795.20)",
    "counts": {
-    "visits": 2895,
+    "visits": 2894,
     "charts": 529,
     "over 365 days": 521
    },
    "dollars": {
-    "open insurance balance": 379638.12,
+    "open insurance balance": 379613.08,
     "over 365 days": 25795.2
    },
    "lines": [
@@ -261,103 +251,103 @@
      "name": "[name]",
      "visits": 1355,
      "dollars": 173426.04,
-     "oldest_days": 1041
+     "oldest_days": 1042
     },
     {
      "carrier": "UNI20",
      "name": "[name]",
-     "visits": 266,
-     "dollars": 52592.71,
-     "oldest_days": 1205
+     "visits": 265,
+     "dollars": 52567.67,
+     "oldest_days": 1206
     },
     {
      "carrier": "FLO99",
      "name": "[name]",
      "visits": 176,
      "dollars": 31198.7,
-     "oldest_days": 446
+     "oldest_days": 447
     },
     {
      "carrier": "BCBS",
      "name": "[name]",
      "visits": 356,
      "dollars": 24104.09,
-     "oldest_days": 1076
+     "oldest_days": 1077
     },
     {
      "carrier": "UHCMA",
      "name": "[name]",
      "visits": 105,
      "dollars": 22057.4,
-     "oldest_days": 1178
+     "oldest_days": 1179
     },
     {
      "carrier": "CAP07",
      "name": "[name]",
      "visits": 63,
      "dollars": 14766.0,
-     "oldest_days": 295
+     "oldest_days": 296
     },
     {
      "carrier": "HUM01",
      "name": "[name]",
      "visits": 90,
      "dollars": 14704.1,
-     "oldest_days": 682
+     "oldest_days": 683
     },
     {
      "carrier": "SUN01",
      "name": "[name]",
      "visits": 53,
      "dollars": 6407.13,
-     "oldest_days": 274
+     "oldest_days": 275
     },
     {
      "carrier": "MCAD",
      "name": "[name]",
      "visits": 48,
      "dollars": 4981.89,
-     "oldest_days": 358
+     "oldest_days": 359
     },
     {
      "carrier": "VACCN",
      "name": "[name]",
      "visits": 26,
      "dollars": 4685.16,
-     "oldest_days": 994
+     "oldest_days": 995
     },
     {
      "carrier": "CIG09",
      "name": "CIGNA HEALTH PLANS HMO/PPO/O",
      "visits": 32,
      "dollars": 4246.94,
-     "oldest_days": 829
+     "oldest_days": 830
     },
     {
      "carrier": "SIM01",
      "name": "[name]",
      "visits": 18,
      "dollars": 3930.0,
-     "oldest_days": 69
+     "oldest_days": 70
     }
    ],
    "errors": [],
-   "started": "2026-11-28T18:49:24Z",
-   "ended": "2026-11-28T18:49:26Z"
+   "started": "2026-11-29T00:47:33Z",
+   "ended": "2026-11-29T00:47:35Z"
   },
   {
    "name": "denials",
    "title": "Working Denials refresh",
    "status": "ok",
-   "summary": "7883 denied visits on 896 charts; 95 actionable $17663.32 (90 inside 12 months $16667.32); WRITTEN-OFF 2999, RESOLVED 4579, RESUBMITTED 195, OPEN 110; Recovered this week (11/23 - 11/29): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $6759.53; written off $2995.75 by code (WOCLTREQ $1055.45, WOINS $1289.00, WONCS $651.30)",
+   "summary": "7883 denied visits on 896 charts; 95 actionable $17663.32 (90 inside 12 months $16667.32); RESOLVED 4579, WRITTEN-OFF 2999, RESUBMITTED 195, OPEN 110; Recovered this week (11/23 - 11/29): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $6759.53; written off $2995.75 by code (WOCLTREQ $1055.45, WOINS $1289.00, WONCS $651.30)",
    "counts": {
     "charts read": 896,
     "denial lines": 13269,
     "visits": 7883,
     "actionable": 95,
     "inside 12 months": 90,
-    "status WRITTEN-OFF": 2999,
     "status RESOLVED": 4579,
+    "status WRITTEN-OFF": 2999,
     "status RESUBMITTED": 195,
     "status OPEN": 110,
     "recovered claims": 0
@@ -438,13 +428,13 @@
     }
    ],
    "errors": [],
-   "started": "2026-11-28T18:49:26Z",
-   "ended": "2026-11-28T18:54:44Z"
+   "started": "2026-11-29T00:47:35Z",
+   "ended": "2026-11-29T00:52:51Z"
   }
  ],
  "packages": [],
  "waiting": [
-  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-11-28T1840Z_live.json",
+  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_20261129T0041Z_live.json",
   "ERA check 1053664 held by era_clear: HUM01 207771193261125 $171.41: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the l",
   "ERA check 1053683 held by era_clear: HUM01 207971156261127 $97.59: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the li"
  ],

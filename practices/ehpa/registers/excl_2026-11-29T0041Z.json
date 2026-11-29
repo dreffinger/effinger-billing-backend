@@ -1,0 +1,240 @@
+{
+ "stamp": "2026-11-29T0041Z",
+ "live": true,
+ "pid": "17472043",
+ "visits": [
+  {
+   "visit": "19388439",
+   "claim": "19388439E",
+   "cid": "22458906",
+   "before": {
+    "cpt": "99232",
+    "dos": "08/22/2024",
+    "fee": 111.0,
+    "paid": 95.3,
+    "insbal": 15.7,
+    "patbal": 0.0,
+    "carrier": "CIG09",
+    "billdate": "11/27/2026",
+    "pays": [
+     [
+      "09/09/2026",
+      "FLO02",
+      "-61.54",
+      "815522549"
+     ]
+    ]
+   },
+   "wocltreq": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/28/2026 16:54:23\"><Results success=\"1\" paymentid=\"10180592\" /><Error /></PPMDResult"
+   ],
+   "result": "settled (primary paid, cost-share written off)"
+  },
+  {
+   "visit": "19388440",
+   "claim": "19388440E",
+   "cid": "22458907",
+   "before": {
+    "cpt": "99223",
+    "dos": "08/21/2024",
+    "fee": 310.0,
+    "paid": 275.52,
+    "insbal": 34.48,
+    "patbal": 0.0,
+    "carrier": "CIG09",
+    "billdate": "11/27/2026",
+    "pays": [
+     [
+      "09/09/2026",
+      "FLO02",
+      "-135.14",
+      "815522549"
+     ]
+    ]
+   },
+   "wocltreq": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-fg4bm\" lst=\"11/28/2026 16:54:26\"><Results success=\"1\" paymentid=\"10180593\" /><Error /></PPMDResult"
+   ],
+   "result": "settled (primary paid, cost-share written off)"
+  },
+  {
+   "visit": "19388610",
+   "claim": "19388610E",
+   "cid": "22459061",
+   "before": {
+    "cpt": "99232",
+    "dos": "08/26/2024",
+    "fee": 111.0,
+    "paid": 61.54,
+    "insbal": 49.46,
+    "patbal": 0.0,
+    "carrier": "CIG09",
+    "billdate": "11/27/2026",
+    "pays": [
+     [
+      "09/09/2026",
+      "FLO02",
+      "-61.54",
+      "815531261"
+     ]
+    ]
+   },
+   "wocltreq": [
+    false,
+    "over-apply: pay 0.00 + wo 15.70 > insbalance 0.00"
+   ],
+   "result": "FAULT on WOCLTREQ"
+  },
+  {
+   "visit": "19388611",
+   "claim": "19388611E",
+   "cid": "22459062",
+   "before": {
+    "cpt": "99232",
+    "dos": "08/25/2024",
+    "fee": 111.0,
+    "paid": 61.54,
+    "insbal": 49.46,
+    "patbal": 0.0,
+    "carrier": "CIG09",
+    "billdate": "11/27/2026",
+    "pays": [
+     [
+      "09/09/2026",
+      "FLO02",
+      "-61.54",
+      "815531261"
+     ]
+    ]
+   },
+   "wocltreq": [
+    false,
+    "over-apply: pay 0.00 + wo 15.70 > insbalance 0.00"
+   ],
+   "result": "FAULT on WOCLTREQ"
+  },
+  {
+   "visit": "19388612",
+   "claim": "19388612E",
+   "cid": "22459063",
+   "before": {
+    "cpt": "99232",
+    "dos": "08/24/2024",
+    "fee": 111.0,
+    "paid": 61.54,
+    "insbal": 49.46,
+    "patbal": 0.0,
+    "carrier": "CIG09",
+    "billdate": "11/27/2026",
+    "pays": [
+     [
+      "09/09/2026",
+      "FLO02",
+      "-61.54",
+      "815531261"
+     ]
+    ]
+   },
+   "wocltreq": [
+    false,
+    "over-apply: pay 0.00 + wo 15.70 > insbalance 0.00"
+   ],
+   "result": "FAULT on WOCLTREQ"
+  }
+ ],
+ "hidden": {
+  "run": "1700415",
+  "n": 2,
+  "ok": true,
+  "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-fg4bm\" lst=\"11/28/2026 16:54:41\"><Results success=\"1\" /><E"
+ },
+ "after": {
+  "19388439": {
+   "22458906": {
+    "cpt": "99232",
+    "dos": "08/22/2024",
+    "fee": 111.0,
+    "paid": 111.0,
+    "insbal": 0.0,
+    "patbal": 0.0,
+    "carrier": "CIG09",
+    "billdate": "11/27/2026",
+    "pays": [
+     [
+      "09/09/2026",
+      "FLO02",
+      "-61.54",
+      "815522549"
+     ],
+     [
+      "11/28/2026",
+      "FLO02",
+      "0.00",
+      "EXCL1129"
+     ]
+    ]
+   }
+  },
+  "19388440": {
+   "22458907": {
+    "cpt": "99223",
+    "dos": "08/21/2024",
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbal": 0.0,
+    "patbal": 0.0,
+    "carrier": "CIG09",
+    "billdate": "11/27/2026",
+    "pays": [
+     [
+      "09/09/2026",
+      "FLO02",
+      "-135.14",
+      "815522549"
+     ],
+     [
+      "11/28/2026",
+      "FLO02",
+      "0.00",
+      "EXCL1129"
+     ]
+    ]
+   }
+  }
+ },
+ "followup": {
+  "moved_back_and_wocltreq": [
+   [
+    "19388610",
+    "22459061",
+    true
+   ],
+   [
+    "19388611",
+    "22459062",
+    true
+   ],
+   [
+    "19388612",
+    "22459063",
+    true
+   ]
+  ],
+  "hidden": [
+   [
+    "19388610",
+    "19388610E"
+   ],
+   [
+    "19388611",
+    "19388611E"
+   ],
+   [
+    "19388612",
+    "19388612E"
+   ]
+  ]
+ }
+}
