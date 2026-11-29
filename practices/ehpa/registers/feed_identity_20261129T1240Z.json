@@ -1,0 +1,39 @@
+{
+ "stamp": "20261129T1240Z",
+ "at": "2026-11-29T12:44:42.974228Z",
+ "identity_rule": "2026-11-26.6",
+ "counts": {
+  "known from the patient map": 2,
+  "looked up": 1,
+  "new charts": 1,
+  "for William": 1,
+  "no chart": 0
+ },
+ "repointed": [],
+ "patients": [
+  {
+   "feed_ids": [
+    "6b0a8bdd221d0e94a96d6fa7"
+   ],
+   "chart": "pat17478526",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [
+    "list of same-name charts may be incomplete"
+   ],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": true
+  }
+ ],
+ "notes": [],
+ "not_registered": [],
+ "not_registered_unreadable": [],
+ "not_registered_refused": [],
+ "registered_anyway": [],
+ "registered_anyway_unreadable": [],
+ "registered_anyway_refused": []
+}
