@@ -83,6 +83,13 @@ REG = json.load(open(("registers/feed_import_%s.json" % STAMP)))
 MINE = {c["visit"].replace("vst", ""): c for c in REG["created"]}
 DX = json.load(open(DXCACHE)); DCODE2ICD = {v: k for k, v in DX.items()}
 ADVISORY = ("68065080", "35790", "7011", "3429", "33799", "35777", "4426", "4310", "4311", "20657", "23400", "4564", "28158", "27261", "20657", "692")      # 692 = a 99223 after follow-up hospital visits: a new admission (William 11/25/2026 - the header)
+# QUALITY_LINE_ADVISORY (11/30/2026, William: "add and send the other quality end of life care code ... verify that it's done, we fix that today"):
+#   AdvancedMD's Pattern 2049 ("Per Medicare guidelines the...; Zero dollar CPT") held EVERY visit that carried the no-charge 1123F line from 11/11 to
+#   11/30 (13 lines, $0.00 and then $0.01), and this step took the line off each time - so no quality code ever reached Medicare and M0004 never rode.
+#   CMS tells practices to send quality data codes at $0.00 (or $0.01 where the system needs an amount): this edit is the generic zero-dollar advisory,
+#   not missing data. It is now bypassed like the other advisories, also when its words name the no-charge line. Every other edit that names the line
+#   keeps the old rule (never bypassed; the line comes off). The import's own pilot gate (one line a run until one is billed) still limits it.
+QUALITY_LINE_ADVISORY = ("2049",)
 HOSP = {"99221", "99222", "99223", "99231", "99232", "99233", "99238", "99239"}
 NF_VISIT = {"99304", "99305", "99306", "99307", "99308", "99309", "99310", "99315", "99316"}      # the nursing-facility visit codes (claimocity_import.py NF_VISIT - the self-test compares the two, code for code)
 ACP = {"99497", "99498"}                                              # advance care planning: it rides with a visit
@@ -133,7 +140,7 @@ def split_errors(errors, qline, mline=""):
     """(advisories this step bypasses, the rest). On a visit that carries the quality line an edit whose words name the line is never bypassed - nor,
     on a visit that carries the M0004 line, an edit whose words name that line."""
     named = (lambda t: any(names_lines(t, qline, mline))) if mline else (lambda t: bool(qline) and names_line(t, qline))
-    adv = [e for e in errors if (pattern(e) in ADVISORY or pattern(e) == "11256") and not named(e["text"])]
+    adv = [e for e in errors if (pattern(e) in ADVISORY or pattern(e) == "11256") and not named(e["text"]) or (pattern(e) in QUALITY_LINE_ADVISORY and bool(qline or mline))]
     return adv, [e for e in errors if e not in adv]
 def line_live(c, code, charge):
     """Is that no-charge line of the visit still there? ONE read of the line's own charge detail before anything is voided -> ('live', charge digits)
@@ -500,7 +507,7 @@ def retry_fault(vid, t, info):
         OUT["quality_removed"].append(e); return e
     if info is None: entry(released=True, listed=False, note="the visit is no longer listed by the Claim Inspector - nothing done"); return "free: not listed"
     named = lambda e: any(names_lines(e["text"], t["act"].get(QUALITY_CODE) or ""))      # the code, its id, the charge number when known, or a zero amount
-    adv = [e for e in info["errors"] if (pattern(e) in ADVISORY or pattern(e) == "11256") and not named(e)]; data = [e for e in info["errors"] if e not in adv]
+    adv = [e for e in info["errors"] if (pattern(e) in ADVISORY or pattern(e) == "11256") and not named(e) or pattern(e) in QUALITY_LINE_ADVISORY]; data = [e for e in info["errors"] if e not in adv]
     if not data:      # advisories only: the hold is gone - bypassed as always, nothing voided
         notes = advisories(vid, {"pid": t["pid"]}, adv)
         if any("FAILED" in n for n in notes): return "advisories only, but the bypass was not accepted - nothing recorded, the next run tries again"
