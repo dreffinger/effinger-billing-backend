@@ -1,13 +1,13 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-11-29T1843Z",
+ "stamp": "2026-11-30T0039Z",
  "mode": "live",
- "status": "warn",
+ "status": "ok",
  "headline": "Columns 0/0/22/10 -> 0/0/22/10; ERA 2 checks $185.87 -> 2 checks $185.87; recovered this week $0.00 on 0 claims",
  "note": "",
  "run_url": "",
- "started": "2026-11-29T18:43:51Z",
- "ended": "2026-11-29T18:52:55Z",
+ "started": "2026-11-30T00:43:56Z",
+ "ended": "2026-11-30T00:53:09Z",
  "summary": {
   "columns": {
    "before": {
@@ -65,19 +65,15 @@
    "visits": 7883,
    "actionable": 95,
    "actionable_amt": 17663.32,
-   "asof": "2026-11-29 18:52 UTC",
+   "asof": "2026-11-30 00:53 UTC",
    "recovered": {
-    "week": "2026-11-23..2026-11-29",
+    "week": "2026-11-30..2026-12-06",
     "recovered": 0.0,
     "claims": 0,
-    "resent": 9073.51,
-    "written_off": {
-     "WOCLTREQ": 1055.45,
-     "WOINS": 1710.0,
-     "WONCS": 651.3
-    },
-    "written_off_total": 3416.75,
-    "line": "Recovered this week (11/23 - 11/29): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $9073.51; written off $3416.75 by code (WOCLTREQ $1055.45, WOINS $1710.00, WONCS $651.30)"
+    "resent": 0,
+    "written_off": {},
+    "written_off_total": 0,
+    "line": "Recovered this week (11/30 - 12/06): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $0.00; written off $0.00 by code (none)"
    }
   }
  },
@@ -85,20 +81,18 @@
   {
    "name": "bootstrap",
    "title": "Workspace from the repository",
-   "status": "warn",
+   "status": "ok",
    "summary": "1559 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1559,
-    "registers": 2155,
+    "registers": 2157,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
-   "errors": [
-    "no STEDI_API_KEY - the Stedi steps (precheck, sweep) are skipped"
-   ],
-   "started": "2026-11-29T18:43:51Z",
-   "ended": "2026-11-29T18:43:51Z"
+   "errors": [],
+   "started": "2026-11-30T00:43:56Z",
+   "ended": "2026-11-30T00:43:57Z"
   },
   {
    "name": "columns",
@@ -164,8 +158,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-11-29T18:43:51Z",
-   "ended": "2026-11-29T18:47:07Z"
+   "started": "2026-11-30T00:43:57Z",
+   "ended": "2026-11-30T00:47:12Z"
   },
   {
    "name": "era",
@@ -204,8 +198,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-11-29T18:47:07Z",
-   "ended": "2026-11-29T18:47:23Z"
+   "started": "2026-11-30T00:47:12Z",
+   "ended": "2026-11-30T00:47:31Z"
   },
   {
    "name": "packages",
@@ -216,8 +210,8 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-11-29T18:47:23Z",
-   "ended": "2026-11-29T18:47:23Z"
+   "started": "2026-11-30T00:47:31Z",
+   "ended": "2026-11-30T00:47:31Z"
   },
   {
    "name": "outstanding",
@@ -239,95 +233,95 @@
      "name": "[name]",
      "visits": 1331,
      "dollars": 172509.06,
-     "oldest_days": 1042
+     "oldest_days": 1043
     },
     {
      "carrier": "UNI20",
      "name": "[name]",
      "visits": 266,
      "dollars": 53010.67,
-     "oldest_days": 1206
+     "oldest_days": 1207
     },
     {
      "carrier": "FLO99",
      "name": "[name]",
      "visits": 176,
      "dollars": 31198.7,
-     "oldest_days": 447
+     "oldest_days": 448
     },
     {
      "carrier": "BCBS",
      "name": "[name]",
      "visits": 357,
      "dollars": 24163.09,
-     "oldest_days": 1077
+     "oldest_days": 1078
     },
     {
      "carrier": "UHCMA",
      "name": "[name]",
      "visits": 105,
      "dollars": 22057.4,
-     "oldest_days": 1179
+     "oldest_days": 1180
     },
     {
      "carrier": "CAP07",
      "name": "[name]",
      "visits": 67,
      "dollars": 15349.0,
-     "oldest_days": 296
+     "oldest_days": 297
     },
     {
      "carrier": "HUM01",
      "name": "[name]",
      "visits": 91,
      "dollars": 14845.1,
-     "oldest_days": 683
+     "oldest_days": 684
     },
     {
      "carrier": "SUN01",
      "name": "[name]",
      "visits": 53,
      "dollars": 6407.13,
-     "oldest_days": 275
+     "oldest_days": 276
     },
     {
      "carrier": "MCAD",
      "name": "[name]",
      "visits": 48,
      "dollars": 4981.89,
-     "oldest_days": 359
+     "oldest_days": 360
     },
     {
      "carrier": "VACCN",
      "name": "[name]",
      "visits": 26,
      "dollars": 4685.16,
-     "oldest_days": 995
+     "oldest_days": 996
     },
     {
      "carrier": "SIM01",
      "name": "[name]",
      "visits": 19,
      "dollars": 4373.0,
-     "oldest_days": 70
+     "oldest_days": 71
     },
     {
      "carrier": "CIG09",
      "name": "CIGNA HEALTH PLANS HMO/PPO/O",
      "visits": 27,
      "dollars": 4048.38,
-     "oldest_days": 195
+     "oldest_days": 196
     }
    ],
    "errors": [],
-   "started": "2026-11-29T18:47:23Z",
-   "ended": "2026-11-29T18:47:25Z"
+   "started": "2026-11-30T00:47:31Z",
+   "ended": "2026-11-30T00:47:32Z"
   },
   {
    "name": "denials",
    "title": "Working Denials refresh",
    "status": "ok",
-   "summary": "7883 denied visits on 895 charts; 95 actionable $17663.32 (90 inside 12 months $16667.32); WRITTEN-OFF 2999, RESOLVED 4579, RESUBMITTED 195, OPEN 110; Recovered this week (11/23 - 11/29): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $9073.51; written off $3416.75 by code (WOCLTREQ $1055.45, WOINS $1710.00, WONCS $651.30)",
+   "summary": "7883 denied visits on 895 charts; 95 actionable $17663.32 (90 inside 12 months $16667.32); WRITTEN-OFF 2999, RESOLVED 4579, RESUBMITTED 195, OPEN 110; Recovered this week (11/30 - 12/06): $0.00 on 0 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $0.00; written off $0.00 by code (none)",
    "counts": {
     "charts read": 895,
     "denial lines": 13269,
@@ -416,13 +410,13 @@
     }
    ],
    "errors": [],
-   "started": "2026-11-29T18:47:25Z",
-   "ended": "2026-11-29T18:52:55Z"
+   "started": "2026-11-30T00:47:32Z",
+   "ended": "2026-11-30T00:53:09Z"
   }
  ],
  "packages": [],
  "waiting": [
-  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-11-29T1843Z_live.json",
+  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-11-30T0039Z_live.json",
   "ERA check 1053664 held by era_clear: HUM01 207771193261125 $171.41: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the l",
   "ERA check 1053683 held by era_clear: HUM01 207971156261127 $97.59: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the li"
  ],

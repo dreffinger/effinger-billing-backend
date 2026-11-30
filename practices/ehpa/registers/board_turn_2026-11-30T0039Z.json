@@ -1,0 +1,432 @@
+{
+ "what": "face sheets needed (facesheets_needed.py 2026-11-25.1) - chart numbers, kinds and dollars only",
+ "stamp": "2026-11-30T0039Z",
+ "at": "2026-11-30T01:00:17Z",
+ "asof": "2026-11-30T00:41:53Z",
+ "cards_read": 609,
+ "your_turn": 50,
+ "dollars": 15174.92,
+ "facesheet": {
+  "n": 3,
+  "dollars": 1004.64
+ },
+ "decision": {
+  "n": 47,
+  "dollars": 14170.28
+ },
+ "rows": [
+  {
+   "charts": [
+    "17475970"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473799"
+   ],
+   "kind": "decision",
+   "amount": 204.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17473236"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17473199"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476912"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476021"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476021"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477533"
+   ],
+   "kind": "decision",
+   "amount": 234.19,
+   "new": false
+  },
+  {
+   "charts": [
+    "46048"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "46048"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17474336"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475713"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17471384"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471384"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17471238"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471333"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471333"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476583"
+   ],
+   "kind": "decision",
+   "amount": 265.47,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 275.43,
+   "new": false
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473233"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17475222"
+   ],
+   "kind": "facesheet",
+   "amount": 13.64,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477773"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17476727"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478219"
+   ],
+   "kind": "facesheet",
+   "amount": 521.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477498"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 88.28,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 265.47,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 293.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "24510"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "44954"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17471832"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477375"
+   ],
+   "kind": "decision",
+   "amount": 256.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478516"
+   ],
+   "kind": "facesheet",
+   "amount": 470.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477399"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473440"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17471216"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477966"
+   ],
+   "kind": "decision",
+   "amount": 230.44,
+   "new": true
+  },
+  {
+   "charts": [
+    "17475392"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476865"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "22047"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  }
+ ],
+ "file": {
+  "ops": 38,
+  "kept": 0,
+  "stale": 0,
+  "new": 15,
+  "failed": 0
+ },
+ "checks": {
+  "unanswered": [],
+  "sweep_missing": [],
+  "nothing_waiting": [],
+  "short_read": []
+ }
+}
