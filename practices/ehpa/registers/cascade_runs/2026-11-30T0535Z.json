@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-11-30T05:47:43Z",
+ "at": "2026-11-30T05:35:00Z",
+ "changed": 0,
+ "checked": 0,
+ "commit": "9a7259b",
+ "date": "2026-11-30",
+ "dollars": 0,
+ "done": "No AdvancedMD change needed; ERA 2 Humana checks (185.87 dollars) still held, no matching charge",
+ "era_posted": 0.0,
+ "finished": "2026-11-30T05:47:43Z",
+ "flagged": 0,
+ "kind": "nightly cascade",
+ "lookups": 0,
+ "note": "0 visit-and-plan pairs checked (no visits dated in the last 3 days), 0 flagged, 0 Stedi lookups",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-11-30T0535Z.json",
+ "stamp": "2026-11-30T0535Z",
+ "stedi_cost": 0.0,
+ "writeoffs": 0.0
+}
