@@ -190,13 +190,14 @@ try:
     ns = {"datetime": datetime, "collections": collections, "re": re, "TODAY": MON, "norm": norm}
     exec(blk(texts7[0]), ns)
     in1, in2, out1 = (FROM + datetime.timedelta(days=1)).strftime("%m/%d/%Y"), TO.strftime("%m/%d/%Y"), (FROM - datetime.timedelta(days=1)).strftime("%m/%d/%Y")
+    # AdvancedMD's own sign: a payment is a credit (negative), a take-back a positive line (the first live week, 11/30/2026)
     xml = ("<r><charge visit='V1'>"
-           "<payment amount='120.00' createtime='%s 10:00:00 AM' carrier='FLO02'><payreason code='CO45' amount='40'/></payment>"
-           "<payment amount='30.00' createtime='%s 09:00:00 AM' carrier='FLO02' source='1'/>"
-           "<payment amount='15.00' date='%s' carrier=''/>"
-           "<payment amount='-20.00' createtime='%s 11:00:00 AM' carrier='UNI20'/>"
-           "<payment amount='500.00' createtime='%s 08:00:00 AM' carrier='FLO02'/>"
-           "<payment amount='60.00' createtime='%s 08:00:00 AM' carrier='FLO02' void='1'/>"
+           "<payment amount='-120.00' createtime='%s 10:00:00 AM' carrier='FLO02'><payreason code='CO45' amount='40'/></payment>"
+           "<payment amount='-30.00' createtime='%s 09:00:00 AM' carrier='FLO02' source='1'/>"
+           "<payment amount='-15.00' date='%s' carrier=''/>"
+           "<payment amount='20.00' createtime='%s 11:00:00 AM' carrier='UNI20'/>"
+           "<payment amount='-500.00' createtime='%s 08:00:00 AM' carrier='FLO02'/>"
+           "<payment amount='-60.00' createtime='%s 08:00:00 AM' carrier='FLO02' void='1'/>"
            "<payment amount='0.00' createtime='%s 10:00:00 AM' carrier='HUM01'><payreason code='CO16' amount='160'/><payreason code='CO45' amount='5'/></payment>"
            "</charge><charge visit='V1'><payment amount='0.00' createtime='%s 10:00:00 AM' carrier='HUM01'><payreason code='CO27' amount='90'/></payment></charge>"
            "<charge visit='V2'><payment amount='0.00' createtime='%s 10:00:00 AM' carrier='SUN01'><payreason code='PR1' amount='50'/></payment>"
