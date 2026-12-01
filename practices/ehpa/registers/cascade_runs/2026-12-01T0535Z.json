@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-01T05:49:24Z",
+ "at": "2026-12-01T05:35:00Z",
+ "changed": 0,
+ "checked": 0,
+ "commit": "2bb4ce7",
+ "date": "2026-12-01",
+ "dollars": 0,
+ "done": "No AdvancedMD change needed; ERA engine posted 1188.63 dollars on 3 Humana checks, 2 Humana checks (185.87 dollars) left with no matching live charge",
+ "era_posted": 1188.63,
+ "finished": "2026-12-01T05:49:24Z",
+ "flagged": 0,
+ "kind": "nightly cascade",
+ "lookups": 0,
+ "note": "0 visit-and-plan pairs checked (no recent unpaid visits), 0 flagged, 0 Stedi lookups",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-01T0535Z.json",
+ "stamp": "2026-12-01T0535Z",
+ "stedi_cost": 0.0,
+ "writeoffs": 0.0
+}
