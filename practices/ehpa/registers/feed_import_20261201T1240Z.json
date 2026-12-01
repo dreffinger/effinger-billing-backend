@@ -1,0 +1,4892 @@
+{
+ "created": [
+  {
+   "feed_id": "69d282a0f1610f19d2a18f0c",
+   "pid": "pat17476042",
+   "visit": "vst19462963",
+   "charges": [
+    "charge23376357"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:03.182391",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/21/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a6fae686e3c815954f72728",
+   "pid": "pat17477310",
+   "visit": "vst19462964",
+   "charges": [
+    "charge23376358"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:08.315287",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261119",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "69501d3d2aee8e051ae7cea4",
+   "pid": "pat17476358",
+   "visit": "vst19462965",
+   "charges": [
+    "charge23376359"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:13.857172",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,3",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6ab6f367e2c808b010c25970",
+   "pid": "pat17477945",
+   "visit": "vst19462966",
+   "charges": [
+    "charge23376360"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:19.258368",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261113",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/12/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "639d940797c91f01b8cfc4ed",
+   "pid": "pat47979",
+   "visit": "vst19462967",
+   "charges": [
+    "charge23376361"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:23.826829",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "",
+   "missing_dx": [],
+   "dob_note": "differs: one digit",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/28/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "chart_insorder": "",
+   "open_plans_at_entry": 4,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "feed_id": "6aa81af1483c042382312fb8",
+   "pid": "pat17477774",
+   "visit": "vst19462968",
+   "charges": [
+    "charge23376362"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:28.761122",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6afb721a7e1a661134648f8d",
+   "pid": "pat17478455",
+   "visit": "vst19462969",
+   "charges": [
+    "charge23376363"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:33.889376",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261117",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/16/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a7bb16984e4e2e2720c4a8b",
+   "pid": "pat17477405",
+   "visit": "vst19462970",
+   "charges": [
+    "charge23376364"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:38.855264",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/17/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "67103aa9858886344b981b1a",
+   "pid": "pat17472250",
+   "visit": "vst19462971",
+   "charges": [
+    "charge23376365"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:44.026392",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a6fae686e3c815954f72728",
+   "pid": "pat17477310",
+   "visit": "vst19462972",
+   "charges": [
+    "charge23376366"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:46.732146",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261119",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6ab6f367e2c808b010c25970",
+   "pid": "pat17477945",
+   "visit": "vst19462973",
+   "charges": [
+    "charge23376367"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:49.432503",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261113",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/12/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6aa81af1483c042382312fb8",
+   "pid": "pat17477774",
+   "visit": "vst19462974",
+   "charges": [
+    "charge23376368"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:52.022139",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "67994d49fde1f815791b4594",
+   "pid": "pat17472826",
+   "visit": "vst19462975",
+   "charges": [
+    "charge23376369"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:57.508507",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261107",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/07/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "67994d49fde1f815791b4594",
+   "pid": "pat17472826",
+   "visit": "vst19462976",
+   "charges": [
+    "charge23376370"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:45:59.602761",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261107",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/07/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a0772e8dbd2a23f6bc38ff3",
+   "pid": "pat17476583",
+   "visit": "vst19462977",
+   "charges": [
+    "charge23376371"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:04.573415",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261105",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/05/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6a0772e8dbd2a23f6bc38ff3",
+   "pid": "pat17476583",
+   "visit": "vst19462978",
+   "charges": [
+    "charge23376372"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:07.101576",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261105",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/05/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6b04732fda2e30f7f48163e9",
+   "pid": "pat17478519",
+   "visit": "vst19462979",
+   "charges": [
+    "charge23376373"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:46:11.944346",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/23/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6b04732fda2e30f7f48163e9",
+   "pid": "pat17478519",
+   "visit": "vst19462980",
+   "charges": [
+    "charge23376374"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:46:14.162160",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/23/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "669ad9a71d003b595a81631c",
+   "pid": "pat17473090",
+   "visit": "vst19462981",
+   "charges": [
+    "charge23376375"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:19.497376",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261129",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/28/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "669ad9a71d003b595a81631c",
+   "pid": "pat17473090",
+   "visit": "vst19462982",
+   "charges": [
+    "charge23376376",
+    "charge23376377"
+   ],
+   "fees": [
+    "310.00",
+    "133.00"
+   ],
+   "at": "2026-12-01T12:46:22.247547",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026",
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99223",
+    "99497"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21",
+    "21"
+   ],
+   "pos_why": [
+    "",
+    ""
+   ],
+   "pos_kind": [
+    "",
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261129",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/28/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21",
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a6fae686e3c815954f72728",
+   "pid": "pat17477310",
+   "visit": "vst19462983",
+   "charges": [
+    "charge23376378"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:24.576964",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261119",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "69501d3d2aee8e051ae7cea4",
+   "pid": "pat17476358",
+   "visit": "vst19462984",
+   "charges": [
+    "charge23376379"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:27.128574",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,3",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6ab6f367e2c808b010c25970",
+   "pid": "pat17477945",
+   "visit": "vst19462985",
+   "charges": [
+    "charge23376380"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:29.654198",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261113",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/12/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "639d940797c91f01b8cfc4ed",
+   "pid": "pat47979",
+   "visit": "vst19462986",
+   "charges": [
+    "charge23376381"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:31.378553",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "",
+   "missing_dx": [],
+   "dob_note": "differs: one digit",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/28/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "chart_insorder": "",
+   "open_plans_at_entry": 4,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "feed_id": "6aa81af1483c042382312fb8",
+   "pid": "pat17477774",
+   "visit": "vst19462987",
+   "charges": [
+    "charge23376382"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:33.785224",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "67994d49fde1f815791b4594",
+   "pid": "pat17472826",
+   "visit": "vst19462988",
+   "charges": [
+    "charge23376383"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:36.021569",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261107",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/07/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a0772e8dbd2a23f6bc38ff3",
+   "pid": "pat17476583",
+   "visit": "vst19462989",
+   "charges": [
+    "charge23376384"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:38.124837",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261105",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/05/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6b04732fda2e30f7f48163e9",
+   "pid": "pat17478519",
+   "visit": "vst19462990",
+   "charges": [
+    "charge23376385"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:46:40.616593",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/23/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6afb721a7e1a661134648f8d",
+   "pid": "pat17478455",
+   "visit": "vst19462991",
+   "charges": [
+    "charge23376386"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:43.057658",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261117",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/16/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a7bb16984e4e2e2720c4a8b",
+   "pid": "pat17477405",
+   "visit": "vst19462992",
+   "charges": [
+    "charge23376387"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:45.262158",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/17/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "67103aa9858886344b981b1a",
+   "pid": "pat17472250",
+   "visit": "vst19462993",
+   "charges": [
+    "charge23376388"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:47.792929",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "68518a304d81967f88346373",
+   "pid": "pat17478220",
+   "visit": "vst19462994",
+   "charges": [
+    "charge23376389"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:52.170655",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261128",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/27/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "68518a304d81967f88346373",
+   "pid": "pat17478220",
+   "visit": "vst19462995",
+   "charges": [
+    "charge23376390"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:54.223290",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261128",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/27/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "68518a304d81967f88346373",
+   "pid": "pat17478220",
+   "visit": "vst19462996",
+   "charges": [
+    "charge23376391"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:46:56.705596",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261128",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/27/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6b04732fda2e30f7f48163e9",
+   "pid": "pat17478519",
+   "visit": "vst19462997",
+   "charges": [
+    "charge23376392"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:46:58.954354",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/23/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6afb721a7e1a661134648f8d",
+   "pid": "pat17478455",
+   "visit": "vst19462998",
+   "charges": [
+    "charge23376393"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:01.446281",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261117",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/16/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a7b446cd9b03861866cc572",
+   "pid": "pat17477403",
+   "visit": "vst19462999",
+   "charges": [
+    "charge23376394"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:06.435579",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "64eed8c3e9abd1e559917c0c",
+   "pid": "pat17469476",
+   "visit": "vst19463000",
+   "charges": [
+    "charge23376395"
+   ],
+   "fees": [
+    "163.00"
+   ],
+   "at": "2026-12-01T12:47:11.437069",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99239"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261129",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/11/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "64eed8c3e9abd1e559917c0c",
+   "pid": "pat17469476",
+   "visit": "vst19463001",
+   "charges": [
+    "charge23376396"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:13.855494",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261129",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/11/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "69d282a0f1610f19d2a18f0c",
+   "pid": "pat17476042",
+   "visit": "vst19463002",
+   "charges": [
+    "charge23376397"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:16.435208",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/21/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "69d282a0f1610f19d2a18f0c",
+   "pid": "pat17476042",
+   "visit": "vst19463003",
+   "charges": [
+    "charge23376398"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:18.568451",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/21/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "69d282a0f1610f19d2a18f0c",
+   "pid": "pat17476042",
+   "visit": "vst19463004",
+   "charges": [
+    "charge23376399"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:20.849389",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/21/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6700404d2a65a77c060a8921",
+   "pid": "pat17472285",
+   "visit": "vst19463005",
+   "charges": [
+    "charge23376400"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:25.515418",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261128",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6700404d2a65a77c060a8921",
+   "pid": "pat17472285",
+   "visit": "vst19463006",
+   "charges": [
+    "charge23376401"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:27.929261",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261128",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a7bb16984e4e2e2720c4a8b",
+   "pid": "pat17477405",
+   "visit": "vst19463007",
+   "charges": [
+    "charge23376402"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:30.515587",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/17/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "67103aa9858886344b981b1a",
+   "pid": "pat17472250",
+   "visit": "vst19463008",
+   "charges": [
+    "charge23376403"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:32.497460",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6b0581e18e94cc03357ad8b6",
+   "pid": "pat17478525",
+   "visit": "vst19463009",
+   "charges": [
+    "charge23376404"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:47:36.741697",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/24/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6b0581e18e94cc03357ad8b6",
+   "pid": "pat17478525",
+   "visit": "vst19463010",
+   "charges": [
+    "charge23376405"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:47:39.026532",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/24/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6b0581e18e94cc03357ad8b6",
+   "pid": "pat17478525",
+   "visit": "vst19463011",
+   "charges": [
+    "charge23376406"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:47:41.294086",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/24/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6b0581e18e94cc03357ad8b6",
+   "pid": "pat17478525",
+   "visit": "vst19463012",
+   "charges": [
+    "charge23376407"
+   ],
+   "fees": [
+    "111.00"
+   ],
+   "at": "2026-12-01T12:47:43.304577",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99232"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261124",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/24/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "642e4f719793d294235c64f2",
+   "pid": "pat12183340",
+   "visit": "vst19463013",
+   "charges": [
+    "charge23376408"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:48.580295",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "642e4f719793d294235c64f2",
+   "pid": "pat12183340",
+   "visit": "vst19463014",
+   "charges": [
+    "charge23376409"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:51.056929",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "642e4f719793d294235c64f2",
+   "pid": "pat12183340",
+   "visit": "vst19463015",
+   "charges": [
+    "charge23376410"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:53.476212",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "642e4f719793d294235c64f2",
+   "pid": "pat12183340",
+   "visit": "vst19463016",
+   "charges": [
+    "charge23376411"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:55.837018",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "69501d3d2aee8e051ae7cea4",
+   "pid": "pat17476358",
+   "visit": "vst19463017",
+   "charges": [
+    "charge23376412"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:47:58.336829",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,3",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "69501d3d2aee8e051ae7cea4",
+   "pid": "pat17476358",
+   "visit": "vst19463018",
+   "charges": [
+    "charge23376413"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:00.814579",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,3",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6ae94ba0a0e552e64deaf124",
+   "pid": "pat17472228",
+   "visit": "vst19463019",
+   "charges": [
+    "charge23376414"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:05.262578",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/25/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6ae94ba0a0e552e64deaf124",
+   "pid": "pat17472228",
+   "visit": "vst19463020",
+   "charges": [
+    "charge23376415"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:07.485285",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/25/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6ae94ba0a0e552e64deaf124",
+   "pid": "pat17472228",
+   "visit": "vst19463021",
+   "charges": [
+    "charge23376416"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:09.415857",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/25/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6ae94ba0a0e552e64deaf124",
+   "pid": "pat17472228",
+   "visit": "vst19463022",
+   "charges": [
+    "charge23376417"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:11.917590",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/25/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "3"
+   ]
+  },
+  {
+   "feed_id": "651e40e8e9abd1e559c2cfc9",
+   "pid": "pat17469549",
+   "visit": "vst19463023",
+   "charges": [
+    "charge23376418"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:16.857520",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [
+    "S69.91XD"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/22/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "651e40e8e9abd1e559c2cfc9",
+   "pid": "pat17469549",
+   "visit": "vst19463024",
+   "charges": [
+    "charge23376419"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:19.420970",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [
+    "S69.91XD"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/22/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "651e40e8e9abd1e559c2cfc9",
+   "pid": "pat17469549",
+   "visit": "vst19463025",
+   "charges": [
+    "charge23376420"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:21.514263",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [
+    "S69.91XD"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/22/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "651e40e8e9abd1e559c2cfc9",
+   "pid": "pat17469549",
+   "visit": "vst19463026",
+   "charges": [
+    "charge23376421"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:24.237218",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    "inpatient rehab stay: new admission 1-2 days after an acute stay - kept at 21, where its stay's initial visit went in: a stay is never mixed"
+   ],
+   "pos_kind": [
+    "rehab-stay-kept-21"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [
+    "S69.91XD"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "rehab",
+    "initial": "11/22/2026",
+    "sign": "new admission 1-2 days after an acute stay"
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "62a895fca4ea93d62b48e249",
+   "pid": "pat23159",
+   "visit": "vst19463027",
+   "charges": [
+    "charge23376422"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:29.278136",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "62a895fca4ea93d62b48e249",
+   "pid": "pat23159",
+   "visit": "vst19463028",
+   "charges": [
+    "charge23376423"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:31.899575",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "62a895fca4ea93d62b48e249",
+   "pid": "pat23159",
+   "visit": "vst19463029",
+   "charges": [
+    "charge23376424"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:34.680706",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "62a895fca4ea93d62b48e249",
+   "pid": "pat23159",
+   "visit": "vst19463030",
+   "charges": [
+    "charge23376425"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:37.188542",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a6f8a15dde66f45e6ff187f",
+   "pid": "pat17477311",
+   "visit": "vst19463031",
+   "charges": [
+    "charge23376426"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:41.702877",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [
+    "M47.816"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/20/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a6f8a15dde66f45e6ff187f",
+   "pid": "pat17477311",
+   "visit": "vst19463032",
+   "charges": [
+    "charge23376427"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:43.983074",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [
+    "M47.816"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/20/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a6f8a15dde66f45e6ff187f",
+   "pid": "pat17477311",
+   "visit": "vst19463033",
+   "charges": [
+    "charge23376428"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:46.119120",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [
+    "M47.816"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/20/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a7b446cd9b03861866cc572",
+   "pid": "pat17477403",
+   "visit": "vst19463034",
+   "charges": [
+    "charge23376429"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:48.345218",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a7b446cd9b03861866cc572",
+   "pid": "pat17477403",
+   "visit": "vst19463035",
+   "charges": [
+    "charge23376430"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:51.106554",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a7b446cd9b03861866cc572",
+   "pid": "pat17477403",
+   "visit": "vst19463036",
+   "charges": [
+    "charge23376431"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:53.411238",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261125",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/25/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "639d940797c91f01b8cfc4ed",
+   "pid": "pat47979",
+   "visit": "vst19463037",
+   "charges": [
+    "charge23376432"
+   ],
+   "fees": [
+    "310.00"
+   ],
+   "at": "2026-12-01T12:48:54.830194",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99223"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "",
+   "missing_dx": [],
+   "dob_note": "differs: one digit",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/28/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "chart_insorder": "",
+   "open_plans_at_entry": 4,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "feed_id": "6a6fae686e3c815954f72728",
+   "pid": "pat17477310",
+   "visit": "vst19463038",
+   "charges": [
+    "charge23376433"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:56.920328",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261119",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "67994d49fde1f815791b4594",
+   "pid": "pat17472826",
+   "visit": "vst19463039",
+   "charges": [
+    "charge23376434"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:48:59.308470",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261107",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/07/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6ab6f367e2c808b010c25970",
+   "pid": "pat17477945",
+   "visit": "vst19463040",
+   "charges": [
+    "charge23376435"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:01.735635",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261113",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/12/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6aa81af1483c042382312fb8",
+   "pid": "pat17477774",
+   "visit": "vst19463041",
+   "charges": [
+    "charge23376436"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:04.231799",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/18/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a0772e8dbd2a23f6bc38ff3",
+   "pid": "pat17476583",
+   "visit": "vst19463042",
+   "charges": [
+    "charge23376437"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:06.438787",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261105",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/05/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6afb721a7e1a661134648f8d",
+   "pid": "pat17478455",
+   "visit": "vst19463043",
+   "charges": [
+    "charge23376438"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:08.859448",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261117",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/16/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a7bb16984e4e2e2720c4a8b",
+   "pid": "pat17477405",
+   "visit": "vst19463044",
+   "charges": [
+    "charge23376439"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:11.243947",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261118",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/17/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "698d0f960a760cb970c279a9",
+   "pid": "pat17475638",
+   "visit": "vst19463045",
+   "charges": [
+    "charge23376440"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:15.531254",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261127",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/10/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3,1",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "67103aa9858886344b981b1a",
+   "pid": "pat17472250",
+   "visit": "vst19463046",
+   "charges": [
+    "charge23376441"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:17.918740",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261123",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/22/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a6f8a15dde66f45e6ff187f",
+   "pid": "pat17477311",
+   "visit": "vst19463047",
+   "charges": [
+    "charge23376442"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:19.972357",
+   "dos": "11/28/2026",
+   "dos_lines": [
+    "11/28/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [
+    "M47.816"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/20/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "669ad9a71d003b595a81631c",
+   "pid": "pat17473090",
+   "visit": "vst19463048",
+   "charges": [
+    "charge23376443"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:22.242802",
+   "dos": "11/29/2026",
+   "dos_lines": [
+    "11/29/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261129",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/28/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "68518a304d81967f88346373",
+   "pid": "pat17478220",
+   "visit": "vst19463049",
+   "charges": [
+    "charge23376444"
+   ],
+   "fees": [
+    "310.00"
+   ],
+   "at": "2026-12-01T12:49:24.718605",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99223"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261127",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/27/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "698d0f960a760cb970c279a9",
+   "pid": "pat17475638",
+   "visit": "vst19463050",
+   "charges": [
+    "charge23376445"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-01T12:49:26.862311",
+   "dos": "11/27/2026",
+   "dos_lines": [
+    "11/27/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261127",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/10/2026",
+    "sign": ""
+   },
+   "quality_skipped": "hospital",
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "3,1",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  }
+ ],
+ "skipped": [],
+ "failed": [],
+ "quality_gate": {
+  "code": "1123F",
+  "fee": "0.01",
+  "confirmed": false,
+  "proof": null,
+  "zero_not_billed": false,
+  "off": "",
+  "off_until_reset": "",
+  "wait": false,
+  "pending": [],
+  "pending_since": "",
+  "billed_lines": [],
+  "void_lines": [
+   "charge23373645",
+   "charge23373648",
+   "charge23373650",
+   "charge23373913",
+   "charge23373928",
+   "charge23374160",
+   "charge23374348",
+   "charge23375086",
+   "charge23375196",
+   "charge23375504",
+   "charge23376130",
+   "charge23376226",
+   "charge23376260",
+   "charge23376274"
+  ],
+  "left_off_lines": [],
+  "dead_zero_lines": [],
+  "reset": false,
+  "reset_after": null,
+  "round": {
+   "n": 2,
+   "fee": "0.01",
+   "since": "feed_import_20261113T0135Z.json",
+   "lines": 10,
+   "void": 10,
+   "open": 0
+  },
+  "budget": 1,
+  "pilot_cap": 3,
+  "n620": false,
+  "history_shows_line": null,
+  "refused_charts": [
+   [
+    "pat17470804",
+    "2026"
+   ],
+   [
+    "pat17470875",
+    "2026"
+   ],
+   [
+    "pat17473571",
+    "2026"
+   ],
+   [
+    "pat17473962",
+    "2026"
+   ],
+   [
+    "pat17475778",
+    "2026"
+   ],
+   [
+    "pat17476874",
+    "2026"
+   ],
+   [
+    "pat17477190",
+    "2026"
+   ],
+   [
+    "pat17478210",
+    "2026"
+   ],
+   [
+    "pat17478414",
+    "2026"
+   ],
+   [
+    "pat21915",
+    "2026"
+   ],
+   [
+    "pat22322",
+    "2026"
+   ],
+   [
+    "pat24368",
+    "2026"
+   ],
+   [
+    "pat25994",
+    "2026"
+   ],
+   [
+    "pat45010",
+    "2026"
+   ]
+  ],
+  "not_renewed": {},
+  "billed_on": {},
+  "code_text_lines": [
+   "charge23374160",
+   "charge23374348",
+   "charge23375086"
+  ],
+  "left_off_seen": {},
+  "left_off_on": {},
+  "late_billed": {},
+  "late_rows": [],
+  "wrong_code_text": "",
+  "proof_wait": null,
+  "medicare_answer": null,
+  "medicare_wait": null,
+  "quality_skipped_hospital": 24,
+  "unread": [],
+  "unread_prev": [],
+  "probe": "AdvancedMD held visit vst19462857 because of its quality line (the routine took the line off and the visit went through) with a one-cent charge too (feed_inspector_20261130T1241Z.json) - William looks",
+  "probe_kind": "claim_check",
+  "probe_since": "feed_inspector_20261111T1239Z.json",
+  "probe_words": "[Pattern 2049] Per Medicare guidelines the...",
+  "probe_tries": 12,
+  "paused": "",
+  "stuck": [],
+  "open_lines": [],
+  "standing_restart": null,
+  "taken_lines": [],
+  "wrong_code_charge": "",
+  "n620_seen": "",
+  "left_off_cent": [],
+  "proof_aside": null,
+  "notes": [
+   "AdvancedMD held visit vst19460833 because of its quality line (the routine took the line off and the visit went through) at $0.00 (feed_inspector_20261111T1239Z.json) - new lines carry $0.01, one line a run until one is billed",
+   "feed_inspector_20261121T1240Z.json names quality charge charge23375086, which no import register row carries - passed over"
+  ]
+ },
+ "mvp_gate": {
+  "code": "M0004",
+  "on": true,
+  "off": "",
+  "off_until_reset": "",
+  "reset": false,
+  "reset_after": null,
+  "added": [],
+  "clinicians": {
+   "prof13": {
+    "state": "not yet",
+    "year": "2026",
+    "visit": "",
+    "charge": "",
+    "billed": "",
+    "since": ""
+   },
+   "prof15": {
+    "state": "not yet",
+    "year": "2026",
+    "visit": "",
+    "charge": "",
+    "billed": "",
+    "since": ""
+   }
+  },
+  "billed_lines": [],
+  "void_lines": [],
+  "left_off_lines": [],
+  "billed_on": {},
+  "left_off_on": {},
+  "left_off_seen": {},
+  "late_billed": {},
+  "late_rows": [],
+  "swaps": {},
+  "wrong_code_text": "",
+  "answer": {},
+  "answer_wait": {},
+  "probe": "",
+  "probe_since": "",
+  "probe_words": "",
+  "paused": "",
+  "stuck": [],
+  "open_lines": [],
+  "standing_restart": null,
+  "wrong_code_charge": "",
+  "notes": []
+ }
+}

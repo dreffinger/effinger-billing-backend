@@ -1,0 +1,63 @@
+{
+ "fixed": [
+  {
+   "visit": "19462967",
+   "pid": "pat47979",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/28/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19462986",
+   "pid": "pat47979",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/28/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19463012",
+   "pid": "pat17478525",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/24/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19463036",
+   "pid": "pat17477403",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/25/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19463037",
+   "pid": "pat47979",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/28/2026 written",
+    "resave ok"
+   ]
+  }
+ ],
+ "bypassed": [],
+ "held": [],
+ "laterality": [],
+ "quality_removed": []
+}
