@@ -6099,3 +6099,6 @@ No new AMD call shapes. One Stedi usage note: Humana (61101) eligibility answers
 
 # captured_calls additions - nightly cascade 2026-11-28T0536Z
 Calls learned: none. Every call this run used a captured shape (login cached, getdemographic, gettxhistory, getchargedetaildataicd10, updvisitwithnewcharges full echo, updextrainsinfo + chargerebill via freq1_visit.reroute, EligibilityDetailsLegacy/checkEligibility, Stedi plain Medicare + payer eligibility via precheck.py, GET /api/era/checks + checkdetails, posterapayments, era fallback, checks/dismiss pass, run-alerts claim run reads). Vocabulary entries added: 0. Postman: unchanged.
+
+# captured_calls additions - nightly cascade 2026-12-01T0535Z
+No new AMD or Stedi call shapes were learned or probed tonight. Nothing to merge into captured_calls.md; Postman unchanged.

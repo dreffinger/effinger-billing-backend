@@ -1,0 +1,226 @@
+{
+ "schema": "button-run/1",
+ "stamp": "2026-12-01T1240Z",
+ "mode": "live",
+ "status": "ok",
+ "headline": "Columns 0/0/23/12 -> 0/0/23/11; ERA 4 checks $2511.28 -> 2 checks $185.87",
+ "note": "six-hourly columns run",
+ "run_url": "",
+ "started": "2026-12-01T13:00:38Z",
+ "ended": "2026-12-01T13:05:57Z",
+ "summary": {
+  "columns": {
+   "before": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 23,
+    "exclusions": 12
+   },
+   "after": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 23,
+    "exclusions": 11
+   }
+  },
+  "era": {
+   "before": {
+    "checks": 4,
+    "unposted": 2511.28
+   },
+   "after": {
+    "checks": 2,
+    "unposted": 185.87
+   }
+  },
+  "posted": {
+   "pay": 2325.41,
+   "woins": 0.0,
+   "wocaid2nd": 0.0,
+   "wolate": 0.0
+  },
+  "resent": {
+   "visits": 0,
+   "dollars": 0.0
+  },
+  "written_off": {
+   "count": 0,
+   "dollars": 0.0
+  },
+  "packages": {
+   "applied": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "steps": [
+  {
+   "name": "bootstrap",
+   "title": "Workspace from the repository",
+   "status": "ok",
+   "summary": "1560 helpers into /home/claude/unbilled",
+   "counts": {
+    "helpers copied": 1560,
+    "registers": 2171,
+    "python": "/usr/local/bin/python3"
+   },
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-01T13:00:38Z",
+   "ended": "2026-12-01T13:00:39Z"
+  },
+  {
+   "name": "columns",
+   "title": "Claims Center columns",
+   "status": "ok",
+   "summary": "CR 0->0, CI 0->0, Unbilled 23->23, Exclusions 12->11",
+   "counts": {
+    "charge review": 0,
+    "claim inspector": 0,
+    "unbilled": 23,
+    "exclusions": 12,
+    "inspector advisories to bypass": 0,
+    "inspector held (not advisory)": 0,
+    "inspector bypasses sent": 0,
+    "unbilled reason-code rows": 0,
+    "unbilled prior-payor rows": 0,
+    "unbilled rows left alone": 23,
+    "unbilled released": 0,
+    "exclusions dup run 1700294": 0,
+    "exclusions crossover run 1700294": "see log",
+    "exclusions dup run 1700413": 0,
+    "exclusions crossover run 1700413": "see log",
+    "exclusions dup run 1700415": 0,
+    "exclusions crossover run 1700415": "nothing to complete",
+    "exclusions dup run 1700416": 1,
+    "exclusions crossover run 1700416": "see log"
+   },
+   "dollars": {},
+   "lines": [
+    {
+     "column": "unbilled",
+     "kind": "Date of service is outside insurance coverage effective dates",
+     "visits": 21,
+     "ids": "v19390716 v19395842 v19398126 v19402238 v19403545 v19404184 v19405204 v19405350 v19405942 v19405966 v19406723 v19406752 v19406828 v19406829 v19418040 v19419580 v19425343 v19429015 v19435210 v19453356 v19453498"
+    },
+    {
+     "column": "unbilled",
+     "kind": "One or more charges within this visit have errors. Charges with errors",
+     "visits": 1,
+     "ids": "v19448810"
+    },
+    {
+     "column": "unbilled",
+     "kind": "Insurance order is missing on visit",
+     "visits": 1,
+     "ids": "v19462480"
+    },
+    {
+     "column": "exclusions run 1700294",
+     "kind": "AET12 CH FH  PREF0288:INVALID PAYER ID/CPID    814723941",
+     "visits": 1,
+     "ids": "v19455937"
+    },
+    {
+     "column": "exclusions run 1700413",
+     "kind": "SUN01 PA CATEGORY: ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM",
+     "visits": 1,
+     "ids": "v19455295"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "BCBS CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM",
+     "visits": 7,
+     "ids": "v19389101 v19389662 v19389758 v19392348 v19392514 v19393295 v19398876"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "VACCN PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
+     "visits": 1,
+     "ids": "v19444459"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "SUN01 PA CATEGORY: ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM",
+     "visits": 1,
+     "ids": "v19459060"
+    },
+    {
+     "column": "exclusions run 1700416",
+     "kind": "HUM01 PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
+     "visits": 1,
+     "ids": "v19462775"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-01T13:00:39Z",
+   "ended": "2026-12-01T13:03:54Z"
+  },
+  {
+   "name": "era",
+   "title": "ERA posting",
+   "status": "ok",
+   "summary": "4 checks / $2511.28 -> 2 checks / $185.87",
+   "counts": {
+    "era_post lines": 2,
+    "checks the Post button posted or was offered": 2,
+    "co45 lines corrected": 5,
+    "co45 lines for review": 0,
+    "fallback orphan": 2,
+    "checks dismissed": 0,
+    "checks held": 2,
+    "denial lines recorded": 0
+   },
+   "dollars": {
+    "unposted before": 2511.28,
+    "unposted after": 185.87,
+    "posted this run": 2325.41
+   },
+   "lines": [
+    {
+     "check": 1053664,
+     "payer": "HUMANA",
+     "checknumber": "207771193261125",
+     "amount": 0.0,
+     "unposted": 88.28,
+     "stage": "before"
+    },
+    {
+     "check": 1053683,
+     "payer": "HUMANA",
+     "checknumber": "207971156261127",
+     "amount": 0.0,
+     "unposted": 97.59,
+     "stage": "before"
+    },
+    {
+     "check": 1053713,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "820274128",
+     "amount": 0.0,
+     "unposted": 1780.41,
+     "stage": "before"
+    },
+    {
+     "check": 1053714,
+     "payer": "OPTUM VA CCN",
+     "checknumber": "3009840871",
+     "amount": 0.0,
+     "unposted": 545.0,
+     "stage": "before"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-01T13:03:54Z",
+   "ended": "2026-12-01T13:05:57Z"
+  }
+ ],
+ "packages": [],
+ "waiting": [
+  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-12-01T1240Z_live.json",
+  "ERA check 1053664 held by era_clear: HUM01 207771193261125 $171.41: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the l",
+  "ERA check 1053683 held by era_clear: HUM01 207971156261127 $97.59: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the li"
+ ],
+ "errors": []
+}

@@ -1,7 +1,7 @@
 {
  "what": "read-only payment monitor of the inpatient-rehab visits at place of service 61 (pos61_monitor.py): chart ids, visit ids, dates of service, codes, carrier codes, reason codes and dollars - no name, no birth date and no member number is ever written here",
  "version": "2026-11-25.4",
- "at": "2026-12-01T06:44:12Z",
+ "at": "2026-12-01T13:00:17Z",
  "today": "12/01/2026",
  "mode": "read only - nothing is ever sent to AdvancedMD; --dry and --live are the same run",
  "baseline_21": {
@@ -46,7 +46,7 @@
    "voided": 0
   },
   "kept at 21": {
-   "entered": 8,
+   "entered": 20,
    "billed": 8,
    "paid": 0,
    "paid_dollars": 0,
@@ -61,7 +61,7 @@
    "paid_after_codes": {},
    "unanswered": 0,
    "open": 8,
-   "not_billed": 0,
+   "not_billed": 12,
    "paid_low": 0,
    "zero_answer": 0,
    "zero_codes": {},
@@ -99,13 +99,13 @@
   }
  },
  "by_code": {},
- "reads": 8,
+ "reads": 20,
  "ended": "",
  "memory": "12/01/2026",
  "unreadable_registers": [],
  "lines": [
   "REHAB AT 61: no inpatient-rehab visit has been entered at place of service 61 yet (at 21 the average was $138.67 on 95 paid of 121 sent)",
-  "REHAB STAYS KEPT AT 21 (the comparison group): 8 visit(s) entered; 8 billed; 0 paid ($0.00); 0 denied; 0 billed and unanswered for over 30 days"
+  "REHAB STAYS KEPT AT 21 (the comparison group): 20 visit(s) entered; 8 billed; 0 paid ($0.00); 0 denied; 0 billed and unanswered for over 30 days; 12 not billed yet"
  ],
  "top": [],
  "visits": [
@@ -305,6 +305,258 @@
    "fee": 160.0,
    "carrier": "SUN01",
    "billed": "11/27/2026",
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463004",
+   "chart": "pat17476042",
+   "dos": "11/27/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/21/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463021",
+   "chart": "pat17472228",
+   "dos": "11/27/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/25/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463025",
+   "chart": "pat17469549",
+   "dos": "11/27/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/22/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463003",
+   "chart": "pat17476042",
+   "dos": "11/28/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/21/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463022",
+   "chart": "pat17472228",
+   "dos": "11/28/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/25/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463026",
+   "chart": "pat17469549",
+   "dos": "11/28/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/22/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463002",
+   "chart": "pat17476042",
+   "dos": "11/29/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/21/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463020",
+   "chart": "pat17472228",
+   "dos": "11/29/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/25/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463024",
+   "chart": "pat17469549",
+   "dos": "11/29/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/22/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19462963",
+   "chart": "pat17476042",
+   "dos": "11/30/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/21/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463019",
+   "chart": "pat17472228",
+   "dos": "11/30/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/25/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
+   "paid": 0.0,
+   "balance": 160.0,
+   "ins_balance": 160.0,
+   "answer": "none",
+   "closed": false
+  },
+  {
+   "visit": "vst19463023",
+   "chart": "pat17469549",
+   "dos": "11/30/2026",
+   "cpts": [
+    "99233"
+   ],
+   "group": "21",
+   "batch": "20261201T1240Z",
+   "initial": "11/22/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/01/2026",
+   "code": "99233",
+   "fee": 160.0,
    "paid": 0.0,
    "balance": 160.0,
    "ins_balance": 160.0,
