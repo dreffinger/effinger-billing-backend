@@ -1,0 +1,42 @@
+[
+ {
+  "pid": "17472826",
+  "visit": "19462975",
+  "charge": "23376369",
+  "dos": "2026-11-30",
+  "carrier": "FLO02",
+  "insorder_before": "2,1",
+  "dx_action": "ok",
+  "result": "resave vst19462975 insorder 2,1 -> 1, list [2,1] -> [1], 1 live charges (was 1) | freq1 + rebill seq 1 -> 204"
+ },
+ {
+  "pid": "17472826",
+  "visit": "19462988",
+  "charge": "23376383",
+  "dos": "2026-11-29",
+  "carrier": "FLO02",
+  "insorder_before": "2,1",
+  "dx_action": "ok",
+  "result": "resave vst19462988 insorder 2,1 -> 1, list [2,1] -> [1], 1 live charges (was 1) | freq1 + rebill seq 1 -> 204"
+ },
+ {
+  "pid": "17473090",
+  "visit": "19462981",
+  "charge": "23376375",
+  "dos": "2026-11-30",
+  "carrier": "FLO02",
+  "insorder_before": "2",
+  "dx_action": "ok",
+  "result": "resave vst19462981 insorder 2 -> 1, list [2] -> [1], 1 live charges (was 1) | freq1 + rebill seq 1 -> 204"
+ },
+ {
+  "pid": "17473090",
+  "visit": "19463048",
+  "charge": "23376443",
+  "dos": "2026-11-29",
+  "carrier": "FLO02",
+  "insorder_before": "2",
+  "dx_action": "ok",
+  "result": "resave vst19463048 insorder 2 -> 1, list [2] -> [1], 1 live charges (was 1) | freq1 + rebill seq 1 -> 204"
+ }
+]
