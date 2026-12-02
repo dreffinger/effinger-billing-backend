@@ -1,0 +1,983 @@
+{
+ "created": [
+  {
+   "feed_id": "6b0dddb99736267a01594a63",
+   "pid": "pat17478572",
+   "visit": "vst19463184",
+   "charges": [
+    "charge23376569"
+   ],
+   "fees": [
+    "310.00"
+   ],
+   "at": "2026-12-02T12:44:40.942950",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99223"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261130",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/30/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "",
+   "open_plans_at_entry": 0,
+   "open_plan_seqs_at_entry": []
+  },
+  {
+   "feed_id": "6b0d9c45c8b7cae238e4f91b",
+   "pid": "pat17478571",
+   "visit": "vst19463185",
+   "charges": [
+    "charge23376570"
+   ],
+   "fees": [
+    "310.00"
+   ],
+   "at": "2026-12-02T12:44:44.701040",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99223"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261130",
+   "missing_dx": [],
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/30/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "",
+   "open_plans_at_entry": 0,
+   "open_plan_seqs_at_entry": []
+  },
+  {
+   "feed_id": "670d9db12f359165ded58527",
+   "pid": "pat21772",
+   "visit": "vst19463186",
+   "charges": [
+    "charge23376571"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:44:49.648682",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261105",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "3,2",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "65b8862e8021d2de4af81f49",
+   "pid": "pat17471172",
+   "visit": "vst19463187",
+   "charges": [
+    "charge23376572",
+    "charge23376573"
+   ],
+   "fees": [
+    "107.00"
+   ],
+   "at": "2026-12-02T12:44:55.180977",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99308"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 14 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261009",
+   "missing_dx": [],
+   "dob_note": "same",
+   "quality_codes": [
+    "1123F"
+   ],
+   "quality_fee": "0.01",
+   "quality_dos": "11/23/2026",
+   "quality_pos": "31",
+   "quality_pos_stored": "31",
+   "pos_stored": [
+    "31"
+   ],
+   "quality_charge": "charge23376573",
+   "chart_insorder": "2,3",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6adb89029de368df36b7ab89",
+   "pid": "pat17478343",
+   "visit": "vst19463188",
+   "charges": [
+    "charge23376574"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:44:59.191372",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261023",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "69ab9927f8da36198cc92934",
+   "pid": "pat17475778",
+   "visit": "vst19463189",
+   "charges": [
+    "charge23376575"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:03.675908",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261029",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a99c120e1c62cc55fea54fc",
+   "pid": "pat17477830",
+   "visit": "vst19463190",
+   "charges": [
+    "charge23376576"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:08.340728",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20260903",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6a565f774b95b38f0194a2c7",
+   "pid": "pat17477128",
+   "visit": "vst19463191",
+   "charges": [
+    "charge23376577"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:12.444293",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20260820",
+   "missing_dx": [
+    "S82.843D"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "2",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "2"
+   ]
+  },
+  {
+   "feed_id": "63e73dde9793d2942308da3c",
+   "pid": "pat12181827",
+   "visit": "vst19463192",
+   "charges": [
+    "charge23376578"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:15.971945",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac33",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 3 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261009",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6af20b111d36478cb5666bb4",
+   "pid": "pat17478395",
+   "visit": "vst19463193",
+   "charges": [
+    "charge23376579"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:20.064520",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac33",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 3 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261113",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6aa0a6014a9455ee8c0bef81",
+   "pid": "pat17477851",
+   "visit": "vst19463194",
+   "charges": [
+    "charge23376580"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:24.069627",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac33",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 3 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20260908",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "2,3",
+   "open_plans_at_entry": 3,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "feed_id": "6af0e046a948578bfd62c4f8",
+   "pid": "pat17478414",
+   "visit": "vst19463195",
+   "charges": [
+    "charge23376581"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:27.936627",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261108",
+   "missing_dx": [
+    "I66.22"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "2,1",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6ad69d3bb507c0a789078810",
+   "pid": "pat17478229",
+   "visit": "vst19463196",
+   "charges": [
+    "charge23376582"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:32.262780",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261019",
+   "missing_dx": [
+    "R68.89"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "1,2",
+   "open_plans_at_entry": 2,
+   "open_plan_seqs_at_entry": [
+    "1",
+    "2"
+   ]
+  },
+  {
+   "feed_id": "6af64271dae9c85b86af8582",
+   "pid": "pat17478435",
+   "visit": "vst19463197",
+   "charges": [
+    "charge23376583"
+   ],
+   "fees": [
+    "141.00"
+   ],
+   "at": "2026-12-02T12:45:36.064257",
+   "dos": "11/23/2026",
+   "dos_lines": [
+    "11/23/2026"
+   ],
+   "cpts": [
+    "99309"
+   ],
+   "fac": "fac34",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: seen 4 days after the previous nursing visit (weekly or more)"
+   ],
+   "pos_kind": [
+    "skilled"
+   ],
+   "pos_err": "",
+   "prof": "prof15",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261112",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31"
+   ],
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "6a6f8a15dde66f45e6ff187f",
+   "pid": "pat17477311",
+   "visit": "vst19463198",
+   "charges": [
+    "charge23376584"
+   ],
+   "fees": [
+    "160.00"
+   ],
+   "at": "2026-12-02T12:45:41.341180",
+   "dos": "12/01/2026",
+   "dos_lines": [
+    "12/01/2026"
+   ],
+   "cpts": [
+    "99233"
+   ],
+   "fac": "fac29",
+   "pos": "21",
+   "pos_feed": "21",
+   "pos_lines": [
+    "21"
+   ],
+   "pos_why": [
+    ""
+   ],
+   "pos_kind": [
+    ""
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261121",
+   "missing_dx": [
+    "M47.816"
+   ],
+   "dx_instead": "I10",
+   "dob_note": "same",
+   "stay": {
+    "kind": "acute",
+    "initial": "11/20/2026",
+    "sign": ""
+   },
+   "pos_stored": [
+    "21"
+   ],
+   "admit_written": true,
+   "chart_insorder": "1",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "1"
+   ]
+  },
+  {
+   "feed_id": "68074b247da49c456a5ae036",
+   "pid": "pat17473197",
+   "visit": "vst19463199",
+   "charges": [
+    "charge23376585",
+    "charge23376586"
+   ],
+   "fees": [
+    "256.00",
+    "133.00"
+   ],
+   "at": "2026-12-02T12:45:46.695802",
+   "dos": "11/30/2026",
+   "dos_lines": [
+    "11/30/2026",
+    "11/30/2026"
+   ],
+   "cpts": [
+    "99306",
+    "99497"
+   ],
+   "fac": "fac33",
+   "pos": "31",
+   "pos_feed": "31",
+   "pos_lines": [
+    "31",
+    "31"
+   ],
+   "pos_why": [
+    "31 by rule: initial visit",
+    "same place of service as the visit line of that day"
+   ],
+   "pos_kind": [
+    "initial",
+    "with-visit"
+   ],
+   "pos_err": "",
+   "prof": "prof13",
+   "prof_default": false,
+   "msg_own": true,
+   "admit": "20261126",
+   "missing_dx": [],
+   "dob_note": "same",
+   "pos_stored": [
+    "31",
+    "31"
+   ],
+   "chart_insorder": "2",
+   "open_plans_at_entry": 1,
+   "open_plan_seqs_at_entry": [
+    "2"
+   ]
+  }
+ ],
+ "skipped": [],
+ "failed": [],
+ "quality_gate": {
+  "code": "1123F",
+  "fee": "0.01",
+  "confirmed": false,
+  "proof": null,
+  "zero_not_billed": false,
+  "off": "",
+  "off_until_reset": "",
+  "wait": false,
+  "pending": [],
+  "pending_since": "",
+  "billed_lines": [],
+  "void_lines": [
+   "charge23373645",
+   "charge23373648",
+   "charge23373650",
+   "charge23373913",
+   "charge23373928",
+   "charge23374160",
+   "charge23374348",
+   "charge23375086",
+   "charge23375196",
+   "charge23375504",
+   "charge23376130",
+   "charge23376226",
+   "charge23376260",
+   "charge23376274"
+  ],
+  "left_off_lines": [],
+  "dead_zero_lines": [],
+  "reset": false,
+  "reset_after": null,
+  "round": {
+   "n": 2,
+   "fee": "0.01",
+   "since": "feed_import_20261113T0135Z.json",
+   "lines": 11,
+   "void": 10,
+   "open": 1
+  },
+  "budget": 1,
+  "pilot_cap": 3,
+  "n620": false,
+  "history_shows_line": null,
+  "refused_charts": [
+   [
+    "pat17470804",
+    "2026"
+   ],
+   [
+    "pat17470875",
+    "2026"
+   ],
+   [
+    "pat17473571",
+    "2026"
+   ],
+   [
+    "pat17473962",
+    "2026"
+   ],
+   [
+    "pat17475778",
+    "2026"
+   ],
+   [
+    "pat17476874",
+    "2026"
+   ],
+   [
+    "pat17477190",
+    "2026"
+   ],
+   [
+    "pat17478210",
+    "2026"
+   ],
+   [
+    "pat17478414",
+    "2026"
+   ],
+   [
+    "pat21915",
+    "2026"
+   ],
+   [
+    "pat22322",
+    "2026"
+   ],
+   [
+    "pat24368",
+    "2026"
+   ],
+   [
+    "pat25994",
+    "2026"
+   ],
+   [
+    "pat45010",
+    "2026"
+   ]
+  ],
+  "not_renewed": {},
+  "billed_on": {},
+  "code_text_lines": [
+   "charge23374160",
+   "charge23374348",
+   "charge23375086"
+  ],
+  "left_off_seen": {},
+  "left_off_on": {},
+  "late_billed": {},
+  "late_rows": [],
+  "wrong_code_text": "",
+  "proof_wait": null,
+  "medicare_answer": null,
+  "medicare_wait": null,
+  "quality_skipped_hospital": 0,
+  "unread": [],
+  "unread_prev": [],
+  "probe": "AdvancedMD held visit vst19462857 because of its quality line (the routine took the line off and the visit went through) with a one-cent charge too (feed_inspector_20261130T1241Z.json) - William looks",
+  "probe_kind": "claim_check",
+  "probe_since": "feed_inspector_20261111T1239Z.json",
+  "probe_words": "[Pattern 2049] Per Medicare guidelines the...",
+  "probe_tries": 12,
+  "paused": "",
+  "stuck": [],
+  "open_lines": [],
+  "standing_restart": null,
+  "taken_lines": [],
+  "wrong_code_charge": "",
+  "n620_seen": "",
+  "left_off_cent": [],
+  "proof_aside": null,
+  "notes": [
+   "AdvancedMD held visit vst19460833 because of its quality line (the routine took the line off and the visit went through) at $0.00 (feed_inspector_20261111T1239Z.json) - new lines carry $0.01, one line a run until one is billed",
+   "feed_inspector_20261121T1240Z.json names quality charge charge23375086, which no import register row carries - passed over"
+  ]
+ },
+ "mvp_gate": {
+  "code": "M0004",
+  "on": true,
+  "off": "",
+  "off_until_reset": "",
+  "reset": false,
+  "reset_after": null,
+  "added": [],
+  "clinicians": {
+   "prof13": {
+    "state": "not yet",
+    "year": "2026",
+    "visit": "",
+    "charge": "",
+    "billed": "",
+    "since": ""
+   },
+   "prof15": {
+    "state": "not yet",
+    "year": "2026",
+    "visit": "",
+    "charge": "",
+    "billed": "",
+    "since": ""
+   }
+  },
+  "billed_lines": [],
+  "void_lines": [],
+  "left_off_lines": [],
+  "billed_on": {},
+  "left_off_on": {},
+  "left_off_seen": {},
+  "late_billed": {},
+  "late_rows": [],
+  "swaps": {},
+  "wrong_code_text": "",
+  "answer": {},
+  "answer_wait": {},
+  "probe": "",
+  "probe_since": "",
+  "probe_words": "",
+  "paused": "",
+  "stuck": [],
+  "open_lines": [],
+  "standing_restart": null,
+  "wrong_code_charge": "",
+  "notes": []
+ }
+}

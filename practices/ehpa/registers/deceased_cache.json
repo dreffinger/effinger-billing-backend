@@ -380,7 +380,7 @@
   "src": "stedi: no death on record"
  },
  "17472285": {
-  "checked": "2026-09-22",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -501,7 +501,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17472826": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -581,7 +581,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17473090": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -972,7 +972,7 @@
   "src": "stedi-medicare-271 (relearned 10/14 after the gate scrub)"
  },
  "17475638": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -1032,7 +1032,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17476358": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1072,7 +1072,7 @@
   "src": "stedi: no death on record"
  },
  "17476583": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -1228,7 +1228,7 @@
   "src": "stedi: no death on record"
  },
  "17477405": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -1288,7 +1288,7 @@
   "src": "stedi: no death on record"
  },
  "17477774": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -1313,7 +1313,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17477945": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1374,7 +1374,7 @@
   "src": "stedi: no death on record"
  },
  "17478220": {
-  "checked": "2026-10-28",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1394,12 +1394,12 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17478455": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
  "17478519": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1410,6 +1410,11 @@
  },
  "17478524": {
   "checked": "2026-11-27",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17478525": {
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1604,7 +1609,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "23159": {
-  "checked": "2026-11-28",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1981,7 +1986,7 @@
   "src": "stedi: no death on record"
  },
  "47979": {
-  "checked": "2026-10-28",
+  "checked": "2026-12-01",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
