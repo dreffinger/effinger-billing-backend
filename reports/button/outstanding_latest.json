@@ -1,9 +1,9 @@
 {
  "schema": "outstanding-claims/1",
- "at": "2026-12-02T06:48:26Z",
+ "at": "2026-12-02T12:56:11Z",
  "as_of": "2026-12-02",
- "total": 378239.15,
- "visits": 2888,
+ "total": 377604.15,
+ "visits": 2885,
  "charts": 525,
  "over_365": {
   "n": 516,
@@ -11,8 +11,8 @@
  },
  "by_bucket": {
   "0-30": {
-   "n": 882,
-   "dollars": 177297.02
+   "n": 879,
+   "dollars": 176662.02
   },
   "31-60": {
    "n": 362,
@@ -337,21 +337,6 @@
    "oldest_days": 61
   },
   {
-   "carrier": "WEL04",
-   "name": "[name]",
-   "n": 7,
-   "dollars": 999.98,
-   "buckets": {
-    "0-30": 955.0,
-    "31-60": 44.98,
-    "61-90": 0.0,
-    "91-180": 0.0,
-    "181-365": 0.0,
-    "over 365": 0.0
-   },
-   "oldest_days": 51
-  },
-  {
    "carrier": "BCBS1",
    "name": "[name]",
    "n": 4,
@@ -470,6 +455,21 @@
     "over 365": 0.0
    },
    "oldest_days": 49
+  },
+  {
+   "carrier": "WEL04",
+   "name": "[name]",
+   "n": 4,
+   "dollars": 364.98,
+   "buckets": {
+    "0-30": 320.0,
+    "31-60": 44.98,
+    "61-90": 0.0,
+    "91-180": 0.0,
+    "181-365": 0.0,
+    "over 365": 0.0
+   },
+   "oldest_days": 51
   },
   {
    "carrier": "LAN",
@@ -790,8 +790,8 @@
   },
   {
    "month": "2026-11",
-   "n": 889,
-   "dollars": 178229.82
+   "n": 886,
+   "dollars": 177594.82
   }
  ],
  "oldest": [
@@ -21160,14 +21160,6 @@
    "dos": "2026-11-23"
   },
   {
-   "visitid": 19462730,
-   "patientid": 12182947,
-   "carriercode": "WEL04",
-   "insbalance": 160.0,
-   "days": 9,
-   "dos": "2026-11-23"
-  },
-  {
    "visitid": 19462783,
    "patientid": 23159,
    "carriercode": "FLO02",
@@ -22744,14 +22736,6 @@
    "dos": "2026-11-24"
   },
   {
-   "visitid": 19462632,
-   "patientid": 17476739,
-   "carriercode": "WEL04",
-   "insbalance": 315.0,
-   "days": 8,
-   "dos": "2026-11-24"
-  },
-  {
    "visitid": 19462770,
    "patientid": 17478524,
    "carriercode": "FLO02",
@@ -23443,14 +23427,6 @@
    "visitid": 19462688,
    "patientid": 17476042,
    "carriercode": "UNI20",
-   "insbalance": 160.0,
-   "days": 8,
-   "dos": "2026-11-24"
-  },
-  {
-   "visitid": 19462712,
-   "patientid": 12182947,
-   "carriercode": "WEL04",
    "insbalance": 160.0,
    "days": 8,
    "dos": "2026-11-24"
