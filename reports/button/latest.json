@@ -1,13 +1,13 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-02T1252Z",
+ "stamp": "2026-12-02T1840Z",
  "mode": "live",
- "status": "warn",
- "headline": "Columns 0/0/23/11 -> 0/0/23/11; ERA 3 checks $572.83 -> 2 checks $185.87; recovered this week $198.47 on 9 claims",
+ "status": "ok",
+ "headline": "Columns 0/0/23/11 -> 0/0/23/11; ERA 7 checks $3347.11 -> 2 checks $185.87; recovered this week $198.47 on 9 claims",
  "note": "",
  "run_url": "",
- "started": "2026-12-02T12:52:16Z",
- "ended": "2026-12-02T13:02:15Z",
+ "started": "2026-12-02T18:45:35Z",
+ "ended": "2026-12-02T18:57:03Z",
  "summary": {
   "columns": {
    "before": {
@@ -25,8 +25,8 @@
   },
   "era": {
    "before": {
-    "checks": 3,
-    "unposted": 572.83
+    "checks": 7,
+    "unposted": 3347.11
    },
    "after": {
     "checks": 2,
@@ -34,7 +34,7 @@
    }
   },
   "posted": {
-   "pay": 386.96,
+   "pay": 3161.24,
    "woins": 0.0,
    "wocaid2nd": 0.0,
    "wolate": 0.0
@@ -53,19 +53,19 @@
    "skipped": 0
   },
   "outstanding": {
-   "total": 377604.15,
-   "visits": 2885,
-   "charts": 525,
+   "total": 371726.39,
+   "visits": 2848,
+   "charts": 520,
    "over_365": {
     "n": 516,
     "dollars": 25699.15
    }
   },
   "denials": {
-   "visits": 7886,
-   "actionable": 92,
-   "actionable_amt": 16841.32,
-   "asof": "2026-12-02 13:02 UTC",
+   "visits": 7889,
+   "actionable": 95,
+   "actionable_amt": 17459.32,
+   "asof": "2026-12-02 18:56 UTC",
    "recovered": {
     "week": "2026-11-30..2026-12-06",
     "recovered": 198.47,
@@ -83,20 +83,18 @@
   {
    "name": "bootstrap",
    "title": "Workspace from the repository",
-   "status": "warn",
+   "status": "ok",
    "summary": "1561 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1561,
-    "registers": 2183,
+    "registers": 2185,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
-   "errors": [
-    "no STEDI_API_KEY - the Stedi steps (precheck, sweep) are skipped"
-   ],
-   "started": "2026-12-02T12:52:16Z",
-   "ended": "2026-12-02T12:52:17Z"
+   "errors": [],
+   "started": "2026-12-02T18:45:35Z",
+   "ended": "2026-12-02T18:45:36Z"
   },
   {
    "name": "columns",
@@ -174,28 +172,28 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-02T12:52:17Z",
-   "ended": "2026-12-02T12:55:40Z"
+   "started": "2026-12-02T18:45:36Z",
+   "ended": "2026-12-02T18:49:05Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "3 checks / $572.83 -> 2 checks / $185.87",
+   "summary": "7 checks / $3347.11 -> 2 checks / $185.87",
    "counts": {
-    "era_post lines": 1,
-    "checks the Post button posted or was offered": 1,
+    "era_post lines": 4,
+    "checks the Post button posted or was offered": 4,
     "co45 lines corrected": 0,
-    "co45 lines for review": 0,
+    "co45 lines for review": 10,
     "fallback orphan": 2,
-    "checks dismissed": 0,
+    "checks dismissed": 3,
     "checks held": 2,
-    "denial lines recorded": 0
+    "denial lines recorded": 45
    },
    "dollars": {
-    "unposted before": 572.83,
+    "unposted before": 3347.11,
     "unposted after": 185.87,
-    "posted this run": 386.96
+    "posted this run": 3161.24
    },
    "lines": [
     {
@@ -215,17 +213,49 @@
      "stage": "before"
     },
     {
-     "check": 1053725,
-     "payer": "WELLCARE",
-     "checknumber": "1008894670",
+     "check": 1053729,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "350274765",
      "amount": 0.0,
-     "unposted": 386.96,
+     "unposted": 0.0,
+     "stage": "before"
+    },
+    {
+     "check": 1053730,
+     "payer": "FLORIDA BLUE",
+     "checknumber": "620289148",
+     "amount": 0.0,
+     "unposted": 33.1,
+     "stage": "before"
+    },
+    {
+     "check": 1053731,
+     "payer": "FLORIDA BLUE",
+     "checknumber": "213600195",
+     "amount": 0.0,
+     "unposted": 2604.07,
+     "stage": "before"
+    },
+    {
+     "check": 1053732,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "423871762",
+     "amount": 0.0,
+     "unposted": 364.37,
+     "stage": "before"
+    },
+    {
+     "check": 1053734,
+     "payer": "OPTUM VA CCN",
+     "checknumber": "3009847324",
+     "amount": 0.0,
+     "unposted": 159.7,
      "stage": "before"
     }
    ],
    "errors": [],
-   "started": "2026-12-02T12:55:40Z",
-   "ended": "2026-12-02T12:56:09Z"
+   "started": "2026-12-02T18:49:05Z",
+   "ended": "2026-12-02T18:50:45Z"
   },
   {
    "name": "packages",
@@ -236,29 +266,29 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-02T12:56:09Z",
-   "ended": "2026-12-02T12:56:09Z"
+   "started": "2026-12-02T18:50:45Z",
+   "ended": "2026-12-02T18:50:45Z"
   },
   {
    "name": "outstanding",
    "title": "Outstanding claims summary",
    "status": "ok",
-   "summary": "2885 visits on 525 charts, $377604.15 open; 516 over a year ($25699.15)",
+   "summary": "2848 visits on 520 charts, $371726.39 open; 516 over a year ($25699.15)",
    "counts": {
-    "visits": 2885,
-    "charts": 525,
+    "visits": 2848,
+    "charts": 520,
     "over 365 days": 516
    },
    "dollars": {
-    "open insurance balance": 377604.15,
+    "open insurance balance": 371726.39,
     "over 365 days": 25699.15
    },
    "lines": [
     {
      "carrier": "FLO02",
      "name": "[name]",
-     "visits": 1355,
-     "dollars": 176961.8,
+     "visits": 1344,
+     "dollars": 176001.04,
      "oldest_days": 1045
     },
     {
@@ -276,18 +306,18 @@
      "oldest_days": 450
     },
     {
-     "carrier": "BCBS",
-     "name": "[name]",
-     "visits": 357,
-     "dollars": 24163.09,
-     "oldest_days": 1080
-    },
-    {
      "carrier": "UHCMA",
      "name": "[name]",
      "visits": 107,
      "dollars": 22481.4,
      "oldest_days": 1182
+    },
+    {
+     "carrier": "BCBS",
+     "name": "[name]",
+     "visits": 332,
+     "dollars": 19556.09,
+     "oldest_days": 1080
     },
     {
      "carrier": "HUM01",
@@ -340,38 +370,38 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-02T12:56:09Z",
-   "ended": "2026-12-02T12:56:11Z"
+   "started": "2026-12-02T18:50:45Z",
+   "ended": "2026-12-02T18:50:47Z"
   },
   {
    "name": "denials",
    "title": "Working Denials refresh",
    "status": "ok",
-   "summary": "7886 denied visits on 892 charts; 92 actionable $16841.32 (87 inside 12 months $15845.32); RESOLVED 4587, WRITTEN-OFF 2999, RESUBMITTED 193, OPEN 107; Recovered this week (11/30 - 12/06): $198.47 on 9 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $525.45; written off $206.00 by code (WOINS $206.00)",
+   "summary": "7889 denied visits on 891 charts; 95 actionable $17459.32 (90 inside 12 months $16463.32); WRITTEN-OFF 2999, RESOLVED 4591, RESUBMITTED 189, OPEN 110; Recovered this week (11/30 - 12/06): $198.47 on 9 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $525.45; written off $206.00 by code (WOINS $206.00)",
    "counts": {
-    "charts read": 892,
-    "denial lines": 13272,
-    "visits": 7886,
-    "actionable": 92,
-    "inside 12 months": 87,
-    "status RESOLVED": 4587,
+    "charts read": 891,
+    "denial lines": 13283,
+    "visits": 7889,
+    "actionable": 95,
+    "inside 12 months": 90,
     "status WRITTEN-OFF": 2999,
-    "status RESUBMITTED": 193,
-    "status OPEN": 107,
+    "status RESOLVED": 4591,
+    "status RESUBMITTED": 189,
+    "status OPEN": 110,
     "recovered claims": 9
    },
    "dollars": {
-    "actionable": 16841.32,
-    "inside 12 months": 15845.32,
-    "resubmitted": 34498.02,
-    "resolved since": 700279.7,
+    "actionable": 17459.32,
+    "inside 12 months": 16463.32,
+    "resubmitted": 33854.42,
+    "resolved since": 700793.3,
     "recovered this week": 198.47
    },
    "lines": [
     {
      "disposition": "COB",
-     "visits": 2355,
-     "dollars": 378023.15,
+     "visits": 2358,
+     "dollars": 378511.15,
      "patients": 208
     },
     {
@@ -436,13 +466,14 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-02T12:56:11Z",
-   "ended": "2026-12-02T13:02:15Z"
+   "started": "2026-12-02T18:50:47Z",
+   "ended": "2026-12-02T18:57:03Z"
   }
  ],
  "packages": [],
  "waiting": [
-  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-12-02T1252Z_live.json",
+  "ERA CO-45 pass after the Post button: 10 line(s) left for review (registers/era_co45_relink_*)",
+  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-12-02T1840Z_live.json",
   "ERA check 1053664 held by era_clear: HUM01 207771193261125 $171.41: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the l",
   "ERA check 1053683 held by era_clear: HUM01 207971156261127 $97.59: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the li"
  ],
