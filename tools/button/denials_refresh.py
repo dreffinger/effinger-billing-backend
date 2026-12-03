@@ -70,7 +70,7 @@ def mdy(s):
 # ---- posted_last_7d (the Monday scorecard - William's choice of 11/26/2026): a block of its own, apart from every other field of this output ----
 # Totals only. Of the chart histories this refresh reads anyway (no extra AdvancedMD read): every payment line whose POSTING date (createtime,
 # else date) falls in the 7 full days before today - insurance vs patient (AdvancedMD marks a patient line source 1; with no source, a line with
-# no carrier; a line that carries a reason code is the payer's - the pos61_monitor.patient_line test), net of take-backs (negative lines),
+# no carrier; a line that carries a reason code is the payer's - the pos61_monitor.patient_line test), net of take-backs (AdvancedMD's positive lines),
 # insurance by carrier - and the $0 denial lines posted in those days (a reason code that is not cost-share 1/2/3 and not contractual or
 # informational 45/23/253/94/246), counted by visit, the wrong-payer ones (27/26/200/31) among them. A MINIMUM: a chart with no open balance and
 # no board row is not read. scripts/helpers/weekly_scorecard.py reads it for the scorecard's 'collected' and 'denials'.
@@ -88,7 +88,10 @@ def week_lines(root):
             d = mdy(p.get("createtime")) or mdy(p.get("date"))
             if not (WK_FROM <= d <= WK_TO): continue
             codes = [x for x in ((norm(r.get("code", "")), abs(f(r.get("amount")))) for r in p.iter("payreason")) if x[0]]
-            amt = f(p.get("amount")); car = (p.get("carrier") or "").strip(); src = str(p.get("source") or "").strip()
+            # AdvancedMD's history writes a payment as a CREDIT - a negative amount (every insurance line of the first live week, 11/30/2026,
+            # was negative, and the first scorecard printed 'collected' below zero). Turned around here: a payment counts positive, a take-back
+            # (a positive line in AdvancedMD) negative.
+            amt = -f(p.get("amount")); car = (p.get("carrier") or "").strip(); src = str(p.get("source") or "").strip()
             if abs(amt) > 0.005:
                 out.append(("pat" if not codes and (src == "1" if src else not car) else "ins", car, amt, vid, False))
             else:
