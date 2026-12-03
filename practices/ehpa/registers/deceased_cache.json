@@ -231,7 +231,7 @@
   "src": "stedi-medicare-271 (relearned 10/14 after the gate scrub)"
  },
  "17471172": {
-  "checked": "2026-10-28",
+  "checked": "2026-11-25",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -606,7 +606,7 @@
   "src": "stedi-medicare-271 (relearned 10/14 after the gate scrub)"
  },
  "17473197": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-02",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -991,6 +991,11 @@
   "dod": null,
   "src": "stedi: no death on record"
  },
+ "17475778": {
+  "checked": "2026-11-25",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
  "17475993": {
   "checked": "2026-10-28",
   "dod": null,
@@ -1168,7 +1173,7 @@
   "src": "stedi: no death on record"
  },
  "17477128": {
-  "checked": "2026-10-28",
+  "checked": "2026-11-25",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1298,7 +1303,7 @@
   "src": "stedi: no death on record"
  },
  "17477830": {
-  "checked": "2026-10-28",
+  "checked": "2026-11-25",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -1308,7 +1313,7 @@
   "src": "stedi-medicare-271 (drive copy)"
  },
  "17477851": {
-  "checked": "2026-10-28",
+  "checked": "2026-11-25",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1390,6 +1395,21 @@
  },
  "17478229": {
   "checked": "2026-11-25",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17478343": {
+  "checked": "2026-11-25",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17478395": {
+  "checked": "2026-11-25",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17478414": {
+  "checked": "2026-12-02",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -1550,6 +1570,11 @@
  },
  "21692": {
   "checked": "2026-10-28",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "21772": {
+  "checked": "2026-11-25",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
