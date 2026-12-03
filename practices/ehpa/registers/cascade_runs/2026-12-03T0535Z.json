@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-03T05:50:18Z",
+ "at": "2026-12-03T05:35:00Z",
+ "changed": 0,
+ "checked": 23,
+ "commit": "4bc9487",
+ "date": "2026-12-03",
+ "dollars": 0,
+ "done": "No AdvancedMD change needed; ERA step posted 1193.87 dollars (3 checks to 2); chart 17478525 CHP MA card handed back for the CHP member number",
+ "era_posted": 1193.87,
+ "finished": "2026-12-03T05:50:18Z",
+ "flagged": 3,
+ "kind": "nightly cascade",
+ "lookups": 1,
+ "note": "23 visit-and-plan pairs checked (1 new Stedi lookup), 3 flagged (1 CHP MA known, 1 payer error 42, 1 FLO99 no route)",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-03T0535Z.json",
+ "stamp": "2026-12-03T0535Z",
+ "stedi_cost": 0.3,
+ "writeoffs": 0.0
+}
