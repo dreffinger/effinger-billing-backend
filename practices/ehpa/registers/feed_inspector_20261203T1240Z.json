@@ -1,0 +1,101 @@
+{
+ "fixed": [
+  {
+   "visit": "19463329",
+   "pid": "pat21172",
+   "patterns": [
+    "11256"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463331",
+   "pid": "pat47979",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/28/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19463344",
+   "pid": "pat17472228",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/25/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19463351",
+   "pid": "pat21172",
+   "patterns": [
+    "11256"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463354",
+   "pid": "pat47979",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 11/28/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19463368",
+   "pid": "pat17477851",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  }
+ ],
+ "bypassed": [
+  {
+   "visit": "19463329",
+   "patterns": [
+    "11256"
+   ]
+  },
+  {
+   "visit": "19463351",
+   "patterns": [
+    "11256"
+   ]
+  },
+  {
+   "visit": "19463368",
+   "patterns": [
+    "2049"
+   ]
+  }
+ ],
+ "held": [],
+ "laterality": [
+  {
+   "visit": "19463329",
+   "pid": "pat21172",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) I69359..."
+  },
+  {
+   "visit": "19463351",
+   "pid": "pat21172",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) I69359..."
+  }
+ ],
+ "quality_removed": []
+}
