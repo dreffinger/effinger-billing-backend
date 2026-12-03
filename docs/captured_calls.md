@@ -6102,3 +6102,6 @@ Calls learned: none. Every call this run used a captured shape (login cached, ge
 
 # captured_calls additions - nightly cascade 2026-12-01T0535Z
 No new AMD or Stedi call shapes were learned or probed tonight. Nothing to merge into captured_calls.md; Postman unchanged.
+
+# captured_calls additions - nightly cascade 2026-12-03T0535Z
+Calls learned: none. Every call this run is a captured shape (login, getdemographic, gettxhistory, Stedi eligibility via precheck, GET /api/era/checks, checkdetails, posterapayments, checks/dismiss, run_alerts claim-run reads). Vocabulary entries added: 0. Postman: unchanged.
