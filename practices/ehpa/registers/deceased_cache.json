@@ -40,7 +40,7 @@
   "src": "stedi: no death on record"
  },
  "12182947": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-04",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -289,6 +289,11 @@
  },
  "17471462": {
   "checked": "2026-10-28",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17471478": {
+  "checked": "2026-12-04",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
