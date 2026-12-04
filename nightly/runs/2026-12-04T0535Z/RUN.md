@@ -1,0 +1,12 @@
+# nightly cascade 2026-12-04T0535Z (Friday)
+- precheck --days 3 --max 120: 21 pairs, 20 new Stedi lookups, 2 flagged - 1 ADVANTAGE PLAN on DOS, 1 CAP07 payer error 42 (not a coverage verdict).
+- dx_primary_fix plan before rebill: acceptable.
+- chart 17472826: v19463348 12/01 99233 insorder 2,1 -> 1 (BCBS / BCBS-MI MA) -> 204. Total re-sent: 1 visit, 160 dollars.
+- Step 2/2a skipped (Friday). void_rules: 1 open rule, no VOID lines.
+- ERA step: 3 checks 358.70 -> 3 checks 358.70; 0 posted. Orphans (no matching live charge): Humana 1053664 / 1053683; Medicare 1053748 (chart 17478216 v19459222 10/22 99487+99489, 172.83).
+- cred_check: NPPES 0 changed; LEIE error (connection reset by peer); reminder window: pg-medicaid / we-medicaid due 12/11 -> William's turn.
+- run alerts: 145 runs (400-call cap, 1 skipped); payers 23 green, 9 warning, 11 never paid, 2 waiting; 3 cred ops (TRI05, UHC, Aetna).
+- board: 1 append op (chart 17472826 card) -> Drive board inbox; IRB inbox holds 17 unapplied files since 11/28 0536Z (board last opened 11/28 02:36Z).
+- money ledger rebuilt (unpaid 365,607 dollars) and republished.
+- Stedi: 20 calls, 6.00 dollars list.
+- practice_db: 7 documents committed, 0 swept; Neon 7 new, run logged ok.
