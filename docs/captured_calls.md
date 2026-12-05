@@ -6105,3 +6105,6 @@ No new AMD or Stedi call shapes were learned or probed tonight. Nothing to merge
 
 # captured_calls additions - nightly cascade 2026-12-03T0535Z
 Calls learned: none. Every call this run is a captured shape (login, getdemographic, gettxhistory, Stedi eligibility via precheck, GET /api/era/checks, checkdetails, posterapayments, checks/dismiss, run_alerts claim-run reads). Vocabulary entries added: 0. Postman: unchanged.
+
+# captured_calls additions - nightly cascade 2026-12-05T0535Z
+No new call shapes tonight. One existing call used by hand: Stedi insurance discovery (POST /2024-04-01/insurance-discovery/check/v1, stedi.disc) for chart pat17471619 via the one-off nightly/runs/2026-12-05T0535Z/disc_1205.py (identity passed on the command line, not stored) - Medicare named an Anthem MA PPO without a member number; discovery returned no Anthem record. Postman: unchanged.
