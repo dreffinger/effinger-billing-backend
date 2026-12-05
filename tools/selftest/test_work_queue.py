@@ -64,8 +64,8 @@ def ev_wd(vid, pid, carc, cpt="99309", carrier="BCBS", dos=D(60), bal=200.0, cod
 def ag(vid, pid, rec, rule, payer="FLO02", dos=D(100), bal=50.0, secondary="", sent=D(70), paid_by="", carcs=""):
     return {"visitid": vid, "pid": pid, "rec": rec, "rule": rule, "payer": payer, "dos": dos, "bal": bal, "secondary": secondary, "sent": sent, "paid_by": paid_by, "carcs": carcs, "cpts": "99309", "mods": ""}
 inputs = {
- "wd": {"asof": TODAY.isoformat(), "visits": [ev_wd("1", "11", "27"), ev_wd("2", "12", "16"), ev_wd("3", "13", "B9"), ev_wd("4", "14", "B9", cpt="99487", codes=["CO/COB9"]),
-                                              ev_wd("5", "15", "29"), ev_wd("6", "16", "16", dos=D(400)), ev_wd("7", "17", "16"), ev_wd("8", "18", "226"), ev_wd("13", "23", "22", carrier="FLO99")]},
+ "wd": {"asof": TODAY.isoformat(), "visits": [ev_wd("1", "11", "27"), ev_wd("2", "12", "16"), ev_wd("3", "13", "B9", carrier="FLO02"), ev_wd("4", "14", "B9", cpt="99487", codes=["CO/COB9"]),
+                                              ev_wd("5", "15", "29"), ev_wd("6", "16", "16", dos=D(400)), ev_wd("7", "17", "16"), ev_wd("8", "18", "226"), ev_wd("13", "23", "22", carrier="FLO99"), ev_wd("24", "34", "B9")]},
  "era": [{"visitid": "2", "pid": "", "carrier": "BCBS", "dos": D(60), "claimstatus": 1, "charges": [{"cpt": "99309", "charge": "70002", "carc": [("CO", "16")], "rarc": ["MA63"]}], "rarc": [], "when": D(5), "icn": "", "file": "x"},
          {"visitid": "6", "pid": "", "carrier": "BCBS", "dos": D(400), "claimstatus": 1, "charges": [{"cpt": "99309", "charge": "70006", "carc": [("CO", "16")], "rarc": ["MA63"]}], "rarc": [], "when": D(5), "icn": "", "file": "x"},
          {"visitid": "9", "pid": "", "carrier": "FLO02", "dos": D(40), "claimstatus": 1, "charges": [{"cpt": "99487", "charge": "70009", "carc": [("CO", "151")], "rarc": []}, {"cpt": "99489", "charge": "70010", "carc": [("CO", "234")], "rarc": []}], "rarc": [], "when": D(3), "icn": "", "file": "x"}],
@@ -89,10 +89,12 @@ q = wq.build(inputs, TODAY); R = {r["visitid"]: r for r in q["rows"]}
 expect = {"1": "COB-WRONG-PAYER", "2": "FIX-DX-0914", "3": "FIX-HOSPICE-0920", "4": "WO-CCM-HOSPICE-1015", "5": "OWNER-APPEAL", "6": "OWNER-PAST-12M-1120", "7": "OWNER-CORRECT",
           "8": "OWNER-RECORDS", "9": "FIX-REDATE-1004", "10": "BILL-SECONDARY-1015", "11": "OWNER-TWO-SECONDARIES", "12": "WO-OLD-1102", "13": "HOLD-FLO99-0922",
           "14": "WAIT-COSTSHARE-12M", "15": "RESEND-SILENT-NOROUTE-1015", "16": "STATUS-BY-NEED-1110", "17": "WAIT-SILENT", "18": "WAIT-ACTED-30D", "19": "HOLD-TF-WATCH-1006",
-          "20": "HOLD-BOARD", "21": "WO-PAID-NOT-POSTED-1102", "22": "RESEND-NOT-ON-FILE-1110"}
+          "20": "HOLD-BOARD", "21": "WO-PAID-NOT-POSTED-1102", "22": "RESEND-NOT-ON-FILE-1110", "24": "COB-WRONG-PAYER"}
 for vid, rule in expect.items():
     check("P1 visit %s -> %s" % (vid, rule), (R.get(vid) or {}).get("rule") == rule, (R.get(vid) or {}).get("rule"))
 check("P2 the 11/2 rule names its code (WOINS) and the CCM hospice rule WONCS", R["12"].get("code") == "WOINS" and R["4"].get("code") == "WONCS")
+check("P4 (12/5/2026) a hospice denial from a plan that is not Original Medicare is planned as a wrong-payer row (CASCADE), never the GV fix",
+      R["24"]["step"] == "CASCADE" and "not Original Medicare" in R["24"].get("why", "") and R["3"]["step"] == "HOSPICE_GV", (R["24"], R["3"]))
 check("P3 the re-date goes to the last day of the DOS month", R["9"].get("redate_to") == wq.last_day_of_month(datetime.date.fromisoformat(D(40))).isoformat())
 check("P4 the paid-not-posted row carries the check number and ICN from the claim-status run file", R["21"].get("checks") == ["CHK777"] and R["21"].get("icn") == "ICN21")
 check("P5 every row has a rule id, a step, a turn and a due date", all(r.get("rule") in wq.RULES and r.get("step") and r.get("turn") and r.get("due") for r in q["rows"]))
@@ -509,10 +511,72 @@ CALLS.clear()
 out = run([qrow("9831", "9831", "RESEND-NOT-ON-FILE-1110", dos=D(130)), qrow("9832", "9832", "RESEND-NOT-ON-FILE-1110", dos=D(130))], "--live"); J = "\n".join(out)
 check("RS1 a resend never goes when the payer posted a $0 answer after the last bill (a PR-1 deductible is an answer); an answer before the last bill does not stop it",
       "SKIP v9831 RESEND-NOT-ON-FILE-1110: FLO02 answered $0 after the last bill" in J and CALLS == [("freq1", "9832", "1")], (CALLS, out))
+# RS2 - 12/5/2026 (the second review): an old remit - its check dated before the rebill - posted after it is no answer to the rebill (the ageing
+#   engine dates a denial by the check); a $0 posting with no reasons (a zero post, a write-off line) is no answer either
+charge("79833", "9833", "9833", dos=D(130), billdate=D(40), pays=[{"date": D(60), "createtime": D(20), "amt": 0.0, "reasons": [("CO16", 100.0)]}])
+charge("79834", "9834", "9834", dos=D(130), billdate=D(40), pays=[{"date": D(20), "amt": 0.0, "reasons": []}])
+CALLS.clear()
+out = run([qrow("9833", "9833", "RESEND-NOT-ON-FILE-1110", dos=D(130)), qrow("9834", "9834", "RESEND-NOT-ON-FILE-1110", dos=D(130))], "--live"); J = "\n".join(out)
+check("RS2 a remit dated before the last bill but posted after it, and a code-less $0 posting, do not stop the resend (the planner reads silence for both)",
+      CALLS == [("freq1", "9833", "1"), ("freq1", "9834", "1")], (CALLS, out))
+# SG4 - the cost-share charge by charge: Medicare paid one line and put the other wholly to the deductible - the Medigap is billed, not held as inflated
+charge("79891", "9891", "9891", dos=D(100), billdate=D(90), insbal=20.0, pays=[GOOD])
+charge("79892", "9891", "9891", dos=D(100), billdate=D(90), insbal=70.0, pays=[DEDUCT])
+PLANS["9891"] = [("car1", "1", "", ""), ("car4", "2", "", "")]; CALLS.clear()
+out = run([qrow("9891", "9891", "BILL-SECONDARY-1015", dos=D(100), secondary="UNI20")], "--live"); J = "\n".join(out)
+check("SG4 a two-line visit - one line paid with a PR-2 coinsurance, the other all to the PR-1 deductible - owes both PR lines: the Medigap gets ONE claim",
+      CALLS == [("move", "79891", "1,2", False, False), ("freq1", "9891", "2")], (CALLS, out))
 # HS - a hospice GV re-send goes to Original Medicare only; a hospice denial from another plan goes to the insurance look-up
 charge("79841", "9841", "9841", carrier="HUM01", dos=D(100), billdate=D(90)); CALLS.clear()
 out = run([qrow("9841", "9841", "FIX-HOSPICE-0920", payer="HUM01", dos=D(100))], "--live"); J = "\n".join(out)
 check("HS1 a hospice denial from a plan that is not Original Medicare is listed for the RULE C look-up - no GV re-send to it", not CALLS and "CASCADE v9841" in J and "not Original Medicare" in J, (CALLS, out))
+charge("79842", "9842", "9842", carrier="UHCMA", dos=D(100), billdate=D(90)); PLANS["9842"] = [("car6", "1", "", ""), ("car1", "2", "", "")]; CALLS.clear()
+out = run([qrow("9842", "9842", "FIX-HOSPICE-0920", payer="", dos=D(100))], "--live"); J = "\n".join(out)
+check("HS2 (12/5/2026) a hospice row with no payer is judged by the carrier the visit is billed to: an Advantage plan -> the look-up, never a GV re-send to the first plan of the order",
+      not CALLS and "CASCADE v9842" in J and "hospice denial from UHCMA" in J, (CALLS, out))
+CALLS.clear()
+out = run([qrow("9842", "9842", "FIX-HOSPICE-0920", payer="", dos=D(100))], "--live", "--reroute", "9842=2,1"); J = "\n".join(out)
+check("HS3 --reroute finds a hospice row the actor lists for the look-up (its step stays HOSPICE_GV in the plan): ONE re-route with the given order",
+      CALLS == [("reroute", "9842", "2,1", False)], (CALLS, out))
+charge("79843", "9843", "9843", carrier="UNI20", dos=D(130), billdate=D(100)); CALLS.clear()
+out = run([qrow("9843", "9843", "RESEND-SILENT-NOROUTE-1015", payer="UNI20", dos=D(130))], "--live", "--reroute", "9843=2,1"); J = "\n".join(out)
+check("HS4 --reroute finds a resend the actor listed for the look-up (its plan read INACTIVE): ONE re-route with the given order, no resend",
+      CALLS == [("reroute", "9843", "2,1", False)], (CALLS, out))
+# RV - 12/5/2026 (the second review): a resend to a SECONDARY meets the secondary guard - no direct claim to Florida Blue, VA or an Advantage plan
+#   behind Original Medicare, whether Medicare paid money or put the line to the deductible; a Medigap behind Medicare is still re-sent, and a
+#   wrong plan's $0 denial (CO only) does not make the re-routed plan a secondary
+MPAID = dict(GOOD, carrier="FLO02"); MDED = dict(DEDUCT, carrier="FLO02")
+def rv(vid, code, carn, pays=(MPAID,), insbal=20.0, rule="RESEND-NOT-ON-FILE-1110", plans=None):
+    charge("7" + vid, vid, vid, carrier=code, dos=D(100), billdate=D(90), insbal=insbal, pays=list(pays))
+    PLANS[vid] = plans or [("car1", "1", "", ""), (carn, "2", "", "")]
+    return qrow(vid, vid, rule, payer=code, dos=D(100))
+rows_v = [rv("9871", "BCBS", "car2"), rv("9872", "VACCN", "car5", rule="RESEND-SILENT-NOROUTE-1015"), rv("9873", "UHCMA", "car6"),
+          rv("9874", "BCBS", "car2", pays=(MDED,), insbal=70.0), rv("9875", "TRI05", "car7"),
+          rv("9876", "UNI20", "car4", pays=({"date": D(60), "amt": 0.0, "carrier": "BCBS", "reasons": [("CO109", 100.0)]},), insbal=100.0,
+             plans=[("car4", "1", "", ""), ("car2", "2", "", "")])]
+CALLS.clear()
+out = run(rows_v, "--live"); J = "\n".join(out)
+want = {"9871": "Florida Blue takes Medicare's crossover", "9872": "VA is never a secondary to Medicare", "9873": "Medicare Advantage plan behind Original Medicare",
+        "9874": "Florida Blue takes Medicare's crossover"}
+miss = [v for v, w in want.items() if not any(l.startswith("SKIP v%s RESEND-" % v) and "a secondary on this visit, would not stand" in l and w in l for l in out)]
+check("RV1 a resend to a secondary behind Original Medicare that a payer refuses never goes (Florida Blue - also behind a deductible-only answer -, VA, an Advantage "
+      "plan); a Medigap behind Medicare is re-sent to its own sequence; a plan re-routed after a wrong plan's CO-only $0 denial is re-sent as the primary",
+      not miss and CALLS == [("freq1", "9875", "2"), ("freq1", "9876", "1")], (miss, CALLS, out))
+# RP - the planner: a RESEND whose payer is the secondary meets the holds of BILL-SECONDARY ('not found', or silent past 61 days)
+_rp = lambda vid, payer, sent=D(150), paid=D(120), dos=D(160): dict(ag(vid, vid, "CORRECT & RESEND", "secondary unanswered > 60 days -> check status, resend as original (verify the plan first)",
+                                                                       payer=payer, sent=sent, paid_by="FLO02", dos=dos), paid_on=paid)
+_nf = lambda vid, payer: ("%s|%s" % (vid, payer), {"vid": vid, "pid": vid, "payer": payer, "answer": "not found", "final": False, "sent": D(150), "dos": D(160)})
+qv = wq.build({"aging": {"asof": TODAY.isoformat(), "rows": [_rp("9881", "BCBS"), _rp("9882", "UHCMA"), _rp("9883", "HUMMA1"), _rp("9884", "VET01"), _rp("9885", "VACCN"),
+                                                             _rp("9886", "HUM01"), _rp("9887", "TRI05", sent=D(420), paid=D(400), dos=D(430)), _rp("9888", "TRI05"),
+                                                             _rp("9889", "UHCMA", paid=D(120)), dict(_rp("9890", "VACCN"), paid_by="GEO04")]},
+               "ledger": dict([_nf("9881", "BCBS"), _nf("9882", "UHCMA"), _nf("9883", "HUMMA1"), _nf("9884", "VET01"), _nf("9886", "HUM01")])}, TODAY)
+RV = {r["visitid"]: (r["rule"], r.get("was", "")) for r in qv["rows"]}
+check("RP1 the planner: 'not found' or a long silence does not make a direct claim to Florida Blue (the crossover card), an Advantage plan (UHC Dual Complete, Humana "
+      "Gold Plus) or VA (VET01, VACCN - also behind Georgia Medicare) behind Original Medicare stand, nor one past the secondary's window; a Medigap is still re-sent",
+      RV == {"9881": ("OWNER-CROSSOVER-SILENT-0921", ""), "9882": ("HOLD-SEC-MA-1205", "RESEND-NOT-ON-FILE-1110"), "9883": ("HOLD-SEC-MA-1205", "RESEND-NOT-ON-FILE-1110"),
+             "9884": ("HOLD-SEC-VA-1205", "RESEND-NOT-ON-FILE-1110"), "9885": ("HOLD-SEC-VA-1205", "RESEND-SILENT-NOROUTE-1015"), "9886": ("RESEND-NOT-ON-FILE-1110", ""),
+             "9887": ("HOLD-SEC-WINDOW-1205", "RESEND-SILENT-NOROUTE-1015"), "9888": ("RESEND-SILENT-NOROUTE-1015", ""),
+             "9889": ("STATUS-BY-NEED-1110", ""), "9890": ("HOLD-SEC-VA-1205", "RESEND-SILENT-NOROUTE-1015")}, RV)
 # BC - the newest board file by its stamp's digits, whichever spelling the name uses
 bdir = tempfile.mkdtemp(prefix="bc_", dir=TMP)
 json.dump({"rows": [{"charts": ["111"]}]}, open(os.path.join(bdir, "board_turn_20261203T0040Z.json"), "w"))
@@ -531,6 +595,40 @@ _mods["m"] = "mcode713"; r_good = _WDA_ACT(item, False)
 working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges = _saved
 check("WD1 the hospice re-send is read back before it goes: GV missing on a live charge -> VERIFY-FAILED and no rebill; GV on every charge -> ONE frequency-1 rebill",
       str(r_bad).startswith("VERIFY-FAILED") and n_bad == 0 and CALLS == [("freq1", "9851", "1")] and str(r_good).endswith("-> 204"), (r_bad, r_good, CALLS))
+# WD2-WD5 - 12/5/2026 (the second review): nothing is saved unless the read holds every live charge of the tx history, and nothing is rebilled
+#   unless the save landed whole (charge count, the dx change, the insurance order)
+_saved = (working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges)
+_vc = {"n": 1, "note": "", "dx": "dcode1 dcode2", "order": "1"}
+def _vc_read(cid):
+    resave.READ_NOTE = _vc["note"]
+    return (ET.fromstring('<visit id="vst1" insorder="%s"/>' % _vc["order"]), ET.fromstring('<patient id="pat1"/>'),
+            [ET.fromstring('<charge id="charge%d" modcodes="" diagcodes="%s"/>' % (i, _vc["dx"])) for i in range(_vc["n"])])
+_st2 = [{"cid": "charge0", "pays": 0, "wos": [], "insbal": 100.0, "patbal": 0.0, "cpt": "99309", "fee": "100.00"},
+        {"cid": "charge1", "pays": 0, "wos": [], "insbal": 100.0, "patbal": 0.0, "cpt": "99489", "fee": "50.00"},
+        {"cid": "charge9", "pays": 0, "wos": [], "insbal": 0.0, "patbal": 0.0, "cpt": "99309", "fee": "-100.00"}]      # a reversal line: not a live charge to echo
+working_denials_act.charge_state = lambda pid, vid: list(_st2)
+resave.visit_charges = _vc_read
+item2 = {"who": "t", "pid": "1", "vid": "9852", "cid": "1", "seq": "1", "fix": "order", "insorder": "2,1"}
+CALLS.clear(); res2 = []
+for n, note in ((1, ""), (0, ""), (2, "gettxhistory page 2 for visit vst1 of chart pat1 answered a Fault")):      # short, empty, a READ_NOTE
+    _vc.update(n=n, note=note); res2.append(_WDA_ACT(item2, False))
+_vc.update(n=2, note="")
+check("WD2 a short read is refused BEFORE the save (one of two live charges, none, or a READ_NOTE) - nothing saved, nothing rebilled; a reversal line is not counted",
+      all(str(r).startswith("REFUSED") for r in res2) and not CALLS and "1 live charge(s) read, 2 live in the tx history" in res2[0] and "not all read" in res2[2], (res2, CALLS))
+working_denials_act.save_visit = lambda cid, insorder=None, dry=False, **kw: "saved"
+_vc.update(n=1); r3 = _WDA_ACT(item2, False)
+check("WD3 a save that leaves a charge out (1 live after, 2 in the tx history) is not rebilled", str(r3).startswith("VERIFY-FAILED") and "1 live charge(s) after the save, 2" in r3 and not CALLS, (r3, CALLS))
+_vc.update(n=2, order="1,2"); r4 = _WDA_ACT(item2, False); n4 = len(CALLS)
+_vc.update(order="2, 1"); r4b = _WDA_ACT(item2, False)
+check("WD4 an order fix whose insurance order did not land is not rebilled; once it reads back (spacing aside) ONE frequency-1 rebill",
+      str(r4).startswith("VERIFY-FAILED") and "insurance order is 1,2" in r4 and n4 == 0 and CALLS == [("freq1", "9852", "1")], (r4, r4b, CALLS))
+item5 = {"who": "t", "pid": "1", "vid": "9853", "cid": "1", "seq": "1", "fix": "dx", "dx_map": {"dcode1": "dcode7"}, "dx_last": "dcode2"}
+CALLS.clear(); _vc.update(order="1", dx="dcode1 dcode2"); r5 = _WDA_ACT(item5, False)
+_vc.update(dx="dcode2 dcode7"); r5b = _WDA_ACT(item5, False); n5 = len(CALLS)
+_vc.update(dx="dcode7 dcode2"); r5c = _WDA_ACT(item5, False)
+working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges = _saved; resave.READ_NOTE = ""
+check("WD5 a dx fix that did not land (the old code still there, or the code to move last not last) is not rebilled; the corrected claim gets ONE rebill",
+      "dcode1 is still on a live charge" in str(r5) and "dcode2 is not last" in str(r5b) and n5 == 0 and CALLS == [("freq1", "9853", "1")], (r5, r5b, r5c, CALLS))
 
 print("\n%d check(s) failed" % len(FAILS) if FAILS else "\nall checks passed")
 sys.exit(1 if FAILS else 0)

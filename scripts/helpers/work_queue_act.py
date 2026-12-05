@@ -490,11 +490,15 @@ class Actor:
     def hospice(self, row, v):
         # rules.md 9/20/2026: GV + ONE frequency-1 rebill TO MEDICARE. A hospice denial from any other plan (an Advantage plan) goes to the
         # insurance look-up: during a hospice election Original Medicare is the payer, and a GV re-send to the plan that denied is refused again
-        if row.get("payer") and row["payer"] not in wq.MEDICARE_CODES:
-            return self.cascade(dict(row, rule="COB-WRONG-PAYER", step="CASCADE", turn="run",
-                                     why="hospice denial from %s, not Original Medicare - the look-up finds Medicare's plan; a GV re-send goes to Medicare only" % row["payer"]))
-        seq = self.seq_for(v, row.get("payer"))
-        if not seq: return self.skip(row, "no single plan of %s on the chart - next plan" % row.get("payer"))
+        # 12/5/2026 (the second review): a row with no payer is judged by the carrier the visit is billed to - before, it fell through to the
+        # FIRST plan of the visit's order, whatever its carrier (an Advantage plan at seq 2 got the GV re-send)
+        payer = str(row.get("payer") or v.carrier or "").strip()
+        if not payer: return self.skip(row, "the hospice denial names no payer and the visit carries no carrier - a GV re-send goes to Original Medicare only; next plan")
+        if payer not in wq.MEDICARE_CODES:
+            return self.cascade(dict(row, payer=payer, rule="COB-WRONG-PAYER", step="CASCADE", turn="run",
+                                     why="hospice denial from %s, not Original Medicare - the look-up finds Medicare's plan; a GV re-send goes to Medicare only" % payer))
+        seq = self.seq_for(v, payer)
+        if not seq: return self.skip(row, "no single plan of %s on the chart - next plan" % payer)
         if self.death_hold(row, v): return None
         item = {"who": "v%s" % v.vid, "pid": v.pid, "vid": v.vid, "cid": v.first_cid(), "seq": seq, "fix": "hospice", "note": row["rule"]}
         r = self.port.hospice(item, not self.live)
@@ -544,13 +548,26 @@ class Actor:
         got = v.paid_by(target)
         if got: return self.skip(row, "%s already paid on this visit (posted %s, $%.2f) - a resend would be a second claim" % (target, got[0]["posted"], got[0]["amount"]))
         # 12/5/2026: a $0 posting of the payer after the last bill is its ANSWER (a PR-1 deductible, a denial), not silence - never a resend
+        # The second review of 12/5/2026: by the CHECK's date, as aging_refresh dates a denial - an old remit posted after the rebill (an ERA
+        # backlog, a restored check, a paper remit) is no answer to it, and the planner, still reading silence, re-planned the resend every run
+        # for the actor to skip; and only a $0 posting WITH reasons is an answer (a code-less zero post or write-off line is not the payer's)
         lb = v.last_billed
-        ans = [p for c in v.charges for p in c["zero"] if p["carrier"] == target and lb and p["posted"] and p["posted"] >= lb]
-        if ans: return self.skip(row, "%s answered $0 after the last bill (posted %s, reasons %s) - an answer, not silence: its reasons decide, never a resend" % (
-            target, ans[-1]["posted"], ",".join(k for k, _ in ans[-1]["reasons"]) or "none on file"))
+        ans = sorted((p for c in v.charges for p in c["zero"] if p["carrier"] == target and p["reasons"] and lb and (p["date"] or p["posted"])
+                      and (p["date"] or p["posted"]) >= lb), key=lambda p: p["date"] or p["posted"])
+        if ans: return self.skip(row, "%s answered $0 after the last bill (check dated %s, reasons %s) - an answer, not silence: its reasons decide, never a resend" % (
+            target, ans[-1]["date"] or ans[-1]["posted"], ",".join(k for k, _ in ans[-1]["reasons"])))
         if [p for c in v.charges for p in c["pays"] if p["carrier"] != target]:      # the target is a secondary: never a second claim to one that holds the crossover
             holds, why = self.holds_claim(v, target)
             if holds and why.startswith("an insurance bill marked X"): return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
+        # 12/5/2026 (the second review): a resend to a SECONDARY - another plan ADJUDICATED on the visit: paid, or a $0 answer with a cost-share
+        # line - meets the guard of a secondary claim. 'Not found' or a long silence does not make a direct claim to VA, an Advantage plan or
+        # Florida Blue behind Original Medicare stand (each refused), nor one outside the secondary's window, or on a line whose payment reasons
+        # AdvancedMD cannot carry to the next payer. A wrong plan's $0 denial (CO / OA reasons only) does not make the re-routed plan a secondary.
+        cars = set(self.port.carriers() or {})
+        if any(p["carrier"] in cars and p["carrier"] != target and (p["amount"] > 0.005 or any(k.startswith("PR") for k, _ in p["reasons"]))
+               for c in v.charges for p in c["pays"] + c["zero"]):
+            why = self.secondary_guard(v, target, resend=True)
+            if why: return self.skip(row, "a resend to %s, a secondary on this visit, would not stand: %s" % (target, why))
         if self.death_hold(row, v): return None
         if row["rule"] == "RESEND-SILENT-NOROUTE-1015":
             era = self.era_cache_hit(v.vid)
@@ -583,10 +600,12 @@ class Actor:
         except Exception as e:
             return "error %s" % type(e).__name__
 
-    def secondary_guard(self, v, code):
+    def secondary_guard(self, v, code, resend=False):
         """'' when nothing stands in the way of ONE secondary claim to `code`; else why it must not go - each a claim the payer or AdvancedMD
         refuses, or one a standing rule forbids (the work-queue review of 12/5/2026: 33 of the 36 rows stuck in Unbilled / Exclusions were the
-        queue's own secondary re-sends of 11/27 and 11/29, each logged ok on AdvancedMD's 204). Reads only the visit history already read."""
+        queue's own secondary re-sends of 11/27 and 11/29, each logged ok on AdvancedMD's 204). Reads only the visit history already read.
+        resend=True (the second review of 12/5/2026): the same guard for a RESEND to a secondary - only its own test of the secondary's $0
+        answer is left out, since resend() already tests that answer against the last bill (a $0 before a corrected re-bill is not its answer)."""
         cars = set(self.port.carriers() or {})                         # insurance postings only (a patient payment carries no carrier code)
         # the primary's ANSWERS, a $0 one included: Medicare puts a whole line toward the deductible with a $0 payment (PR-1), and that
         # answer still crosses over and still leaves the Medigap's share - counting money postings only held such a line as 'inflated'
@@ -594,15 +613,17 @@ class Actor:
         prim = [p for c in v.charges for p in c["pays"] + c["zero"] if p["carrier"] in cars and p["carrier"] != code]
         if not prim:
             return "no answer from the primary is posted on the visit - a secondary claim needs the primary's remit first"
-        medicare = bool({p["carrier"] for p in prim} & wq.MEDICARE_CODES)
-        if code == "VACCN" and medicare:
+        # Original Medicare ADJUDICATED as the primary: it paid, or its $0 answer carries a cost-share line (PR - a deductible). A $0 with only
+        # CO / OA reasons (CO-24: an Advantage plan is responsible) is Medicare saying it is NOT the payer - that plan is billed as the primary
+        medicare = any(p["carrier"] in wq.MEDICARE_CODES and (p["amount"] > 0.005 or any(k.startswith("PR") for k, _ in p["reasons"])) for p in prim)
+        if code in wq.VA_CODES and medicare:
             return "VA is never a secondary to Medicare (it pays only care it authorized) - no claim; the cost-share waits for William's answer"
         if code in wq.MA_SECONDARY and medicare:
             return "%s is a Medicare Advantage plan behind Original Medicare, which paid - an Advantage plan is never a secondary to Medicare; the look-up decides" % code
         if code in wq.CROSSOVER_ONLY and medicare:
             return "Florida Blue takes Medicare's crossover (William 9/13/2026) - never a direct secondary claim, on either frequency"
         zero = sorted((p for c in v.charges for p in c["zero"] if p["carrier"] == code), key=lambda p: p["posted"] or datetime.date.min)
-        if zero:
+        if zero and not resend:
             z = zero[-1]
             return "the secondary %s already answered $0 (posted %s, reasons %s) - its answer decides, never a second claim" % (
                 code, z["posted"], ",".join(k for k, _ in z["reasons"]) or "none on file")
@@ -617,8 +638,16 @@ class Actor:
             for p in c["pays"] + c["zero"]:
                 if p["carrier"] in cars and (not p["reasons"] or abs(p["amount"] + sum(a for _, a in p["reasons"]) - c["fee"]) >= 0.011):
                     return "a posted payment on charge %s has reason codes missing or not balancing to the fee - AdvancedMD refuses the claim (Unbilled); the payment-reasons repair first" % c["cid"]
-        money = [p for p in prim if p["amount"] > 0.005]               # the cost-share comes from the payer that paid; from the $0 answer only when none did
-        owed = round(sum(a for p in (money or prim) for k, a in p["reasons"] if k.startswith("PR")), 2)
+        # the cost-share, CHARGE BY CHARGE (the second review of 12/5/2026): a line's PR lines come from the primary's money posting on it, or
+        # from its $0 answer when the line has none - Medicare can pay one line and put the next wholly to the deductible (PR-1), and counting
+        # the money postings only for the whole visit dropped that deductible and held the visit as an 'inflated line' every run
+        owed = 0.0; money = False
+        for c in v.charges:
+            cp = [p for p in c["pays"] + c["zero"] if p["carrier"] in cars and p["carrier"] != code]
+            cm = [p for p in cp if p["amount"] > 0.005]
+            money = money or bool(cm)
+            owed += sum(a for p in (cm or cp) for k, a in p["reasons"] if k.startswith("PR"))
+        owed = round(owed, 2)
         bal = round(v.insbal + v.patbal, 2)
         if not owed and not money:
             return "the primary paid nothing and left no patient share (reasons %s) - its denial decides; no secondary claim" % (
@@ -879,7 +908,14 @@ class Actor:
     def run(self):
         rows = [r for r in self.queue.get("rows") or [] if isinstance(r, dict) and r.get("rule") in wq.RULES]
         if self.only: rows = [r for r in rows if str(r.get("visitid")) in self.only]
-        if self.reroute or self.no_plan: rows = [r for r in rows if str(r.get("visitid")) in set(self.reroute) | self.no_plan and r.get("step") == "CASCADE"]
+        if self.reroute or self.no_plan:
+            # the follow-up pass of the RULE C look-up: the visits it names. Two steps the actor itself lists for the look-up keep their own step
+            # in the plan - a hospice denial of a plan other than Original Medicare (hospice()) and a resend whose plan AdvancedMD reads INACTIVE
+            # (resend()) - so they are taken as the wrong-payer row they were listed as (the second review of 12/5/2026: the pass dropped them,
+            # and they were listed again every run, never re-routed or carded)
+            named = set(self.reroute) | self.no_plan
+            rows = [r if r.get("step") == "CASCADE" else dict(r, rule="COB-WRONG-PAYER", step="CASCADE", turn="run", was=r.get("rule"))
+                    for r in rows if str(r.get("visitid")) in named and r.get("step") in ("CASCADE", "HOSPICE_GV", "RESEND")]
         self.cascade_charts = set()
         due = [r for r in rows if (wq._date(r.get("due")) or self.today) <= self.today or r.get("step") == "FOLLOW_UP"]
         if any(r["step"] not in ("WAIT", "HOLD", "LIST") for r in due): self.port.login()
