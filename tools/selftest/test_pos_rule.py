@@ -2563,6 +2563,22 @@ hworld(c781=["11/04/2026"]); chg("711", ["11/04/2026"], "pcode65119"); chg("712"
 s = mstate([(RN("20261103T1240Z"), {"created": [MAH, MH_]})], day=D_(11, 7))
 check("hospital pair ledger: a left-off hospital line beside ONE left-off line of a nursing visit - two lines left off, but the hospital line counts for nothing here: M0004 does NOT probe (two left-off lines of other visits would)",
       sorted(s["left_off_lines"]) == ["charge713", "charge783"] and s["probe"] == "" and s["off"] == "", s)
+g = ci.mvp_gate()
+check("M0004 ledger (review of 12/5/2026): ... the gate names the hospital pair's left-off line apart (left_off_hospital_lines: charge783; it stays in left_off_lines too), so the report's left-off sentence - 'that clinician gets M0004 once more; after a second left-off line M0004 probes' - never counts it",
+      s["left_off_hospital_lines"] == ["charge783"] and g["left_off_hospital_lines"] == ["charge783"] and sorted(g["left_off_lines"]) == ["charge713", "charge783"], (s.get("left_off_hospital_lines"), g.get("left_off_hospital_lines"), g.get("left_off_lines")))
+s = mstate([mnext("20261110T1240Z")], day=D_(11, 12))
+check("M0004 ledger (review of 12/5/2026): ... a later run that reads only that gate (no row of the hospital visit before it) still names the line apart - the older gate's word is carried",
+      sorted(s["left_off_lines"]) == ["charge713", "charge783"] and s["left_off_hospital_lines"] == ["charge783"], (s.get("left_off_lines"), s.get("left_off_hospital_lines")))
+# (review of 12/5/2026) K12 holds a clinician back for 30 days after a NURSING visit's M0004 line was called left off - hospital try included. His clinicians entry now says until
+# when (due_again: the first day a new M0004 line may ride), so that the December line of the report never promises a hospital visit that cannot carry it
+hworld(); chg("711", ["11/30/2026"], "pcode65119"); chg("712", [], QP); chg("713", [], MP)
+s = mstate([(RN("20261103T1240Z"), {"created": [MAH]})], day=D_(12, 5)); g = ci.mvp_gate()
+check("M0004 ledger (review): a nursing visit's M0004 line called left off on 12/05/2026 - its clinician is held back (K12, as before: no M0004 line, hospital try included) and his entry says due_again 01/04/2027 - the first day a new line may ride; the gate carries it",
+      s["left_off_lines"] == ["charge713"] and ("prof13", "2026") in s["done"] and s["clinicians"]["prof13"]["state"] == "left off" and s["clinicians"]["prof13"].get("due_again") == "01/04/2027"
+      and g["clinicians"]["prof13"].get("due_again") == "01/04/2027" and ci.mvp_due(True, "prof13", "2026", "21", hospital=True) is False and ci.mvp_due(True, "prof13", "2026", "31") is False
+      and "due_again" not in s["clinicians"].get("prof15", {}), (s["clinicians"], s["left_off_lines"]))
+hworld(c781=["11/04/2026"]); s = mstate([MH1], day=D_(11, 7))
+check("M0004 ledger (review): ... a left-off HOSPITAL line holds nobody back (its clinician is due again at once, 12/5/2026) - so his entry carries no due_again", s["clinicians"]["prof13"]["state"] == "left off" and "due_again" not in s["clinicians"]["prof13"], s["clinicians"])
 HREM = lambda **e: {"removed": {"20261103T1240Z": [("feed_inspector_20261103T1240Z.json", dict({"visit": "vst78", "pid": "pat7108", "charge": "charge783", "code": "M0004", "fee": "0.00", "why": "Missing admission date", "void_ok": True,
                                                                                               "released": True, "hospital": True, "with": "1123F", "at": "x"}, **e))]}}
 hworld(); s = mstate([MH1], files=HREM(), day=D_(11, 5))
@@ -2814,6 +2830,30 @@ for _val, _expect in (("off", "this run: switched off (HOSPITAL_PAIR=off)"), (" 
     check("hospital pair switch HOSPITAL_PAIR=%r: no hospital visit carries the pair in that run - it goes in plain, counted as left out; the other clinician's nursing visit carries both lines as usual; the gate says why, and nothing else is off" % _val,
           _by["pat418"].get("quality_codes") is None and _by["pat418"].get("mvp_codes") is None and _by["pat418"].get("quality_skipped") == "hospital" and _by["pat414"].get("quality_codes") == ["1123F"] and _by["pat414"].get("mvp_codes") == ["M0004"]
           and _hg.get("off") == _expect and _hg.get("tries") == {} and rs_["mvp_gate"]["off"] == "" and rs_["quality_gate"]["off"] == "", (rs_["created"], _hg))
+# (review of 12/5/2026) the hospital pair is refused, the visit is taken PLAIN - and the call that writes its admission date then ends in an error (a time-out). The visit
+# keeps its own register row (hospital_refused, the date said not written), no provisional row is left behind, the try is counted - and the next run sees no probe and
+# no pause of either code: its two nursing visits carry 1123F + M0004 as usual. (Until the review the error was raised: the provisional row stood for the visit.)
+_hx0 = amd.post; _HXR = [False]
+def _hx_post(body, timeout=0):
+    if _HXR[0] and "updextrainsinfo" in body: POSTS.append(body); raise TimeoutError("read timed out (extins)")
+    return _hx0(body, timeout)
+amd.post = _hx_post
+try:
+    clear_regs(); keep(PRV, "20261111T0100Z"); BILLS.clear(); PROC.clear(); mreset(); charts1(); _HXR[0] = True
+    try: out, rx = live([mhvisit(18, "20261116")], refuse_quality=True)
+    finally: _HXR[0] = False
+    _hgx = rx["mvp_gate"].get("hospital") or {}; _rx0 = (rx["created"] or [{}])[0]
+    check("hospital pair (review): AdvancedMD refuses the pair, takes the visit plain, and the admission-date call then ends in an error - the visit keeps its created row (hospital_refused, admit_written False, the error named), "
+          "no failed or provisional row is left, the gate counts the try and lists the row as refused",
+          len(rx["created"]) == 1 and bool(_rx0.get("hospital_refused")) and _rx0.get("admit_written") is False and _rx0.get("admit_error") == "TimeoutError" and _rx0.get("quality_codes") == [] and rx["failed"] == []
+          and [(x["chart"], x["outcome"]) for x in _hgx.get("rows") or []] == [("pat418", "refused")] and _hgx.get("tries") == {"prof13 2026": 1}, (rx["created"], rx["failed"], _hgx))
+    keep(rx, "20261116T0100Z"); mreset(); qreset()
+    out, rx2 = live([mvisit(14, "20261117"), mvisit(15, "20261117", NP_NPI)]); _byx = {r["pid"]: r for r in rx2["created"]}
+    check("hospital pair (review): ... and the next run sees neither a probe nor a pause of either code - the 1123F proof stands, the patient is not marked refused, and both nursing visits carry 1123F + M0004",
+          rx2["quality_gate"].get("confirmed") is True and not rx2["quality_gate"].get("probe") and not rx2["quality_gate"].get("paused") and not rx2["mvp_gate"].get("probe") and rx2["mvp_gate"].get("off") == ""
+          and ("pat418", "2026") not in (ci.QUALITY.get("refused") or set()) and _byx.get("pat414", {}).get("quality_codes") == ["1123F"] and _byx.get("pat414", {}).get("mvp_codes") == ["M0004"]
+          and _byx.get("pat415", {}).get("quality_codes") == ["1123F"] and _byx.get("pat415", {}).get("mvp_codes") == ["M0004"], (rx2["quality_gate"], rx2["mvp_gate"].get("probe"), rx2["created"]))
+finally: amd.post = _hx0
 clear_regs(); rmreg(EARLIER, "feed_verify_20261101T0001Z.json"); DEMOG["plans"] = ""; BILLS.clear(); PROC.clear(); DETAILS.clear(); charts0(); qreset(); mreset(); ci.PARSED[:] = BASE
 
 # ---- 4e. William 11/25/2026 ("correct every one that comes to the correct date of birth and insurance and fix them figure our how to do this for other charts that have
@@ -6411,6 +6451,24 @@ check("digest (the hospital pair): the lines are off but the visit is still list
 r, o = hdig([qrow], _MHW(_HG([_HR(register=_HEARLY, outcome="held")]), st_="not yet"), prev_m=_MHW(_HG([_HR(register=_HEARLY, outcome="held")])), stamp=_HST, insp_=_INS([], [_HRQ(void_ok=False, listed=False, retry_of=_HEARLY, note="the visit is no longer listed by the Claim Inspector - nothing done"), _HRM(void_ok=False, listed=False, retry_of=_HEARLY, note="the visit is no longer listed by the Claim Inspector - nothing done")]))
 check("digest (the hospital pair): the step's retry found the held hospital visit free again - one plain line, nothing at the top",
       _HTOP(o) == [] and "  - hospital pair: %s, which was held with a line of the pair, is free again (the visit is no longer listed by the Claim Inspector - nothing done) - nothing was done to it." % _HHEAD in o, (_TOP(o), o[-900:]))
+# (review of 12/5/2026) a visit found free whose lines of the pair are VOID is not 'nothing was done': the lines came off - by THIS run's own step (its
+# listing after the re-save failed, and the retry pass of the same start found the visit free) or by an earlier run. And THIS run's own try that is found
+# free with its lines live is still said ENTERED at the top.
+_HFREE = "the visit is no longer listed by the Claim Inspector - nothing done"; _HSELF = "feed_inspector_%s.json" % _HST
+r, o = hdig([_hrow], _MHW(_HG([_HR()])), prev_m=dict(_MG0), stamp=_HST, insp_=_INS([], [_HRQ(released=False, still_named=True, note="the listing after the re-save failed"), _HRM(released=False, still_named=True, note="the listing after the re-save failed"),
+                                                                                     _HRQ(listed=False, retry_of=_HSELF, note=_HFREE), _HRM(listed=False, retry_of=_HSELF, note=_HFREE)]))
+check("digest (review of 12/5/2026, the hospital pair): this run's step took both lines off, its listing after the re-save failed, and the retry pass of the same start found the visit free - 'HOSPITAL PAIR TAKEN OFF' with the hold at the top (not 'nothing was done to it', not 'still listed', not ENTERED); the year's line says 'taken off'",
+      r.returncode == 0 and _HTOP(o) == ["  - TOP OF THE REPORT - HOSPITAL PAIR TAKEN OFF - AdvancedMD's claim check held %s (the hold: Pattern 88001: procedure M0004 is not payable), so the routine took the two lines off and the claim went through without them. That hospital try (1 of 2) did not bring M0004; nothing else changed - no refusal is counted against the 1123F line. The next nursing-facility or home visit of that clinician that carries 1123F may carry M0004. 1 hospital try is left for that clinician this year." % _HHEAD]
+      and "nothing was done to it" not in o and "is free again" not in o and "(vst78 taken off)" in o and "(vst78 waiting)" not in o, (_TOP(o), o[-1500:], r.stderr[-300:]))
+r, o = hdig([qrow], _MHW(_HG([_HR(register=_HEARLY, outcome="held")]), st_="not yet"), prev_m=_MHW(_HG([_HR(register=_HEARLY, outcome="held")])), stamp=_HST, insp_=_INS([], [_HRQ(listed=False, retry_of=_HEARLY, note=_HFREE), _HRM(listed=False, retry_of=_HEARLY, note=_HFREE)]))
+check("digest (review of 12/5/2026, the hospital pair): a held hospital visit of an earlier batch found free with both lines of the pair VOID (an earlier run took them off) - one plain line: free again, its two lines had come off, the claim goes out without them, that try did not bring M0004 (not 'nothing was done to it'); the year's line says 'taken off'",
+      _HTOP(o) == [] and ("  - hospital pair: %s, which was held with a line of the pair, is free again (%s) - its two lines had come off, so the claim goes out without them: that hospital try (1 of 2) did not bring M0004. The next nursing-facility or home visit of that clinician that carries 1123F may carry M0004. 1 hospital try is left for that clinician this year." % (_HHEAD, _HFREE)) in o
+      and "nothing was done to it" not in o and "(vst78 taken off)" in o, (_TOP(o), o[-1200:]))
+r, o = hdig([_hrow], _MHW(_HG([_HR()])), prev_m=dict(_MG0), stamp=_HST, insp_=_INS([], [_HRQ(void_ok=False, released=False, note="the void failed: Fault"), _HRM(void_ok=False, released=False, note="the void failed: Fault"),
+                                                                                     _HRQ(void_ok=False, listed=False, retry_of=_HSELF, note=_HFREE), _HRM(void_ok=False, listed=False, retry_of=_HSELF, note=_HFREE)]))
+check("digest (review of 12/5/2026, the hospital pair): THIS run's own try, held, its void failed, and the retry pass of the same start found it free with both lines on it - still 'HOSPITAL PAIR ENTERED' at the top (try 1 of 2), plus the plain line that it is free again with nothing done; the year's line says 'waiting'",
+      _HTOP(o) == ["  - TOP OF THE REPORT - HOSPITAL PAIR ENTERED (William 12/5/2026: \"hospital go ahead\") - %s carries the 1123F line charge782 and the M0004 line charge783: hospital try 1 of 2 for that clinician this year. If AdvancedMD's claim check holds that claim, the inspector step takes both lines off by itself and the claim goes out without them; once its M0004 line is read billed, that clinician is done for the year." % _HHEAD]
+      and ("  - hospital pair: %s, which was held with a line of the pair, is free again (%s) - nothing was done to it." % (_HHEAD, _HFREE)) in o and "(vst78 waiting)" in o and "could NOT take a line off" not in o, (_TOP(o), o[-1500:]))
 r, o = hdig([qrow], dict(_MHW(_HG([_HR(register=_HEARLY, outcome="held")], off="visit vst78 (chart pat78) is still held with a line of the hospital pair - no further hospital try until the routine has freed it"), st_="not yet"),
                          stuck=[{"visit": "78", "pid": "pat78", "hospital": True, "what": "the void failed: Fault"}]), prev_m=_MHW(_HG([_HR(register=_HEARLY, outcome="held")])), stamp=_HST)
 check("digest (the hospital pair): a hospital visit still held from an earlier run, with no new try in this run - at the top with what the gate knows; the year's line says why no hospital try is made in this run; the December sentence for the clinician says try 2 of 2, not in this run",
@@ -6426,6 +6484,13 @@ check("digest (the hospital pair): its M0004 line read billed - ONCE at the top 
 r, o = hdig([qrow], _MHW(_HG([_HR(register=_HEARLY, outcome="left off")]), st_="not yet"), prev_m=_MHW(_HG([_HR(register=_HEARLY)])), stamp=_HST)
 check("digest (the hospital pair): its claim went out without the M0004 line - ONCE at the top: that try did not bring M0004, the next nursing-facility or home visit may carry it",
       len(_HTOP(o)) == 1 and _HTOP(o)[0].startswith("  - TOP OF THE REPORT - HOSPITAL PAIR: the claim of %s went out WITHOUT its M0004 line (AdvancedMD left the line off the claim) - that hospital try (1 of 2) did not bring M0004. The next nursing-facility or home visit of that clinician that carries 1123F may carry M0004." % _HHEAD), _TOP(o))
+_HLO = lambda lo_: dict(_MHW(_HG([_HR(register=_HEARLY, outcome="left off")]), st_="not yet"), left_off_lines=list(lo_), left_off_hospital_lines=["charge783"])
+r, o = hdig([qrow], _HLO(["charge783"]), prev_m=_MHW(_HG([_HR(register=_HEARLY)])), stamp=_HST)
+r2_, o2 = hdig([qrow], _HLO(["charge713", "charge783"]), prev_m=_MHW(_HG([_HR(register=_HEARLY)])), stamp=_HST)
+check("digest (review of 12/5/2026, the hospital pair): its left-off M0004 line is said by the HOSPITAL PAIR line alone - not in the sentence 'M0004 line(s) were read as left off their claims ... after a second left-off line M0004 probes'; beside a nursing visit's left-off line that sentence names that line only (1 line)",
+      r.returncode == 0 and "were read as left off their claims" not in o and len(_HTOP(o)) == 1 and "HOSPITAL PAIR: the claim of" in _HTOP(o)[0]
+      and "  - 1 M0004 line(s) were read as left off their claims (each visit went out without it, still so three days later; such a line is read again for 30 days): charge713 - listed for William;" in o2 and "charge783 - listed" not in o2 and ", charge783" not in o2,
+      (o[-900:], o2[-1200:]))
 r, o = hdig([dict(_hrow, mvp_codes=[], mvp_charge="", quality_codes=[], quality_charge="", hospital_refused="Fault: procedure M0004 is not valid")], _MHW(_HG([_HR(outcome="refused")]), st_="not yet"), prev_m=dict(_MG0), stamp=_HST)
 r2_, o2 = hdig([dict(_hrow, mvp_codes=[], mvp_charge="", hospital_not_stored="M0004")], _MHW(_HG([_HR(outcome="one line")]), st_="not yet"), prev_m=dict(_MG0), stamp=_HST)
 check("digest (the hospital pair): refused with the two lines and entered without them - at the top with AdvancedMD's words, neither code blamed (no M0004 refusal sentence, no probe); stored without one line - at the top, the missing line named",
@@ -6441,15 +6506,38 @@ check("digest (the hospital pair): William's own HOSPITAL_PAIR=off is a plain li
 r, o = hdig([qrow], _MHW(_HG([], tries={"prof15 2026": 2}), st_="billed", st15_="not yet"), prev_m=dict(_MG0), stamp=_HST)
 check("digest (the hospital pair): in December a clinician with no M0004 line whose two hospital tries are used - the top sentence says the tries are used and M0004 can still ride with a nursing-facility or home visit",
       any("prof15 (the nurse practitioner) has no M0004 line billed or waiting for 2026" in l_ and l_.endswith(" Hospital pair (William 12/5/2026): the 2 hospital tries for that clinician are used - M0004 can still ride with a nursing-facility or home visit of that clinician that carries 1123F.") for l_ in _TOP(o)), _TOP(o))
+# (review of 12/5/2026) the clinician is held back by the 30-day rule of a nursing visit's left-off M0004 line (his entry says due_again): the December sentence says no line - hospital
+# or other - rides before that day, and that the day is after December 31; it never promises the next hospital visit. A day that cannot be shown is said so. A paused M0004 is said too
+_MHD = lambda due_, **k: dict(_MHW(_HG([], tries={}), st_="billed", st15_="not yet"), clinicians={"prof13": {"state": "billed", "year": "2026"}, "prof15": {"state": "left off", "year": "2026", "due_again": due_}}, **k)
+r, o = hdig([qrow], _MHD("01/04/2027"), prev_m=dict(_MG0), stamp=_HST); r2, o2 = hdig([qrow], _MHD("not shown"), prev_m=dict(_MG0), stamp=_HST)
+r3, o3 = hdig([qrow], _MHD("12/20/2026"), prev_m=dict(_MG0), stamp=_HST); r4, o4 = hdig([qrow], dict(_MHD(""), paused="paused this run: visit vst9 (chart pat9) is held with its M0004 line"), prev_m=dict(_MG0), stamp=_HST)
+_dline = lambda o_: next((l_ for l_ in _TOP(o_) if "prof15 (the nurse practitioner) has no M0004 line billed or waiting for 2026" in l_), "")
+check("digest (the hospital pair, review): in December a clinician held back by the 30-day rule of a left-off M0004 line - the top sentence says no new M0004 line, hospital or other, rides before that day (after December 31: the year ends without one unless "
+      "AdvancedMD bills the left-off line), and never promises the next hospital visit; a day that cannot be shown is said so; a day before December 31 is said without the year-end clause; a PAUSED M0004 is said in the hospital clause",
+      _dline(o).endswith(" No new M0004 line - hospital or other - rides for that clinician before 01/04/2027: its last M0004 line was read as left off its claim, and AdvancedMD may still bill that line until then (the 30-day rule) - that is after December 31, so the year ends without a new M0004 line unless AdvancedMD bills the left-off line.")
+      and "the next eligible inpatient hospital visit" not in _dline(o) and _dline(o2).endswith(" No new M0004 line - hospital or other - rides for that clinician for now: its last M0004 line was read as left off its claim on a day that cannot be shown, and AdvancedMD may still bill that line for 30 days after it (the 30-day rule).")
+      and _dline(o3).endswith(" before 12/20/2026: its last M0004 line was read as left off its claim, and AdvancedMD may still bill that line until then (the 30-day rule).")
+      and _dline(o4).endswith(" Hospital pair (William 12/5/2026): the next eligible inpatient hospital visit of that clinician carries 1123F + M0004 - hospital try 1 of 2 (not in this run: M0004 is paused)."), (_dline(o), _dline(o2), _dline(o3), _dline(o4)))
 r, o = hdig([qrow], _MHW(_HG([_HR(register=_HEARLY)]), st_="not yet"), prev_m=_MHW(_HG([_HR(register=_HEARLY)])), stamp=_HST,
             ver_={"pat78": {"decision": "RELEASE", "visits": ["vst78"], "lead": {"code": "FLO02"}, "hold": [], "quality_removed": [_HRQ(visit="vst78", why="Fault: charge amount is zero"), _HRM(visit="vst78", why="Fault: charge amount is zero")]}})
 check("digest (the hospital pair): the insurance check's save refused with the two lines and taken without them - at the top, AdvancedMD's words, no refusal counted against 1123F",
       len(_HTOP(o)) == 1 and _HTOP(o)[0].startswith("  - TOP OF THE REPORT - HOSPITAL PAIR TAKEN OFF - AdvancedMD refused the insurance check's save of %s while it carried the two lines (its words: Fault: charge amount is zero), so the routine saved it once more without them" % _HHEAD)
       and "took the quality line" not in o and "took the M0004 line" not in o, (_TOP(o), o[-900:]))
-r, o = hdig([qrow], _MHW(_HG([_HR(register=_HEARLY)]), st_="not yet"), prev_m=_MHW(_HG([_HR(register=_HEARLY)])), stamp=_HST, insp_=_INS([], [_HRQ(fault=True)]))
-check("digest (the hospital pair): the pair of a FAULT run (nobody saw the end of its call) is said in the 1123F block as for every visit - 'the hospital pair of a fault run: no refusal of the line is counted' - and not in a HOSPITAL PAIR line",
-      any("the routine took the quality line charge782 off held hospital visit vst78 (pat78; the hold: Pattern 88001: procedure M0004 is not payable) and the visit went through without it. It was the hospital pair of a fault run: no refusal of the line is counted for it (William 12/5/2026)." in l_ for l_ in _TOP(o))
-      and not any("HOSPITAL PAIR" in l_ for l_ in _TOP(o)), (_TOP(o), o[-900:]))
+# (review of 12/5/2026) the pair of a FAULT run, in the shape the step really writes: the import lists the visit under the 1123F gate's "stuck" (fault, hospital, its admission
+# date) and the step's retry pass - the only one that looks at a fault visit - writes every entry with "retry_of" and "fault"
+_HFS = dict(_FS, chart="pat78", visit="vst78", charge="charge782", hospital=True, admit="12/01/2026", cpts=["99232"], register=_HEARLY, since=_HEARLY)
+_HQF = dict(G0, confirmed=True, proof={"visit": "vst5", "billed": "11/11/2026"}, pilot_cap=None, off="paused this run: visit vst78", paused="paused this run: visit vst78", stuck=[_HFS])
+_HFAULT = "visit vst78 (chart pat78) is still held with a line of the hospital pair - no further hospital try until the routine has freed it"
+r, o = hdig([qrow], _MHW(_HG([_HR(register=_HEARLY, outcome="held")], off=_HFAULT), st_="not yet"), prev_m=_MHW(_HG([_HR(register=_HEARLY, outcome="held")])), stamp=_HST, qgate=_HQF,
+            insp_=_INS([], [_HRQ(fault=True, retry_of=_HEARLY), _HRM(fault=True, retry_of=_HEARLY)]))
+check("digest (review of 12/5/2026, the hospital pair): the pair of a FAULT run (nobody saw the end of its call), freed by this run's retry pass - said in the 1123F state line as for every fault visit, with 'it was the hospital pair, so no refusal of the line is counted for it'; no removal line of the 1123F block ('one refusal'), no HOSPITAL PAIR line",
+      r.returncode == 0 and any(l_ == '  - TOP OF THE REPORT - QUALITY CODE: paused this run - visit vst78 (chart pat78) came from a fault run: the call that carried the line ended in an error - nobody has seen yet whether the Claim Inspector holds it '
+                                '(%s: "read timed out"). No new line was added. This run took the line off, re-saved the visit and it went out; it was the hospital pair, so no refusal of the line is counted for it (William 12/5/2026); the next run goes on by itself, probing.' % _HEARLY for l_ in _TOP(o))
+      and "That is one refusal of the line" not in o and "the routine took the quality line" not in o and not any("HOSPITAL PAIR" in l_ for l_ in _TOP(o)) and "(vst78 held)" in o, (_TOP(o), o[-1200:], r.stderr[-300:]))
+r, o = hdig([qrow], _MHW(_HG([_HR(register=_HEARLY, outcome="held")], off=_HFAULT), st_="not yet"), prev_m=_MHW(_HG([_HR(register=_HEARLY, outcome="held")])), stamp=_HST, qgate=_HQF,
+            insp_=_INS([], [_HRQ(fault=True, retry_of=_HEARLY, was_void=True), _HRM(fault=True, retry_of=_HEARLY, was_void=True)]))
+check("digest (review of 12/5/2026, the hospital pair): ... and when the step found the line off already, the same words follow",
+      any(l_.endswith("This run found the line off already, re-saved the visit and it went out; it was the hospital pair, so no refusal of the line is counted for it (William 12/5/2026); the next run goes on by itself, probing.") for l_ in _TOP(o)), _TOP(o))
 r, o = hdig([qrow], _MHW({"on": "yes", "off": 5, "max": "2", "tries": [1], "rows": "x"}), prev_m=dict(_MG0, hospital=[1]), stamp=_HST)
 r2_, o2 = hdig([qrow], _MHW(dict(_HG(), rows=[5, {"visit": None, "outcome": 7, "prof": None}, _HR(dos=None, register=None)], tries={"prof13 2026": "1", "x": None})), prev_m=dict(_MG0, hospital={"rows": [None, {"visit": 3}]}), stamp=_HST, insp_=_INS([{"visit": None, "pid": "pat78", "why": "x", "hospital": True}], [{"hospital": True, "visit": None}]))
 check("digest (the hospital pair): odd values in the gate's hospital block never stop the report and never end in the fallback line",
@@ -6744,6 +6832,27 @@ check("inspector retry pass, THE ONE HOSPITAL VISIT: the hospital visit of an EA
       "every entry says hospital and retry_of; the same visit without the mark is left alone after proof, as before",
       _ie == "" and _v401 == ["4011", "4012"] and [(e_["code"], e_.get("hospital"), e_["released"], bool(e_.get("retry_of"))) for e_ in QR(_ir)] == [("1123F", True, True, True), ("M0004", True, True, True)] and _r401 and 'onhcfa="1"' in _r401[0]
       and _ie2 == "" and RT["voided"] == [] and QR(_ir2) == [], (_ie, _ir, _io[-400:], _ir2))
+# (review of 12/5/2026) the hospital visit is listed with the zero-dollar advisory 2049 ONLY - an edit the pair itself causes - and AdvancedMD refuses its bypass: that edit REMAINS,
+# so both lines come off (until the review the claim waited with them: the hospital branch looked only at edits that are not advisories, and the retry pass left an open item alone)
+E_2049 = {"id": "e2049", "number": "2049", "text": "[Pattern 2049] Per Medicare guidelines the...; Zero dollar CPT"}
+_ir, _io, _ie = rt_run(created=[HROW_(301)], qgate={"confirmed": True}, listed={"301": [E_2049]}, after={"301": []}, proc=PR(301, m=True), bypass_fault=True)
+_vb, _rb_, _bb = list(RT["voided"]), list(RT["resaved"]), list(RT["bypassed"])
+_ir2, _io2, _ie2 = rt_run(created=[HROW_(301)], qgate={"confirmed": True}, listed={"301": [E_2049]}, after={"301": []}, proc=PR(301, m=True))
+check("inspector, THE ONE HOSPITAL VISIT (review): listed with the zero-dollar advisory only and AdvancedMD REFUSES its bypass - the edit remains, so both lines come off (1123F first), the re-save carries the admission date, released; "
+      "both entries say hospital; when the bypass is accepted nothing is voided and nothing recorded, as before",
+      _ie == "" and _vb == ["3011", "3012"] and _bb == [["e2049"]] and _rb_ and 'onhcfa="1"' in _rb_[0] and [(e_["code"], e_.get("hospital"), e_.get("with"), e_["void_ok"], e_["released"]) for e_ in QR(_ir)] == [("1123F", True, None, True, True), ("M0004", True, "1123F", True, True)]
+      and HL(_ir) == [] and _ie2 == "" and RT["voided"] == [] and QR(_ir2) == [] and HL(_ir2) == [] and RT["bypassed"] == [["e2049"]], (_ie, _ir, _vb, _bb, _io[-400:], _ir2))
+_ir, _io, _ie = rt_run(created=_NOQ, qgate={"confirmed": True, "open_lines": [OL(401, **_HK)]}, mgate={"open_lines": [OL(401, code="M0004", **_HK)]}, listed={"401": [E_2049]}, after={"401": []}, proc=PR(401, m=True), bypass_fault=True)
+_vb, _rb_ = list(RT["voided"]), list(RT["resaved"])
+_ir2, _io2, _ie2 = rt_run(created=_NOQ, qgate={"confirmed": True, "open_lines": [OL(401, **_HK)]}, mgate={"open_lines": [OL(401, code="M0004", **_HK)]}, listed={"401": [E_2049]}, after={"401": []}, proc=PR(401, m=True))
+check("inspector retry pass, THE ONE HOSPITAL VISIT (review): the hospital visit of an EARLIER batch is listed with the zero-dollar advisory only - the pass now bypasses it (before: 'advisories only - nothing done'); "
+      "the bypass refused, both lines come off with the admission date on the re-save, every entry says hospital and retry_of; the bypass accepted, nothing is voided and nothing recorded",
+      _ie == "" and _vb == ["4011", "4012"] and _rb_ and 'onhcfa="1"' in _rb_[0] and [(e_["code"], e_.get("hospital"), e_["released"], bool(e_.get("retry_of"))) for e_ in QR(_ir)] == [("1123F", True, True, True), ("M0004", True, True, True)]
+      and _ie2 == "" and RT["voided"] == [] and QR(_ir2) == [] and RT["bypassed"] == [["e2049"]] and "advisories only - bypassed (the hospital pair" in _io2, (_ie, _ir, _io[-400:], _ir2, _io2[-300:]))
+_SKH = dict(_HK, what="the routine could not take the line off", why="[Pattern 2049] Per Medicare guidelines the...; Zero dollar CPT")
+_ir, _io, _ie = rt_run(created=_NOQ, qgate={"confirmed": True, "stuck": [SK(401, **_SKH)]}, mgate={"stuck": [SK(401, code="M0004", **_SKH)]}, listed={"401": [E_2049]}, after={"401": []}, proc=PR(401, m=True), bypass_fault=True)
+check("inspector retry pass, THE ONE HOSPITAL VISIT (review): ... the same visit STUCK with its pair (an earlier run could not take the lines off) and listed with the advisory only, its bypass refused - both lines come off (before: 'the bypass was not accepted - nothing recorded')",
+      _ie == "" and RT["voided"] == ["4011", "4012"] and [(e_["code"], e_.get("hospital"), e_["released"]) for e_ in QR(_ir)] == [("1123F", True, True), ("M0004", True, True)], (_ie, _ir, _io[-400:]))
 world()
 s = state([_F70], files=FREE70(released=False, listed=None, own_reason=True, note="held for its own reason; no 1123F line is on it - a person fixes the visit"))
 check("refusals (K15, fix round 2): the step found the fault visit held for its own reason (no 1123F line on it) - it does NOT pause the code: it stays listed under 'stuck' (own true, so every run's step looks again) and its patient stays marked; the code probes on",

@@ -205,7 +205,10 @@ lines off by itself (any edit, before and after the proof) and re-saves the visi
 code; at most 2 hospital tries per clinician a year, one a run; the digest's "HOSPITAL PAIR" lines say each try - copy those that start
 "TOP OF THE REPORT" to the top word for word. The import reads that line until it is decided: billed = that clinician is done for the year; void = it may ride
 again; still not billed three days after its visit was billed = left off its claim, listed for William, and that clinician gets it once
-more (after a second left-off line M0004 probes: one M0004 line a run in all until one is billed). If AdvancedMD refuses a visit that carries both lines, the import enters the same visit
+more (after a second left-off line M0004 probes: one M0004 line a run in all until one is billed) - not before 30 days after the line was called
+left off (AdvancedMD may still bill it; the digest's December line names the day), except a hospital pair's M0004 line: that clinician may get
+M0004 again at once, and if the first line is billed after all that clinician has two billed M0004 lines - nothing to do; a hospital line left off never counts
+toward M0004 probing (review of 12/5/2026 - William decides whether this exception stays). If AdvancedMD refuses a visit that carries both lines, the import enters the same visit
 with the 1123F line only; taken that way, M0004 probes. A held visit: the inspector step and the
 insurance check take both no-charge lines off - also when the edit names 1123F alone, because M0004 never rides without the 1123F line (that M0004 line is just void: nothing follows for M0004, and that clinician may get M0004 again) - and only the M0004 line when the edit names M0004 alone; an M0004 line taken off that way from a visit that then went through makes M0004 probe, and it does not count against the 1123F line. The digest shows each clinician (billed / waiting / not yet) and whether
 Medicare's remittance shows the M0004 line; from December 1 a clinician without a billed or waiting line is at the top of the report - the

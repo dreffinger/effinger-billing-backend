@@ -75,7 +75,9 @@
 #   "quality_hospital": true, and the gates' items for it say "hospital": true with its admission date. What he approved: "if AdvancedMD holds that one
 #   claim, the backend removes the line and tries again". So for THAT visit this step is stricter than for any other:
 #   THE HOSPITAL CLAIM NEVER WAITS FOR ITS NO-CHARGE LINES. When ANY edit remains on it after the step's own fixes and bypasses (the admission date is
-#   written first, as for every hospital visit) - before and after the proof, whatever the words name - EVERY no-charge line it still carries comes off
+#   written first, as for every hospital visit; an advisory whose bypass AdvancedMD refuses REMAINS - the review of 12/5/2026: the zero-dollar edit 2049
+#   is caused by the pair itself; the retry pass bypasses such a visit's advisories in every run and does the same when a bypass is refused) - before and
+#   after the proof, whatever the words name - EVERY no-charge line it still carries comes off
 #   (the 1123F line and the M0004 line together; one of them when AdvancedMD stored only one). The re-save after the void CARRIES THE ADMISSION DATE
 #   (a save of the whole visit can drop it); when the listing after it still shows the empty-admission-date edit 117065068, the date is written once
 #   more for the visit's own hospital codes and the visit re-saved and listed once more. Never an admission-date write for a no-charge code (nobody has
@@ -444,10 +446,13 @@ def retry_one(vid, t, info):
     if info is None: return free("the visit is no longer listed by the Claim Inspector - nothing done") if stuck else "not listed - nothing done"
     adv, data = split_errors(info["errors"], q, mv)
     if not data:      # listed with advisories only: the hold is gone - they are bypassed as the step always does, nothing is voided
-        if not stuck: return "advisories only - nothing done"
+        if not stuck and not hp: return "advisories only - nothing done"
         notes = advisories(vid, c, adv)
-        if any("FAILED" in n for n in notes): return "advisories only, but the bypass was not accepted - nothing recorded, the next run tries again"
-        return free("only advisories remained - bypassed, nothing voided")
+        if any("FAILED" in n for n in notes):
+            if not hp: return "advisories only, but the bypass was not accepted - nothing recorded, the next run tries again"
+            data = adv      # (review of 12/5/2026) the hospital pair: an advisory AdvancedMD would not let the step bypass is an edit that REMAINS - both lines come off below
+        elif stuck: return free("only advisories remained - bypassed, nothing voided")
+        else: return "advisories only - bypassed (the hospital pair: its lines stay on the claim)"
     words = "; ".join(e["text"][:80] for e in data)
     if q and mv: nq = any(names_lines(e["text"], q, mv)[0] for e in data); nm = any(names_lines(e["text"], q, mv)[1] for e in data)
     else: nq = bool(q) and any(names_line(e["text"], q) for e in data); nm = bool(mv) and any(names_lines(e["text"], "", mv)[1] for e in data)
@@ -676,12 +681,13 @@ def main():
                     _nl = dict(no_charge_lines(c)); qline = _nl.get(QUALITY_CODE, ""); mline = _nl.get(MVP_CODE, "")
                     c = dict(c, quality_charge=qline, mvp_charge=mline)
                 adv, data = split_errors(again["errors"], qline, mline)
-                note.extend(advisories(vid, c, adv))
-                if data and hospital_pair(c) and (qline or mline):      # THE ONE HOSPITAL VISIT (William 12/5/2026 - the header): the hospital claim never waits for its no-charge
+                _an = advisories(vid, c, adv); note.extend(_an)
+                _hleft = data or (adv if hospital_pair(c) and (qline or mline) and any("FAILED" in n for n in _an) else [])      # (review of 12/5/2026) the hospital pair: an advisory AdvancedMD would not let the step bypass is an edit that REMAINS
+                if _hleft and hospital_pair(c) and (qline or mline):      # THE ONE HOSPITAL VISIT (William 12/5/2026 - the header): the hospital claim never waits for its no-charge
                     # lines. ANY edit that remains - before and after the proof, whatever its words name - takes EVERY no-charge line the visit still carries off, together
-                    words = hold_words(data, ask)
-                    if qline and mline: nq = any(names_lines(e["text"], qline, mline)[0] for e in data); nm = any(names_lines(e["text"], qline, mline)[1] for e in data)
-                    else: nq = bool(qline) and any(names_line(e["text"], qline) for e in data); nm = bool(mline) and any(names_lines(e["text"], "", mline)[1] for e in data)
+                    words = hold_words(_hleft, ask)
+                    if qline and mline: nq = any(names_lines(e["text"], qline, mline)[0] for e in _hleft); nm = any(names_lines(e["text"], qline, mline)[1] for e in _hleft)
+                    else: nq = bool(qline) and any(names_line(e["text"], qline) for e in _hleft); nm = bool(mline) and any(names_lines(e["text"], "", mline)[1] for e in _hleft)
                     note.append(take_line_off(vid, c, cid, words, nq, [(k, x) for k, x in ((QUALITY_CODE, qline), (MVP_CODE, mline)) if x], nm, hospital=True))
                 elif data and mline:      # 11.6: both no-charge lines come off when the edits name neither or both; only the M0004 line when they name M0004 alone. The 1123F
                     # line never leaves the M0004 line behind (8.2: M0004 rides only with 1123F; confirm review NH2-1): words that name 1123F take both off

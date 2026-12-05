@@ -496,7 +496,7 @@ QUALITY = _quality_fresh()
 # the option code M0004's state for this run (mvp_state fills it from the registers): done / wait = (clinician profile, year) with an M0004 line that
 # is billed / not decided yet - neither gets another line; added = the clinicians whose visit got the line in this run; the rest is its ledger
 def _mvp_fresh(): return {"off": "", "off_until_reset": "", "reset": False, "reset_after": None, "loud": "", "done": set(), "wait": set(), "added": [], "notes": [], "lines": 0,
-                          "billed_lines": [], "void_lines": [], "left_off_lines": [], "billed_on": {}, "left_off_on": {}, "left_off_seen": {}, "late_billed": {}, "late_rows": [],
+                          "billed_lines": [], "void_lines": [], "left_off_lines": [], "left_off_hospital_lines": [], "billed_on": {}, "left_off_on": {}, "left_off_seen": {}, "late_billed": {}, "late_rows": [],
                           "swaps": {}, "wrong_code_text": "", "answer": {}, "answer_wait": {}, "clinicians": {},
                           # 11/12/2026: probe* = why M0004 probes (ONE M0004 line a run in all; budget = what this run may add while it probes, None = not probing); paused / stuck / open_lines as for 1123F
                           "probe": "", "probe_since": "", "probe_words": "", "paused": "", "stuck": [], "open_lines": [], "standing_restart": None, "wrong_code_charge": "", "budget": None,
@@ -2046,7 +2046,7 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
     # THE ONE HOSPITAL VISIT (12/5/2026): htries = (clinician profile, year) -> the hospital visits the rows show SENT with the pair (a try, whatever became of it:
     # a created row that carries quality_hospital, and a failed row whose info carries it unless the visit was never created - "addvisit: ..."); hrows = one entry
     # a try for the gate's "hospital" block; hown = this stamp's own register already holds a try (ONE hospital try a run)
-    htries = {}; hrows = []; hown = [False]
+    htries = {}; hrows = []; hown = [False]; hleft = set()      # hleft (review of 12/5/2026): the hospital pair's M0004 lines an older gate called left off - kept out of the report's left-off sentence
     def htry(name, prof, dos, chart, visit, outcome, charge=""):
         k_ = (prof if isinstance(prof, str) else "", str(dos or "")[-4:]); htries[k_] = htries.get(k_, 0) + 1
         if base(name) == base(REG): hown[0] = True
@@ -2152,7 +2152,7 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
                 ra = g.get("reset_after")
                 if isinstance(ra, list) and len(ra) == 2 and all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in ra): cut = ra
                 rows(created_row, name, cr[:cut[0]]); rows(failed_row, name, fl[:cut[1]]); restart()
-            for k, s in (("billed_lines", billed), ("void_lines", void), ("left_off_lines", left)):      # what earlier runs read as final is never read for its outcome again
+            for k, s in (("billed_lines", billed), ("void_lines", void), ("left_off_lines", left), ("left_off_hospital_lines", hleft)):      # what earlier runs read as final is never read for its outcome again
                 s.update(x for x in (g.get(k) if isinstance(g.get(k), list) else []) if isinstance(x, str))
             for k, d_ in (("billed_on", billed_on), ("left_off_seen", lseen), ("left_off_on", lon), ("late_billed", late), ("swaps", swaps)):
                 if isinstance(g.get(k), dict): d_.update((a, b) for a, b in g[k].items() if isinstance(a, str) and isinstance(b, (str, dict)))
@@ -2264,19 +2264,25 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
         if hit:
             S["answer"][M["prof"]] = {"charge": cof(M), "visit": M["visit"], "date": str(hit.get("date") or ""), "amount": str(hit.get("amount") or ""), "register": M["reg"]}
             notes.append("Medicare's remittance shows the M0004 line for %s on visit %s: a Medicare payment line of $%s posted %s" % (M["prof"], M["visit"], S["answer"][M["prof"]]["amount"], S["answer"][M["prof"]]["date"]))
+    blk = {}      # (review of 12/5/2026) (clinician, year) -> the first day K12 lets a new M0004 line ride for that clinician again (None = the left-off date cannot be read: not shown) - for the report
     for M in lines:      # once per clinician per year: billed = done, not decided = no second line; left off or void = that clinician is due again
         if not M["prof"] or len(M["dos"]) < 4: continue
         if final(M) == "billed": m["done"].add((M["prof"], M["dos"][-4:]))
         elif not final(M): m["wait"].add((M["prof"], M["dos"][-4:]))
         elif final(M) == "left" and not M.get("hospital"):      # K12 (November 12, 2026 - fix round 1): a left-off M0004 line may still be billed for QUALITY_LEFT_OFF_REREAD days after it was called left off - its clinician gets no new M0004 line until then. (12/5/2026: NOT for THE ONE HOSPITAL VISIT's line - its clinician is due again at once, so that the next nursing or home visit of the year carries the pair; a second M0004 line on a claim harms nothing)
             w_ = lon.get(cof(M)) if isinstance(lon.get(cof(M)), dict) else {}; d_ = _mdy_day(str(w_.get("on") or "")) or _mdy_day(str(w_.get("billed") or ""))
-            if d_ is None or (day - d_).days < QUALITY_LEFT_OFF_REREAD: m["done"].add((M["prof"], M["dos"][-4:]))
+            if d_ is None or (day - d_).days < QUALITY_LEFT_OFF_REREAD:
+                m["done"].add((M["prof"], M["dos"][-4:]))
+                _k = (M["prof"], M["dos"][-4:]); _u = (d_ + datetime.timedelta(days=QUALITY_LEFT_OFF_REREAD)) if d_ else None
+                if _k not in blk: blk[_k] = _u
+                elif blk[_k] is not None: blk[_k] = None if _u is None else max(blk[_k], _u)
     yr = max(MVP_YEARS); cl = {}
     for p_ in sorted(set(PROFILE.values())):      # for the report: each clinician's M0004 line of the year it is registered for
         mine = [M for M in lines if M["prof"] == p_ and M["dos"][-4:] == yr]; b_ = [M for M in mine if final(M) == "billed"]; w_ = [M for M in mine if not final(M)]; l_ = [M for M in mine if final(M) == "left"]
         top = (b_ or w_ or l_ or [None])[0]
         cl[p_] = dict({"state": "billed" if b_ else "waiting" if w_ else "left off" if l_ else "not yet", "year": yr, "visit": top["visit"] if top else "", "charge": cof(top) if top else "",
-                       "billed": billed_on.get(cof(top), "") if b_ else "", "since": top["reg"] if top else ""}, **({"hospital": True} if (top and top.get("hospital")) else {}))      # "hospital": that line rides on THE ONE HOSPITAL VISIT (12/5/2026)
+                       "billed": billed_on.get(cof(top), "") if b_ else "", "since": top["reg"] if top else ""}, **({"hospital": True} if (top and top.get("hospital")) else {}),      # "hospital": that line rides on THE ONE HOSPITAL VISIT (12/5/2026)
+                      **({"due_again": _fmt_day(blk[(p_, yr)]) or "not shown"} if (p_, yr) in blk and not b_ and not w_ else {}))      # (review of 12/5/2026) K12 holds that clinician back: no M0004 line - hospital or other - before that day
     aw = {p_: {"visit": v_["visit"], "billed": v_["billed"], "days": (day - _any_day(v_["billed"])).days if _any_day(v_["billed"]) else None} for p_, v_ in cl.items() if v_["state"] == "billed" and p_ not in S["answer"]}
     # A PAUSE is THIS run's (11/12/2026): a visit stuck held with its M0004 line (the inspector step of every run tries the void and the re-save again), or
     # another code text for the line's id. No new M0004 line while that is so; the 1123F line goes on. Every run looks again.
@@ -2305,7 +2311,8 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
     m.update(hosp_tries=htries, hospital_rows=hrows[-20:], hosp_run=bool(hown[0] or str(STAMP).endswith("R")),
              hospital_off=("visit %s (chart %s) is still held with a line of the hospital pair - no further hospital try until the routine has freed it" % _hs) if _hs else "")
     # while M0004 probes: ONE M0004 line a RUN in all - none while an M0004 line is not decided, none in a retry register, none when this stamp's own register already holds an M0004 try
-    m.update(off=pause, off_until_reset="", billed_lines=sorted(billed), void_lines=sorted(void), left_off_lines=sorted(left - billed - void), billed_on={k: v for k, v in billed_on.items() if k in billed},
+    m.update(off=pause, off_until_reset="", billed_lines=sorted(billed), void_lines=sorted(void), left_off_lines=sorted(left - billed - void),
+             left_off_hospital_lines=sorted((hleft | {cof(M) for M in lines if M.get("hospital")}) & (left - billed - void)), billed_on={k: v for k, v in billed_on.items() if k in billed},
              left_off_on={k: v for k, v in lon.items() if k in left}, left_off_seen={k: v for k, v in lseen.items() if k not in billed and k not in void and k not in left}, late_billed=dict(late),
              late_rows=late_rows, swaps=dict(swaps), wrong_code_text=S["wrong"], wrong_code_charge=S["wrongc"] if S["wrong"] else "", answer=dict(S["answer"]), answer_wait=aw, clinicians=cl, notes=notes[:20], lines=len(lines),
              probe=S["probe"], probe_since=S["psince"] if S["probe"] else "", probe_words=S["pwords"] if S["probe"] else "", paused=pause,
@@ -2325,7 +2332,8 @@ def mvp_gate():
     M = MVP; cl = {k: dict(v) for k, v in (M.get("clinicians") or {}).items()}      # main() marks a clinician whose visit got the line in this run as waiting
     return {"code": MVP_CODE, "on": bool(MVP_ON), "off": M.get("off") or "", "off_until_reset": M.get("off_until_reset") or "", "reset": bool(M.get("reset")), "reset_after": M.get("reset_after") if M.get("reset") else None,
             "added": list(M.get("added") or []), "clinicians": cl, "billed_lines": list(M.get("billed_lines") or []), "void_lines": list(M.get("void_lines") or []),
-            "left_off_lines": list(M.get("left_off_lines") or []), "billed_on": dict(M.get("billed_on") or {}), "left_off_on": dict(M.get("left_off_on") or {}), "left_off_seen": dict(M.get("left_off_seen") or {}),
+            "left_off_lines": list(M.get("left_off_lines") or []), "left_off_hospital_lines": list(M.get("left_off_hospital_lines") or []),
+            "billed_on": dict(M.get("billed_on") or {}), "left_off_on": dict(M.get("left_off_on") or {}), "left_off_seen": dict(M.get("left_off_seen") or {}),
             "late_billed": dict(M.get("late_billed") or {}), "late_rows": list(M.get("late_rows") or []), "swaps": dict(M.get("swaps") or {}), "wrong_code_text": M.get("wrong_code_text") or "",
             "answer": dict(M.get("answer") or {}), "answer_wait": dict(M.get("answer_wait") or {}),
             "probe": M.get("probe") or "", "probe_since": M.get("probe_since") or "", "probe_words": M.get("probe_words") or "", "paused": M.get("paused") or "", "stuck": list(M.get("stuck") or []),
@@ -3115,11 +3123,12 @@ def main():
                                    'autoaccident="0" otheraccident="0" pregnant="0" outsidelab="0"/>') % (cpt, mdy(info["admit"][:8]))
                             try: re_ = amd.post(amd.msg("updextrainsinfo", "chargeentry", {"visitid": vm.group(1), "nocookie": "1"}, ext), timeout=120)
                             except Exception as e:
-                                if not info.get("quality_codes"): raise      # a visit without a no-charge line: exactly as before
-                                # 12/5/2026: this visit is STORED with its no-charge line(s). An error in this call must not lose its register row - the provisional row would
+                                if not info.get("quality_codes") and _prov[0] is None: raise      # a visit never sent with a no-charge line: exactly as before
+                                # 12/5/2026: this visit is STORED - with its no-charge line(s), or refused with them and taken plain while its provisional row still stands
+                                # (review: a hospital pair refused, then entered plain). An error in this call must not lose its register row - the provisional row would
                                 # stand for it and both codes would probe. The date is not written here: the inspector step writes it when the Claim Inspector asks (its step 1)
                                 info["admit_written"] = False; info["admit_error"] = type(e).__name__
-                                stats["ADMISSION DATE NOT WRITTEN for a visit that carries a no-charge line (the call ended in an error) - the inspector step writes it"] += 1; continue
+                                stats["ADMISSION DATE NOT WRITTEN for a visit that was sent with a no-charge line (the call ended in an error) - the inspector step writes it"] += 1; continue
                             info["admit_written"] = "Fault" not in re_ and 'hospitalizationfrom="%s"' % mdy(info["admit"][:8]) in re_
                 if info.get("quality_codes") and info.get("mvp_codes"):      # 8.5: the 1123F line and the M0004 line; "charges" = the visit's own charges in the answer's order, THEN the 1123F charge, THEN the M0004 charge
                     _qc = _ans[_qidx][0] if _qidx is not None else ""; _mc = _ans[_midx][0] if _midx is not None else ""; info["quality_charge"] = _qc; info["mvp_charge"] = _mc
