@@ -68,7 +68,9 @@ original claim.
 
 - **Date of death:** no Medicare claim for a date of service after it; post-death charges are voided.
 - **Hospice:** a hospice denial from Original Medicare gets modifier GV on every line and one frequency-1 resend to
-  Medicare, read back before it goes out; a CCM claim denied for hospice is written off (WONCS).
+  Medicare, read back before it goes out; a CCM claim denied for hospice is written off (WONCS). The denial is read
+  against the visit's billable code, never its no-charge 1123F / M0004 line. A visit whose billable lines already went
+  out with GV (GV at entry) is never sent again unchanged: it goes to William as a card (12/5/2026).
 - **Secondaries (12/5/2026):** never VA behind Medicare, never a Medicare Advantage plan as a secondary, never a direct
   claim to Florida Blue behind Medicare (it takes the crossover), never past 12 months from the primary's remit, never
   on a payment whose reason codes do not balance. A VA or Advantage plan on the chart is not a second secondary. Never

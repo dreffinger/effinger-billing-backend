@@ -4,11 +4,13 @@
 #   move any patient balance back to insurance, set the visit's payer order, reset to frequency 1 and rebill.
 # Fix kinds: hospice -> GV modifier (mcode713) on every charge + bill Medicare; dx -> replace or reorder diagnosis codes
 #   (nested <diagcodelist> child - the diagcodes attr is ignored on edits); order -> visit insorder only (wrong payer).
-# Rules it uses: never touch a visit that has a real payment posted; one write-off void per write-off id; verify after save.
+# Rules it uses: never touch a visit that has a real payment posted; one write-off void per write-off id; verify after save; a hospice
+#   visit whose billable lines all carry GV already is not touched (GV-ALREADY, 12/5/2026: the re-send would go out unchanged).
 # Never touches: charges outside the planned visits; carrier masters; anything with a payment.
 """Usage: python3 working_denials_act.py [--dry] [--plan plan.json]"""
 import amd, resave, txh, void_tx, freq1_visit, era_post, json, re, sys, time, datetime, os
 import xml.etree.ElementTree as ET
+from working_denials import REPORTING_CODES      # the no-charge reporting lines (1123F / 1124F, M0004): the charge import never puts GV on them
 
 GV = "mcode713"
 LOG = open("working_denials_act.log", "a")
@@ -49,6 +51,20 @@ def landed(item, v2, c2, expect, note=""):
     if item.get("insorder") and re.sub(r"\s", "", str(v2.get("insorder") or "")) != re.sub(r"\s", "", str(item["insorder"])):
         return "the visit's insurance order is %s after the save, %s was asked" % (v2.get("insorder") or "-", item["insorder"])
     return ""
+
+def gv_already(item, st):
+    """12/5/2026 (the work queue): the visit's billable charges when EVERY one of them carries GV (mcode713) already, else []. The no-charge
+    reporting lines (1123F / 1124F, M0004) are left aside - the charge import puts GV on a hospice chart's visit lines at entry since 12/5/2026,
+    never on them. Such a visit went out with GV and was denied CO-B9 all the same (GV did not help - for example the visit is related to the
+    terminal illness): the save would put GV on no billable line and the frequency-1 rebill would send the same claim again. Each charge's
+    procedure comes from the tx history (st, charge_state), its modifiers from the charge detail (as landed() reads them). A read that does
+    not hold every live charge is [] - the save's own guard refuses it."""
+    resave.READ_NOTE = ""
+    v0, p0, c0 = resave.visit_charges(item["cid"])
+    if getattr(resave, "READ_NOTE", "") or not c0 or len(c0) != live_count(st): return []
+    cpt = {re.sub(r"\D", "", str(s.get("cid") or "")): str(s.get("cpt") or "").strip().upper() for s in st}
+    bill = [x for x in c0 if cpt.get(re.sub(r"\D", "", x.get("id") or "")) not in REPORTING_CODES]
+    return bill if bill and all(GV in (x.get("modcodes") or "").split() for x in bill) else []
 
 def save_visit(cid, dx_map=None, dx_reorder_last=None, add_mod=None, insorder=None, dry=False, expect=None):
     """Full-visit resave. dx_map: {old_dcode: new_dcode}; dx_reorder_last: dcode to move to the end;
@@ -103,6 +119,13 @@ def act(item, dry):
     st = charge_state(item["pid"], item["vid"])
     if not st: L("  SKIP %s v%s: no live charges" % (item["who"], item["vid"])); return "skip"
     if any(s["pays"] for s in st): L("  SKIP %s v%s: a payment is posted - never rebill a paid visit" % (item["who"], item["vid"])); return "skip-paid"
+    # 0) 12/5/2026: a hospice re-send whose billable lines all carry GV already would go out unchanged - nothing is voided, saved or rebilled;
+    #    the work queue puts the visit on William's turn (OWNER-HOSPICE-GV-1205)
+    if item["fix"] == "hospice":
+        gv = gv_already(item, st)
+        if gv:
+            L("  GV-ALREADY %s v%s: GV is on every billable line (%d) already - nothing voided, saved or rebilled" % (item["who"], item["vid"], len(gv)))
+            return "GV-ALREADY: every billable line (%d) went out with GV and was denied all the same - never sent again unchanged" % len(gv)
     # 1) void write-offs
     for s in st:
         for woid, code, amt in s["wos"]:
