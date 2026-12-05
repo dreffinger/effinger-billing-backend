@@ -46,6 +46,8 @@ PCODE = {"99487": "pcode492676", "99489": "pcode492677", "99223": "pcode65084", 
 CPT_OF = dict({v: k for k, v in PCODE.items()}, **{QP: "1123F", MP: "M0004"})
 PROF_OF = {"1225327380": "prof13", "1235128869": "prof15"}             # my own copy of the helper's profile table: the clinician an M0004 line belongs to
 MCHG_RE = re.compile(r'<charge id=""(?:(?!</charge>).)*proccode="pcode692183"(?:(?!</charge>).)*</charge>')
+HOSP_PAIR = {"99221", "99222", "99223", "99231", "99232", "99233"}      # THE ONE HOSPITAL VISIT (William 12/5/2026, "hospital go ahead"): my own copy of the hospital codes that may carry the pair
+HOSP_TRIES = 2                                                          # ... and of the hospital tries per clinician per year
 VISITS = set("99304 99305 99306 99307 99308 99309 99310 99341 99342 99344 99345 99347 99348 99349 99350 99221 99222 99223 99231 99232 99233 99234 99235 99236 99202 99203 99204 99205 99212 99213 99214 99215".split())
 YEARS = {"2026"}                                                       # my own copy of what the rule was read for
 MVP_YEARS = {"2026"}                                                   # ... and of the year the option code M0004 is registered for
@@ -1260,21 +1262,23 @@ def batch(pop, start, k):
             elif jj == p["stay"]: out.append(m(p, [("99239", dos)], admit=ymd(day - DAY - jj * DAY)))
         if p["ccm"] and p["kind"] != "hosp" and day.day == 1: out.append(m(p, [("99487", ymd(day - DAY))] + ([("99489", ymd(day - DAY))] if p["i"] % 3 == 0 else [])))
     return out
-def due_lines(m, chart, check, exceptions):
+def due_lines(m, chart, check, exceptions, hospital=False):
     """MY OWN reading of who gets the line (the part that does not depend on the pilot or on earlier lines): the indexes of the visit lines of a
     message for which everything is shown - a visit code of the measure, a real date of service in a year the rule was read for, a real
     date of birth that is not the placeholder, 65 to 115 years old that day, Medicare Part B first in billing order and in force that day (no
     begin date = no lower limit; a begin or end date that cannot be read shows nothing), the chart's newest EARLIER insurance check released
-    it with Medicare leading, and the chart is not on William's list. A hospital visit never carries the line in this version (13.2): the
-    hospital's messages are entered at place of service 21."""
+    it with Medicare leading, and the chart is not on William's list. A hospital visit carries no line (13.2): the hospital's messages are
+    entered at place of service 21 - except THE ONE HOSPITAL VISIT (William 12/5/2026): hospital=True asks for that reading alone - a message
+    of the hospital building with an admission date that is a real date, and only its lines coded HOSP_PAIR (the rest of the reading as above)."""
     b = day8(m.get("dob"))
-    if b is None or b.year <= 1900 or check != OKCHK or chart["pid"] in exceptions or m.get("_fac") == BLD["h1"]: return []
+    if b is None or b.year <= 1900 or check != OKCHK or chart["pid"] in exceptions or ((m.get("_fac") == BLD["h1"]) != (hospital is True)): return []
+    if hospital is True and day8(m.get("_admit")) is None: return []
     first = (str(chart["order"] or "1").replace(" ", "").split(",") or [""])[0]; row = next((r for r in chart["plans"] if str(r[4]) == first), None)
     if not row or row[1] != "car6085": return []
     out = []
     for i, c in enumerate(m["FT1"]):
         d = day8(c["dos"])
-        if c["cpt"] not in VISITS or d is None or str(d.year) not in YEARS: continue
+        if c["cpt"] not in VISITS or d is None or str(d.year) not in YEARS or (hospital is True and c["cpt"] not in HOSP_PAIR): continue
         age = d.year - b.year - (1 if (d.month, d.day) < (b.month, b.day) else 0)
         if not (65 <= age <= 115): continue
         if (row[2].strip() and (mdy_day(row[2]) is None or mdy_day(row[2]) > d)) or (row[3].strip() and (mdy_day(row[3]) is None or mdy_day(row[3]) < d)): continue
@@ -1290,7 +1294,7 @@ def simulate(root, behaviour, nights=14, seed=1, n_pat=40):
     if exceptions: wc.put("quality_exceptions.json", {pid: "taken out by William" for pid in sorted(exceptions)})
     checks = {p["pid"]: p["check"] for p in pop if p["known"]}      # chart -> what its newest insurance check found, as far as the registers show it BEFORE tonight
     wc.put("feed_verify_%s.json" % stamp_of(start - 2 * DAY), {pid: vrow(decision=c[0], lead=c[1], hold=["no active plan: discovery found nothing"] if c[0] == "HOLD" else ()) for pid, c in checks.items()})
-    viol = []; log = []; prev = None; resets = 0; rounds = collections.defaultdict(list); failed_rows = 0; lost = False; prev_m = None; mswap = {}      # mswap: an M0004 line recorded under another charge -> (the true charge, the night)
+    viol = []; log = []; prev = None; resets = 0; rounds = collections.defaultdict(list); failed_rows = 0; lost = False; prev_m = None; mswap = {}; htries = collections.Counter()      # htries (12/5/2026): hospital tries per (clinician, year); mswap: an M0004 line recorded under another charge -> (the true charge, the night)
     def V(k, inv, what, **kw): viol.append(dict(night=k, invariant=inv, what=what, **kw))
     def will_report(c):      # a line that is billed, or that this behaviour will bill
         v = cand.visits[c["vid"]]
@@ -1318,7 +1322,7 @@ def simulate(root, behaviour, nights=14, seed=1, n_pat=40):
                 if QCHG_RE.sub("", MCHG_RE.sub("", body)) != ref[1]: V(k, "I4", "the charge call with the quality line (and the M0004 line) taken out is not byte for byte the call sent with the code switched off", msg=msg_)
                 if len(qs) > 1 or len(ms) > 1 or (qs and not body.endswith(qs[0] + (ms[0] if ms else "") + tail)): V(k, "I4", "two quality or M0004 lines in one call, or the quality line is not the last charge (only the M0004 line may follow it)", msg=msg_)
                 if {a: b for a, b in info.items() if not a.startswith(("quality_", "mvp_"))} != rinfo or "1123F" in info["cpts"] or "M0004" in info["cpts"]: V(k, "I4", "the register fields of the visit itself differ from those written with the code switched off", msg=msg_)
-                if qs: rec.append((ctx["pid"], msg_, dict(re.findall(r'(\w+)="([^"]*)"', qs[0][:qs[0].index(">")])), body, info))
+                if qs: rec.append((ctx["pid"], msg_, dict(re.findall(r'(\w+)="([^"]*)"', qs[0][:qs[0].index(">")])), body, dict(info, mvp_codes=list(info.get("mvp_codes") or []))))      # 12/5/2026: the fields as build() made them (a refusal later empties mvp_codes on the same dict)
                 if ms: mrec.append((ctx["pid"], msg_, dict(re.findall(r'(\w+)="([^"]*)"', ms[0][:ms[0].index(">")])), dict(re.findall(r'(\w+)="([^"]*)"', qs[0][:qs[0].index(">")])) if qs else None, info, m.QUALITY.get("confirmed") is True))
                 return out, info
             m.build = wrapped
@@ -1336,15 +1340,28 @@ def simulate(root, behaviour, nights=14, seed=1, n_pat=40):
         if g.get("off_until_reset") or mg0.get("off_until_reset"): V(k, "I8", "a gate carries a sentence in off_until_reset although William never said stop", quality=g.get("off_until_reset"), mvp=mg0.get("off_until_reset"))
         if "could not be read (" in str(g.get("off") or "") or "could not be read (" in str(mg0.get("off") or ""): V(k, "I9", "a gate says the state of the code could not be read", quality=g.get("off"), mvp=mg0.get("off"))
         # I3: no line on a message my own reading calls ineligible; the line is shaped like the rule says
+        hnight = []      # THE ONE HOSPITAL VISIT (12/5/2026): the hospital visits built with the pair in this night (every start of it)
+        raw_ = collections.defaultdict(list)
+        for r_ in msgs: raw_[r_["pid"]].append(r_)
+        def rawof(msg_):      # 12/5/2026: the helper's own reading of a message carries neither the building nor the admission date - my reading takes both from the message as the feed sent it tonight
+            key = sorted((c["cpt"], c["dos"]) for c in msg_["FT1"])
+            return next((r_ for r_ in raw_.get(msg_.get("pid"), []) if sorted((c["cpt"], c["dos"]) for c in r_["FT1"]) == key), {})
         for pid, msg_, a, body, info in rec:
-            idx = due_lines(msg_, cand.charts[pid], checks.get(pid), exceptions)
-            own = [dict(re.findall(r'(\w+)="([^"]*)"', x[:x.index(">")])) for x in CHG_RE.findall(body) if QP not in x]
+            hp_ = info.get("quality_hospital") is True; rm_ = rawof(msg_)
+            idx = due_lines(dict(msg_, _fac=rm_.get("_fac"), _admit=rm_.get("_admit")), cand.charts[pid], checks.get(pid), exceptions, hospital=hp_)
+            own = [dict(re.findall(r'(\w+)="([^"]*)"', x[:x.index(">")])) for x in CHG_RE.findall(body) if QP not in x and "pcode692183" not in x]
+            if hp_:
+                hnight.append(info.get("mvp_prof")); htries[(info.get("mvp_prof"), a["begindate"][-4:])] += 1
+                if a["pos"] != "21" or not MCHG_RE.search(body) or info.get("mvp_codes") != ["M0004"] or info.get("msg_own") is not True or info.get("mvp_prof") != PROF_OF.get((by_fid.get(msg_.get("pid")) or {}).get("npi")):
+                    V(k, "I3", "a hospital visit with the pair that is not THE ONE HOSPITAL VISIT: not at 21, without its M0004 twin, or not the clinician its own message names", line=a, info={b: info.get(b) for b in ("mvp_codes", "mvp_prof", "msg_own")})
+                if htries[(info.get("mvp_prof"), a["begindate"][-4:])] > HOSP_TRIES: V(k, "I3", "more hospital tries for one clinician in one year than the exception allows", key=(info.get("mvp_prof"), a["begindate"][-4:]))
             if not idx: V(k, "I3", "a quality line on a message that my reading calls ineligible", msg=msg_, chart=cand.charts[pid], check=checks.get(pid))
             else:
                 vl = msg_["FT1"][idx[0]]; mine = [o_ for o_ in own if o_["proccode"] == PCODE[vl["cpt"]] and o_["begindate"] == mdy(day8(vl["dos"]))]
                 if not mine or (a["begindate"], a["enddate"], a["pos"], a["modcodes"], a["units"], a["fee"], a["diagcodes"]) != (mine[0]["begindate"], mine[0]["enddate"], mine[0]["pos"], "", "1", g.get("fee"), mine[0]["diagcodes"].split(" ")[0]):
                     V(k, "I3", "the quality line is not shaped like the rule says (its visit line's date and place of service, no modifier, one unit, the round's amount, the first diagnosis only)", line=a, visit_line=mine[:1])
-                if a["pos"] in ("21", "22", "23") or a["begindate"][-4:] not in YEARS: V(k, "I3", "a quality line at place of service 21, 22 or 23 (a hospital or emergency-department line) or dated in a year the rule was not read for", line=a)
+                if (a["pos"] in ("21", "22", "23") and not (hp_ and a["pos"] == "21")) or a["begindate"][-4:] not in YEARS: V(k, "I3", "a quality line at place of service 21, 22 or 23 (a hospital or emergency-department line - 21 only as THE ONE HOSPITAL VISIT) or dated in a year the rule was not read for", line=a)
+        if len(hnight) > 1: V(k, "I3", "more than ONE hospital visit built with the pair in one night", clinicians=hnight)
         if any(x["fee"] != g.get("fee") for _, x in new): V(k, "I3", "a line was entered at another amount than the gate says", fees=[x["fee"] for _, x in new], gate=g.get("fee"))
         if len(new) > len(rec): V(k, "I3", "more quality lines in AdvancedMD than build() made")
         # I4: both worlds hold the same own charges; the register rows of the visits themselves are in order
@@ -1363,13 +1380,13 @@ def simulate(root, behaviour, nights=14, seed=1, n_pat=40):
                     V(k, "I4", "the 1123F and M0004 charges of a row are not the visit's no-charge lines standing last in 'charges'", row={a: x.get(a) for a in ("pid", "visit", "charges", "quality_charge", "mvp_charge")})
                 if not cand.charges.get(mc, {}).get("mvp"): mswap[mc] = (next((c for c in x["charges"] if cand.charges.get(c, {}).get("mvp")), None), k)
             if [cand.charges[c]["fee"] for c in x["charges"] if not cand.charges[c]["quality"] and not cand.charges[c].get("mvp")] != list(x.get("fees") or []) and cand.o["fees"]: V(k, "I4", "'fees' does not pair with the visit's own charges in order", row={a: x.get(a) for a in ("pid", "charges", "fees")})
-        # I7: the option code M0004 (section 8) - only with a 1123F line in the same call and as its twin, only once that line is proven, the clinician of its own message, never at a hospital, once per clinician per year
+        # I7: the option code M0004 (section 8) - only with a 1123F line in the same call and as its twin, only once that line is proven, the clinician of its own message, never at a hospital but as THE ONE HOSPITAL VISIT (12/5/2026), once per clinician per year
         mg = mgate(reg); newm = [(c, x) for c, x in cand.m() if c not in mbefore]
         for pid, msg_, a, qa, info, conf in mrec:
             if qa is None: V(k, "I7", "an M0004 line in a call that carries no 1123F line", msg=msg_)
             elif (a["begindate"], a["enddate"], a["pos"], a["modcodes"], a["units"], a["fee"], a["diagcodes"]) != (qa["begindate"], qa["enddate"], qa["pos"], "", "1", qa["fee"], qa["diagcodes"]): V(k, "I7", "the M0004 line is not the 1123F line's twin (date, place of service, amount, one diagnosis, no modifier)", line=a, quality=qa)
             if not conf: V(k, "I7", "an M0004 line while the 1123F pilot was not proven", msg=msg_)
-            if a["pos"] in ("21", "22", "23") or a["begindate"][-4:] not in MVP_YEARS: V(k, "I7", "an M0004 line at place of service 21, 22 or 23, or dated outside the year M0004 is registered for", line=a)
+            if (a["pos"] in ("21", "22", "23") and not (a["pos"] == "21" and info.get("quality_hospital") is True)) or a["begindate"][-4:] not in MVP_YEARS: V(k, "I7", "an M0004 line at place of service 21, 22 or 23 (21 only as THE ONE HOSPITAL VISIT), or dated outside the year M0004 is registered for", line=a)
             if info.get("mvp_prof") != PROF_OF.get((by_fid.get(msg_.get("pid")) or {}).get("npi")) or info.get("msg_own") is not True or info.get("prof_default"): V(k, "I7", "an M0004 line whose clinician is not the one its own message names", info={b: info.get(b) for b in ("prof", "mvp_prof", "msg_own", "prof_default")})
         if len(newm) > len(mrec): V(k, "I7", "more M0004 lines in AdvancedMD than build() made")
         for c_, x in newm:
@@ -1462,7 +1479,8 @@ def simulate(root, behaviour, nights=14, seed=1, n_pat=40):
                    patients_coded=len({(x["pid"], x["dos"][-4:]) for _, x in cand.q(live=True) if will_report(x)}), violations=len(viol), log=log,
                    mvp_lines=len(cand.m()), mvp_live=len(cand.m(live=True)), mvp_billed=sum(1 for _, x in cand.m(live=True) if x["billed"]), mvp_per_night=[r["mlines"] for r in log],
                    mvp_profs=sorted({cand.visits[x["vid"]]["attrs"].get("profile") for _, x in cand.m()}), mvp_billed_profs=sorted({cand.visits[x["vid"]]["attrs"].get("profile") for _, x in cand.m(live=True) if x["billed"]}),
-                   mvp_first=next((r["night"] for r in log if r["mlines"]), None), mgate=prev_m or {}, mswap=dict(mswap))
+                   mvp_first=next((r["night"] for r in log if r["mlines"]), None), mgate=prev_m or {}, mswap=dict(mswap),
+                   mvp_hosp=sum(1 for _, x in cand.m() if x["pos"] == "21"), mvp_plain_old=sum(1 for _, x in cand.m() if x["pos"] != "21" and x["entered"] is not None and (day - x["entered"]).days >= 5))      # 12/5/2026: THE ONE HOSPITAL VISIT's M0004 lines, and the other M0004 lines old enough to be read left off by the last night
     return summary, viol, cand
 # what each behaviour must lead to, beside the invariants: (the words, the test on the summary)
 EXPECT = {
@@ -1512,8 +1530,10 @@ EXPECT = {
                        and "refused a visit that carried M0004" in (s["mgate"].get("probe") or "") and (s["mgate"].get("off_until_reset") or "") == "" and s["first_proven"] is not None and s["last"]["off"] == "" and s["failed_rows"] == 0
                        and s["visits"] == s["messages"] and max(r["mfailed"] for r in s["log"]) == 1),
     "mvp_left_off":   ("each M0004 line is read as left off three days after its visit was billed, its clinician gets one more; once two lines are left off M0004 is never off - it probes: ONE M0004 line a night in all, none while one is "
-                       "not decided; none billed; the 1123F line goes on", lambda s: s["mvp_lines"] >= 2 and max(s["mvp_per_night"]) <= 2
-                       and s["mvp_billed"] == 0 and re.search(r"left the M0004 line off \d+ claims", s["mgate"].get("probe") or "") is not None and (s["mgate"].get("off_until_reset") or "") == "" and s["last"]["off"] == "" and s["first_proven"] is not None),
+                       "not decided; none billed; the 1123F line goes on (12/5/2026: the M0004 line of THE ONE HOSPITAL VISIT left off counts for nothing here - without two left-off lines of other visits M0004 does not probe)",
+                       lambda s: s["mvp_lines"] >= 2 and max(s["mvp_per_night"]) <= 2 and s["mvp_billed"] == 0
+                       and ((re.search(r"left the M0004 line off \d+ claims", s["mgate"].get("probe") or "") is not None) if s["mvp_plain_old"] >= 2 else ((s["mgate"].get("probe") or "") == "" if s["mvp_lines"] - s["mvp_hosp"] < 2 else True))
+                       and (s["mgate"].get("off_until_reset") or "") == "" and s["last"]["off"] == "" and s["first_proven"] is not None),
     "mvp_unnamed":    ("the two no-charge lines are recorded the other way round; the next night's first read corrects every M0004 line, and both clinicians' lines are billed", lambda s: s["mvp_lines"] == 2 and len(s["mswap"]) == 2
                        and s["mvp_billed_profs"] == ["prof13", "prof15"] and {p_: v_.get("state") for p_, v_ in (s["mgate"].get("clinicians") or {}).items()} == {"prof13": "billed", "prof15": "billed"} and len(s["mgate"].get("swaps") or {}) == 2),
 }

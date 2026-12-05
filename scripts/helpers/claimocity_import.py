@@ -57,7 +57,8 @@
 #   days too (REHAB_OVER). And what an ENTERED message noted for the stay rule is not taken back when the same visit comes again in a message the import skips (stay_kept).
 # Quality code (William 11/10/2026, STANDING - practices/ehpa/rules.md): the advance-care-plan code 1123F goes on as a no-charge line, once
 #   per patient per year, with the next nursing-facility, home or assisted-living visit of every patient 65 or older whose first plan is
-#   Medicare Part B and whose last insurance check showed Medicare first (hospital visits are not coded in this version). A pilot first;
+#   Medicare Part B and whose last insurance check showed Medicare first (hospital visits are not coded - except THE ONE HOSPITAL VISIT, William
+#   12/5/2026, below). A pilot first;
 #   any doubt means no line; the visit itself always goes in. See QUALITY_* below. Once that pilot is proven, the option code M0004 rides
 #   with the 1123F line once per clinician per year (William 11/10/2026: "use it"). See MVP_* below.
 # 11/12/2026 (William 11/11/2026: "dont stop this dont let it stop make sure this suceeds"): the code never switches itself off. Where it
@@ -250,7 +251,7 @@ def mdy(yyyymmdd):
 # the whole message - its CCM lines 32 all the same - and is counted as "POS RULE NOT APPLIED" - the import never stops for this rule.
 # 11/25/2026: a hospital visit of an INPATIENT REHAB STAY goes in at HCA REHAB (fac67) with every line at 61 - INPATIENT REHAB STAYS below. (Until that
 # day the inspector step moved a nursing-facility code under the hospital building to HCA REHAB at 31; it moves no visit any more.)
-POS_RULE_VERSION = "2026-11-25.5"       # change this line with EVERY revision of the rule - mirror.py PROTECTED, the runbook grep (step c) and the ingest guard name it (.3, 11/25/2026: inpatient rehab at 61; the chart's own birth date - dob_note on every row, the 1123F age from the chart, the BIRTH DATES line; the chart of each Claimocity id - chart_of; no modifier 25 on the 99489 add-on of a Humana chart - NO_MOD25; .4 the fixes after the independent verification; .5 the second round: a nursing or home visit counts for the stay rule only in a nursing or home building, a stay is over with its discharge visit, an entered admission is not taken back by a skipped copy)
+POS_RULE_VERSION = "2026-12-05.1"       # change this line with EVERY revision of the rule - mirror.py PROTECTED, the runbook grep (step c) and the ingest guard name it (.3, 11/25/2026: inpatient rehab at 61; the chart's own birth date - dob_note on every row, the 1123F age from the chart, the BIRTH DATES line; the chart of each Claimocity id - chart_of; no modifier 25 on the 99489 add-on of a Humana chart - NO_MOD25; .4 the fixes after the independent verification; .5 the second round: a nursing or home visit counts for the stay rule only in a nursing or home building, a stay is over with its discharge visit, an entered admission is not taken back by a skipped copy; 2026-12-05.1, William 12/5/2026 in chat "hospital go ahead": THE ONE HOSPITAL VISIT - one inpatient hospital visit (21) of a clinician who has no M0004 line carries the 1123F line and the M0004 line, both or neither - HOSPITAL_PAIR_*)
 CCM = {"99487", "99489"}
 NF_INITIAL = {"99304", "99305", "99306"}
 NF_DISCHARGE = {"99315", "99316"}
@@ -287,12 +288,40 @@ SAID_61 = {}               # chart -> {'MM/DD/YYYY'}: the days of visits at HCA 
 # visit's charges (a second call on the visit that left the other charges out would void them). A reporting code never holds a charge: if
 # AdvancedMD refuses a visit that carries the line, the visit is entered again without it and no further line is tried in that run.
 # WHO GETS IT: quality_due below. Every condition must be SHOWN; whatever is unclear means no line.
-# HOSPITAL VISITS ARE NOT CODED IN THIS VERSION (11/10/2026, second Medicare review; QUALITY_POS_SKIP): AdvancedMD keeps the admission date
+# HOSPITAL VISITS ARE NOT CODED - WITH ONE EXCEPTION SINCE 12/5/2026, the paragraph below (11/10/2026, second Medicare review; QUALITY_POS_SKIP): AdvancedMD keeps the admission date
 # per charge code; this import writes it for the visit's own hospital codes only; the Claim Inspector's hospital edit ("Hospitalization
 # From Date ... empty") may look at every line at place of service 21, and nobody has ever sent an admission-date write for a reporting
 # code; a hold caused by the line would count as a refusal and could set the code back to probing for every setting. For the 2026 score one counted
 # line for each clinician is what matters, and the nursing-facility and home visits give that. The other visit lines of a message are still
-# looked at; a hospital visit that met every other condition is counted (quality_skipped_hospital in the gate) - William decides for 2027.
+# looked at; a hospital visit that met every other condition is counted (quality_skipped_hospital in the gate). (Until 12/5/2026 this paragraph
+# ended "William decides for 2027"; he decided on 12/5/2026 - the next paragraph. Every reason above still stands for every OTHER hospital visit.)
+# THE ONE HOSPITAL VISIT (William 12/5/2026, in chat: "hospital go ahead"). By 12/4/2026 the nurse practitioner's M0004 line was billed and the
+# physician had none: his Medicare visits of those days were hospital visits (19 left out in the two runs since the proof). He was shown the plan
+# - ONE of his Medicare hospital visits carries the 1123F line and the M0004 line; if AdvancedMD holds that claim the routine takes the lines off -
+# and approved it. CMS's 2026 claims specification of measure 047 lists the inpatient visit codes and leaves out only the emergency department.
+# The rule, every part of it a limit (the HOSPITAL_PAIR_* settings; mvp_due, quality_due, build, main, both ledgers):
+#   WHICH VISIT: place of service 21 only (never 22, 23 or 61), the hospital building, a visit line coded 99221-99223 or 99231-99233, an ACUTE stay
+#     the stay rule read (never a rehab stay, never a visit the place-of-service rule flagged), an admission date in hand, and a clinician -
+#     known from the message's OWN copy - who has no M0004 line of the year billed or undecided. A nursing or home line of the same message still
+#     wins. Everything quality_due asks of any visit is asked of this one too. Every other hospital visit is left out and counted, as before.
+#   BOTH LINES OR NEITHER: the import never sends a hospital visit with one of the two lines. A pair AdvancedMD refuses goes in PLAIN - the
+#     1123F-only form is never sent at a hospital place of service.
+#   THE HOSPITAL CLAIM NEVER WAITS: the inspector step takes BOTH lines off such a visit for ANY edit that remains after its own fixes - after
+#     proof too, whatever the words name - and re-saves it with its admission date (a full save of a visit can lose that date; the routine's
+#     proven re-save carries it). A visit left held with a line is listed as STUCK, and every run's retry pass takes its lines off the same way.
+#     No admission date is written for the two reporting codes (that call has never been sent).
+#   IT STANDS APART FROM THE PROOF: what happens to a hospital pair - refused, stored with one line, taken off a held visit, left off the claim,
+#     held - is never a refusal in a row, never starts a probe of either code, never marks the patient refused for the year, never stops a code
+#     for the rest of the run and never PAUSES a code: a hospital visit stuck with a line keeps every further hospital try back (hospital_off in the
+#     gate) and nothing else. Its 1123F line is no line of the round and never the proof; its M0004 line, once billed, counts for its clinician like
+#     any other. A hospital M0004 line read as left off the claim does not keep its clinician back for 30 days: the next nursing or home visit may
+#     carry the pair. (A call nobody saw the end of, and a fault where the chart shows part of the visit, are treated as for every visit: there
+#     nobody knows what AdvancedMD kept, and the codes probe.)
+#   BOUNDED: a TRY is a hospital visit SENT with the pair, whatever became of it - HOSPITAL_PAIR_TRIES tries per clinician per year, counted from
+#     the register rows; ONE hospital try a run; none in a retry register; none while M0004 probes; none while a hospital visit is still held with
+#     a line. The hospital 1123F line takes one of the run's places like any 1123F line. When the tries are used and the clinician still has no
+#     M0004 line, the report says so at the top - the next nursing or home visit of that clinician still carries the pair, as it always did.
+#     HOSPITAL_PAIR=off in front of the import's command: no hospital try in that run (the M0004 log line says so).
 # THE PILOT, A LEDGER OF LINES (rebuilt 11/10/2026 after the reviewers' findings): nobody has yet seen how AdvancedMD treats a no-charge line.
 # Every run rebuilds where things stand from ALL import registers, oldest first, the register of its own stamp included (a second start under
 # one stamp, --limit, --one): first each register's "quality_gate", then its rows. A LINE is one register row that carries the code. What
@@ -383,7 +412,20 @@ QUALITY_LOOKS = 6                                            # quality lines rea
 QUALITY_DAILY = 10                                           # after proof: lines per run until Medicare's own answer is on file (a payment line read by the import, or QUALITY_N620)
 QUALITY_MIN_AGE = 65
 QUALITY_YEARS = {"2026"}                                     # dates of service the code list below and William's word were read for (measure 047, 2026); another year gets no line until William renews it
-QUALITY_POS_SKIP = {"21", "22", "23", "61"}                  # places of service whose visit lines never carry the line in this version: hospital inpatient, hospital outpatient, emergency department (HOSPITAL VISITS above) - and 61, inpatient rehab (11/25/2026: a visit of a rehab stay is a hospital visit for this rule)
+QUALITY_POS_SKIP = {"21", "22", "23", "61"}                  # places of service whose visit lines never carry the line in this version: hospital inpatient, hospital outpatient, emergency department (HOSPITAL VISITS above) - and 61, inpatient rehab (11/25/2026: a visit of a rehab stay is a hospital visit for this rule). The ONE exception is not made here: THE ONE HOSPITAL VISIT, the settings below
+HOSPITAL_PAIR_ON = True                                      # William 12/5/2026: "hospital go ahead" - ONE inpatient hospital visit of a clinician who has no M0004 line of the year carries the 1123F line and the M0004 line (THE ONE HOSPITAL VISIT above)
+HOSPITAL_PAIR_POS = "21"                                     # inpatient hospital only: 22, 23 and 61 never carry a line
+HOSPITAL_PAIR_CODES = {"99221", "99222", "99223", "99231", "99232", "99233"}      # the visit codes that are both a measure visit and a hospital code this import writes the admission date for (HOSP)
+HOSPITAL_PAIR_TRIES = 2                                      # hospital tries per clinician per year, counted from the register rows; and never more than ONE hospital try a run
+HOSPITAL_LEFT_OUT = "quality code not added: hospital visit (hospital visits are not coded - except THE ONE HOSPITAL VISIT, William 12/5/2026)"      # the DONE line's count of the hospital visits that met every other condition and were left out
+HOSPITAL_PAIR_ADDED = "HOSPITAL PAIR: 1123F + M0004 added to ONE hospital visit (William 12/5/2026)"                                                 # ... and of the hospital visit that carries the two lines
+# what became of a hospital visit that was sent with the pair - the fixed words of the gate's "hospital" rows (the digest turns each into a sentence):
+#   waiting = both lines are on the visit and not decided; billed = its M0004 line is billed (that clinician is done); taken off = the routine took the lines off
+#   because the Claim Inspector held the visit; held = the visit is still held with a line (the retry pass tries again); left off = the claim went out without the
+#   M0004 line; void = the M0004 line is void for another reason; refused = AdvancedMD refused the pair and the visit went in without it; one line = AdvancedMD
+#   stored the visit with one of the two lines, or with neither; not entered = AdvancedMD refused the visit with and without the lines; not known = a call nobody
+#   saw the end of - that visit is for William
+HOSPITAL_OUTCOMES = ("waiting", "billed", "taken off", "held", "left off", "void", "refused", "one line", "not entered", "not known")
 QUALITY_LEFT_OFF_DAYS = 3                                    # a line that reads open while its visit's own charge is billed is called LEFT OFF only this many calendar days after that charge was billed
 QUALITY_LEFT_OFF_REREAD = 30                                 # ... and a line called left off is read again until this many days after that date (billed after all = it counts as billed)
 QUALITY_ANSWER_AGE = 10                                      # Medicare's answer: billed lines this many days old or older are read first
@@ -403,8 +445,8 @@ QUALITY_VISITS = set("99304 99305 99306 99307 99308 99309 99310 99341 99342 9934
 # WHEN IT RIDES (mvp_due): only on a visit that carries the 1123F line in the same call - right after it, with the same date, place of service, amount
 #   and ONE diagnosis, no modifier - only once the 1123F pilot is proven, only for a date of service in MVP_YEARS, only when the visit's clinician is
 #   known from its OWN feed message (not the per-patient fallback, not the physician profile an unknown id falls back to), never on a hospital or
-#   emergency-department line (QUALITY_POS_SKIP), and only when that clinician - the profile the visit is ENTERED under - has no M0004 line this year
-#   that is billed or not decided yet.
+#   emergency-department line (QUALITY_POS_SKIP) - except THE ONE HOSPITAL VISIT (William 12/5/2026; the 1123F comment above) - and only when that
+#   clinician - the profile the visit is ENTERED under - has no M0004 line this year that is billed or not decided yet.
 # ITS OWN SMALL LEDGER (mvp_state; the register's "mvp_gate"), built like the 1123F ledger from the same registers: an M0004 line is read in
 #   AdvancedMD (its own charge detail, _line) until it is decided. BILLED = that clinician is done for the year. VOID = it may ride again. LEFT
 #   OFF (its visit billed, the line not, and still so QUALITY_LEFT_OFF_DAYS days after the visit's billed date) = that clinician gets it once more
@@ -448,7 +490,8 @@ def _quality_fresh(): return {"fee": "0.00", "confirmed": False, "off": "", "off
                               # 11/12/2026, the code never switches itself off: probe* = why the code probes (one line a run) and since when; paused = why no line is added in THIS run
                               # (also in "off"); stuck = the visits held with their line (the inspector step tries them again); open_lines = the lines not decided yet
                               "probe": "", "probe_kind": "", "probe_since": "", "probe_words": "", "probe_tries": 0, "paused": "", "stuck": [], "open_lines": [], "standing_restart": None, "taken_lines": [],
-                              "wrong_code_charge": "", "n620_seen": "", "left_off_cent": [], "proof_aside": None}
+                              "wrong_code_charge": "", "n620_seen": "", "left_off_cent": [], "proof_aside": None,
+                              "hospital_added": 0}      # 12/5/2026 (THE ONE HOSPITAL VISIT): the hospital visits' 1123F lines this run stored - they are no lines of the round
 QUALITY = _quality_fresh()
 # the option code M0004's state for this run (mvp_state fills it from the registers): done / wait = (clinician profile, year) with an M0004 line that
 # is billed / not decided yet - neither gets another line; added = the clinicians whose visit got the line in this run; the rest is its ledger
@@ -456,7 +499,10 @@ def _mvp_fresh(): return {"off": "", "off_until_reset": "", "reset": False, "res
                           "billed_lines": [], "void_lines": [], "left_off_lines": [], "billed_on": {}, "left_off_on": {}, "left_off_seen": {}, "late_billed": {}, "late_rows": [],
                           "swaps": {}, "wrong_code_text": "", "answer": {}, "answer_wait": {}, "clinicians": {},
                           # 11/12/2026: probe* = why M0004 probes (ONE M0004 line a run in all; budget = what this run may add while it probes, None = not probing); paused / stuck / open_lines as for 1123F
-                          "probe": "", "probe_since": "", "probe_words": "", "paused": "", "stuck": [], "open_lines": [], "standing_restart": None, "wrong_code_charge": "", "budget": None}
+                          "probe": "", "probe_since": "", "probe_words": "", "paused": "", "stuck": [], "open_lines": [], "standing_restart": None, "wrong_code_charge": "", "budget": None,
+                          # 12/5/2026, THE ONE HOSPITAL VISIT: hosp_tries = (clinician profile, year) -> hospital tries the register rows show (and this run made); hosp_run = this run made its
+                          # one hospital try; hospital_off = why no hospital try is made in this run; hospital_rows = the tries of the year, for the gate and the report
+                          "hosp_tries": {}, "hosp_run": False, "hospital_off": "", "hospital_rows": []}
 MVP = _mvp_fresh()
 def _any_day(s):
     """The calendar day of a date as AdvancedMD writes it (MM/DD/YYYY, with or without a time after it; YYYY-MM-DD), or None."""
@@ -589,17 +635,54 @@ def names_lines(words, qcharge="", mcharge=""):
     q = named(QUALITY_CODE, QUALITY_PCODE, qcharge); m = named(MVP_CODE, MVP_PCODE, mcharge)
     zero = bool(re.search(r"zero|\$0", low)) and bool(re.search(r"charge|amount", low))
     return (q or (zero and not m)), (m or (zero and not q))
-def mvp_due(own_ok, prof, year, pos):
+def mvp_due(own_ok, prof, year, pos, hospital=False):
     """True when the option code M0004 rides with the 1123F line of a visit (build() asks only when that line rides): M0004 is on and not switched
     off, the quality code is not off and its pilot is proven, the year of the date of service is in MVP_YEARS, the visit's clinician is known from its
     OWN feed message (own_ok), the place of service is not a hospital or emergency-department one, and that clinician (prof - the profile the visit is
     entered under) has no M0004 line this year that is billed or not decided yet - an M0004 line added earlier in this run counts as not decided.
     11/12/2026: while M0004 PROBES (MVP['probe'], where it used to go off) at most ONE M0004 line a run in all - none once this run added one, none
-    while the run has no room for it (MVP['budget'] 0: an M0004 line is not decided, a retry register, or this stamp's register already holds a try)."""
+    while the run has no room for it (MVP['budget'] 0: an M0004 line is not decided, a retry register, or this stamp's register already holds a try).
+    12/5/2026 - THE ONE HOSPITAL VISIT (William: "hospital go ahead"): hospital=True is build()'s question for a hospital visit line. Only then, and only
+    at HOSPITAL_PAIR_POS (21 - never 22, 23 or 61), the place test gives way - while the exception is on and not switched off for this run, M0004 does
+    not probe, this run has made no hospital try yet, and the register rows show fewer than HOSPITAL_PAIR_TRIES hospital tries for that clinician and
+    year. Every other condition above is asked exactly as for any visit. Without hospital=True nothing here has changed."""
     if not MVP_ON or MVP.get("off") or QUALITY.get("off") or QUALITY.get("confirmed") is not True: return False
     if MVP.get("probe") and (MVP.get("added") or MVP.get("budget") == 0): return False
-    if own_ok is not True or not isinstance(prof, str) or not prof or str(year) not in MVP_YEARS or str(pos) in QUALITY_POS_SKIP: return False
+    if own_ok is not True or not isinstance(prof, str) or not prof or str(year) not in MVP_YEARS: return False
+    if str(pos) in QUALITY_POS_SKIP:
+        if hospital is not True or str(pos) != HOSPITAL_PAIR_POS or HOSPITAL_PAIR_ON is not True or MVP.get("hospital_off") or MVP.get("probe"): return False
+        if MVP.get("hosp_run") or hospital_tries(prof, year) >= HOSPITAL_PAIR_TRIES: return False
     return (prof, str(year)) not in MVP["done"] and (prof, str(year)) not in MVP["wait"]
+def _admit_mdy(admit):
+    """A register row's admission date ("admit": YYYYMMDD, with or without a time behind it) as 'MM/DD/YYYY' - '' when it is no real date."""
+    a = re.sub(r"\D", "", str(admit or ""))[:8]
+    return mdy(a) if _d8_day(a) is not None else ""
+def _hosp_cpts(row):
+    """A register row's own hospital codes (HOSP), for the inspector step: the only codes an admission date is ever written for - never a no-charge code."""
+    try: return [c for c in (row.get("cpts") if isinstance(row.get("cpts"), list) else []) if isinstance(c, str) and c in HOSP]
+    except Exception: return []
+def hospital_tries(prof, year):
+    """How many hospital tries (THE ONE HOSPITAL VISIT, 12/5/2026) the register rows - and this run - show for that clinician profile and year. A count
+    that cannot be read answers HOSPITAL_PAIR_TRIES: no further try."""
+    try: return int((MVP.get("hosp_tries") or {}).get((prof, str(year)), 0))
+    except Exception: return HOSPITAL_PAIR_TRIES
+def hospital_undo(info):
+    """A visit built with the hospital pair (THE ONE HOSPITAL VISIT, 12/5/2026) was never SENT with it - AdvancedMD did not create the visit (the
+    addvisit fault): this run's one hospital try and its count are given back. Called nowhere else: a hospital visit that WAS sent with the pair
+    is a try whatever became of it (refused with and without the lines included) - the bound counts sends, and the ledger reads the rows the same way."""
+    try:
+        if info.get("quality_hospital") and info.get("mvp_prof"):
+            k = (info["mvp_prof"], str(info.get("mvp_dos") or info.get("quality_dos") or "")[-4:]); t = MVP.get("hosp_tries") if isinstance(MVP.get("hosp_tries"), dict) else {}
+            if t.get(k): t[k] = max(0, int(t[k]) - 1)
+            MVP["hosp_run"] = False
+    except Exception: pass
+def hospital_row(reg_name, chart, visit, info, outcome):
+    """One line of the gate's "hospital" block (THE ONE HOSPITAL VISIT, 12/5/2026) for a hospital visit THIS run sent with the pair: chart and visit ids, the
+    clinician profile, the date of service and one of the fixed outcome words (HOSPITAL_OUTCOMES) - nothing else. It never raises."""
+    try:
+        MVP.setdefault("hospital_rows", []).append({"register": _os.path.basename(str(reg_name)), "chart": chart if isinstance(chart, str) else "", "visit": visit if isinstance(visit, str) else "",
+                                                    "prof": info.get("mvp_prof") or "", "dos": str(info.get("mvp_dos") or info.get("quality_dos") or ""), "outcome": outcome if outcome in HOSPITAL_OUTCOMES else "not known"})
+    except Exception: pass
 def mvp_undo(info):
     """A visit built with the M0004 line did not keep it (not created, refused, stored without it): that clinician's mark for the year is freed."""
     try:
@@ -607,7 +690,7 @@ def mvp_undo(info):
             MVP["wait"].discard((info["mvp_prof"], str(info.get("mvp_dos") or "")[-4:]))
             if info["mvp_prof"] in MVP["added"]: MVP["added"].remove(info["mvp_prof"])
     except Exception: pass
-def quality_due(msg, ctx, lines, lpos=None, why=None):
+def quality_due(msg, ctx, lines, lpos=None, why=None, hospital=None):
     """Index of the visit line the advance-care-plan code rides with, or None. The FIRST visit line of the message for which EVERYTHING is
     shown (every visit line is looked at, not only the first):
       1. the code is not switched off, no line of the round waits for its outcome, and the run still has room (budget);
@@ -622,8 +705,14 @@ def quality_due(msg, ctx, lines, lpos=None, why=None):
          to a second chart gets no second line), not live on the chart (a line read as left off the claim does not count) - the chart is
          not on William's exception list, and the patient was not refused with the line that year;
       7. never a line whose place of service, as the import will send it, is one of QUALITY_POS_SKIP: hospital visits (21, 22) are not
-         coded in this version, and the measure leaves out the emergency department (23). The other visit lines of the message are still
+         coded (but for the one exception below), the measure leaves out the emergency department (23), and a rehab visit at 61 never
+         carries a line. The other visit lines of the message are still
          looked at - a message with a hospital line and a nursing line carries the line with its nursing line.
+         12/5/2026 - THE ONE HOSPITAL VISIT (William: "hospital go ahead"): hospital = build()'s own test for a visit line (a callable: index ->
+         True when THAT hospital line may carry the pair - the clinician still needs M0004 and every limit of the exception holds). A line at
+         HOSPITAL_PAIR_POS for which points 1 to 6 are shown and that test says yes is REMEMBERED (the first such line only) and the other
+         lines are still looked at: a nursing or home line of the same message wins, as before. Only when none does, the remembered line is
+         the answer and why receives "hospital-pair". No callable, a callable that says no or raises: exactly as before.
     lpos = the place of service of every line (build() gives it). why = a list the caller passes: it receives "hospital" when the message
     gets no line ONLY because of point 7 (for one of its visit lines every other condition is shown) - main() counts those visits.
     A visit that would carry the line but is dated in a year AFTER the years the list was read for is counted in QUALITY['not_renewed']
@@ -637,7 +726,7 @@ def quality_due(msg, ctx, lines, lpos=None, why=None):
     if not chk or chk[0] != "RELEASE" or chk[1] != MEDICARE_LEAD: return None   # no earlier insurance check, a hold, or another payer leads
     if pid in (QUALITY.get("exceptions") or ()): return None
     live = [r[:2] for r in ctx.get("live") or () if len(r) >= 2]; dead = QUALITY.get("dead") or ()      # a line AdvancedMD left off the claim is on the chart but was never reported
-    fid = _feed_mark(msg.get("pid")); hospital = False
+    fid = _feed_mark(msg.get("pid")); hosp_seen = False; hk = None
     for k, c in enumerate(lines):
         if c.get("cpt") not in QUALITY_VISITS: continue
         d8 = re.sub(r"\D", "", str(c.get("dos") or ""))[:8]
@@ -653,9 +742,17 @@ def quality_due(msg, ctx, lines, lpos=None, why=None):
             continue
         if QUALITY.get("wait"): return None
         if QUALITY.get("budget") is not None and QUALITY["added"] >= QUALITY["budget"]: return None
-        if skip: hospital = True; continue              # everything else is shown, but this line is a hospital line: no line with it - the next visit line of the message is looked at
+        if skip:                                        # everything else is shown, but this line is a hospital line: no line with it - the next visit line of the message is looked at
+            if hk is None and hospital is not None and str(lpos[k]) == HOSPITAL_PAIR_POS:      # THE ONE HOSPITAL VISIT (12/5/2026): remembered, and the other lines are still looked at
+                try: _hok = hospital(k) is True
+                except Exception: _hok = False
+                if _hok: hk = k; continue
+            hosp_seen = True; continue
         return k
-    if hospital and why is not None: why.append("hospital")
+    if hk is not None:                                  # no nursing or home line of the message took the line: the hospital line carries the pair
+        if why is not None: why.append("hospital-pair")
+        return hk
+    if hosp_seen and why is not None: why.append("hospital")
     return None
 def _feed_mark(feed_id):
     """How QUALITY['done'] names a FEED patient (the feed's own patient id), apart from the charts: ('feed:<id>', year)."""
@@ -1437,7 +1534,7 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
         for L in lines[era[0]:]:
             if L.get("removed") or L.get("stuck") or not num(L["visit"]): continue
             for regname, why, marked in held.get(num(L["visit"])) or ():
-                if not pv or marked or (names_lines(why, L["charge"], L["mvp"])[0] if L.get("mvp") else names_line(why, L["charge"])):
+                if not pv or marked or L.get("hospital") or (names_lines(why, L["charge"], L["mvp"])[0] if L.get("mvp") else names_line(why, L["charge"])):      # (12/5/2026: the hospital visit's line - ANY hold)
                     stick(L, "the Claim Inspector holds it and the line was not taken off", regname, why); break
     def restart():      # William's word: a new round at $0.00. What was stopped, probed, refused in a row or proven before no longer counts; a line that exists still counts once a year, and a visit that is stuck stays stuck
         mark_stuck()
@@ -1475,8 +1572,9 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
                           "own": next((c for c in ch if isinstance(c, str) and c != qid), ""),      # the visit's own charge = the first recorded charge that is not the quality line
                           "feed": r.get("feed_id") if isinstance(r.get("feed_id"), str) else "",    # the feed's own patient id: once per patient also by it (13.6)
                           "mvp": r.get("mvp_charge") if (r.get("mvp_codes") and isinstance(r.get("mvp_charge"), str)) else "",      # the same visit's M0004 line (the option code's own ledger reads it)
-                          "pilot": gconf != f})                                                       # entered while the code was not proven at that amount: read until it is decided
-            if f == S["fee"]: S["count"] = 0                                                          # a stored line clears the count of refusals in a row
+                          "pilot": gconf != f,                                                        # entered while the code was not proven at that amount: read until it is decided
+                          "hospital": r.get("quality_hospital") is True, "admit": _admit_mdy(r.get("admit")) if r.get("quality_hospital") is True else "", "cpts": _hosp_cpts(r) if r.get("quality_hospital") is True else []})      # THE ONE HOSPITAL VISIT (12/5/2026): its line stands apart from the round and the proof (below); admit = its admission date, for the inspector step's re-save
+            if f == S["fee"] and r.get("quality_hospital") is not True: S["count"] = 0                # a stored line clears the count of refusals in a row (the hospital visit's line counts for nothing, either way)
     def removal(regname, e):
         """A quality line the inspector step or the insurance check TOOK OFF a held visit (William 11/10/2026: the routine takes the line off
         by itself, so that a reporting line never holds a visit). Void and final - the routine's doing, not a person's. released (the visit
@@ -1503,6 +1601,16 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
         if L is None: notes.append("%s names quality charge %s, which no import register row carries - passed over" % (regname, e.get("charge"))); return
         was = bool(L.get("stuck")); L["removed"] = dict(e, register=regname); w = short(e.get("why"))
         if e.get("listed") is not False: L["tried"] = regname      # K10: the routine's own entry is on record for this line (the register that holds it)
+        if L.get("hospital") or e.get("hospital") is True:
+            # THE ONE HOSPITAL VISIT (12/5/2026): what the routine did with the hospital visit's line STANDS APART - never a refusal, never a probe, and the patient is not
+            # marked (a line that is off was never reported: the patient is due again). A void that failed, or a visit still listed for the edit about a line that is off =
+            # the visit is STUCK: every run's inspector step tries again and the report names it - but it is NOT a pause of the code (the gate's pause leaves it out)
+            L["hospital"] = True
+            if e.get("listed") is False: L["stuck"] = None; return
+            if e.get("void_ok") is not True: stick(L, "the routine could not take the line off the hospital visit", regname, w); return
+            void.add(L["charge"])
+            if e.get("released") is not True and (e.get("still_named") is True or e.get("resave_ok") is False): stick(L, "the line is off, but the visit is still listed for the edit about it", regname, w); return
+            L["stuck"] = None; return
         def freed():      # the step's retry: the visit was held with its line and is free now - from here the code probes (when no probe is running already)
             # November 12, 2026 - fix round 2 (K16): the cause this visit's own earlier entry began is not left behind once a newer entry says the visit is free -
             # the probe that ran before it stands again (or, when none ran, the code probes because the visit was held with its line)
@@ -1546,16 +1654,19 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
         if e.get("released") is not True and (e.get("still_named") is True or e.get("resave_ok") is False):
             K["stuck"] = {"what": "the line is off, but the visit is still listed for the edit about it", "register": regname, "why": w, "since": since}; return
         K["stuck"] = None
-        if e.get("released") is True: refusal(K["fee"], "held visit %s because of its quality line (the routine took the line off and the visit went through)" % K["visit"], regname, "claim_check", w)
+        if e.get("released") is True and not (K.get("hospital") or e.get("hospital") is True):      # (12/5/2026) THE ONE HOSPITAL VISIT: its lines coming off a held visit is no refusal of the code
+            refusal(K["fee"], "held visit %s because of its quality line (the routine took the line off and the visit went through)" % K["visit"], regname, "claim_check", w)
     def failed_row(name, r, _gconf):
         info = r.get("info") if isinstance(r.get("info"), dict) else {}; pid = r.get("pid") if isinstance(r.get("pid"), str) else ""
         d = str(info.get("quality_dos") or info.get("dos") or ""); who = "chart %s, visit %s, %s" % (pid or "?", r.get("empty_visit") or "?", base(name))
         if not (r.get("quality_sent") or r.get("quality_unknown") or (r.get("stored") and "quality_tried" in info)): return
+        if r.get("quality_sent") and info.get("quality_hospital") is True: return      # THE ONE HOSPITAL VISIT (12/5/2026): its pair was refused and the send without it failed - no refusal of the code, and the patient is not marked. (A call nobody saw the end of - the two cases below - is treated as for every visit)
         if pid and len(d) >= 4: refused.add((pid, d[-4:]))
         if not r.get("quality_sent") and num(r.get("empty_visit")):      # K11 (November 12, 2026 - fix round 1): that visit may carry the line - it is for a person AND stuck until the inspector step finds it free
             st_ = r.get("stored") if isinstance(r.get("stored"), list) else [r.get("stored")]
             kind_ = "cut" if r.get("provisional") else "error" if r.get("quality_unknown") else "unread" if any(isinstance(x, str) and x.startswith("chart not read") for x in st_) else "kept"
             faults.append({"chart": pid, "visit": str(r["empty_visit"]), "charge": "", "fee": str(r.get("quality_unknown") or info.get("quality_tried") or info.get("quality_fee") or ""), "dos": d, "reg": base(name),
+                           "hospital": info.get("quality_hospital") is True, "admit": _admit_mdy(info.get("admit")) if info.get("quality_hospital") is True else "", "cpts": _hosp_cpts(info) if info.get("quality_hospital") is True else [],      # THE ONE HOSPITAL VISIT (12/5/2026): the inspector step takes its lines off for any hold and re-saves with the admission date
                            "stuck": {"what": QUALITY_FAULT_WHAT[kind_] + " - nobody has seen yet whether the Claim Inspector holds it", "register": base(name), "why": short(r.get("err")), "since": base(name)}})
         if r.get("quality_sent"): refusal(str(r.get("quality_sent")), "refused a visit that carried the code", name, "refused")      # refused with the line, and the send without it failed: counted like a refusal
         elif r.get("quality_unknown"):      # the call that carried the line ended in an error - or the run was cut while it was out (the provisional row main() writes before that call): that visit is for a person; the code probes
@@ -1578,7 +1689,7 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
         mismatch): that visit is for a person, and the code probes - taken once, in its place. Only a visit entered since the round last began
         anew is looked at (William's restart, or a probe that set a proof aside, came after the others)."""
         L = next((L for L in reversed(lines[era[0]:]) if num(L["visit"]) == v_), None) if v_ else None
-        if L is None: return
+        if L is None or L.get("hospital"): return      # (12/5/2026) THE ONE HOSPITAL VISIT never starts a probe: the insurance check's own hold says that visit is for a person
         for why in words:
             named = set(re.findall(r"vst\d+", why))
             if re.search(r"insorder not applied|resave FAULT|detail read mismatch", why) and (not named or L["visit"] in named):
@@ -1667,7 +1778,7 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
         for regname, why, marked in (held.get(num(L["visit"])) or ()) if num(L["visit"]) else ():
             L["held"] = True
             if L.get("removed") or L.get("stuck"): continue
-            if not proven or marked or (names_lines(why, L["charge"], L["mvp"])[0] if L.get("mvp") else names_line(why, L["charge"])):      # before proof ANY hold; after proof only a hold whose words name the line (beside an M0004 line: words that name only M0004 are M0004's business)
+            if not proven or marked or L.get("hospital") or (names_lines(why, L["charge"], L["mvp"])[0] if L.get("mvp") else names_line(why, L["charge"])):      # before proof ANY hold; after proof only a hold whose words name the line (beside an M0004 line: words that name only M0004 are M0004's business). 12/5/2026 - THE ONE HOSPITAL VISIT: ANY hold, after proof too (a hospital claim never waits with the line: the inspector step's retry takes it off)
                 stick(L, "the Claim Inspector holds it and the line was not taken off", regname, why)
         for regname, words in (chold.get(num(L["visit"])) or ()) if num(L["visit"]) else ():
             L["held"] = True                # any insurance-check HOLD: this visit can never be the proof (an order that could not be set made the code probe in its place - hold() above)
@@ -1710,7 +1821,7 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
         _now = _text_pause([L["charge"] for L in lines], void, S["wrongc"], QUALITY_PCODE, QUALITY_CODE, looks)
         if _now is not None: S["wrong"], S["wrongc"] = _now
     for _pass in (0, 1):      # a second pass only when the amount moved to one cent in this run
-        fee = S["fee"]; rnd = [L for L in eraL if L["fee"] == fee]
+        fee = S["fee"]; rnd = [L for L in eraL if L["fee"] == fee and not L.get("hospital")]      # (12/5/2026) THE ONE HOSPITAL VISIT's line is never a line of the round: it cannot be the proof, and it never makes the round wait or fill
         if S["off"] or fee in S["proven"]: break
         for L in rnd:         # the lines of the round that are not decided, oldest first
             if not final(L) and look and looks[0] > 0: read(L)
@@ -1759,12 +1870,12 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
                 wait = True; pending = undecided
                 if not look: notes.append("dry run: %d earlier quality line(s) were not looked up - a live run reads them" % len(undecided))
         break
-    cur = set(id(L) for L in eraL if L["fee"] == S["fee"])
+    cur = set(id(L) for L in eraL if L["fee"] == S["fee"] and not L.get("hospital"))
     for i, L in enumerate(lines):      # then the other lines that were entered before proof and are not decided yet, oldest first (so every $0.00 line is read in the end) - the
         # proven round's own undecided lines too: since a line is called LEFT OFF only three days after its visit was billed, a round can be proven while one of its lines waits.
         # An older line found taken off by a person changes nothing but that patient (read() marks it): the code goes on as it stood (11/12/2026)
         if S["off"] or S["wrong"] or not look or looks[0] <= 0: break
-        if (id(L) in cur and S["fee"] not in S["proven"]) or final(L) or not L["pilot"] or L.get("seen"): continue
+        if (id(L) in cur and S["fee"] not in S["proven"]) or final(L) or not (L["pilot"] or L.get("hospital")) or L.get("seen"): continue      # (12/5/2026) the hospital visit's line is read until it is decided, although it was entered after proof: the report says what became of it
         read(L)
     for L in lines:      # a line called LEFT OFF is read again, after everything above, until QUALITY_LEFT_OFF_REREAD days after it was CALLED left off: billed after all = it counts as billed
         # November 12, 2026 - fix round 2 (K13): the re-read runs on the K12 block's own clock (the day it was called left off, else its visit's billed date), so a first line billed while its patient is blocked is seen
@@ -1781,10 +1892,10 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
             late_rows.append([L["chart"], L["visit"], L["charge"], str(w.get("on") or ""), again[0] if again else "", L["dos"][-4:]])
             notes.append("the quality line of visit %s, read as left off its claim on %s, was billed later (%s): %s counts as coded" % (L["visit"], w.get("on") or "?", what[0], L["chart"]))
         elif st == "void": left.discard(L["charge"]); void.add(L["charge"]); notes.append("the quality line of visit %s, read as left off its claim, is void now" % L["visit"])
-    fee = S["fee"]; proven = fee in S["proven"]; rnd = [L for L in eraL if L["fee"] == fee]; nonvoid = [L for L in rnd if final(L) != "void"]
+    fee = S["fee"]; proven = fee in S["proven"]; rnd = [L for L in eraL if L["fee"] == fee and not L.get("hospital")]; nonvoid = [L for L in rnd if final(L) != "void"]
     if fee == "0.01" and not proven and not S["probe"]:      # at one cent with nothing proven the code always probes (11/12/2026). Here only when no register shows what moved the amount - a gate written before that day, or a register that never arrived
         S.update(probe="new lines carry $0.01 and no one-cent line is seen billed yet - one line a run until one is billed", pkind="left_off" if S["znb"] else "refused", psince=rnd[0]["reg"] if rnd else base(REG), pwords="", ptries=1)
-    bl = [L for L in lines if final(L) == "billed"]; mwait = None
+    bl = [L for L in lines if final(L) == "billed" and not L.get("hospital")]; mwait = None      # (the hospital visit's line stands apart here too: Medicare's answer is looked for on the other lines)
     if proven and S["answer"] is None:      # MEDICARE'S OWN ANSWER: a payment line from Medicare Part B posted on a billed 1123F line (lines billed QUALITY_ANSWER_AGE days ago or longer first)
         age = lambda L: (lambda d_: (0 if d_ is None or (day - d_).days >= QUALITY_ANSWER_AGE else 1, d_ or datetime.date.min, L["charge"]))(_any_day(billed_on.get(L["charge"])))
         for L in (sorted(bl, key=age)[:QUALITY_LOOKS] if look else []):
@@ -1801,16 +1912,18 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
     # A PAUSE is THIS run's (11/12/2026): a visit stuck held with its line - a real claim never waits because of this code, so no new line while that is
     # so, and the inspector step of every run tries the void and the re-save again - or another code text for the line's id. Every run looks again.
     stuck = [L for L in lines if L.get("stuck")]; pause = ""; probing = bool(S["probe"]) and not proven
+    pstuck = [L for L in stuck if not L.get("hospital")]      # 12/5/2026 - THE ONE HOSPITAL VISIT stuck with its line is listed (the inspector step tries again, the report names it) and pauses NOTHING: it stands apart
     fstuck = [K for K in faults if K.get("stuck")]      # K11 (November 12, 2026 - fix round 1): a visit of a fault run is stuck too until the inspector step finds it free
     fpause = [K for K in fstuck if not K["stuck"].get("own")]      # K15 (fix round 2): ... and pauses the code only while it is held WITH its line; one held for its own reason stays listed (the step looks again) but pauses nothing
-    def item(L, **more): return dict({"chart": L["chart"], "visit": L["visit"], "charge": L["charge"], "own": L["own"], "code": QUALITY_CODE, "fee": L["fee"], "with": L.get("mvp") or ""}, **more)      # what the inspector step needs to find the visit and its line again ("with" = the same visit's M0004 line as the row recorded it)
+    def item(L, **more): return dict({"chart": L["chart"], "visit": L["visit"], "charge": L["charge"], "own": L["own"], "code": QUALITY_CODE, "fee": L["fee"], "with": L.get("mvp") or ""}, **dict({"hospital": True, "admit": L.get("admit") or "", "cpts": list(L.get("cpts") or [])} if L.get("hospital") else {}, **more))      # what the inspector step needs to find the visit and its line again ("with" = the same visit's M0004 line as the row recorded it; "hospital" / "admit" = THE ONE HOSPITAL VISIT and its admission date, 12/5/2026)
     def fitem(K): return {"chart": K["chart"], "visit": K["visit"], "charge": K["charge"], "own": "", "code": QUALITY_CODE, "fee": K["fee"], "with": "", "dos": K["dos"], "fault": True,      # what the step knows of a visit of a fault run (K11)
-                          "why": K["stuck"]["why"], "register": K["stuck"]["register"], "what": K["stuck"]["what"], "since": K["stuck"]["since"], "own": bool(K["stuck"].get("own"))}
-    if stuck or fpause:
-        X, isf = (stuck[0], False) if stuck else (fpause[0], True); s0 = X["stuck"]
+                          "why": K["stuck"]["why"], "register": K["stuck"]["register"], "what": K["stuck"]["what"], "since": K["stuck"]["since"], "own": bool(K["stuck"].get("own")),
+                          **({"hospital": True, "admit": K.get("admit") or "", "cpts": list(K.get("cpts") or [])} if K.get("hospital") else {})}      # 12/5/2026: a fault visit of THE ONE HOSPITAL VISIT says so, with its admission date
+    if pstuck or fpause:
+        X, isf = (pstuck[0], False) if pstuck else (fpause[0], True); s0 = X["stuck"]
         pause = "paused this run: visit %s (chart %s) %s - %s (%s: \"%s\")%s; no new line while that is so - every run's inspector step %s" % (      # K16: a fault visit's opening says no more than QUALITY_FAULT_WHAT
             X["visit"], X["chart"], "came from a fault run" if isf else "may still be held with its quality line" if s0["what"].startswith("the routine's last try was cut off") else "is held with its quality line", s0["what"], s0["register"], s0["why"],
-            ("; and %d more visit(s)" % (len(stuck) + len(fpause) - 1)) if len(stuck) + len(fpause) > 1 else "", "looks at it again" if isf else "tries the void and the re-save again")
+            ("; and %d more visit(s)" % (len(pstuck) + len(fpause) - 1)) if len(pstuck) + len(fpause) > 1 else "", "looks at it again" if isf else "tries the void and the re-save again")
     elif S["wrong"]: pause = "paused this run: AdvancedMD shows procedure id %s as %s, not %s - no line while that is so; every run reads it again" % (QUALITY_PCODE, S["wrong"], QUALITY_CODE)
     for L in lines:      # once per patient per year - from the registers, whatever the chart history shows; by the chart and by the feed's own patient id
         if not L["chart"] or len(L["dos"]) < 4 or final(L) == "void": continue      # a void line was never reported: its patient is due again
@@ -1830,7 +1943,7 @@ def quality_state(regs, look, reset=False, stop=False, files=None, day=None):
              medicare_answer=S["answer"] if proven else None, medicare_wait=mwait, unread_prev=list(S["unread_prev"]))
     q.update(probe=S["probe"] if probing else "", probe_kind=S["pkind"] if probing else "", probe_since=S["psince"] if probing else "", probe_words=S["pwords"] if probing else "", probe_tries=S["ptries"] if probing else 0,
              paused=pause, stuck=[item(L, why=L["stuck"]["why"], register=L["stuck"]["register"], what=L["stuck"]["what"], since=L["stuck"]["since"]) for L in stuck] + [fitem(K) for K in fstuck],
-             open_lines=[item(L, why="", register=L["reg"]) for L in lines if L["pilot"] and not final(L) and not L.get("stuck")],      # entered before proof and not decided: the inspector step looks whether the claim check holds such a visit of an earlier batch
+             open_lines=[item(L, why="", register=L["reg"]) for L in lines if (L["pilot"] or L.get("hospital")) and not final(L) and not L.get("stuck")],      # entered before proof and not decided: the inspector step looks whether the claim check holds such a visit of an earlier batch (12/5/2026: and the hospital visit's line, until it is decided)
              standing_restart=S["standing"], taken_lines=sorted(took), n620_seen=str(files.get("n620_seen") or "")[:40] if n620 else "", proof_aside=S["aside"] if not proven else None,
              left_off_cent=[L["visit"] for L in lines if final(L) == "left" and L["fee"] == "0.01"])      # the visits whose ONE-CENT line AdvancedMD left off its claim: the report names how many sit unbilled
     # THE BUDGET. William's stop, a pause, a line of the round that is not decided: nothing. Proven: at most ten a run until Medicare's answer is on file. PROBING:
@@ -1869,7 +1982,7 @@ def quality_gate(reg_name="", added=0):
             "left_off_on": dict(Q.get("left_off_on") or {}), "late_billed": dict(Q.get("late_billed") or {}), "late_rows": list(Q.get("late_rows") or []),
             "wrong_code_text": Q.get("wrong_code_text") or "", "proof_wait": Q.get("proof_wait"),      # proof_wait: a billed line whose code text nothing shows yet {since, visit, charge, days}
             "medicare_answer": Q.get("medicare_answer"), "medicare_wait": Q.get("medicare_wait"),         # Medicare's own answer {charge, visit, date, amount, register}; while none: {lines billed, oldest billed date, days}
-            "quality_skipped_hospital": int(Q.get("skipped_hospital") or 0),                              # hospital visits that met every other condition: not coded in this version
+            "quality_skipped_hospital": int(Q.get("skipped_hospital") or 0),                              # hospital visits that met every other condition and were left out (all of them but THE ONE HOSPITAL VISIT, 12/5/2026)
             "unread": list(Q.get("unread") or []), "unread_prev": list(Q.get("unread_prev") or []),        # import registers of this year that this run / the run before could not read
             # 11/12/2026, the code never switches itself off: why it probes, why this run is paused, the visits stuck with their line, the lines not decided yet
             "probe": Q.get("probe") or "", "probe_kind": Q.get("probe_kind") or "", "probe_since": Q.get("probe_since") or "", "probe_words": Q.get("probe_words") or "", "probe_tries": int(Q.get("probe_tries") or 0),
@@ -1891,6 +2004,14 @@ def quality_fault_visit(chart, visit, fee, dos, kind, why):
     QUALITY.setdefault("stuck", []).append({"chart": chart, "visit": visit, "charge": "", "own": "", "code": QUALITY_CODE, "fee": str(fee or ""), "with": "", "dos": str(dos or ""), "fault": True,
                                             "why": re.sub(r"\s+", " ", str(why or "")).strip()[:140], "register": _os.path.basename(REG), "what": QUALITY_FAULT_WHAT[kind] + " - nobody has seen yet whether the Claim Inspector holds it",
                                             "since": _os.path.basename(REG)})
+def hospital_fault_mark(info):
+    """THE ONE HOSPITAL VISIT (12/5/2026): the fault item quality_fault_visit has just listed belongs to the hospital pair - it says so ("hospital": true) and
+    carries the visit's admission date, so that the inspector step takes its no-charge lines off for ANY edit that remains (the hospital claim never
+    waits) and re-saves the visit with that date. What nobody knows about such a visit is otherwise treated as for every visit. It never raises."""
+    try:
+        if QUALITY.get("stuck") and isinstance(QUALITY["stuck"][-1], dict) and QUALITY["stuck"][-1].get("fault") is True:
+            QUALITY["stuck"][-1].update(hospital=True, admit=_admit_mdy(info.get("admit")), cpts=_hosp_cpts(info))
+    except Exception: pass
 def quality_log(n, dry):
     """The ONE line a run prints about the quality code (the runbook reads it by its start). It says 'pilot:' exactly while a pilot round is open,
     'probing:' exactly while the code probes and 'paused:' exactly in a pause (11/12/2026) - the runbook reads those three words. 'off until
@@ -1922,6 +2043,14 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
     base = lambda name: _os.path.basename(str(name)); num = lambda x: re.sub(r"\D", "", str(x or ""))
     st_of = lambda name: re.sub(r"^feed_(?:import|inspector|verify)_|\.json$", "", base(name)); short = lambda w: re.sub(r"\s+", " ", str(w or "")).strip()[:140]
     cof = lambda M: swaps.get(M["charge"], M["charge"])           # the M0004 line's charge number, a swap corrected (8.5)
+    # THE ONE HOSPITAL VISIT (12/5/2026): htries = (clinician profile, year) -> the hospital visits the rows show SENT with the pair (a try, whatever became of it:
+    # a created row that carries quality_hospital, and a failed row whose info carries it unless the visit was never created - "addvisit: ..."); hrows = one entry
+    # a try for the gate's "hospital" block; hown = this stamp's own register already holds a try (ONE hospital try a run)
+    htries = {}; hrows = []; hown = [False]
+    def htry(name, prof, dos, chart, visit, outcome, charge=""):
+        k_ = (prof if isinstance(prof, str) else "", str(dos or "")[-4:]); htries[k_] = htries.get(k_, 0) + 1
+        if base(name) == base(REG): hown[0] = True
+        hrows.append({"register": base(name), "chart": chart, "visit": visit if isinstance(visit, str) else "", "prof": k_[0], "dos": str(dos or ""), "outcome": outcome, "charge": charge})
     def restart(): S.update(wrong="", wrongc="", probe="", psince="", pwords="", pfrom=len(lines)); era[0] = len(lines)      # an OLDER register's MVP_CODE=reset, replayed as it was: what stopped M0004 before it no longer counts; a line that exists still counts for its clinician's year
     def probe(why, name, words=""):
         """A place where M0004 used to switch itself off: it PROBES instead - one M0004 line a run in all until an M0004 line entered AFTER this cause
@@ -1938,13 +2067,19 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
         if r.get("mvp_refused"): probe("AdvancedMD refused a visit that carried M0004 and took it with the 1123F line only (%s)" % who, name, r["mvp_refused"] if isinstance(r["mvp_refused"], str) else "")
         if r.get("mvp_not_stored"): probe("AdvancedMD stored a visit without its M0004 line - William looks (%s)" % who, name)
         mc = r.get("mvp_codes") if isinstance(r.get("mvp_codes"), list) else []; mid = r.get("mvp_charge") if isinstance(r.get("mvp_charge"), str) else ""
+        hosp = r.get("quality_hospital") is True
+        if hosp: htry(name, r.get("mvp_prof"), r.get("mvp_dos") or r.get("quality_dos") or r.get("dos"), pid, vis, "refused" if r.get("hospital_refused") else "one line" if r.get("hospital_not_stored") else "", mid if (mc and mid) else "")
         if mc and mid:
             lines.append({"reg": base(name), "chart": pid, "visit": vis, "charge": mid, "prof": r.get("mvp_prof") if isinstance(r.get("mvp_prof"), str) else "",
                           "dos": str(r.get("mvp_dos") or r.get("quality_dos") or r.get("dos") or ""), "q": r.get("quality_charge") if isinstance(r.get("quality_charge"), str) else "",
-                          "fee": str(r.get("mvp_fee") or ""), "charges": [c for c in (r.get("charges") if isinstance(r.get("charges"), list) else []) if isinstance(c, str)]})
+                          "fee": str(r.get("mvp_fee") or ""), "charges": [c for c in (r.get("charges") if isinstance(r.get("charges"), list) else []) if isinstance(c, str)],
+                          "hospital": hosp, "admit": _admit_mdy(r.get("admit")) if hosp else "", "cpts": _hosp_cpts(r) if hosp else []})      # THE ONE HOSPITAL VISIT (12/5/2026): its M0004 line stands apart (below); admit = its admission date, for the inspector step's re-save
             if r.get("quality_not_stored"): probe("AdvancedMD stored the M0004 line of a visit without its 1123F line - William looks (%s)" % who, name)      # the row says it (until 11/12/2026 only that run's gate did)
     def failed_row(name, r):          # a visit that carried M0004 was refused and nobody knows what AdvancedMD kept (unless the 1123F-only form was refused too: then M0004 is not blamed): that visit is for a person; M0004 probes
         info = r.get("info") if isinstance(r.get("info"), dict) else {}
+        if info.get("quality_hospital") is True and not str(r.get("err") or "").startswith("addvisit:"):      # THE ONE HOSPITAL VISIT (12/5/2026): sent with the pair = a try. What nobody knows of it is treated as for every visit (below)
+            htry(name, info.get("mvp_prof"), info.get("mvp_dos") or info.get("quality_dos") or info.get("dos"), r.get("pid") if isinstance(r.get("pid"), str) else "", r.get("empty_visit"),
+                 "not known" if (r.get("quality_unknown") or r.get("stored") or r.get("quality_sent")) else "not entered")
         if info.get("mvp_tried") and not info.get("mvp_form_refused") and (r.get("stored") or r.get("quality_unknown")):
             probe(("the run was cut while a call that carried M0004 was out; nobody knows what AdvancedMD kept of that visit - William looks (chart %s, visit %s, %s)" if r.get("provisional") else
                    "AdvancedMD answered a visit that carried M0004 with a fault or an error and nobody knows what it kept of it - William looks (chart %s, visit %s, %s)") % (r.get("pid") if isinstance(r.get("pid"), str) else "?", r.get("empty_visit") or "?", base(name)), name)
@@ -1966,6 +2101,16 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
             if M is not None: swaps[M["charge"]] = M["q"]
         if M is None: notes.append("%s names M0004 charge %s, which no import register row carries - passed over" % (regname, e.get("charge"))); return
         was = bool(M.get("stuck")); M["removed"] = dict(e, register=regname); w = short(e.get("why"))
+        if M.get("hospital") or e.get("hospital") is True:
+            # THE ONE HOSPITAL VISIT (12/5/2026): what the routine did with the hospital visit's M0004 line STANDS APART - M0004 never probes for it. Off = void, and that
+            # clinician may get M0004 again (a nursing or home visit, or the next hospital try while tries are left). A void that failed, or a visit still listed for
+            # the edit about a line that is off = STUCK: the inspector step tries again in every run and the report names it - but it is no pause of M0004
+            M["hospital"] = True
+            if e.get("listed") is False: M["stuck"] = None; return
+            if e.get("void_ok") is not True: stick(M, "the routine could not take the line off the hospital visit", regname, w); return
+            void.add(cof(M)); M["off_by"] = regname
+            if e.get("released") is not True and (e.get("still_named") is True or e.get("resave_ok") is False): stick(M, "the line is off, but the visit is still listed for the edit about it", regname, w); return
+            M["stuck"] = None; notes.append("the M0004 line of hospital visit %s came off with its 1123F line (the Claim Inspector held the visit) - %s may get M0004 again" % (M["visit"], M["prof"] or "its clinician")); return
         def freed():      # the step's retry: the visit was held with its M0004 line and is free now
             if e.get("retry_of") and not S["probe"]: probe("visit %s was held with its M0004 line until the routine could free it (%s: \"%s\")" % (M["visit"], regname, w), regname, w)
         if e.get("listed") is False: M["stuck"] = None; freed(); return
@@ -1992,7 +2137,7 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
         for regname, words in rows_: holds.setdefault(st_of(regname), []).append((v_, regname, words))
     def hold(v_, regname, words):      # the insurance check could not set the order of a visit that carries the M0004 line: that visit is for a person; M0004 probes - once, in its place
         M = next((M for M in reversed(lines[era[0]:]) if num(M["visit"]) == v_ and not M.get("removed")), None) if v_ else None
-        if M is None: return
+        if M is None or M.get("hospital"): return      # (12/5/2026) THE ONE HOSPITAL VISIT never starts a probe
         for why in words:
             named = set(re.findall(r"vst\d+", why))
             if re.search(r"insorder not applied|resave FAULT|detail read mismatch", why) and (not named or M["visit"] in named):
@@ -2050,7 +2195,7 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
     for M in lines[era[0]:]:
         if M.get("removed") or M.get("stuck") or not num(M["visit"]): continue
         for regname, why, _marked in held.get(num(M["visit"])) or ():
-            if names_lines(why, M["q"], cof(M))[1]: stick(M, "the Claim Inspector holds it and the line was not taken off", regname, why); break
+            if M.get("hospital") or names_lines(why, M["q"], cof(M))[1]: stick(M, "the Claim Inspector holds it and the line was not taken off", regname, why); break      # (12/5/2026: the hospital visit's line - ANY hold)
     left -= billed; left -= void      # ONE state per line, its newest reading (as for 1123F): billed and void win over an older gate's "left off"
     final = lambda M: "billed" if cof(M) in billed else "void" if cof(M) in void else "left" if cof(M) in left else ""
     looks = [MVP_LOOKS]
@@ -2101,7 +2246,7 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
             late_rows.append([M["prof"], M["chart"], M["visit"], c_, str(w.get("on") or ""), again[0] if again else "", M["dos"][-4:]])
             notes.append("the M0004 line of visit %s, read as left off its claim on %s, was billed later (%s): %s counts as done" % (M["visit"], w.get("on") or "?", what[0], M["prof"] or "its clinician"))
         elif st == "void": left.discard(c_); void.add(c_); notes.append("the M0004 line of visit %s, read as left off its claim, is void now" % M["visit"])
-    lo = [M for M in lines[era[0]:] if final(M) == "left"]
+    lo = [M for M in lines[era[0]:] if final(M) == "left" and not M.get("hospital")]      # (12/5/2026) a hospital claim that went out without its M0004 line counts for nothing here
     if len(lo) >= MVP_LEFT_OFF_MAX:      # AdvancedMD leaves the M0004 line off the claim (this needs a setting in AdvancedMD): M0004 probes - the newest cause is the newest left-off line, so the probe ends when a line entered after it is billed
         k = max(i for i, M in enumerate(lines) if any(M is x for x in lo)) + 1
         if not any(final(M) == "billed" for M in lines[k:]) and (not S["probe"] or S["pfrom"] <= k):
@@ -2123,25 +2268,42 @@ def mvp_state(regs, look, reset=False, files=None, day=None):
         if not M["prof"] or len(M["dos"]) < 4: continue
         if final(M) == "billed": m["done"].add((M["prof"], M["dos"][-4:]))
         elif not final(M): m["wait"].add((M["prof"], M["dos"][-4:]))
-        elif final(M) == "left":      # K12 (November 12, 2026 - fix round 1): a left-off M0004 line may still be billed for QUALITY_LEFT_OFF_REREAD days after it was called left off - its clinician gets no new M0004 line until then
+        elif final(M) == "left" and not M.get("hospital"):      # K12 (November 12, 2026 - fix round 1): a left-off M0004 line may still be billed for QUALITY_LEFT_OFF_REREAD days after it was called left off - its clinician gets no new M0004 line until then. (12/5/2026: NOT for THE ONE HOSPITAL VISIT's line - its clinician is due again at once, so that the next nursing or home visit of the year carries the pair; a second M0004 line on a claim harms nothing)
             w_ = lon.get(cof(M)) if isinstance(lon.get(cof(M)), dict) else {}; d_ = _mdy_day(str(w_.get("on") or "")) or _mdy_day(str(w_.get("billed") or ""))
             if d_ is None or (day - d_).days < QUALITY_LEFT_OFF_REREAD: m["done"].add((M["prof"], M["dos"][-4:]))
     yr = max(MVP_YEARS); cl = {}
     for p_ in sorted(set(PROFILE.values())):      # for the report: each clinician's M0004 line of the year it is registered for
         mine = [M for M in lines if M["prof"] == p_ and M["dos"][-4:] == yr]; b_ = [M for M in mine if final(M) == "billed"]; w_ = [M for M in mine if not final(M)]; l_ = [M for M in mine if final(M) == "left"]
         top = (b_ or w_ or l_ or [None])[0]
-        cl[p_] = {"state": "billed" if b_ else "waiting" if w_ else "left off" if l_ else "not yet", "year": yr, "visit": top["visit"] if top else "", "charge": cof(top) if top else "",
-                  "billed": billed_on.get(cof(top), "") if b_ else "", "since": top["reg"] if top else ""}
+        cl[p_] = dict({"state": "billed" if b_ else "waiting" if w_ else "left off" if l_ else "not yet", "year": yr, "visit": top["visit"] if top else "", "charge": cof(top) if top else "",
+                       "billed": billed_on.get(cof(top), "") if b_ else "", "since": top["reg"] if top else ""}, **({"hospital": True} if (top and top.get("hospital")) else {}))      # "hospital": that line rides on THE ONE HOSPITAL VISIT (12/5/2026)
     aw = {p_: {"visit": v_["visit"], "billed": v_["billed"], "days": (day - _any_day(v_["billed"])).days if _any_day(v_["billed"]) else None} for p_, v_ in cl.items() if v_["state"] == "billed" and p_ not in S["answer"]}
     # A PAUSE is THIS run's (11/12/2026): a visit stuck held with its M0004 line (the inspector step of every run tries the void and the re-save again), or
     # another code text for the line's id. No new M0004 line while that is so; the 1123F line goes on. Every run looks again.
     stuck = [M for M in lines if M.get("stuck")]; pause = ""
-    def item(M, **more): return dict({"chart": M["chart"], "visit": M["visit"], "charge": cof(M), "own": own_of(M), "code": MVP_CODE, "fee": M["fee"], "with": M["q"] if M["q"] != cof(M) else M["charge"]}, **more)      # what the inspector step needs to find the visit and its line again ("with" = the same visit's 1123F line; a swap corrected)
-    if stuck:
-        s0 = stuck[0]["stuck"]
+    pstuck = [M for M in stuck if not M.get("hospital")]      # 12/5/2026 - THE ONE HOSPITAL VISIT stuck with its M0004 line is listed (the inspector step tries again, the report names it) and pauses NOTHING
+    def item(M, **more): return dict({"chart": M["chart"], "visit": M["visit"], "charge": cof(M), "own": own_of(M), "code": MVP_CODE, "fee": M["fee"], "with": M["q"] if M["q"] != cof(M) else M["charge"]}, **dict({"hospital": True, "admit": M.get("admit") or "", "cpts": list(M.get("cpts") or [])} if M.get("hospital") else {}, **more))      # what the inspector step needs to find the visit and its line again ("with" = the same visit's 1123F line; a swap corrected; "hospital" / "admit" = THE ONE HOSPITAL VISIT and its admission date)
+    if pstuck:
+        s0 = pstuck[0]["stuck"]
         pause = "paused this run: visit %s (chart %s) is held with its M0004 line - %s (%s: \"%s\")%s; no new M0004 line while that is so - every run's inspector step tries the void and the re-save again" % (
-            stuck[0]["visit"], stuck[0]["chart"], s0["what"], s0["register"], s0["why"], ("; and %d more visit(s)" % (len(stuck) - 1)) if len(stuck) > 1 else "")
+            pstuck[0]["visit"], pstuck[0]["chart"], s0["what"], s0["register"], s0["why"], ("; and %d more visit(s)" % (len(pstuck) - 1)) if len(pstuck) > 1 else "")
     elif S["wrong"]: pause = "paused this run: AdvancedMD shows procedure id %s as %s, not %s - no M0004 line while that is so; every run reads it again" % (MVP_PCODE, S["wrong"], MVP_CODE)
+    # THE ONE HOSPITAL VISIT (12/5/2026): what became of each try, by its M0004 line where the visit carries one (HOSPITAL_OUTCOMES); and when no further hospital try is
+    # made whatever the count says - a hospital visit still held with a line (the routine frees it first), a retry register or a second start that already holds a try
+    hstuck = [M for M in stuck if M.get("hospital")]
+    try: qstuck = [x for x in (QUALITY.get("stuck") or []) if isinstance(x, dict) and x.get("hospital") is True and num(x.get("visit")) and not (x.get("fault") is True and x.get("own") is True)]      # ... or with its 1123F line (the 1123F ledger read the same registers just before this one; a fault visit of the pair counts too - unless it is held for its own reason, with no line on it)
+    except Exception: qstuck = []
+    for h_ in hrows:
+        M = next((M for M in reversed(lines) if h_["charge"] and M["charge"] == h_["charge"] and M["reg"] == h_["register"]), None)
+        if M is not None and not h_["outcome"]:
+            f_ = final(M); h_["outcome"] = "held" if M.get("stuck") else "billed" if f_ == "billed" else ("taken off" if M.get("off_by") else "void") if f_ == "void" else "left off" if f_ == "left" else "waiting"
+            if f_ == "billed": h_["billed"] = billed_on.get(cof(M), "")
+        if h_["outcome"] != "billed" and num(h_.get("visit")) and any(num(x.get("visit")) == num(h_["visit"]) for x in qstuck): h_["outcome"] = "held"      # the visit is still held with its 1123F line, whatever became of its M0004 line
+        if h_["outcome"] not in HOSPITAL_OUTCOMES: h_["outcome"] = "not known"
+        h_.pop("charge", None)
+    _hs = (hstuck[0]["visit"], hstuck[0]["chart"]) if hstuck else (str(qstuck[0].get("visit") or ""), str(qstuck[0].get("chart") or "")) if qstuck else None
+    m.update(hosp_tries=htries, hospital_rows=hrows[-20:], hosp_run=bool(hown[0] or str(STAMP).endswith("R")),
+             hospital_off=("visit %s (chart %s) is still held with a line of the hospital pair - no further hospital try until the routine has freed it" % _hs) if _hs else "")
     # while M0004 probes: ONE M0004 line a RUN in all - none while an M0004 line is not decided, none in a retry register, none when this stamp's own register already holds an M0004 try
     m.update(off=pause, off_until_reset="", billed_lines=sorted(billed), void_lines=sorted(void), left_off_lines=sorted(left - billed - void), billed_on={k: v for k, v in billed_on.items() if k in billed},
              left_off_on={k: v for k, v in lon.items() if k in left}, left_off_seen={k: v for k, v in lseen.items() if k not in billed and k not in void and k not in left}, late_billed=dict(late),
@@ -2168,6 +2330,12 @@ def mvp_gate():
             "answer": dict(M.get("answer") or {}), "answer_wait": dict(M.get("answer_wait") or {}),
             "probe": M.get("probe") or "", "probe_since": M.get("probe_since") or "", "probe_words": M.get("probe_words") or "", "paused": M.get("paused") or "", "stuck": list(M.get("stuck") or []),
             "open_lines": list(M.get("open_lines") or []), "standing_restart": M.get("standing_restart"), "wrong_code_charge": M.get("wrong_code_charge") or "",
+            # THE ONE HOSPITAL VISIT (12/5/2026): on = the exception is in the code; off = why no hospital visit carries the pair in THIS run (its own switch, or a hospital
+            # visit still held with a line); max = HOSPITAL_PAIR_TRIES; tries = "<clinician profile> <year>" -> hospital visits sent with the pair, this run's included;
+            # rows = what became of each (register, chart, visit, clinician profile, date of service, one of HOSPITAL_OUTCOMES; "billed" = the day its M0004 line was read billed)
+            "hospital": {"on": HOSPITAL_PAIR_ON is True, "off": M.get("hospital_off") or "", "max": HOSPITAL_PAIR_TRIES,
+                         "tries": {"%s %s" % (k_[0], k_[1]): int(v_) for k_, v_ in sorted((M.get("hosp_tries") or {}).items(), key=lambda kv: str(kv[0])) if isinstance(k_, tuple) and len(k_) == 2 and v_},
+                         "rows": [dict(x) for x in (M.get("hospital_rows") or []) if isinstance(x, dict)][-20:]},
             "notes": list(M.get("notes") or [])}
 def mvp_probe_now(why, words=""):
     """What a run finds out about M0004 WHILE it enters visits (refused with M0004, stored without it, a call that ended in an error): M0004 probes
@@ -2182,6 +2350,12 @@ def mvp_log(n, dry):
     words = "paused: no M0004 line in this run" if pause else "probing: one M0004 line a run until one is seen billed" if M.get("probe") else "once per clinician, only with the 1123F line once that is proven"
     tail = ("; PAUSED - " + (pause[len("paused this run: "):] if pause.startswith("paused this run: ") else pause)) if (pause and M.get("off") == pause) else ("; OFF - " + M["off"]) if M.get("off") else ""
     if M.get("probe") and not pause: tail += "; PROBING - " + M["probe"]
+    try:      # 12/5/2026 (THE ONE HOSPITAL VISIT): what THIS run did with a hospital pair, and why none is tried - ids and fixed words only; never a reason to lose the line
+        _hr = ["%s %s %s" % (x.get("chart") or "?", x.get("visit") or "?", x.get("outcome") or "not known") for x in (M.get("hospital_rows") or [])
+               if isinstance(x, dict) and x.get("register") == _os.path.basename(str(REG))]
+        if _hr: tail += "; HOSPITAL PAIR (1123F + M0004 on one hospital visit) - " + "; ".join(_hr[:3])
+        if M.get("hospital_off"): tail += "; HOSPITAL PAIR OFF - " + str(M["hospital_off"])[:200]
+    except Exception: pass
     return "QUALITY M0004: %s x%d visit(s), %s; %s%s%s" % ("would be on" if dry else "on", n, who, words, tail, ("; " + M["loud"]) if M.get("loud") else "")
 def msg_building(msg):
     """The building name of a message for the visit history: its own, else the patient's when the batch shows only one, else ''."""
@@ -2415,9 +2589,24 @@ def build(msg, ctx):
     # above - the rule's own lists or the fallback - is looked at once more: a CCM line that still stands at 31 goes in at 32 (kind ccm-forced, the reason in
     # William's name). Nothing else of the message is touched: 13, 21, every other code and every line that is not at 31 stay as they are.
     ccm_never_31([c["cpt"] for c in lines], lpos, lwhy, lkind)
-    _qwhy = []                                            # "hospital" when the visit met every condition but its visit lines are hospital lines
-    try: qi = quality_due(msg, ctx, lines, lpos, _qwhy)   # the visit line the advance-care-plan quality code rides with (None = no code)
+    _qwhy = []                                            # "hospital" when the visit met every condition but its visit lines are hospital lines; "hospital-pair" when one of them carries the pair (below)
+    # THE ONE HOSPITAL VISIT (William 12/5/2026: "hospital go ahead" - the 1123F comment above). build() knows what quality_due does not: the clinician, the admission date,
+    # the building and what the stay rule read. _hosp_ok(k) says whether visit line k may be the ONE hospital visit that carries the 1123F line AND the M0004 line: place of
+    # service 21 under the hospital building, a code of HOSPITAL_PAIR_CODES, nothing flagged by the place-of-service rule, an ACUTE stay the stay rule read (never a rehab stay
+    # kept at 21), a real admission date in hand (the hospital code's date is written from it), and M0004 due for this clinician under the exception's limits (mvp_due with
+    # hospital=True: the clinician known from the message's own copy, no M0004 line billed or undecided, tries left, no hospital try in this run yet, M0004 not probing).
+    # Any doubt, any error = no: the visit goes in exactly as before.
+    _own_ok = own is not None and npi in PROFILE
+    def _hosp_ok(k):
+        try:
+            return (lines[k].get("cpt") in HOSPITAL_PAIR_CODES and str(lpos[k]) == HOSPITAL_PAIR_POS and (fac, pos) == REHAB_HOSPITAL and not pos_err
+                    and lkind[k] != REHAB_KEPT and isinstance(_stay, dict) and _stay.get("kind") == "acute"
+                    and _d8_day(re.sub(r"\D", "", str(admit or ""))[:8]) is not None
+                    and mvp_due(_own_ok, prof, re.sub(r"\D", "", str(lines[k].get("dos") or ""))[:4], lpos[k], hospital=True) is True)
+        except Exception: return False
+    try: qi = quality_due(msg, ctx, lines, lpos, _qwhy, _hosp_ok)   # the visit line the advance-care-plan quality code rides with (None = no code)
     except Exception: qi = None; _qwhy = []
+    _hp = qi is not None and "hospital-pair" in _qwhy and str(lpos[qi]) == HOSPITAL_PAIR_POS      # this visit line is THE ONE HOSPITAL VISIT's: the 1123F line and the M0004 line, or neither
     qchg = ""
     # DIAGNOSIS CODES (William 11/25/2026, STANDING: "for any diagnosis not in the master file yet change it to i10 and send me an email with the codes needed to
     # be added"). Until that day a code AdvancedMD's list does not have was left off the charge, and a line with no usable code skipped the whole visit (68 of
@@ -2446,16 +2635,22 @@ def build(msg, ctx):
                 'units="%s" netfee="0" fee="%s" allowed="%s" patportion="0.00" insportion="%s" patbalance="0.00" insbalance="%s" finclasscode="MC" lineitemnote="">'
                 '<diagcodelist>%s</diagcodelist></charge>') % (ctx["resp"], d, d, " ".join(dcodes), mod, d, PCODE[c["cpt"]], cpos, c["units"] or "1", fee, fee, fee, fee,
                 "".join('<diagcode id="%s"/>' % re.sub(r"\D", "", x) for x in dcodes))
-        if _k == qi and str(cpos) not in QUALITY_POS_SKIP:      # same date and place of service as its visit line; no charge; never a modifier; ONE diagnosis, the first of its visit line (CMS: a quality line points to one diagnosis only); never a hospital or emergency-department line (QUALITY_POS_SKIP)
+        if _k == qi and (str(cpos) not in QUALITY_POS_SKIP or (_hp and str(cpos) == HOSPITAL_PAIR_POS)):      # same date and place of service as its visit line; no charge; never a modifier; ONE diagnosis, the first of its visit line (CMS: a quality line points to one diagnosis only); never a hospital or emergency-department line (QUALITY_POS_SKIP) - except THE ONE HOSPITAL VISIT's line (12/5/2026: _hp, decided above; a bare index at 21 still gets no line)
             qchg = ('<charge id="" respparty="%s" begindate="%s" enddate="%s" diagcodes="%s" modcodes="" aging="%s" billins="1" proccode="%s" cobcode="" pos="%s" tos="01" '
                     'units="1" netfee="0" fee="%s" allowed="%s" patportion="0.00" insportion="%s" patbalance="0.00" insbalance="%s" finclasscode="MC" lineitemnote="">'
                     '<diagcodelist>%s</diagcodelist></charge>') % (ctx["resp"], d, d, dcodes[0], d, QUALITY_PCODE, cpos, QUALITY["fee"], QUALITY["fee"], QUALITY["fee"], QUALITY["fee"],
                     '<diagcode id="%s"/>' % re.sub(r"\D", "", dcodes[0]))
     mchg = ""
     if qchg:      # the option code M0004 rides with the 1123F line, once per clinician per year, once that line is proven (mvp_due): the SAME line with M0004's id - same date, place of service, amount, ONE diagnosis, no modifier
-        try: _mok = mvp_due(own is not None and npi in PROFILE, prof, re.sub(r"\D", "", str(lines[qi].get("dos") or ""))[:4], lpos[qi])
+        try:
+            _myr = re.sub(r"\D", "", str(lines[qi].get("dos") or ""))[:4]
+            _mok = mvp_due(_own_ok, prof, _myr, lpos[qi], hospital=True) if _hp else mvp_due(_own_ok, prof, _myr, lpos[qi])      # the hospital line asks under the exception's limits; every other line exactly as before
         except Exception: _mok = False
         if _mok: mchg = qchg.replace('proccode="%s"' % QUALITY_PCODE, 'proccode="%s"' % MVP_PCODE, 1)
+        if _hp and not mchg:      # THE ONE HOSPITAL VISIT (12/5/2026): BOTH lines or NEITHER - a hospital visit never goes out with the 1123F line alone. It is left out and counted like every other hospital visit
+            qchg = ""; _hp = False
+            if "hospital" not in _qwhy: _qwhy.append("hospital")
+    if not qchg: _hp = False
     ext = ""
     if any(c in HOSP for c in cpts) and admit:
         ext = '<extins hospitalizationfrom="%s"/>' % mdy(admit[:8])
@@ -2474,6 +2669,10 @@ def build(msg, ctx):
         _qyr = re.sub(r"\D", "", str(lines[qi].get("dos") or ""))[:4]; QUALITY["added"] += 1; QUALITY["done"].add((ctx.get("pid"), _qyr))
         if _feed_mark(fid): QUALITY["done"].add((_feed_mark(fid), _qyr))
         if mchg: MVP["wait"].add((prof, _qyr)); MVP["added"].append(prof)      # once per clinician per year: no second M0004 line for this clinician until this one is decided
+        if _hp:      # THE ONE HOSPITAL VISIT (12/5/2026): this run's one hospital try, and one more try on that clinician's count for the year (hospital_undo gives both back when the visit is never sent with the pair)
+            MVP["hosp_run"] = True
+            if not isinstance(MVP.get("hosp_tries"), dict): MVP["hosp_tries"] = {}
+            MVP["hosp_tries"][(prof, _qyr)] = hospital_tries(prof, _qyr) + 1
     appt = ('<appt id="" patient="%s" episode="%s" date="%s" profile="%s" facility="%s" refplan="%s" insorder="%s" onhcfa="%s" '
             'acceptassign="1" forcepaper="0" isappt="0" note="" billingnote="" referenceid=""/>') % (ctx["pid"], ctx["episode"], dos, prof, fac, ctx["refplan"], ctx["insorder"], onh)
     create = amd.msg("addvisit", "chargeentry", {"patientid": ctx["pid"], "episodeid": ctx["episode"], "approval": "1", "inspectorenabled": "1",
@@ -2482,6 +2681,8 @@ def build(msg, ctx):
     # dos_lines: every line's own date (a message can carry two); msg_own: False = building / clinician came from the per-patient fallback
     # quality_codes: the reporting code that rides with this visit (never in cpts: the register dedupe keys on the message's own codes); mvp_codes: the
     # option code with it, mvp_prof the clinician profile its once-a-year mark belongs to (the profile the visit is entered under)
+    # quality_hospital (12/5/2026, THE ONE HOSPITAL VISIT): True on the row of the hospital visit this run built WITH the 1123F line and the M0004 line - the mark
+    # the ledgers, the inspector step, the insurance check and the digest know the hospital pair by; it stays on the row whatever becomes of the lines
     # prof_feed / prof_why: an initial nursing-facility visit entered under the physician although its message named another clinician (William 11/10/2026);
     # msg_fallback: for a message not matched to exactly one raw copy, where each value came from; tie_lines: the visit lines once per building when the
     # feed sent the message from two or more buildings - a later batch reads that day as named under two buildings (review C1)
@@ -2506,7 +2707,8 @@ def build(msg, ctx):
                             **({"msg_fallback": _fbw} if (own is None and _fbw) else {}), **({"tie_lines": visit_lines(msg, _tb)} if len(_tb) > 1 else {}),
                             **({"quality_codes": [QUALITY_CODE], "quality_fee": QUALITY["fee"], "quality_dos": mdy(lines[qi]["dos"][:8]), "quality_pos": lpos[qi]} if qchg else
                                {"quality_skipped": "hospital"} if "hospital" in _qwhy else {}),
-                            **({"mvp_codes": [MVP_CODE], "mvp_fee": QUALITY["fee"], "mvp_dos": mdy(lines[qi]["dos"][:8]), "mvp_pos": lpos[qi], "mvp_prof": prof} if mchg else {})}
+                            **({"mvp_codes": [MVP_CODE], "mvp_fee": QUALITY["fee"], "mvp_dos": mdy(lines[qi]["dos"][:8]), "mvp_pos": lpos[qi], "mvp_prof": prof} if mchg else {}),
+                            **({"quality_hospital": True} if (_hp and qchg and mchg) else {})}
 def main():
     a = sys.argv[1:]; dry = "--dry" in a; one = a[a.index("--one") + 1] if "--one" in a else None
     limit = int(a[a.index("--limit") + 1]) if "--limit" in a else 10 ** 9
@@ -2677,6 +2879,11 @@ def main():
     if _menv == "off": MVP["off"] = MVP["off"] or "this run: switched off (MVP_CODE=off)"
     elif _menv not in ("", "reset"): MVP["off"] = MVP["off"] or "this run: MVP_CODE=%s is not a value the import knows (off, reset) - no M0004 line added" % repr(_menv[:20])
     if QUALITY["off"]: MVP["off"] = MVP["off"] or "this run: the quality code is off (M0004 rides only with the 1123F line)"
+    # THE ONE HOSPITAL VISIT (William 12/5/2026) has a switch of its own: HOSPITAL_PAIR=off = no hospital visit carries the two lines in this run - every hospital visit is
+    # left out and counted, as before 12/5/2026 - and nothing else changes. Any other value is not understood: no hospital pair either, and the gate says which value it was.
+    _henv = (__import__("os").environ.get("HOSPITAL_PAIR") or "").strip().lower()
+    if _henv == "off": MVP["hospital_off"] = MVP.get("hospital_off") or "this run: switched off (HOSPITAL_PAIR=off)"
+    elif _henv: MVP["hospital_off"] = MVP.get("hospital_off") or "this run: HOSPITAL_PAIR=%s is not a value the import knows (off) - no hospital visit carries the two lines" % repr(_henv[:20])
     _mg0 = reg.get("mvp_gate") if isinstance(reg.get("mvp_gate"), dict) else {}      # an earlier start under this same stamp: its M0004 restart is kept
     if MVP.get("reset"): MVP["reset_after"] = [len(reg["created"]), len(reg["failed"])]
     elif _mg0.get("reset") is True: MVP["reset"] = True; MVP["reset_after"] = _mg0.get("reset_after")
@@ -2754,13 +2961,14 @@ def main():
             if dry:
                 stay_entered(ctx, list(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))))      # (second round) a dry run sends nothing: what it built stands as what a live run would enter - and a skipped copy behind it does not take that back either
                 print("DRY", pid, info); stats["dry"] += 1; stats["dry quality"] += 1 if info.get("quality_codes") else 0; stats["dry mvp"] += 1 if info.get("mvp_codes") else 0; count_pos(info, stats)
-                if info.get("quality_skipped") == "hospital": stats["quality code not added: hospital visit (hospital visits are not coded in this version)"] += 1
+                if info.get("quality_skipped") == "hospital": stats[HOSPITAL_LEFT_OUT] += 1
+                if info.get("quality_hospital"): stats["dry hospital pair"] += 1
                 continue
             create, body, plain = body
             r0 = amd.post(create, timeout=120)
             vm = re.search(r'<visit id="(vst\d+)"', r0)
             if not vm:
-                quality_undo(info, pid, fid); mvp_undo(info); stay_not_entered(*_built); _built = None      # (verification) not entered: what build() noted of it for the stay rule is taken back
+                quality_undo(info, pid, fid); mvp_undo(info); hospital_undo(info); stay_not_entered(*_built); _built = None      # (verification) not entered: what build() noted of it for the stay rule is taken back (12/5/2026: and the hospital try - the pair was never sent)
                 stats["FAULT create"] += 1; reg["failed"].append({"feed_id": fid, "pid": pid, "info": info, "lines": seen_lines(msg), "err": "addvisit: " + re.sub(r"\s+", " ", r0[:500])})
                 print("FAULT addvisit", pid, info["dos"], re.sub(r"\s+", " ", r0[:200])); json.dump(reg, open(REG, "w"), indent=1); continue
             if info.get("quality_codes"):      # the provisional row (see above), written before the call that carries the line
@@ -2781,7 +2989,9 @@ def main():
                 QUALITY["refused"].add((pid, _yr)); QUALITY["done"].add((pid, _yr)); QUALITY["off"] = QUALITY["off"] or "this run: a call that carried the code ended in an error (%s)" % type(e).__name__
                 quality_probe_now("a call that carried the quality line ended in an error; nobody knows whether AdvancedMD kept that visit - William looks (chart %s, visit %s, %s)" % (pid, vm.group(1), __import__("os").path.basename(REG)))
                 quality_fault_visit(pid, vm.group(1), _fee0, info.get("quality_dos") or info["dos"], "error", str(e))      # K11: listed as stuck at once - this run's inspector step looks whether the Claim Inspector holds it
+                if info.get("quality_hospital"): hospital_fault_mark(info)      # 12/5/2026: the inspector step knows it as the hospital pair (any hold takes its lines off; the re-save carries the admission date)
                 stats["error"] += 1; stats["QUALITY CODE: a call that carried the line ended in an error - William looks at that visit"] += 1
+                if info.get("quality_hospital"): hospital_row(REG, pid, vm.group(1), info, "not known")      # 12/5/2026: it was the hospital pair - what nobody knows is treated as for every visit, and the report says which visit it was
                 reg["failed"].append({"feed_id": fid, "pid": pid, "info": info, "lines": seen_lines(msg), "empty_visit": vm.group(1), "quality_unknown": _fee0, "err": str(e)[:400]}); print("ERR", pid, str(e)[:200])
                 json.dump(reg, open(REG, "w"), indent=1); continue
             if ("Fault" in r or 'success="0"' in r) and info.get("mvp_codes"):
@@ -2802,6 +3012,10 @@ def main():
                     MVP["off"] = MVP["off"] or "this run: a visit with M0004 was refused and the chart could not be shown free of it"
                     mvp_probe_now("AdvancedMD refused a visit that carried M0004 and the chart did not show it free of that visit - William looks (chart %s, visit %s, %s)" % (pid, _vid, _wreg))
                     stats["OPTION CODE M0004: a visit that carried it was refused and the chart shows part of it or could not be read"] += 1
+                elif info.get("quality_hospital"):
+                    # THE ONE HOSPITAL VISIT (12/5/2026): BOTH lines or NEITHER. The 1123F-only form is never sent at a hospital place of service: the answer stays the
+                    # fault it is, and the block below - with the chart read again - enters the visit PLAIN. Neither code is blamed (hospital_refused on the row).
+                    pass
                 else:
                     try: r = amd.post(re.sub(r'<charge id=""(?:(?!</charge>).)*proccode="%s"(?:(?!</charge>).)*</charge>' % MVP_PCODE, "", body).replace("%VISIT%", _vid), timeout=180)      # the same request with the M0004 line taken out
                     except Exception as e:      # the 1123F-only form ended in an error (a time-out): as for any call that carried the 1123F line - nothing is sent again, William looks at that visit, and both codes probe from the next run
@@ -2838,23 +3052,32 @@ def main():
                         if any(isinstance(x, str) for x in _stored) else "AdvancedMD answered a fault but kept the visit - William looks (chart %s, visit %s, %s)") % (pid, vm.group(1), __import__("os").path.basename(REG)))
                     quality_fault_visit(pid, vm.group(1), _fee0, info.get("quality_dos") or info["dos"], "unread" if any(isinstance(x, str) for x in _stored) else "kept",
                                         "refused with the quality line; not sent again because the chart shows %s - William looks at that visit: %s" % (_stored, _why))      # K11: listed as stuck at once
+                    if info.get("quality_hospital"): hospital_fault_mark(info)      # 12/5/2026: as above
                     stats["FAULT"] += 1; stats["QUALITY CODE: visit refused and NOT sent again (the chart shows part of it, or could not be read)"] += 1
+                    if info.get("quality_hospital"): hospital_row(REG, pid, vm.group(1), info, "not known")      # 12/5/2026: it was the hospital pair
                     _unprov(); reg["failed"].append({"feed_id": fid, "pid": pid, "info": info, "lines": seen_lines(msg), "empty_visit": vm.group(1), "stored": [list(x) if isinstance(x, tuple) else x for x in _stored],
                                           "err": "refused with the quality line; not sent again because the chart shows %s - William looks at that visit: %s" % (_stored, _why)})
                     print("FAULT", pid, info["dos"], info["cpts"], "refused with the quality line; chart shows", _stored); json.dump(reg, open(REG, "w"), indent=1); continue
+                _hosp = info.get("quality_hospital") is True      # THE ONE HOSPITAL VISIT (12/5/2026): what becomes of its pair stands apart - no refusal counted, the patient not marked, no code stopped for the run
                 try: r = amd.post(plain.replace("%VISIT%", vm.group(1)), timeout=180)
                 except Exception as e:      # the send WITHOUT the line failed (a time-out): no further line in this run, and the next run counts this like a refusal (quality_sent = the amount that was refused)
-                    QUALITY["refused"].add((pid, _yr)); QUALITY["done"].add((pid, _yr)); QUALITY["off"] = QUALITY["off"] or "this run: a visit refused with the code could not be sent without it either (%s)" % type(e).__name__
+                    if not _hosp: QUALITY["refused"].add((pid, _yr)); QUALITY["done"].add((pid, _yr)); QUALITY["off"] = QUALITY["off"] or "this run: a visit refused with the code could not be sent without it either (%s)" % type(e).__name__
+                    else: hospital_row(REG, pid, vm.group(1), info, "not known")
                     stats["error"] += 1; _unprov(); reg["failed"].append({"feed_id": fid, "pid": pid, "info": info, "lines": seen_lines(msg), "empty_visit": vm.group(1), "quality_sent": _fee0, "err": str(e)[:400]}); print("ERR", pid, str(e)[:200])
                     json.dump(reg, open(REG, "w"), indent=1); continue
-                if "Fault" in r or 'success="0"' in r:      # refused without the line as well: the quality code is not the cause
+                if ("Fault" in r or 'success="0"' in r) and _hosp: pass      # refused with AND without the two lines: the lines are not the cause, and a hospital visit counts for nothing here
+                elif "Fault" in r or 'success="0"' in r:      # refused without the line as well: the quality code is not the cause
                     QUALITY["twice"] += 1
                     if QUALITY["twice"] >= 2: QUALITY["off"] = QUALITY["off"] or "this run: two visits were refused with and without the code - no further line tried"
+                elif _hosp:      # AdvancedMD refused the hospital visit WITH the two lines and took it without them: entered plain, said on the row and in the report - and nothing else follows
+                    info["hospital_refused"] = _why
+                    stats["HOSPITAL PAIR REFUSED by AdvancedMD - the hospital visit was entered without the two lines"] += 1; print("HOSPITAL PAIR REFUSED", pid, info["dos"], _why[:160])
                 else:
                     info["quality_refused"] = _why; info["quality_refused_fee"] = _fee0; QUALITY["refused"].add((pid, _yr)); QUALITY["done"].add((pid, _yr))      # that patient gets no second try this year
                     QUALITY["off"] = QUALITY["off"] or "this run: AdvancedMD refused a visit that carried the code"
                     stats["QUALITY CODE NOT ACCEPTED by AdvancedMD - the visit was entered without it"] += 1; print("QUALITY CODE REFUSED", pid, info["dos"], _why[:160])
             if "Fault" in r or 'success="0"' in r:
+                if info.get("quality_hospital"): hospital_row(REG, pid, vm.group(1), info, "not entered")      # 12/5/2026: the hospital visit was refused with AND without the two lines
                 stay_not_entered(*_built); _built = None      # (verification) AdvancedMD did not take the visit: nothing of it stands on the chart - the stay rule of this run no longer counts it as built
                 stats["FAULT"] += 1; _unprov(); reg["failed"].append({"feed_id": fid, "pid": pid, "info": info, "lines": seen_lines(msg), "empty_visit": vm.group(1), "err": re.sub(r"\s+", " ", r[:600])})
                 print("FAULT", pid, info["dos"], info["cpts"], re.sub(r"\s+", " ", r[:300]))
@@ -2890,15 +3113,31 @@ def main():
                         if cpt in HOSP:
                             ext = ('<extins txtChargeCode="%s" hospitalizationfrom="%s" patsignature="1" emergency="0" epsdt="0" payprov="1" employment="0" '
                                    'autoaccident="0" otheraccident="0" pregnant="0" outsidelab="0"/>') % (cpt, mdy(info["admit"][:8]))
-                            re_ = amd.post(amd.msg("updextrainsinfo", "chargeentry", {"visitid": vm.group(1), "nocookie": "1"}, ext), timeout=120)
+                            try: re_ = amd.post(amd.msg("updextrainsinfo", "chargeentry", {"visitid": vm.group(1), "nocookie": "1"}, ext), timeout=120)
+                            except Exception as e:
+                                if not info.get("quality_codes"): raise      # a visit without a no-charge line: exactly as before
+                                # 12/5/2026: this visit is STORED with its no-charge line(s). An error in this call must not lose its register row - the provisional row would
+                                # stand for it and both codes would probe. The date is not written here: the inspector step writes it when the Claim Inspector asks (its step 1)
+                                info["admit_written"] = False; info["admit_error"] = type(e).__name__
+                                stats["ADMISSION DATE NOT WRITTEN for a visit that carries a no-charge line (the call ended in an error) - the inspector step writes it"] += 1; continue
                             info["admit_written"] = "Fault" not in re_ and 'hospitalizationfrom="%s"' % mdy(info["admit"][:8]) in re_
                 if info.get("quality_codes") and info.get("mvp_codes"):      # 8.5: the 1123F line and the M0004 line; "charges" = the visit's own charges in the answer's order, THEN the 1123F charge, THEN the M0004 charge
                     _qc = _ans[_qidx][0] if _qidx is not None else ""; _mc = _ans[_midx][0] if _midx is not None else ""; info["quality_charge"] = _qc; info["mvp_charge"] = _mc
-                    if not _qc:      # the 1123F line was not shown stored: as for a visit stored without its quality line
+                    if info.get("quality_hospital") and not (_qc and _mc):
+                        # THE ONE HOSPITAL VISIT (12/5/2026): AdvancedMD stored the hospital visit with ONE of the two lines, or with neither. It stands apart: the row says
+                        # which line is missing (hospital_not_stored), the marks of a missing line are given back, neither code probes or stops - and the visit is for
+                        # William (the report names it). A line that IS stored is read and, on any hold, taken off like the pair.
+                        info["hospital_not_stored"] = "both" if not (_qc or _mc) else QUALITY_CODE if not _qc else MVP_CODE
+                        if not _qc: quality_undo(info, pid, fid); info["quality_codes"] = []
+                        if not _mc: mvp_undo(info); info["mvp_codes"] = []
+                        stats["HOSPITAL PAIR: AdvancedMD stored the hospital visit WITHOUT %s - William looks at that visit" % ("the two lines" if info["hospital_not_stored"] == "both" else "its %s line" % info["hospital_not_stored"])] += 1
+                        print("HOSPITAL PAIR NOT STORED AS SENT", pid, info["dos"], vid.group(1) if vid else "?", "missing:", info["hospital_not_stored"])
+                    elif not _qc:      # the 1123F line was not shown stored: as for a visit stored without its quality line
                         quality_undo(info, pid, fid); info["quality_not_stored"] = info.get("quality_fee") or "0.00"; info["quality_codes"] = []
                         stats["QUALITY CODE: AdvancedMD stored the visit WITHOUT the line"] += 1
                         QUALITY["off"] = QUALITY["off"] or "this run: AdvancedMD stored a visit without its quality line"
-                    if not _mc:      # the M0004 line was not shown stored: M0004 probes (11/12/2026)
+                    if info.get("quality_hospital"): pass      # (the hospital pair: said above, nothing more)
+                    elif not _mc:      # the M0004 line was not shown stored: M0004 probes (11/12/2026)
                         mvp_undo(info); info["mvp_not_stored"] = info.get("mvp_fee") or "0.00"; info["mvp_codes"] = []; stats["OPTION CODE M0004: AdvancedMD stored the visit WITHOUT the M0004 line"] += 1
                         MVP["off"] = MVP["off"] or "this run: AdvancedMD stored a visit without its M0004 line"
                         mvp_probe_now("AdvancedMD stored a visit without its M0004 line - William looks (chart %s, visit %s, %s)" % (pid, vid.group(1) if vid else "?", __import__("os").path.basename(REG)))
@@ -2930,11 +3169,18 @@ def main():
                 for cpt, _d in zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"])): ctx["live"].add((cpt, _d))   # each line under its OWN date
                 if info.get("quality_codes") and info.get("quality_charge"):
                     ctx["live"].add((QUALITY_CODE, info.get("quality_dos") or info["dos"])); stats["quality code 1123F added (advance care plan)"] += 1
+                    if info.get("quality_hospital"): QUALITY["hospital_added"] = int(QUALITY.get("hospital_added") or 0) + 1      # 12/5/2026: the hospital visit's 1123F line is no line of the round (below: not added to the round's count)
                 if info.get("mvp_codes") and info.get("mvp_charge"):      # that clinician's M0004 line of the year: waiting for its outcome
                     ctx["live"].add((MVP_CODE, info.get("mvp_dos") or info["dos"])); stats["option code M0004 added"] += 1
-                    MVP.setdefault("clinicians", {}).setdefault(info.get("mvp_prof") or "?", {}).update(state="waiting", year=str(info.get("mvp_dos") or "")[-4:], visit=vid.group(1) if vid else "", charge=info["mvp_charge"], billed="", since=__import__("os").path.basename(REG))
-                if info.get("quality_skipped") == "hospital":      # met every other condition: counted for the report (hospital visits are not coded in this version)
-                    QUALITY["skipped_hospital"] = int(QUALITY.get("skipped_hospital") or 0) + 1; stats["quality code not added: hospital visit (hospital visits are not coded in this version)"] += 1
+                    _ce = MVP.setdefault("clinicians", {}).setdefault(info.get("mvp_prof") or "?", {}); _ce.pop("hospital", None)      # 12/5/2026: the mark of an earlier hospital line of that clinician says nothing about this line
+                    _ce.update(state="waiting", year=str(info.get("mvp_dos") or "")[-4:], visit=vid.group(1) if vid else "", charge=info["mvp_charge"], billed="", since=__import__("os").path.basename(REG),
+                               **({"hospital": True} if info.get("quality_hospital") else {}))
+                if info.get("quality_hospital"):      # THE ONE HOSPITAL VISIT (12/5/2026): what this run did with it, for the gate's "hospital" block and the report
+                    _hout = "refused" if info.get("hospital_refused") else "one line" if info.get("hospital_not_stored") else "waiting"
+                    hospital_row(REG, pid, vid.group(1) if vid else "", info, _hout)
+                    if _hout == "waiting": stats[HOSPITAL_PAIR_ADDED] += 1; print("HOSPITAL PAIR", pid, info["dos"], vid.group(1) if vid else "?", "1123F", info.get("quality_charge"), "M0004", info.get("mvp_charge"), "under", info.get("mvp_prof"))
+                if info.get("quality_skipped") == "hospital":      # met every other condition: counted for the report (hospital visits are not coded - except THE ONE HOSPITAL VISIT)
+                    QUALITY["skipped_hospital"] = int(QUALITY.get("skipped_hospital") or 0) + 1; stats[HOSPITAL_LEFT_OUT] += 1
                 stats["created"] += 1; stats["charge lines"] += len(cids) - (1 if info.get("quality_charge") else 0) - (1 if info.get("mvp_charge") else 0); count_pos(info, stats)
                 print("OK", pid, info["dos"], info["cpts"], vid.group(1) if vid else "?", cids, fees)
             json.dump(reg, open(REG, "w"), indent=1)
@@ -2951,7 +3197,9 @@ def main():
     # inspector, report and the recon then had nothing to read). The register is now always written at the end of a live run, skips included.
     _qn = stats["dry quality"] if dry else stats["quality code 1123F added (advance care plan)"]
     try:      # inside a try: a failure here never loses the register (the next run finds every line again in the rows)
-        reg["quality_gate"] = quality_gate(REG, 0 if dry else _qn); json.dumps(reg["quality_gate"])
+        try: _qh = max(0, min(_qn, int(QUALITY.get("hospital_added") or 0)))      # 12/5/2026 (THE ONE HOSPITAL VISIT): its 1123F line stands apart from the round - the ledger does not count it either
+        except Exception: _qh = 0
+        reg["quality_gate"] = quality_gate(REG, 0 if dry else _qn - _qh); json.dumps(reg["quality_gate"])
     except Exception as e:
         reg["quality_gate"] = {"code": QUALITY_CODE, "off": "this run: the state of the quality code could not be written (%s)" % type(e).__name__, "reset": bool(QUALITY.get("reset")), "notes": []}
     _mn = stats["dry mvp"] if dry else stats["option code M0004 added"]
