@@ -45,6 +45,6 @@ if order is not None:
         if not ok or (v2 is not None and v2.get("insorder") != order):
             rec["release"] = "held - resave not clean"; print(json.dumps(rec)); open("registers/visit_order_release_%s.json" % stamp, "a").write(json.dumps(rec) + "\n"); sys.exit(1)
 if REL:
-    rec["release"] = payreasons.release_visit(vid) if LIVE else "dry: would release vst%s" % vid
+    rec["release"] = payreasons.release_visit(vid, pid) if LIVE else "dry: would release vst%s" % vid
 print(json.dumps(rec))
 if LIVE: open("registers/visit_order_release_%s.json" % stamp, "a").write(json.dumps(rec) + "\n")

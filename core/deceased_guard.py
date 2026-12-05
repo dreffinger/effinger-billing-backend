@@ -629,6 +629,27 @@ def check(pid, dos, carrier=None, proc=None, allow_lookup=True):
         return True, f"pat{pid} DOS {dos} is after date of death {dod} ({(rec or {}).get('src')}) - claim must not be submitted" + \
                      ("; CCM in the month of death needs a DOS on/before the death date, else void" if (proc or "") in CCM and dos[:7] == dod[:7] else "; void the charge")
     return False, ""
+def visit_hold(pid, vid, root, allow_lookup=True):
+    """'' when the visit may go out; else why it must not. A release from Unbilled (hideunbillablevisits), a Claim Inspector bypass
+    (bypassclaimedits) and a charge approval put the claim on AdvancedMD's next claim run with NO rebill call, so the guard in
+    amd.rebill_charge never sees them (the audit of 12/5/2026; William: "the checks are in place for not billing on deceased patients for
+    medicare"). root = the chart's transaction history (txh.fetch(pid), read by the caller - this module reads AdvancedMD only through
+    check()'s own look-ups). Every live charge of the visit goes through check() with the carrier it is billed to; the first block is the
+    answer. Errors are the caller's to treat: fail CLOSED like amd.rebill_charge (release_hold does)."""
+    pid = re.sub(r"\D", "", str(pid or "")); vid = re.sub(r"\D", "", str(vid or ""))
+    if not pid or not vid or root is None: raise Unreadable("visit_hold needs the chart, the visit and its history (pid=%r vid=%r)" % (pid, vid))
+    for c in root.iter("charge"):
+        if c.get("void") == "1" or re.sub(r"\D", "", str(c.get("visit") or c.get("visitid") or "")) != vid: continue
+        if str(c.get("fee") or "").startswith("-"): continue           # a reversal line, not a charge
+        blocked, why = check(pid, c.get("dos") or c.get("dateofservice"), (c.get("carrier") or "").strip() or None,
+                             (c.get("proccode") or "").strip(), allow_lookup)
+        if blocked: return why
+    return ""
+def release_hold(pid, vid, fetch):
+    """visit_hold for a release step, failing CLOSED: fetch = the history reader (txh.fetch). -> '' (release) or why the visit is held
+    (a charge after the date of death, or 'could not verify' when the history or the cache cannot be read)."""
+    try: return visit_hold(pid, vid, fetch(re.sub(r"\D", "", str(pid or ""))))
+    except Exception as e: return "could not verify the date of death (%s) - held, retry next run" % str(e)[:120]
 def check_charge(chargeid, sequencenumber=None, allow_lookup=True):
     """Reads the charge (patient, visit date, procedure, carrier at the billed sequence) and applies check()."""
     import resave

@@ -74,6 +74,12 @@ def norm(carc):
 def group(carc):
     c = str(carc or "").strip().upper()
     return c[:2] if c[:2] in ("CO", "OA", "PR", "PI", "CR") else ""
+SETTLE_WITH = ("45", "253", "23", "94")      # the contractual / prior-payer lines that ride along a deductible answer (any group)
+def pr_settles(reasons):
+    """A $0 answer that ADJUDICATED the line: at least one PR-1/2/3 (deductible, coinsurance, copay) and nothing but those and SETTLE_WITH."""
+    reasons = list(reasons or [])
+    cost_share = lambda c: group(c) == "PR" and norm(c) in ("1", "2", "3")
+    return any(cost_share(c) for c, a in reasons) and all(cost_share(c) or norm(c) in SETTLE_WITH for c, a in reasons)
 def bucket(days):
     if days is None: return "unknown"
     if days <= 30: return "0-30"
@@ -136,7 +142,10 @@ def decide(r, charges, plans, dod):
     real_pays = [p for p in pays if abs(f(p.get("amount"))) > 0.005]
     zero_pays = [p for p in pays if abs(f(p.get("amount"))) <= 0.005]
     zero_denials = [p for p in zero_pays if p.get("reasons")]
-    pr_only_zero = [p for p in zero_denials if all(group(code) == "PR" and norm(code) in ("1", "2", "3") for code, amt in p.get("reasons", []))]
+    # 12/5/2026 (the secondary sweep): a $0 answer that puts the line to the deductible / coinsurance WITH its contractual lines (PR-1 + CO-45,
+    # CO-253, OA-23, OA-94) settles the primary like a PR-only $0 - Medicare's usual deductible remit. Read as neither settled nor denied (its
+    # codes are all INFO_REASONS) it fell to 'sent > 120 days, no adjudication' and the work queue re-sent the claim to Medicare (10 resends)
+    pr_only_zero = [p for p in zero_denials if pr_settles(p.get("reasons", []))]
     denial_codes = sorted({norm(code) for p in zero_denials if p not in pr_only_zero for code, amt in p.get("reasons", []) if norm(code) not in INFO_REASONS})
     last_denial = max([mdy(p.get("date")) for p in zero_denials if mdy(p.get("date"))] or [None], key=lambda d: d or datetime.date.min)
     first_real = min([mdy(p.get("date")) for p in real_pays if mdy(p.get("date"))] or [None], key=lambda d: d or datetime.date.max)

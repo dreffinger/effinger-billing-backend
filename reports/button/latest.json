@@ -1,13 +1,13 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-05T0654Z",
+ "stamp": "2026-12-05T1839Z",
  "mode": "live",
- "status": "warn",
- "headline": "Columns 0/0/2/6 -> 0/0/2/6; ERA 0 checks $0.00 -> 0 checks $0.00; recovered this week $542.28 on 14 claims",
- "note": "",
+ "status": "ok",
+ "headline": "Columns 0/0/2/6 -> 0/0/2/6; ERA 1 checks $0.00 -> 0 checks $0.00; recovered this week $542.28 on 14 claims",
+ "note": "six-hourly backend billing run",
  "run_url": "",
- "started": "2026-12-05T06:54:20Z",
- "ended": "2026-12-05T07:03:10Z",
+ "started": "2026-12-05T18:43:58Z",
+ "ended": "2026-12-05T18:52:50Z",
  "summary": {
   "columns": {
    "before": {
@@ -25,8 +25,8 @@
   },
   "era": {
    "before": {
-    "checks": 0,
-    "unposted": 0
+    "checks": 1,
+    "unposted": 0.0
    },
    "after": {
     "checks": 0,
@@ -53,30 +53,30 @@
    "skipped": 0
   },
   "outstanding": {
-   "total": 353429.76,
-   "visits": 2770,
-   "charts": 508,
+   "total": 352742.44,
+   "visits": 2767,
+   "charts": 506,
    "over_365": {
-    "n": 514,
-    "dollars": 25561.55
+    "n": 519,
+    "dollars": 25612.27
    }
   },
   "denials": {
    "visits": 7891,
    "actionable": 97,
    "actionable_amt": 17856.32,
-   "asof": "2026-12-05 07:03 UTC",
+   "asof": "2026-12-05 18:52 UTC",
    "recovered": {
     "week": "2026-11-30..2026-12-06",
     "recovered": 542.28,
     "claims": 14,
-    "resent": 831.51,
+    "resent": 4665.51,
     "written_off": {
      "WOCLTREQ": 12.14,
      "WOINS": 206.0
     },
     "written_off_total": 218.14,
-    "line": "Recovered this week (11/30 - 12/06): $542.28 on 14 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $831.51; written off $218.14 by code (WOCLTREQ $12.14, WOINS $206.00)"
+    "line": "Recovered this week (11/30 - 12/06): $542.28 on 14 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $4665.51; written off $218.14 by code (WOCLTREQ $12.14, WOINS $206.00)"
    }
   }
  },
@@ -84,20 +84,18 @@
   {
    "name": "bootstrap",
    "title": "Workspace from the repository",
-   "status": "warn",
-   "summary": "1566 helpers into /home/claude/unbilled",
+   "status": "ok",
+   "summary": "1575 helpers into /home/claude/unbilled",
    "counts": {
-    "helpers copied": 1566,
-    "registers": 2212,
+    "helpers copied": 1575,
+    "registers": 2213,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
-   "errors": [
-    "no STEDI_API_KEY - the Stedi steps (precheck, sweep) are skipped"
-   ],
-   "started": "2026-12-05T06:54:20Z",
-   "ended": "2026-12-05T06:54:21Z"
+   "errors": [],
+   "started": "2026-12-05T18:43:58Z",
+   "ended": "2026-12-05T18:43:59Z"
   },
   {
    "name": "columns",
@@ -118,12 +116,12 @@
     "unbilled released": 0,
     "exclusions dup run 1700294": 0,
     "exclusions crossover run 1700294": "see log",
-    "exclusions dup run 1700413": 0,
-    "exclusions crossover run 1700413": "see log",
     "exclusions dup run 1700415": 0,
     "exclusions crossover run 1700415": "see log",
     "exclusions dup run 1700435": 0,
-    "exclusions crossover run 1700435": "nothing to complete"
+    "exclusions crossover run 1700435": "nothing to complete",
+    "exclusions dup run 1700443": 0,
+    "exclusions crossover run 1700443": "see log"
    },
    "dollars": {},
    "lines": [
@@ -146,12 +144,6 @@
      "ids": "v19455937"
     },
     {
-     "column": "exclusions run 1700413",
-     "kind": "SUN01 PA CATEGORY: ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM",
-     "visits": 1,
-     "ids": "v19455295"
-    },
-    {
      "column": "exclusions run 1700415",
      "kind": "CIGFS PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HA",
      "visits": 1,
@@ -164,44 +156,53 @@
      "ids": "v19444459"
     },
     {
-     "column": "exclusions run 1700415",
-     "kind": "SUN01 PA CATEGORY: ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM",
-     "visits": 1,
-     "ids": "v19459060"
-    },
-    {
      "column": "exclusions run 1700435",
      "kind": "BCBS CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM",
      "visits": 1,
      "ids": "v19462421"
+    },
+    {
+     "column": "exclusions run 1700443",
+     "kind": "UNI20 PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
+     "visits": 2,
+     "ids": "v19460173 v19460203"
     }
    ],
    "errors": [],
-   "started": "2026-12-05T06:54:21Z",
-   "ended": "2026-12-05T06:57:37Z"
+   "started": "2026-12-05T18:43:59Z",
+   "ended": "2026-12-05T18:47:13Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "0 checks / $0.00 -> 0 checks / $0.00",
+   "summary": "1 checks / $0.00 -> 0 checks / $0.00",
    "counts": {
     "era_post lines": 0,
     "checks the Post button posted or was offered": 0,
     "fallback posted": 0,
-    "checks dismissed": 0,
+    "checks dismissed": 1,
     "checks held": 0,
-    "denial lines recorded": 0
+    "denial lines recorded": 3
    },
    "dollars": {
-    "unposted before": 0,
+    "unposted before": 0.0,
     "unposted after": 0,
     "posted this run": 0.0
    },
-   "lines": [],
+   "lines": [
+    {
+     "check": 1053770,
+     "payer": "WELLCARE",
+     "checknumber": "1003600011",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    }
+   ],
    "errors": [],
-   "started": "2026-12-05T06:57:37Z",
-   "ended": "2026-12-05T06:57:40Z"
+   "started": "2026-12-05T18:47:13Z",
+   "ended": "2026-12-05T18:47:21Z"
   },
   {
    "name": "packages",
@@ -212,29 +213,29 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-05T06:57:40Z",
-   "ended": "2026-12-05T06:57:40Z"
+   "started": "2026-12-05T18:47:21Z",
+   "ended": "2026-12-05T18:47:21Z"
   },
   {
    "name": "outstanding",
    "title": "Outstanding claims summary",
    "status": "ok",
-   "summary": "2770 visits on 508 charts, $353429.76 open; 514 over a year ($25561.55)",
+   "summary": "2767 visits on 506 charts, $352742.44 open; 519 over a year ($25612.27)",
    "counts": {
-    "visits": 2770,
-    "charts": 508,
-    "over 365 days": 514
+    "visits": 2767,
+    "charts": 506,
+    "over 365 days": 519
    },
    "dollars": {
-    "open insurance balance": 353429.76,
-    "over 365 days": 25561.55
+    "open insurance balance": 352742.44,
+    "over 365 days": 25612.27
    },
    "lines": [
     {
      "carrier": "FLO02",
      "name": "[name]",
-     "visits": 1268,
-     "dollars": 158920.35,
+     "visits": 1261,
+     "dollars": 158492.73,
      "oldest_days": 1048
     },
     {
@@ -261,15 +262,15 @@
     {
      "carrier": "BCBS",
      "name": "[name]",
-     "visits": 334,
-     "dollars": 20546.5,
+     "visits": 340,
+     "dollars": 20626.86,
      "oldest_days": 1083
     },
     {
      "carrier": "HUM01",
      "name": "[name]",
-     "visits": 73,
-     "dollars": 12463.02,
+     "visits": 72,
+     "dollars": 12148.02,
      "oldest_days": 689
     },
     {
@@ -296,8 +297,8 @@
     {
      "carrier": "SUN01",
      "name": "[name]",
-     "visits": 42,
-     "dollars": 4810.59,
+     "visits": 41,
+     "dollars": 4785.53,
      "oldest_days": 93
     },
     {
@@ -316,14 +317,14 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-05T06:57:40Z",
-   "ended": "2026-12-05T06:57:41Z"
+   "started": "2026-12-05T18:47:21Z",
+   "ended": "2026-12-05T18:47:22Z"
   },
   {
    "name": "denials",
    "title": "Working Denials refresh",
    "status": "ok",
-   "summary": "7891 denied visits on 889 charts; 97 actionable $17856.32 (92 inside 12 months $16860.32); WRITTEN-OFF 2999, RESOLVED 4626, RESUBMITTED 154, OPEN 112; Recovered this week (11/30 - 12/06): $542.28 on 14 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $831.51; written off $218.14 by code (WOCLTREQ $12.14, WOINS $206.00)",
+   "summary": "7891 denied visits on 889 charts; 97 actionable $17856.32 (92 inside 12 months $16860.32); WRITTEN-OFF 2999, RESOLVED 4626, RESUBMITTED 154, OPEN 112; Recovered this week (11/30 - 12/06): $542.28 on 14 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $4665.51; written off $218.14 by code (WOCLTREQ $12.14, WOINS $206.00)",
    "counts": {
     "charts read": 889,
     "denial lines": 13279,
@@ -412,8 +413,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-05T06:57:41Z",
-   "ended": "2026-12-05T07:03:10Z"
+   "started": "2026-12-05T18:47:23Z",
+   "ended": "2026-12-05T18:52:50Z"
   }
  ],
  "packages": [],

@@ -15,20 +15,54 @@ LOG = open("working_denials_act.log", "a")
 def L(m): print(m, flush=True); LOG.write("%s %s\n" % (datetime.datetime.utcnow().strftime("%H:%M:%S"), m)); LOG.flush()
 
 def charge_state(pid, vid):
-    """live charges of a visit from tx history: (cid, payments[], writeoffs[(woid, code, amt)], insbal, patbal)"""
+    """live charges of a visit from tx history: (cid, payments[], writeoffs[(woid, code, amt)], insbal, patbal, fee).
+    12/5/2026 (the second review): the VISIT's own history (gettxhistory visitid=) - page 1 of the whole chart misses old visits on long
+    charts (9/22/2026), and this list is now also the count a save is checked against."""
     out = []
-    for c in txh.fetch(pid).iter("charge"):
+    for c in txh.fetch_visit(pid, vid).iter("charge"):
         if c.get("visit") != str(vid) or c.get("void") == "1": continue
         pays = [p for p in c.iter("payment") if p.get("void") != "1" and float(p.get("amount") or 0) != 0]
         wos = [(w.get("id"), w.get("wocode"), w.get("amount")) for w in c.iter("writeoff") if w.get("void") != "1" and float(w.get("amount") or 0) != 0]
-        out.append({"cid": c.get("id"), "pays": len(pays), "wos": wos, "insbal": float(c.get("insbal") or 0), "patbal": float(c.get("patbal") or 0), "cpt": c.get("proccode")})
+        out.append({"cid": c.get("id"), "pays": len(pays), "wos": wos, "insbal": float(c.get("insbal") or 0), "patbal": float(c.get("patbal") or 0), "cpt": c.get("proccode"),
+                    "fee": c.get("fee") or ""})
     return out
 
-def save_visit(cid, dx_map=None, dx_reorder_last=None, add_mod=None, insorder=None, dry=False):
+def live_count(st):
+    """How many live charges a full-visit save must echo: charge_state's lines less the reversal lines (a negative fee - a recode's), which
+    resave.visit_charges leaves out as well."""
+    return len([s for s in st if not str(s.get("fee") or "").strip().startswith("-")])
+
+def landed(item, v2, c2, expect, note=""):
+    """'' when the save landed whole; else what did not (12/5/2026, the second review - checked BEFORE the claim goes out): the visit read back
+    whole (no READ_NOTE, every live charge of the tx history there - a save that leaves one out voids it), GV on every charge for a hospice fix,
+    the diagnosis change on every charge for a dx fix, the insurance order asked for. A save's answer without 'Fault' is no proof it landed:
+    amd.post returns the text of any HTTP status (a 502 page saved nothing)."""
+    if note: return "the visit could not be read back whole (%s)" % note[:160]
+    if not c2 or len(c2) != expect: return "%d live charge(s) after the save, %d live in the tx history before it" % (len(c2), expect)
+    if item["fix"] == "hospice" and any(GV not in (x.get("modcodes") or "").split() for x in c2): return "GV is not on every live charge after the save"
+    if item["fix"] == "dx":
+        dxs = [(x.get("diagcodes") or "").split() for x in c2]
+        left = sorted({k for d in dxs for k in (item.get("dx_map") or {}) if k in d})
+        if left: return "the diagnosis %s is still on a live charge after the save" % " ".join(left)
+        last = item.get("dx_last")
+        if last and any(last in d and d[-1] != last for d in dxs): return "the diagnosis %s is not last on every charge that carries it" % last
+    if item.get("insorder") and re.sub(r"\s", "", str(v2.get("insorder") or "")) != re.sub(r"\s", "", str(item["insorder"])):
+        return "the visit's insurance order is %s after the save, %s was asked" % (v2.get("insorder") or "-", item["insorder"])
+    return ""
+
+def save_visit(cid, dx_map=None, dx_reorder_last=None, add_mod=None, insorder=None, dry=False, expect=None):
     """Full-visit resave. dx_map: {old_dcode: new_dcode}; dx_reorder_last: dcode to move to the end;
     add_mod: mcode id appended to every charge's modcodes; insorder: visit payer order string like '2,1'.
-    Balances: patient balance moved back to insurance on every charge (a voided write-off can land on the patient)."""
+    Balances: patient balance moved back to insurance on every charge (a voided write-off can land on the patient).
+    expect: the visit's live charges in the tx history (live_count). 12/5/2026 (the second review): nothing is saved unless the read holds
+    every one of them - visit_charges answers a SHORT list without raising (a history page Fault, a history past 700 rows, a charge whose
+    detail did not come back: READ_NOTE), and the save would void every charge it leaves out (core/resave.py's own resave refuses the same)."""
+    resave.READ_NOTE = ""                                  # whoever reads the note sets it first (core/resave.py: a stand-in never touches it)
     vis, pat, allc = resave.visit_charges(cid)
+    note = getattr(resave, "READ_NOTE", "")
+    if note or not allc or (expect is not None and len(allc) != expect):
+        return "REFUSED %s - nothing saved (a full-visit save voids every charge it leaves out)" % (
+            ("the visit's charges were not all read: %s" % note[:160]) if note else "%d live charge(s) read, %s live in the tx history" % (len(allc), expect))
     chg = ""; edited = 0
     for c in allc:
         a = {"id": c.get("id")}
@@ -78,8 +112,17 @@ def act(item, dry):
     kw = {}
     if item["fix"] == "hospice": kw["add_mod"] = GV
     if item["fix"] == "dx": kw["dx_map"] = item.get("dx_map"); kw["dx_reorder_last"] = item.get("dx_last")
-    r = save_visit(item["cid"], insorder=item.get("insorder"), dry=dry, **kw); L("  %s" % r)
-    if dry or r.startswith("FAULT"): return r
+    expect = live_count(st)                                # the save is checked against the tx history's live charges, never against its own read
+    r = save_visit(item["cid"], insorder=item.get("insorder"), dry=dry, expect=expect, **kw); L("  %s" % r)
+    if dry or r.startswith(("FAULT", "REFUSED")): return r
+    # 2b) read back BEFORE the claim goes out (12/5/2026, as gv_visit.py does): a save that leaves out a charge voids it (core/resave.py), a
+    #     hospice re-send without GV on every line is denied CO-B9 again, and a dx / order fix that did not land is denied for the same reason
+    resave.READ_NOTE = ""
+    v2, p2, c2 = resave.visit_charges(item["cid"])
+    bad = landed(item, v2, c2, expect, getattr(resave, "READ_NOTE", ""))
+    if bad:
+        L("  VERIFY-FAILED v%s: %s - NOT rebilled" % (item["vid"], bad))
+        return "VERIFY-FAILED: %s - not rebilled" % bad
     # 3) freq-1 + rebill the target sequence
     r2 = freq1_visit.run(str(item["vid"]), str(item["cid"]).replace("charge", ""), item["seq"]); L("  %s" % r2); time.sleep(0.4)
     return r2

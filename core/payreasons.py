@@ -56,8 +56,14 @@ def unbilled_rows(all_rows=False):
         if all_rows or row["reason_row"]: out.append(row)
     return out
 
-def release_visit(vid):
-    """hideunbillablevisits hide=-1 - the visit id is NUMERIC (vst-prefixed ids fault: 'Conversion failed ... nvarchar')."""
+def release_visit(vid, pid=None):
+    """hideunbillablevisits hide=-1 - the visit id is NUMERIC (vst-prefixed ids fault: 'Conversion failed ... nvarchar').
+    12/5/2026: with the chart id, the date-of-death guard runs first (deceased_guard.release_hold) - a released visit goes out on the next
+    claim run with no rebill call, so a charge after a straight-Medicare date of death is held here, never released."""
+    if pid:
+        import deceased_guard
+        why = deceased_guard.release_hold(pid, vid, txh.fetch)
+        if why: return False, "held (deceased guard): " + why[:200]
     r = amd.post(amd.msg("hideunbillablevisits", "claimsreports", {"hide": "-1", "nocookie": "1"}, '<visitlist><visit id="%s"/></visitlist>' % num(vid)))
     return ('success="1"' in r and "<Fault" not in r), re.sub(r"\s+", " ", r)[:160]
 
@@ -251,7 +257,7 @@ def repost_visit(pid, vid, checkid, release=True):
     L("   after: %s" % json.dumps([(c["cid"], c["fee"], c["insbalance"], [(p["id"], p["amount"], p["reasons"]) for p in c["pays"] if p["void"] != "1"]) for c in after]))
     rec["outcome"] = "repaired" if good else ("posted-unverified" if ok else "post-failed")
     if good and release:
-        rok, msg = release_visit(vid); rec["steps"].append(("release", rok, msg)); L("   release -> %s" % rok)
+        rok, msg = release_visit(vid, pid); rec["steps"].append(("release", rok, msg)); L("   release -> %s" % rok)
     return rec
 
 def repair_row(row, live=False, release=True, keep_restored=False):
@@ -284,7 +290,7 @@ def repair_row(row, live=False, release=True, keep_restored=False):
                 else:
                     sub = repost_visit(pid, vid, checkid, release=release); rec["steps"] += sub.get("steps", []); rec["after"] = sub.get("after"); rec["outcome"] = sub["outcome"]
     if rec["outcome"] == "already-balanced" and live and release and row.get("reason_row"):
-        rok, msg = release_visit(vid); rec["steps"].append(("release", rok, msg))
+        rok, msg = release_visit(vid, pid); rec["steps"].append(("release", rok, msg))
     if checkid in RESTORED and not keep_restored: redismiss(checkid)
     return rec
 

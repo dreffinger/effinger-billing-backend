@@ -38,7 +38,11 @@ print("  patterns in plan:", Counter(p for x in plan for p in x["patterns"]))
 reg = {"stamp": stamp, "live": live, "source": summary_path[0], "held": held, "done": [], "failed": []}
 if live:
     amd.login_cached()
+    import deceased_guard, txh
     for x in plan:
+        dead = deceased_guard.release_hold(x["pid"], x["vid"], txh.fetch) if x.get("pid") else ""      # 12/5/2026: no bypass for a visit after a date of death
+        if dead:
+            reg.setdefault("deceased_held", []).append({**x, "why": dead[:200]}); print("  HELD", x["vid"], "pat" + str(x["pid"]), "deceased guard:", dead[:120], flush=True); continue
         body = '<visitlist><visit id="%s"><claimeditlist>%s</claimeditlist></visit></visitlist>' % (
             x["vid"], "".join('<claimedit id="%s"/>' % e for e in x["errids"]))
         r = amd.post(amd.msg("bypassclaimedits", "chargeentry", {"nocookie": "1"}, body))
