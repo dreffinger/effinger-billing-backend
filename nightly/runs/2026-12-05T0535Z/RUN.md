@@ -1,0 +1,11 @@
+# nightly cascade 2026-12-05T0535Z (Saturday)
+- precheck --days 3 --max 120: 22 pairs, 3 new Stedi lookups, 2 flagged - 1 ADVANTAGE PLAN on DOS (chart 17471619, Anthem MA PPO, no member number), 1 CAP07 payer error 42 (chart 17477311, not a coverage verdict).
+- chart 17471619: 1 Stedi discovery (1.50) - no Anthem record (UHC 87726 inactive/other-payer, Aetna 2014 inactive, CMS active). New IRB card [name]-17471619 on William's turn for the Anthem member number; 2 hospital visits 421 dollars left at Medicare. No rebill tonight.
+- Step 2/2a skipped (Saturday). void_rules: 1 open rule, no VOID lines.
+- ERA step: 3 checks 358.70 -> 3 checks 358.70; 0 posted. Same orphans as 12/04 (Humana 1053664 / 1053683, Medicare 1053748).
+- cred_check: NPPES 0 changed; revalidation TBD x3; LEIE error (connection reset by peer); reminder-window cards already on William's turn - no cred file from 4b.
+- run alerts: 144 runs (400-call cap, 1 skipped); payers 23 green, 9 warning, 11 never paid, 2 waiting; 3 cred ops (TRI05, UHC/UHCMA, Aetna AET07/AET12).
+- board: 1 upsert (new card) -> board_updates_2026-12-05T0535Z.json; cred_updates_2026-12-05T0535Z.json (3 ops). FAULT: IRB inbox unapplied since board_updates_2026-11-28T0536Z (registry lastCheck 11/28 02:36Z); Credentialing Board inbox unapplied since 10/23 (lastCheck 11/16).
+- money ledger rebuilt (unpaid 354,781 dollars) and republished (v89).
+- Stedi: 4 calls (plain Medicare 1, eligibility 2, discovery 1), 2.40 dollars list.
+- practice_db: 7 documents committed, 0 swept; Neon 7 new, run logged ok.
