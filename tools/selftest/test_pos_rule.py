@@ -2204,13 +2204,16 @@ check("... an EMPTY chart is empty (an answer with no charge row and no Fault is
       regh4["failed"] == [] and len(regh4["created"]) == 1 and regh4["created"][0].get("quality_refused") and hsends() == 2 and hpages("401") == [1, 1], (regh4["failed"], regh4["created"], hpages("401")))
 clear_regs(); charts0(); HCALLS.clear(); del HPAGES[:]; HFAULT["403"] = 1
 out, regh5 = live(visits("20261102", (3,))); HFAULT.clear()
-check("... the visit's OWN read of the chart (its duplicate check, its place of service) answered a Fault: NOT entered - a failed row for William, nothing sent to AdvancedMD for it (the Fault was taken for an empty chart and the visit went in, a second time if it stood there)",
-      regh5["created"] == [] and len(regh5["failed"]) == 1 and regh5["failed"][0]["pid"] == "pat403" and "Fault" in regh5["failed"][0]["err"] and not any('action="addvisit"' in b_ or "updvisitwithnewcharges" in b_ for b_ in POSTS),
+check("... the visit's OWN read of the chart (its duplicate check, its place of service) answered a Fault: NOT entered, nothing sent to AdvancedMD for it (the Fault was taken for an empty chart and the visit went in, a second time if it stood there) - "
+      "its failed row says 'chart not read: ...' and names no visit, so its file is read again at the next start (William's answer 12/5/2026: 'Retry')",
+      regh5["created"] == [] and len(regh5["failed"]) == 1 and regh5["failed"][0]["pid"] == "pat403" and "Fault" in regh5["failed"][0]["err"] and not any('action="addvisit"' in b_ or "updvisitwithnewcharges" in b_ for b_ in POSTS)
+      and regh5["failed"][0]["err"].startswith("chart not read: HistoryFault: ") and not regh5["failed"][0].get("empty_visit"),
       (regh5["created"], regh5["failed"], [b_[:80] for b_ in POSTS]))
 clear_regs(); charts0(); CHART["404"] = [("99309", "10/03/2026")] + [("36415", "01/02/2025")] * 1500; HCALLS.clear(); del HPAGES[:]
 out, regh6 = live(visits("20261102", (4,)))
 check("... a history longer than 15 pages (1,501 charge rows) is not read whole - no read of the chart: NOT entered, a failed row for William, and no 16th page is asked",
-      regh6["created"] == [] and len(regh6["failed"]) == 1 and "longer than 15 pages" in regh6["failed"][0]["err"] and hpages("404") == list(range(1, 16)) and not any('action="addvisit"' in b_ for b_ in POSTS),
+      regh6["created"] == [] and len(regh6["failed"]) == 1 and "longer than 15 pages" in regh6["failed"][0]["err"] and hpages("404") == list(range(1, 16)) and not any('action="addvisit"' in b_ for b_ in POSTS)
+      and regh6["failed"][0]["err"].startswith("chart not read: HistoryTooLong: ") and not regh6["failed"][0].get("empty_visit"),
       (regh6["created"], regh6["failed"], hpages("404")[-3:]))
 clear_regs(); charts0(); HCALLS.clear(); del HPAGES[:]
 # refused with AND without the line: the code is not blamed

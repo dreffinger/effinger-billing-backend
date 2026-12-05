@@ -2983,7 +2983,11 @@ def main():
                 stats["DOS after date of death - not entered"] += 1; reg["skipped"].append(dict({"feed_id": fid, "pid": pid, "why": "DOS after date of death %s (%s) - never billed" % (dod, _dod_src)}, **_vis))
                 if not dry: json.dump(reg, open(REG, "w"), indent=1)      # a dry run writes nothing (11/10/2026, challenge review): its register would make the live run of the same stamp skip whole patients
                 continue
-            ctx = chart_ctx(pid); ctx["pid"] = pid
+            # 12/5/2026 (William's answer that day: "Retry"): the visit's OWN read of its chart failed - nothing of the visit has been sent to AdvancedMD yet. Its failed row
+            # says "chart not read: ..." and names no visit, so the ingest keeps its file back and the next start tries it again (its own strict read decides)
+            try: ctx = chart_ctx(pid)
+            except Exception as e: raise RuntimeError("chart not read: %s: %s" % (type(e).__name__, e)) from e
+            ctx["pid"] = pid
             if ctx.get("deceased") and death_day(ctx.get("deceased")) is None and _dg_named(pid):      # (11/26/2026, William: "Medicare decides: bill") a mark with no date the guard put to Medicare's answer - or could not, "Bill it, flag it" - and named for the top of the report: entered
                 stats["deceased mark with no date - Medicare decided, entered (William 11/26/2026)"] += 1
             elif ctx.get("deceased"):

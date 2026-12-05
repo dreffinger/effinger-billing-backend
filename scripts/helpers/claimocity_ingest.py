@@ -426,9 +426,14 @@ if held_files:
 _refused = [x for x in (imp.get("failed") or []) if isinstance(x, dict) and isinstance(x.get("err"), str) and x["err"].startswith("addvisit:") and not x.get("empty_visit")]
 _ref_ids = {x.get("feed_id") for x in _refused if x.get("feed_id")}
 refused_files = sorted(b for b in files if any(m.get("pid") in _ref_ids and m.get("FT1") for m in _of(b)))
-def _ref_charts(fs): return ", ".join(sorted({str(x.get("pid")) for x in _refused if CHART_ID.match(str(x.get("pid") or "")) and any(m.get("pid") == x.get("feed_id") for b in fs for m in _of(b))})) or "?"
+# 12/5/2026 (William's answer that day: "Retry"): the import's row 'chart not read: ...' - the visit's OWN read of its chart failed before anything of it was sent - keeps
+# its file back the same way: the next start reads it again and the visit's own strict read decides. Its lines and its lists are its own (noread), so no line calls it refused.
+_noread = [x for x in (imp.get("failed") or []) if isinstance(x, dict) and isinstance(x.get("err"), str) and x["err"].startswith("chart not read:") and not x.get("empty_visit")]
+_nr_ids = {x.get("feed_id") for x in _noread if x.get("feed_id")}
+noread_files = sorted(b for b in files if any(m.get("pid") in _nr_ids and m.get("FT1") for m in _of(b)))
+def _ref_charts(fs, rows=None): return ", ".join(sorted({str(x.get("pid")) for x in (_refused if rows is None else rows) if CHART_ID.match(str(x.get("pid") or "")) and any(m.get("pid") == x.get("feed_id") for b in fs for m in _of(b))})) or "?"
 anyway = {sftp_name(os.path.basename(x.strip())) for x in anyway_arg.split(",") if x.strip()}
-given_up = sorted(b for b in files if b in anyway and b not in held_files and (b in unread_files or b in refused_files)) if live else []
+given_up = sorted(b for b in files if b in anyway and b not in held_files and (b in unread_files or b in refused_files or b in noread_files)) if live else []
 for _x in sorted(anyway - set(given_up)):
     print("--register-anyway: %s %s - nothing is done for it" % (_x if re.fullmatch(r"[0-9A-Za-z_.\-]{1,80}", _x) else "(a name of another shape)",
           "holds a patient with no chart, which is settled by a chart and never by this option" if _x in held_files else "is not a file this run keeps back for a message that could not be read or a visit AdvancedMD refused" if live else "is named in a dry run"))
@@ -437,10 +442,13 @@ def _why_given_up(fs):
     if unread_err and set(fs) & set(unread_files): parts.append("the parse step's count of its unreadable messages could not be read")
     elif u: parts.append("%d message(s) could not be read (%s)" % (len(u), _unread_said(u)))
     if r_: parts.append("AdvancedMD refused a visit at entry (chart(s) %s)" % _ref_charts(r_))
+    n_ = [b for b in fs if b in noread_files]
+    if n_: parts.append("a visit's chart could not be read - nothing of it was sent (chart(s) %s)" % _ref_charts(n_, _noread))
     return " and ".join(parts)
 if given_up:
     print("REGISTERED ON WILLIAM'S WORD (--register-anyway): %d file(s) - %s - although %s: what is not entered of them is given up and their file is not read again - TOP OF THE REPORT" % (len(given_up), _names(given_up), _why_given_up(given_up)))
 _kept_unread = [b for b in unread_files if b not in given_up] if live else []; _kept_refused = [b for b in refused_files if b not in given_up] if live else []
+_kept_noread = [b for b in noread_files if b not in given_up] if live else []
 if _kept_unread:
     _u = [x for x in unread if set(_files_of(x[0])) & set(_kept_unread)]
     print("NOT REGISTERED: %d file(s) hold a feed message that could not be read - %s - %s: nothing of such a message is entered; every start reads the file again (a visit already in AdvancedMD answers 'all lines already in AMD') "
@@ -449,6 +457,10 @@ if _kept_unread:
 if _kept_refused:
     print("NOT REGISTERED: %d file(s) hold a visit AdvancedMD refused at entry - %s - chart(s) %s: nothing of that visit was made; the next start reads the file again and the import tries once more "
           "(every visit already entered answers 'already'); a visit AdvancedMD will never take is ended on William's word (--register-anyway <file>) - TOP OF THE REPORT" % (len(_kept_refused), _names(_kept_refused), _ref_charts(_kept_refused)))
+if _kept_noread:
+    print("NOT REGISTERED: %d file(s) hold a visit whose chart could not be read - %s - chart(s) %s: nothing of that visit was sent to AdvancedMD; the next start reads the file again and the import "
+          "tries once more - the visit's own read of its chart decides (every visit already entered answers 'already'); a chart that never reads is ended on William's word (--register-anyway <file>) - TOP OF THE REPORT"
+          % (len(_kept_noread), _names(_kept_noread), _ref_charts(_kept_noread, _noread)))
 # ---- a new chart whose run was cut before its digest (11/25/2026, the verification) -----------------------------------------------------------------
 # A run that ended after its new-chart step - five of the eleven ingests from 11/13 to 11/24 were cut - had made the charts and written
 # registers/feed_newcharts_<its stamp>.json, but no identity register and no digest. The next run finds each new chart by its Claimocity id
@@ -542,7 +554,8 @@ def _identity_register(rows, said):
            "repointed": repointed, "patients": rows, "notes": said, "not_registered": held_files,
            "not_registered_unreadable": _kept_unread, "not_registered_refused": _kept_refused, "registered_anyway": given_up,
            # ... and for which of the two causes each file was registered on William's word (the digest's two lines each name their own files)
-           "registered_anyway_unreadable": [b for b in given_up if b in unread_files], "registered_anyway_refused": [b for b in given_up if b in refused_files]}
+           "registered_anyway_unreadable": [b for b in given_up if b in unread_files], "registered_anyway_refused": [b for b in given_up if b in refused_files],
+           "not_registered_noread": _kept_noread, "registered_anyway_noread": [b for b in given_up if b in noread_files]}      # 12/5/2026: a visit whose chart could not be read (William: "Retry")
     tmp = "registers/feed_identity_%s.json.tmp" % stamp
     with open(tmp, "w") as fh: json.dump(doc, fh, indent=1)
     os.replace(tmp, "registers/feed_identity_%s.json" % stamp)
@@ -574,13 +587,13 @@ if live:
 # ---- register the files ------------------------------------------------------------------------------------------------------------
 # (11/25/2026) each entry records the SIZE of the file that was read: claimocity_gcs.py fetches a registered file again when the bucket's copy
 # has another size - a file that was read while Claimocity was still writing it is then read whole (the import enters only what is missing).
-not_reg = sorted(set(held_files) | set(_kept_unread) | set(_kept_refused))
+not_reg = sorted(set(held_files) | set(_kept_unread) | set(_kept_refused) | set(_kept_noread))
 for b in files:
     if live and b not in not_reg:
         reg["files"][b] = {"stamp": stamp, "sha256": sha(os.path.join(batch, b)), "bytes": os.path.getsize(os.path.join(batch, b)), "messages": len(_of(b)), "at": utcnow().isoformat() + "Z"}
         if b in given_up: reg["files"][b]["note"] = "registered on William's word (--register-anyway) although %s - not entered, not read again" % _why_given_up([b])
 _n_unread = len(unread) if not unread_err else 0
-_causes = [w for w, fs in (("a patient with no chart", held_files), ("a message that could not be read", _kept_unread), ("a visit AdvancedMD refused at entry", _kept_refused)) if fs]
+_causes = [w for w, fs in (("a patient with no chart", held_files), ("a message that could not be read", _kept_unread), ("a visit AdvancedMD refused at entry", _kept_refused), ("a visit whose chart could not be read", _kept_noread)) if fs]
 print("RESULT stamp %s: files %d, messages %d, visits created %d, skipped %d, failed %d%s%s%s" % (
     stamp, len(files), len(parsed), len(imp["created"]), len(imp["skipped"]), len(imp["failed"]),
     (", %d message(s) could not be read" % _n_unread) if _n_unread else ", the parse step's count of unreadable messages could not be read" if unread_err else "",

@@ -776,6 +776,10 @@ else:
         else:
             check("13g ... the import of this version (with a line a run added) is carried as before - the further sentence keeps the older copy out, never a current one",
                   _herr == "" and _after == _ws_text and "STALE" not in _buf.getvalue(), (_herr, _buf.getvalue()[-300:]))
+    _more_bare = [(n_, m_) for n_, m_ in getattr(mirror, "PROTECTED_MORE", []) if not os.path.exists(os.path.join(_real_helpers, n_)) or m_ not in open(os.path.join(_real_helpers, n_)).read()]
+    check("13h every further sentence of PROTECTED_MORE stands in the repository's copy of its helper (one that did not would keep every copy of that helper out, the current one too) - and the ingest and the digest "
+          "that keep back and name a visit whose chart could not be read (William's 'Retry', 12/5/2026) are protected as well as the import",
+          not _more_bare and {"claimocity_import.py", "claimocity_ingest.py", "claimocity_report.py"} <= {n_ for n_, m_ in getattr(mirror, "PROTECTED_MORE", [])}, (_more_bare, getattr(mirror, "PROTECTED_MORE", None)))
 
 # ---- 14. William's standing word 'same person' is a standing file too: a broken copy never rides into a commit (11/25/2026, the verification) --------
 # feed_same_person.json is written by hand, on William's word, in the clone. A hand edit that went wrong (half written, the conflict markers of a

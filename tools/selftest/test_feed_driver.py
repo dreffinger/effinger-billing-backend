@@ -669,7 +669,7 @@ check("8s the fixed words of a message that cannot be entered are the same five 
 # never entered, and no later digest said so again. Now the file stays unregistered - the same hold as for a patient with no chart: every start reads it
 # again (nothing is entered twice) and says so at the top, until the copy that is read is whole or William says the message is lost.
 RECON = os.path.join(HELPERS, "claimocity_recon.py")
-def pipe(w, stamp, decided=None, newcharts=None, made=None, refuse=(), half=(), stop="", parsed=None):
+def pipe(w, stamp, decided=None, newcharts=None, made=None, refuse=(), half=(), stop="", parsed=None, noread=()):
     """The stand-in for the programs the driver starts, closer to a run than steps(): the PARSE is the real parser, started as its own program over the batch's files; the import enters a
     visit exactly where the real import finds a chart (the chart the match file names for the message's OWN Claimocity id - a visit an earlier batch entered is not entered again) and
     leaves a failed row for the Claimocity ids of `refuse` (AdvancedMD refused the visit itself: nothing was made) and of `half` (the visit was made, its charges were refused); the
@@ -694,6 +694,7 @@ def pipe(w, stamp, decided=None, newcharts=None, made=None, refuse=(), half=(), 
                 d_ = m["FT1"][0]["dos"][:8]; dos = "%s/%s/%s" % (d_[4:6], d_[6:], d_[:4]); cpts = [c["cpt"] for c in m["FT1"]]
                 if (m["pid"], dos, tuple(cpts)) in before: continue
                 if m["pid"] in refuse: failed.append({"feed_id": m["pid"], "pid": chart, "info": {"dos": dos, "cpts": cpts}, "lines": [], "err": "addvisit: <Fault>an invented refusal</Fault>"})
+                elif m["pid"] in noread: failed.append({"feed_id": m["pid"], "pid": chart, "lines": [[c_, dos, "X"] for c_ in cpts], "err": "chart not read: HistoryFault: the chart's history answered a Fault (page 1) - that is no read of the chart"})      # 12/5/2026: the visit's OWN read of its chart failed - the real import's row (nothing of the visit was sent)
                 elif m["pid"] in half: failed.append({"feed_id": m["pid"], "pid": chart, "info": {"dos": dos, "cpts": cpts}, "lines": [], "empty_visit": "vst88" + m["pid"][:2], "err": "<Fault>an invented refusal of the charges</Fault>"})
                 else: created.append(vrow(chart, "vst7%03d" % (len(before) + len(created)), dos, cpts, feed_id=m["pid"]))
             if "--all" in cmd: json.dump({"created": created, "skipped": [], "failed": failed}, open(os.path.join(w, "registers", "feed_import_%s.json" % stamp), "w"))
@@ -1074,6 +1075,35 @@ check("15f a batch without an identity register (the retry's own batch): the ref
       "AdvancedMD's own words are never printed",
       lambda: e15f == "" and len(has(top(L15f), "1 visit(s) AdvancedMD REFUSED at entry", "pat9102 11/29/2026 99309")) == 1 and not has(top(L15f), "REFUSED at entry", "NOT REGISTERED") and len(has(top(L15f), "1 visit(s) whose entry did NOT FINISH", "pat9103", "99232")) == 1
       and not any(s_ in "\n".join(L15f) for s_ in secrets(2)), lambda: (e15f, top(L15f)))
+
+# ---- 15h-15l. a visit whose OWN read of its chart failed (12/5/2026, William's answer 'Retry') ------------------------------------------------------------
+# The import's row 'chart not read: ...' names no visit: nothing of it was sent to AdvancedMD (until that day the row stood under 'entry did NOT FINISH - nobody knows what
+# AdvancedMD kept of them; no routine sends them again'). Its file is kept back like the file of a visit refused at entry, and the next start reads it again: the visit's own
+# strict read of its chart decides. Its lines say so in their own words - never 'refused at entry', never 'did NOT FINISH'.
+S15h, S15i = "20261212T1240Z", "20261212T1840Z"
+w, r, mreg = sandbox("noread", [FA, FB], ws_map=MAP9)
+for f_, n_ in ((FA, 1), (FB, 2)): open(os.path.join(w, "inbox", "claimocity", f_), "w").write(hl7(n_))
+o, calls, e = driver_run(w, r, ARGS(S15h), pipe(w, S15h, noread=(FID(1),))); _l15h = said(o, "NOT REGISTERED:"); D15h = digest(w, S15h); I15h = ident(w, S15h) or {}
+check("15h a visit whose own read of its chart failed (nothing of it was sent) keeps its file unregistered, with ONE line for the top in its own words - the file, the chart, that nothing was sent and that the next start tries again; "
+      "the register keeps the file in a list of its own, and the RESULT line counts it",
+      lambda: e == "" and entered(w, S15h) == [(FID(2), "pat9102")] and sorted(ingest(w).get("files") or {}) == [FB]
+      and len(_l15h) == 1 and _l15h[0].startswith("NOT REGISTERED: 1 file(s) hold a visit whose chart could not be read") and FA in _l15h[0] and "pat9101" in _l15h[0] and "nothing of that visit was sent" in _l15h[0]
+      and "refused" not in _l15h[0] and _l15h[0].endswith("TOP OF THE REPORT") and I15h.get("not_registered_noread") == [FA] and I15h.get("not_registered_refused") == []
+      and re.search(r"1 file\(s\) NOT registered \(a visit whose chart could not be read", o) is not None, lambda: (e, _l15h, result(o), {k: v for k, v in I15h.items() if "regist" in k}))
+check("15i the digest names that visit at the top in its own line - its chart, date and code, that nothing of it was sent, and that its file is read again - and never as an entry that did NOT FINISH or a visit refused at entry",
+      lambda: len(has(top(D15h), "1 visit(s) whose chart could not be read", "pat9101 11/30/2026 99308", "nothing of them was sent", "NOT REGISTERED", FA)) == 1 and not has(D15h, "did NOT FINISH") and not has(D15h, "REFUSED at entry"), lambda: top(D15h))
+o, calls, e = driver_run(w, r, ARGS(S15i), pipe(w, S15i))
+check("15j the next start reads that one file again; the chart reads now - the visit is entered once and the file is registered",
+      lambda: e == "" and entered(w, S15i) == [(FID(1), "pat9101")] and sorted(ingest(w).get("files") or {}) == [FA, FB] and "NOT REGISTERED" not in o, lambda: (e, o[-500:], entered(w, S15i)))
+w, r, mreg = sandbox("noread_closed", [FA], ws_map=MAP9); open(os.path.join(w, "inbox", "claimocity", FA), "w").write(hl7(1))
+o, calls, e = driver_run(w, r, ARGS(S15h) + ("--register-anyway", FA), pipe(w, S15h, noread=(FID(1),))); I15k = ident(w, S15h) or {}; D15k = digest(w, S15h)
+check("15k a chart that never reads is ended the same way, on William's word (--register-anyway <file>): registered, ONE line names the chart and that its chart could not be read, and the digest's line says the file was registered on his word",
+      lambda: e == "" and FA in (ingest(w).get("files") or {}) and len(said(o, "REGISTERED ON WILLIAM'S WORD", FA, "pat9101", "chart could not be read")) == 1 and I15k.get("registered_anyway_noread") == [FA]
+      and I15k.get("registered_anyway_refused") == [] and len(has(top(D15k), "1 visit(s) whose chart could not be read", "REGISTERED ON WILLIAM'S WORD", FA)) == 1, lambda: (e, o[-500:], {k: v for k, v in I15k.items() if "regist" in k}, top(D15k)))
+L15l, e15l = report_run("noread_kinds", S7, [vrow("pat9101", "vst7001", "11/29/2026", ["99308"])], failed=[
+    {"feed_id": FID(3), "pid": "pat9103", "lines": [["99232", "11/28/2026", "X"]], "err": "chart not read: HistoryFault: the chart's history answered a Fault (page 1) - that is no read of the chart"}])
+check("15l a batch without an identity register (the retry's own batch): the visit whose chart could not be read is named at the top in its own line, by its chart and the lines the feed showed - never as an entry that did NOT FINISH",
+      lambda: e15l == "" and len(has(top(L15l), "1 visit(s) whose chart could not be read", "pat9103", "99232", "nothing of them was sent")) == 1 and not has(top(L15l), "did NOT FINISH"), lambda: (e15l, top(L15l)))
 
 # ---- 16. the reconciliation never says 'already in AMD' for a visit that was not entered (the verification) ----------------------------------------------
 # What it found: the import takes a message's chart from the entry of the message's OWN name-and-date key; the reconciliation took it from any entry that named
