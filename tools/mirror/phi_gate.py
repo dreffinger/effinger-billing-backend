@@ -10,6 +10,7 @@
 # Never touches: AMD, Stedi, the workspace copies. It writes only the destination file you name -
 #   except in `tree` mode (10/6/2026), which scrubs the changed files of a checkout in place before a commit - and
 #   (11/26/2026) MOVES a file whose name carries '.unreadable-' out of the tree, to a folder outside every checkout.
+#   `scan` mode (12/5/2026) is tree mode's read-only twin: it writes, moves and restores nothing and prints no name or identifier.
 # ---
 import json, os, re, sys, hashlib, tempfile
 
@@ -171,15 +172,17 @@ def check(text):
         hits.append(("member/medicaid number", m.group(0)[:30]))
     return hits
 
-def warn_names(text, names):
+def _name_hints(text, names):
+    """(the possible name, its line number) for every NAME_HINT the map does not account for"""
     fakes = set(v.lower() for v in names.values())
-    out = set()
     for m in NAME_HINT.finditer(text):
         cand = m.group(1)
         if cand in NOT_NAMES or any(w.lower() in fakes for w in cand.split()):
             continue
-        out.add(cand)
-    return sorted(out)
+        yield cand, text.count("\n", 0, m.start()) + 1
+
+def warn_names(text, names):
+    return sorted({cand for cand, _n in _name_hints(text, names)})
 
 # ---- tree mode (10/6/2026) -----------------------------------------------------------------------
 # `phi_gate.py tree <path>... [--all]` scrubs files IN PLACE before a commit: every changed / untracked
@@ -484,12 +487,134 @@ def tree(paths, all_files=False, root=None):
     print("tree: %d text file(s) checked, %d scrubbed, %d kept out of the tree, %d name warning(s)" % (seen, len(changed), len(removed) + len(kept_out), len(warned)))
     return 2 if stuck else 0
 
+# ---- scan mode (12/5/2026): tree mode's READ-ONLY twin -----------------------------------------------------------------------------
+# `phi_gate.py scan <path>... [--all] [--cwd] [--json]` picks the files exactly as tree mode does (the changed ones, or every file with --all, and
+# every file whose name carries '.unreadable-') and runs the same redact() over each, but it WRITES NOTHING, MOVES NOTHING and puts nothing back to
+# HEAD - the check to run when the question is "does this checkout name a patient?" (tree mode answers it by rewriting the files, so it is never
+# the check). Per file tree mode would change it prints the path, how many lines would change and their line numbers, and what the gate would put
+# there: a pseudonym (a name the map holds), [name] / [first] (a name the map lacks), an identifier placeholder ([MBI], [SSN], [member id], [DOB],
+# [phone], [address] ...), or "other" (any other rewrite); and the lines of tree mode's "possible patient name" warning. It never prints a line's
+# text, a name or an identifier; a path that itself holds a name is printed through the same rules and marked "(path holds a name)". With the map
+# (secrets/pseudonyms.json, as in every billing run) the pseudonym lines are the exact list of real names the map knows; without it only the
+# LAST,FIRST / slug / identifier rules can fire, the first line says so, and a bare surname in a PATH is printed as it is - so the output of a
+# scan without the map goes to no pull request, commit or public page. Exit 0 = tree mode would change and move nothing, 2 = it would (a warning
+# alone does not change the exit, as in tree mode).
+PLACEHOLDERS = ("[name]", "[first]", "[MBI]", "[SSN]", "[ICN]", "[member id]", "[DOB]", "[phone]", "[address]", "[secret]")
+
+def _spans(nums):
+    nums, out, i = sorted(set(nums)), [], 0
+    while i < len(nums):
+        j = i
+        while j + 1 < len(nums) and nums[j + 1] == nums[j] + 1:
+            j += 1
+        out.append(str(nums[i]) if i == j else "%d-%d" % (nums[i], nums[j])); i = j + 1
+    return ",".join(out)
+
+def _line_pairs(a, b):
+    """(line number in the file as it is, that line, what redact() makes of it) for every line it changes"""
+    if len(a) == len(b):
+        return [(i + 1, a[i], b[i]) for i in range(len(a)) if a[i] != b[i]]
+    import difflib
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        if i2 - i1 == j2 - j1:
+            out += [(i1 + k + 1, a[i1 + k], b[j1 + k]) for k in range(i2 - i1) if a[i1 + k] != b[j1 + k]]
+        else:                                     # lines taken away or added: the block counts on its first line, the rest are only named
+            out.append((i1 + 1, "\n".join(a[i1:i2]), "\n".join(b[j1:j2])))
+            out += [(n + 1, "", "") for n in range(i1 + 1, i2)]
+    return out
+
+def _kinds(old, new, pseudo_rx):
+    k = {p: new.count(p) - old.count(p) for p in PLACEHOLDERS if new.count(p) > old.count(p)}
+    if pseudo_rx is not None:
+        norm = lambda t: t.lower().replace("_", "-")
+        c = len(pseudo_rx.findall(norm(new))) - len(pseudo_rx.findall(norm(old)))
+        if c > 0:
+            k["pseudonym"] = c
+    if not k and old != new:
+        k["other"] = 1
+    return k
+
+def scan(paths, all_files=False, root=None, as_json=False):
+    root = os.path.abspath(root or ROOT)
+    names, mpath = load_map()
+    fakes = sorted({v.lower().replace("_", "-") for v in names.values() if v}, key=len, reverse=True)
+    pseudo_rx = re.compile(r"(?<![a-z])(" + "|".join(re.escape(v) for v in fakes) + r")(?![a-z])") if fakes else None
+    files = _all_files(root, paths) if all_files else _changed_files(root, paths); every = all_files
+    if files is None:
+        files = _all_files(root, paths); every = True
+    # as in tree mode: a file whose NAME carries '.unreadable-' is looked for by its name under the paths, changed or not
+    unreadable = {rel for rel in (files if every else files + _all_files(root, paths))
+                  if UNREADABLE_MARK in os.path.basename(rel) and not any(part in SKIP_DIRS for part in rel.split(os.sep))}
+    rows, seen = [], 0
+    for rel in sorted(set(files) | unreadable):
+        if any(part in SKIP_DIRS for part in rel.split(os.sep)):
+            continue
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            continue
+        shown = redact(rel, names, code=False)
+        row = {"path": shown, "path_holds_name": shown != rel, "lines": [], "kinds": {}, "hint_lines": []}
+        if rel in unreadable:
+            rows.append(dict(row, would="kept out of the tree (holds days of death)")); continue
+        ext = os.path.splitext(rel)[1].lower()
+        if ext not in TEXT_EXT:
+            continue
+        seen += 1
+        if ext not in CODE_EXT and DRIVE_ONLY.search(os.path.basename(rel)) and not all_files:
+            rows.append(dict(row, would="kept out of the tree (Drive only)")); continue
+        try:
+            text = open(path, encoding="utf-8").read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        if "PLAIN ENGLISH (PHI gate for everything" in text:
+            continue
+        new = redact(text, names, code=(ext in CODE_EXT) or None)
+        hints = sorted({n for _c, n in _name_hints(new, names)})
+        if new == text:
+            if hints:
+                rows.append(dict(row, would="unchanged", hint_lines=hints))
+            continue
+        lines, kinds = [], {}
+        for n, old_line, new_line in _line_pairs(text.split("\n"), new.split("\n")):
+            lines.append(n)
+            for k, c in _kinds(old_line, new_line, pseudo_rx).items():
+                kinds[k] = kinds.get(k, 0) + c
+        rows.append(dict(row, would="scrubbed", lines=lines, kinds=kinds, hint_lines=hints))
+    changed = [r for r in rows if r["would"] == "scrubbed"]
+    kept = [r for r in rows if r["would"].startswith("kept out")]
+    hinted = [r for r in rows if r["hint_lines"]]
+    if as_json:
+        print(json.dumps({"map": bool(mpath), "checked": seen, "would_change": len(changed), "would_keep_out": len(kept),
+                          "with_possible_names": len(hinted), "files": rows}))
+    else:
+        if mpath is None:
+            print("WARN: no pseudonym map found - only the LAST,FIRST / slug / identifier rules can fire; bare surnames are NOT found (and a path that holds one is printed as it is)")
+        for r in rows:
+            note = " (path holds a name)" if r["path_holds_name"] else ""
+            hint = ("; %d line(s) with a possible patient name the map lacks: %s" % (len(r["hint_lines"]), _spans(r["hint_lines"]))) if r["hint_lines"] else ""
+            if r["would"].startswith("kept out"):
+                print("scan: %s%s - would be %s" % (r["path"], note, r["would"]))
+            elif r["would"] == "unchanged":
+                print("scan: %s%s - nothing would change%s" % (r["path"], note, hint))
+            else:
+                ks = ", ".join("%s %d" % (k, v) for k, v in sorted(r["kinds"].items()))
+                print("scan: %s%s - %d line(s) would change: %s (%s)%s" % (r["path"], note, len(set(r["lines"])), _spans(r["lines"]), ks, hint))
+        print("scan: %d text file(s) checked, %d would be scrubbed, %d kept out of the tree, %d with a possible patient name the map lacks - nothing was written"
+              % (seen, len(changed), len(kept), len(hinted)))
+    return 2 if changed or kept else 0
+
 def main():
+    if len(sys.argv) >= 2 and sys.argv[1] == "scan":
+        args = [a for a in sys.argv[2:] if not a.startswith("--")]
+        return sys.exit(scan(args or ["."], all_files="--all" in sys.argv, root=os.getcwd() if "--cwd" in sys.argv else None, as_json="--json" in sys.argv))
     if len(sys.argv) >= 2 and sys.argv[1] == "tree":
         args = [a for a in sys.argv[2:] if not a.startswith("--")]
         return sys.exit(tree(args or ["."], all_files="--all" in sys.argv, root=os.getcwd() if "--cwd" in sys.argv else None))
     if len(sys.argv) < 3:
-        sys.exit("usage: phi_gate.py <source> <destination>   (exit 0 clean, 2 blocked)\n       phi_gate.py tree <path>... [--all] [--cwd]   (scrub in place before a commit)")
+        sys.exit("usage: phi_gate.py <source> <destination>   (exit 0 clean, 2 blocked)\n       phi_gate.py tree <path>... [--all] [--cwd]   (scrub in place before a commit)\n       phi_gate.py scan <path>... [--all] [--cwd] [--json]   (read-only: which lines tree mode would change - writes nothing)")
     src, dst = sys.argv[1], sys.argv[2]
     names, mpath = load_map()
     text = open(src, errors="replace").read()
