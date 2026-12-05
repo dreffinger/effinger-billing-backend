@@ -78,6 +78,11 @@ original claim.
   the day before the first such date of service and the visit goes to the insurance look-up, which bills the plan it
   finds; no cost-share write-off while the secondary's window is open. Two live secondaries: the look-up picks the plan
   in force on the date of service. Medicaid plans always go last. Nothing found: William's card.
+- **Crossover secondaries and VA / Advantage plans behind Medicare (William 12/5/2026):** the Sunday claim status asks
+  the secondary itself once it has held the claim 60 days with no answer (where it answers electronically): paid = the
+  paid-not-posted path, not found = one secondary claim (a second one = William's card), a denial = its rule. VA or an
+  Advantage plan behind Original Medicare is never billed: the look-up checks for a Medicaid or supplement plan; none
+  found = the usual cost-share rule (WOCLTREQ once the visit is a year old).
 - **A $0 deductible answer is an answer:** Medicare's "$0, applied to the deductible" (PR-1 with CO-45) settles the
   primary. The cost-share goes to the secondary or the write-off. The claim is never re-sent to Medicare.
 - **Pace:** at most 25 work-queue actions a run, one per visit, 30 days between sends of the same visit.

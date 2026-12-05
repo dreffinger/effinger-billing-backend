@@ -218,6 +218,10 @@ def t_claim_status():
              "STOPPED", "claims silent 60 or more days since they were last sent"]
     check("claim status: every action word and report line STEP 2 quotes is one claim_status_sweep.py prints (PAID / FINALIZED / DENIED/REVISED / NOT ON FILE / NOT ELIGIBLE / HAND OFF / PENDING / UNCONFIRMED / NOT MATCHED / NO USABLE ANSWER / NOT ASKED / STOPPED ...)",
           lambda: all(w in STEP2 for w in words) and all(w in lits for w in words), [w for w in words if w not in STEP2 or w not in lits])
+    xw = ["crossover secondaries asked of the secondary itself", "crossover secondaries: none added tonight", "NOT ON FILE - the secondary has no record of the crossover claim", "BILL-SECONDARY-NOTFOUND-1205"]
+    check("claim status (William 12/5/2026, answer 3): the crossover-secondary lines STEP 2 quotes are the ones claim_status_sweep.py prints, and STEP 2 copies the work queue it reads them from",
+          lambda: all(w in STEP2 for w in xw) and all(w in lits for w in xw) and "import work_queue" in src and "scripts/helpers/work_queue.py /home/claude/effinger-billing-backend/scripts/helpers/work_queue_act.py /home/claude/unbilled/" in STEP2,
+          [w for w in xw if w not in STEP2 or w not in lits])
     check("claim status: the 'NOT ASKED: N due claim(s) - <cap>' line STEP 2 quotes is the helper's", lambda: "'NOT ASKED: N due claim(s) - <run or month cap>'" in STEP2
           and 'for why, n in left.most_common(): p("  NOT ASKED: %d due claim(s) - %s" % (n, why))' in src
           and '"run cap: %d checks"' in SRC["cs_rules.py"] and '"month cap: %d checks"' in SRC["cs_rules.py"])
