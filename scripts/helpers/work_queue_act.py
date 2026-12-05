@@ -22,6 +22,8 @@
 #                  eligibility answer on the billed plan: inactive = the RULE C cascade instead)
 #     CASCADE    - listed for the run's RULE C cascade; `--reroute <visit>=<order>` then does ONE re-route (freq1_visit.reroute, or
 #                  move_to_ins --no-rebill + freq1_visit.run when a balance sits on the patient side); `--no-plan <visit>` = his card
+#                  (12/5/2026, William's answer 4: a LOOKUP-SEC-VA-MA-1205 visit with no plan found gets a NOPLAN line instead - the planner then
+#                  follows the usual cost-share rule; a --reroute whose order leaves out a plan that PAID on the visit is his card, nothing sent)
 #     OWNER / FOLLOW_UP - one card per visit (outbox/work_queue_cards_<stamp>.json; with --live and --board-file the ops go into this
 #                  run's board file through board_ops / facesheets_needed.handback_op) and, where an appeal fits, an APPEAL line with the
 #                  facts the run needs to draft the letter (a Google Doc in Drive 'appeals' + a Gmail draft to William - never in git)
@@ -97,7 +99,8 @@ def cut(text):
 
 # the ONE code each standing write-off rule names (the independent review of 11/26/2026, finding 8); WO-OLD-1102 takes the code of the aging rule
 # that decided the row (work_queue.code_for of its 'aging_rule' text, which the planner writes beside it)
-RULE_CODE = {"WO-CCM-HOSPICE-1015": "WONCS", "WO-CCM-MEDICAID-0911": "WONCS", "WO-CROSSOVER-0911": "WOCAID2ND", "WO-PAID-NOT-POSTED-1102": "WOINSBANK"}
+RULE_CODE = {"WO-CCM-HOSPICE-1015": "WONCS", "WO-CCM-MEDICAID-0911": "WONCS", "WO-CROSSOVER-0911": "WOCAID2ND", "WO-PAID-NOT-POSTED-1102": "WOINSBANK",
+             "WO-COSTSHARE-1205": "WOCLTREQ"}      # William 12/5/2026 (answer 4): no payer behind Medicare for VA / an Advantage plan - the usual cost-share rule
 
 
 def guard_writeoff(code, rule, carrier, treasury_ok=False, aging_rule=None):
@@ -599,7 +602,9 @@ class Actor:
         if dec: return self.skip(row, "%s adjudicated the visit with a $0 cost-share answer (check dated %s, reasons %s) - the claim is on file and decided; "
                                  "a resend would be a duplicate - the cost-share goes to the secondary or the write-off" % (
             target, dec[-1]["date"] or dec[-1]["posted"], ",".join(k for k, _ in dec[-1]["reasons"])))
-        if [p for c in v.charges for p in c["pays"] if p["carrier"] != target]:      # the target is a secondary: never a second claim to one that holds the crossover
+        # William 12/5/2026 (answer 3): the secondary's own claim status said it has NO record of the claim - ONE resend all the same (the
+        # planner sends a second 'not found' to his card); any other resend to a secondary that holds the crossover is never a second claim
+        if [p for c in v.charges for p in c["pays"] if p["carrier"] != target] and row["rule"] != "RESEND-NOT-ON-FILE-1110":
             holds, why = self.holds_claim(v, target)
             if holds and why.startswith("an insurance bill marked X"): return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
         # 12/5/2026 (the second review): a resend to a SECONDARY - another plan ADJUDICATED on the visit: paid, or a $0 answer with a cost-share
@@ -835,8 +840,11 @@ class Actor:
             return self.skip(row, why + " - the look-up's order names it; next plan")
         if len(live) != 1: return self.skip(row, "secondary %s: %d live plan(s) of that carrier on the chart - next plan" % (code, len(live)))
         holds, why = self.holds_claim(v, code)                         # the claim detail FIRST - before any move or rebill
-        if holds: return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
-        if why: return self.skip(row, why)
+        # William 12/5/2026 (answer 3): the secondary's claim status says it has NO record of the crossover - ONE claim to it all the same
+        # (BILL-SECONDARY-NOTFOUND-1205), unless it has paid on the visit since; every guard below still stands
+        if holds and (row["rule"] != "BILL-SECONDARY-NOTFOUND-1205" or v.paid_by(code)):
+            return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
+        if why and not holds: return self.skip(row, why)
         why = self.secondary_guard(v, code)
         if why:
             if isinstance(why, Dead) and order is None: return self.lookup(row, v, code, why)      # William 12/5/2026 (rule 3)
@@ -952,6 +960,14 @@ class Actor:
     def cascade(self, row):
         vid = str(row["visitid"])
         if vid in self.no_plan:
+            if row["rule"] == "LOOKUP-SEC-VA-MA-1205":
+                # William 12/5/2026 (answer 4): no Medicaid or supplement plan behind Medicare for VA / an Advantage plan - "anything with no payer
+                # follows your usual cost-share rule (WOCLTREQ once the visit is a year old)": a NOPLAN line, no card; the planner reads it
+                self.counts["NOPLAN"] += 1
+                self.say("NOPLAN v%s pat%s %s $%.2f: the look-up found no Medicaid or supplement plan in force on DOS %s - the usual cost-share rule (WOCLTREQ once the visit is a year old)" % (
+                    vid, row.get("pid") or "?", row.get("secondary") or row.get("payer") or "-", _f(row.get("amount")), row.get("dos") or "?"))
+                self.record(row, "NOPLAN", row.get("amount"), "look-up: no Medicaid or supplement plan in force on DOS %s - the usual cost-share rule (WOCLTREQ at 12 months)" % (row.get("dos") or "?"), True)
+                return None
             if row["rule"] in wq.LOOKUP_RULES:                         # William 12/5/2026: the look-up found no plan for the cost-share - ONE card per chart says what it needs
                 pid = str(row.get("pid") or "")
                 if pid and pid in self.lookup_cards:
@@ -977,6 +993,13 @@ class Actor:
                 if not car_id: return self.skip(row, "no plan at sequence %s on the chart - next plan" % x)
                 if not code: return self.skip(row, "the plan at sequence %s (%s) has no carrier code in carriers.json - next plan" % (x, car_id))
                 at.append((x, code, bool(v.paid_by(code))))
+            # William 12/5/2026 (answer 4): an order that leaves out a plan which PAID on the visit (an Advantage plan in force where Medicare
+            # paid) would bill a second payer while the first one's money stays posted - William says which plan was live; nothing is sent
+            cars_ = set(self.port.carriers() or {}); named_ = {code for _, code, _ in at}
+            left = sorted({p["carrier"] for c in v.charges for p in c["pays"] if p["carrier"] in cars_ and p["carrier"] not in named_})
+            if left:
+                return self.owner(dict(row, rule="OWNER-PAID-LEFT-OUT-1205", step="OWNER", turn="william", was=row["rule"], order=order, left_out=" ".join(left),
+                                       in_force="/".join(code for _, code, _ in at), kind="the look-up's order %s leaves out %s, which paid on the visit" % (order, "/".join(left))), v)
             seq0, target, lead_paid = at[0]
             if lead_paid:
                 # William 12/5/2026 (rules 3 and 4): the lead plan - the primary - already paid, so the look-up's order is for the COST-SHARE: the first
@@ -1039,7 +1062,7 @@ class Actor:
              "OWNER-APPEAL": "APPEAL", "OWNER-RECORDS": "RECORDS", "OWNER-AUTH": "AUTHORIZATION", "OWNER-CRED": "CREDENTIALING", "OWNER-POS-1110": "PLACE OF SERVICE",
              "OWNER-PAST-12M-1120": "PAST 12 MONTHS", "OWNER-HANDOFF-1110": "ASK THE PAYER", "OWNER-TWO-SECONDARIES": "WHICH SECONDARY",
              "OWNER-NO-ICN": "CORRECTED CLAIM", "FOLLOWUP-APPEAL-1126": "APPEAL FOLLOW-UP", "OWNER-CROSSOVER-SILENT-0921": "ASK THE SECONDARY",
-             "OWNER-REDATE-1004": "RE-DATE NOT FINISHED", "OWNER-LOOKUP-NONE-1205": "INSURANCE LOOK-UP"}.get(rule, "DENIAL"),
+             "OWNER-REDATE-1004": "RE-DATE NOT FINISHED", "OWNER-LOOKUP-NONE-1205": "INSURANCE LOOK-UP", "OWNER-PAID-LEFT-OUT-1205": "PLAN IN FORCE"}.get(rule, "DENIAL"),
             ("%.2f" % amt).rstrip("0").rstrip("."), row["visitid"], row.get("dos") or "?", row.get("cpts") or "-", row.get("payer") or "-",
             (", " + ",".join(row.get("codes") or [])) if row.get("codes") else "")
         ask = {"OWNER-HOSPICE-GV-1205": "the visit already went out with GV and Medicare denied it CO-B9 again - GV did not help (for example the visit is related to the terminal illness): say what to do (bill the hospice, GW if the visit is not related to the terminal illness, an appeal, or write off with the code) - it is never sent again unchanged",
@@ -1053,7 +1076,10 @@ class Actor:
                "OWNER-TWO-SECONDARIES": "two live secondaries (%s): say which one is billed (the other is ended or billed after)" % (row.get("secondary") or "?"),
                "OWNER-NO-ICN": "the payer adjudicated this claim; the correction goes out as frequency 7 with the payer's claim number - paste the number from the remit or the portal",
                "FOLLOWUP-APPEAL-1126": "the appeal you sent on %s has no answer in 30 days: ask the payer by portal or phone (claim status is not bought for a claim with a denial on file)" % row.get("appeal_sent"),
-               "OWNER-CROSSOVER-SILENT-0921": "the secondary %s has held this claim since it crossed over (%s days, no answer; the Sunday claim status asks only the primary that paid): ask it by portal or phone and say what it answered - never a second claim (rules.md 9/21/2026)" % (row.get("secondary") or row.get("payer") or "?", row.get("days_silent", "?")),
+               "OWNER-CROSSOVER-SILENT-0921": "the secondary %s has held this claim since it crossed over (%s days; %s): ask it by portal or phone and say what it answered - never a second claim (rules.md 9/21/2026)" % (
+                   row.get("secondary") or row.get("payer") or "?", row.get("days_silent", "?"), row.get("cs_note") or "no answer"),
+               "OWNER-PAID-LEFT-OUT-1205": "the insurance look-up found %s in force on this DOS (order %s), but %s already paid on the visit and the order leaves it out: say which plan was live - the other plan's payment is taken back first (a refund or a recoupment); nothing is billed until you answer" % (
+                   row.get("in_force") or "a plan", row.get("order") or "?", row.get("left_out") or "another plan"),
                "OWNER-REDATE-1004": "the CO-151 re-date did not finish (%s): look at the chart in AdvancedMD - one CCM claim in the month goes out, never two; say what to keep" % (row.get("kind") or "see the register"),
                "OWNER-LOOKUP-NONE-1205": (("the insurance look-up could not tell which of %s was in force on this DOS: say which one is billed (Medicaid goes last), or paste the face sheet" % (row.get("secondary") or "the plans"))
                                           if row.get("was") == "LOOKUP-TWO-SECONDARIES-1205" else
@@ -1140,13 +1166,13 @@ class Actor:
             json.dump({"stamp": self.stamp, "live": self.live, "about": "visits the work queue's deceased guard did not clear - nothing was edited or sent; "
                        "the date-of-death rule decides (a charge dated after a known death is VOIDED)", "visits": self.deaths}, open(p, "w"), indent=1)
             self.say("date-of-death list -> %s" % p)
-        acts = {k: v for k, v in self.counts.items() if k not in ("WAIT", "HOLD", "LIST", "CARD", "CASCADE", "HOLD-DEATH")}
-        self.say("RESULT work_queue_act %s %s: %d due of %d rows; acted %d (%s); cards %d%s; cascade %d; listed %d; held for the date of death %d; skipped %d (%s) -> %s" % (
+        acts = {k: v for k, v in self.counts.items() if k not in ("WAIT", "HOLD", "LIST", "CARD", "CASCADE", "HOLD-DEATH", "NOPLAN")}
+        self.say("RESULT work_queue_act %s %s: %d due of %d rows; acted %d (%s); cards %d%s; cascade %d%s; listed %d; held for the date of death %d; skipped %d (%s) -> %s" % (
             self.stamp, "LIVE" if self.live else "DRY (nothing written in AdvancedMD)", len(due), len(rows), sum(acts.values()),
             ", ".join("%s %d" % kv for kv in sorted(acts.items())) or "none", self.counts.get("CARD", 0), (" (%d into %s)" % (n, self.a.board_file)) if n else "",
-            self.counts.get("CASCADE", 0), self.counts.get("LIST", 0), self.counts.get("HOLD-DEATH", 0), sum(self.skips.values()),
-            ", ".join("%s %d" % kv for kv in self.skips.most_common()) or "none",
-            self.reg_path if (acts or self.cards or self.deaths) else "no register lines"))
+            self.counts.get("CASCADE", 0), (", no plan found %d" % self.counts["NOPLAN"]) if self.counts.get("NOPLAN") else "", self.counts.get("LIST", 0),
+            self.counts.get("HOLD-DEATH", 0), sum(self.skips.values()), ", ".join("%s %d" % kv for kv in self.skips.most_common()) or "none",
+            self.reg_path if (acts or self.cards or self.deaths or self.counts.get("NOPLAN")) else "no register lines"))
         return 0
 
 
