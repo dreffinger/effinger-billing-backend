@@ -28,6 +28,13 @@
 #   the end, with tonight's answers on record). A person switches it off in cs_rules.py; the helper never does.
 #   11/10/2026 (step 3): claimstatus_<date>.json is written again after EVERY claim, like the ledger - a run cut off half way (the Bash
 #   tool's time limit) keeps every answer it got where the runbook reads them, instead of answers that sit in the ledger only.
+#   12/5/2026 (William, answer 3): CROSSOVER SECONDARIES ARE ASKED OF THE SECONDARY ITSELF. A cost-share the secondary already holds (crossed
+#   over, or billed on/after the primary's payment) sits on the ageing file under the PRIMARY that paid ('payment posted for this payer'), so
+#   it was never asked; the weekly run now adds one row per such visit with the secondary as its payer (work_queue.crossover_status_rows -
+#   only secondaries with a claim-status route, under a year from the day the secondary got the claim) and the same rules decide when it is
+#   due (60 days, the caps, the ledger). Its run-file row carries 'crossover' (the primary); a 'not found' there reads 'NOT ON FILE - the
+#   secondary has no record of the crossover claim' - the work queue sends ONE secondary claim (BILL-SECONDARY-NOTFOUND-1205); Florida
+#   Blue behind Medicare, or a second 'not found', goes to William's card.
 # ---
 """Usage: python3 claim_status_sweep.py [--go] [--aging aging_latest.json] [--ledger PATH] [--new-ledger] [--carriers A,B] [--max N]
 Reads tonight's ageing file and the claim-status ledger and lists the claims that are DUE for a claim-status check (cs_rules.py).
@@ -100,6 +107,15 @@ def run(o, prog, vids=None, force_exact=False, keep_every_raw=False, after_claim
     def p(line=""): say.append(line); print(line, flush=True)
     try: rows, asof = cs_rules.aging_rows(o.aging, now)
     except cs_rules.AgingError as e: p("STOPPED: %s" % e); return 2, [], say
+    extra, extra_why = 0, ""
+    if prog == "claim_status_sweep.py":      # William 12/5/2026 (answer 3): the crossover secondaries, asked of the secondary itself (weekly run only)
+        try:
+            import work_queue
+            have = {cs_rules.key(r) for r in rows}
+            more = [r for r in work_queue.crossover_status_rows(rows, today) if cs_rules.key(r) not in have]
+            rows = rows + more; extra = len(more)
+        except Exception as e:
+            extra_why = "%s: %s" % (type(e).__name__, str(e)[:100])
     try: led = cs_rules.Ledger.open(o.ledger, new=o.new_ledger)
     except (cs_rules.LedgerMissing, cs_rules.LedgerBroken) as e: p("STOPPED: %s" % e); return 2, [], say
     carriers = [c.strip() for c in (getattr(o, "carriers", "") or "").split(",") if c.strip()]
@@ -110,7 +126,9 @@ def run(o, prog, vids=None, force_exact=False, keep_every_raw=False, after_claim
         # every answer on record - in a live run tonight's too, so the line is printed at the END of the run
         for payer, n in sorted(cs_rules.propose_off(led.rows(), list(pl["handed_off"]) + list(extra)).items()):
             p("  PROPOSE FOR CS_OFF: %s - %d claim(s) on the hand-off list; one of them was handed off after four answers in a row with no usable content, and no claim of this payer has had a usable answer from %d days before the first of those four until now (in weekly runs: from the Sunday before); switch it off in cs_rules.py CS_OFF (with the date and the reason) unless vendor support fixes it" % (payer, n, cs_rules.PROPOSE_BEFORE_DAYS))
-    p("%s - claim-status check by need, %s (ageing file of %s: %d unpaid claims; ledger %s)" % (prog, today.isoformat(), asof.strftime("%Y-%m-%d %H:%M UTC"), pl["rows"], led.path))
+    p("%s - claim-status check by need, %s (ageing file of %s: %d unpaid claims%s; ledger %s)" % (prog, today.isoformat(), asof.strftime("%Y-%m-%d %H:%M UTC"), pl["rows"] - extra,
+      (" + %d crossover secondaries asked of the secondary itself (William 12/5/2026)" % extra) if extra else "", led.path))
+    if extra_why: p("  crossover secondaries: none added tonight (%s) - only the ageing file's own payers are asked" % extra_why)
     p("  claims silent 60 or more days since they were last sent, with nothing posted for their payer: %d" % pl["silent60"])
     p("  due tonight: %d; not due: %s" % (len(due), ", ".join("%s %d" % kv for kv in pl["waits"].most_common()) or "none") + ("; rows lacking a field: %d" % pl["skipped"] if pl["skipped"] else ""))
     p("  this month before tonight: %d checks, $%.2f at list price (caps: %d checks or $%.2f a run, %d checks or $%.2f a month)" % (caps.before, cs_rules.price(caps.before),
@@ -158,6 +176,7 @@ def run(o, prog, vids=None, force_exact=False, keep_every_raw=False, after_claim
         r = d["row"]; k = d["key"]; payer_id = d["payer_id"]; exact = bool(d["exact"] or force_exact)
         rec = {"visitid": str(r.get("visitid")), "patientid": str(r.get("pid")), "carrier": str(r.get("payer")), "payer": payer_id, "dos": str(r.get("dos"))[:10], "balance": cs_rules._money(r.get("bal")),
                "sent": str(r.get("sent") or "")[:10], "why": d["why"], "asked": stamp}
+        if r.get("crossover"): rec["crossover"] = str(r["crossover"])      # the primary that paid (William 12/5/2026, answer 3)
         if payer_id in stopped_payers:
             why = "%s gave %d unusable answers in a row tonight" % (payer_id, cs_rules.PAYER_RUN_STOP); left[why] += 1; rec["action"] = "NOT ASKED - " + why; out.append(rec); continue
         ok, why = caps.next_ok()
@@ -180,6 +199,9 @@ def run(o, prog, vids=None, force_exact=False, keep_every_raw=False, after_claim
             if keep_every_raw and raw is not None and res["label"] != cs_rules.UNUSABLE: cs_rules.keep_raw(raw, res["http"], r.get("visitid"), payer_id, stamp + "_exact")
             rec.update({"label": res["label"], "final": res["final"], "named": res["named"], "exact": exact, "http": res["http"], "status": res["lines"], "errors": res["errors"],
                         "payments": res["payments"], "action": action(res, L), "answer_why": res["why"]})
+            if r.get("crossover") and str(rec["action"]).startswith("NOT ON FILE"):
+                rec["action"] = ("NOT ON FILE - the secondary has no record of the crossover claim - the work queue sends ONE secondary claim (BILL-SECONDARY-NOTFOUND-1205); "
+                                 "Florida Blue behind Medicare, or a second 'not found', goes to William's card")
             if attempt == 1 and L.get("exact_next") and not L.get("stopped") and payer_id not in stopped_payers and caps.next_ok()[0]:
                 rec["first_answer"] = rec["action"]; exact = True; continue
             break
