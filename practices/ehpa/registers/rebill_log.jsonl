@@ -656,3 +656,7 @@
 {"at": "2026-12-01T00:53:33Z", "visit": "19450770", "charge": "23360731", "seq": 1, "status": 204, "by": "work_queue_act.py"}
 {"at": "2026-12-01T00:53:40Z", "visit": "19450748", "charge": "23360707", "seq": 1, "status": 204, "by": "work_queue_act.py"}
 {"at": "2026-12-04T00:54:08Z", "visit": "19460029", "charge": "23372654", "seq": 2, "status": 204, "by": "work_queue_act.py"}
+{"at": "2026-12-05T00:59:35Z", "visit": "19460173", "charge": "23372797", "seq": 2, "status": 204, "by": "work_queue_act.py"}
+{"at": "2026-12-05T00:59:58Z", "visit": "19460215", "charge": "23372845", "seq": 2, "status": 204, "by": "work_queue_act.py"}
+{"at": "2026-12-05T01:00:43Z", "visit": "19460203", "charge": "23372832", "seq": 2, "status": 204, "by": "work_queue_act.py"}
+{"at": "2026-12-05T01:01:15Z", "visit": "19452580", "charge": "23362892", "seq": 1, "status": 204, "by": "work_queue_act.py"}
