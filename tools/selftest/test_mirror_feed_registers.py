@@ -751,6 +751,35 @@ else:
     finally: mirror.GATE = _g0
     check("13e a workspace copy that carries every marker (this version, with a line a run added) is carried as before - the markers keep an older copy out, never a current one",
           _herr == "" and all(open(os.path.join(_repo_h, f_)).read().endswith("# a line a run added\n") for f_ in OLD_ONES[:3]) and "STALE" not in _buf.getvalue(), (_herr, _buf.getvalue()[-300:]))
+    # 12/5/2026 (the strict chart read of the import): the import's marker above - its POS_RULE line - also stands in the copy from before that day, which took a
+    # Fault in the chart's history for an empty chart and read only its first page (the same visit could go in twice). A workspace that holds that copy with a
+    # fresher file time must not put it back over the repository's: the import carries a further sentence (mirror.py PROTECTED_MORE).
+    IMPORT_STRICT = "A FAULT IN THE CHART'S HISTORY IS NO READ OF THE CHART"
+    _imp_marks = [m_ for n_, m_ in getattr(mirror, "PROTECTED_MORE", []) if n_ == "claimocity_import.py"]
+    _imp_now = open(os.path.join(_real_helpers, "claimocity_import.py")).read()
+    _imp_old = "".join(l_ for l_ in _imp_now.splitlines(True) if IMPORT_STRICT not in l_) + "# an older copy\n"
+    for _lbl, _ws_text in (("helpers_strict_old", _imp_old), ("helpers_strict_now", _imp_now + "# a line a run added\n")):
+        ws, reg = setup(_lbl); _repo_h = os.path.join(mirror.ROOT, "scripts", "helpers"); os.makedirs(_repo_h)
+        shutil.copyfile(os.path.join(_real_helpers, "claimocity_import.py"), os.path.join(_repo_h, "claimocity_import.py")); _p = put(ws, "claimocity_import.py", _ws_text); os.utime(_p, (time.time() + 600,) * 2)
+        mirror.GATE = _copy_gate; _buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(_buf): mirror.sync_helpers()
+            _herr = ""
+        except (Exception, SystemExit) as _e: _herr = "%s: %s" % (type(_e).__name__, _e)
+        finally: mirror.GATE = _g0
+        _after = open(os.path.join(_repo_h, "claimocity_import.py")).read()
+        if _lbl == "helpers_strict_old":
+            check("13f (12/5/2026) the import from before the strict chart read - it carries the POS_RULE line, the import's marker above, but took a Fault in the chart's history for an empty chart - "
+                  "does not go back over the repository's copy with a fresher file time: it is named STALE for the sentence it lacks, and the repository's import still reads the chart strictly",
+                  IMPORT_STRICT in _imp_marks and _imp_now.count(IMPORT_STRICT) == 1 and bool(mirror.PROTECTED.get("claimocity_import.py")) and mirror.PROTECTED.get("claimocity_import.py") in _imp_old
+                  and _herr == "" and _after == _imp_now and "helpers: STALE workspace copy of claimocity_import.py skipped (no '%s'" % IMPORT_STRICT in _buf.getvalue(), (_imp_marks, _herr, _buf.getvalue()[-400:]))
+        else:
+            check("13g ... the import of this version (with a line a run added) is carried as before - the further sentence keeps the older copy out, never a current one",
+                  _herr == "" and _after == _ws_text and "STALE" not in _buf.getvalue(), (_herr, _buf.getvalue()[-300:]))
+    _more_bare = [(n_, m_) for n_, m_ in getattr(mirror, "PROTECTED_MORE", []) if not os.path.exists(os.path.join(_real_helpers, n_)) or m_ not in open(os.path.join(_real_helpers, n_)).read()]
+    check("13h every further sentence of PROTECTED_MORE stands in the repository's copy of its helper (one that did not would keep every copy of that helper out, the current one too) - and the ingest and the digest "
+          "that keep back and name a visit whose chart could not be read (William's 'Retry', 12/5/2026) are protected as well as the import",
+          not _more_bare and {"claimocity_import.py", "claimocity_ingest.py", "claimocity_report.py"} <= {n_ for n_, m_ in getattr(mirror, "PROTECTED_MORE", [])}, (_more_bare, getattr(mirror, "PROTECTED_MORE", None)))
 
 # ---- 14. William's standing word 'same person' is a standing file too: a broken copy never rides into a commit (11/25/2026, the verification) --------
 # feed_same_person.json is written by hand, on William's word, in the clone. A hand edit that went wrong (half written, the conflict markers of a

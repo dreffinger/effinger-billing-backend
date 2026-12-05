@@ -95,7 +95,8 @@ try:
             _d = _dos_ok(_finfo(x).get("dos")) or next((_dos_ok(l_[1]) for l_ in _ln if _dos_ok(l_[1])), "") or "date ?"
             return "%s %s %s" % (_pat_ok(x.get("pid")) or "chart ?", _d, "+".join(_cpt_ok(_finfo(x).get("cpts")) or _cpt_ok([l_[0] for l_ in _ln])) or "code ?")
         _nomade = lambda x: isinstance(x.get("err"), str) and x["err"].startswith("addvisit:") and not x.get("empty_visit")
-        _fa = [x for x in _failed if _nomade(x)]; _fo = [x for x in _failed if not _nomade(x)]
+        _noread = lambda x: isinstance(x.get("err"), str) and x["err"].startswith("chart not read:") and not x.get("empty_visit")      # 12/5/2026 (William: "Retry"): the visit's own read of its chart failed - nothing of it was sent
+        _fa = [x for x in _failed if _nomade(x)]; _fn = [x for x in _failed if _noread(x)]; _fo = [x for x in _failed if not _nomade(x) and not _noread(x)]
         _fsome = lambda it_: "; ".join(it_[:15]) + ((" +%d more" % (len(it_) - 15)) if len(it_) > 15 else "")
         if _fa:
             _hr, _ha = _held("not_registered_refused"), _held("registered_anyway_refused")      # the files kept back, and the files registered on William's word, FOR A REFUSED VISIT (the ingest keeps the two causes apart)
@@ -104,6 +105,11 @@ try:
                ("; of their files, NOT REGISTERED: %s - %s; REGISTERED ON WILLIAM'S WORD: %s - its refused visit is given up and not tried again" % (_fnames(_hr), _again, _fnames(_ha))) if _hr and _ha else
                ("; their file is NOT REGISTERED (%s): %s" % (_fnames(_hr), _again)) if _hr else
                ("; their file was REGISTERED ON WILLIAM'S WORD (%s): they are given up and not tried again" % _fnames(_ha)) if _ha else " (AdvancedMD's answer is in the failed rows of the import register)"))
+        if _fn:
+            _nr, _na = _held("not_registered_noread"), _held("registered_anyway_noread")
+            _T("%d visit(s) whose chart could not be read are NOT on the chart: %s - nothing of them was sent to AdvancedMD%s" % (len(_fn), _fsome([_fwhat(x) for x in _fn]), "".join((
+               ("; their file is NOT REGISTERED (%s): the next start reads it again and the import tries once more - the visit's own read of its chart decides" % _fnames(_nr)) if _nr else "",
+               ("; their file was REGISTERED ON WILLIAM'S WORD (%s): they are given up and not tried again" % _fnames(_na)) if _na else ""))))
         if _fo:
             _vmade = lambda x: ("visit vst%s was made" % re.sub(r"\D", "", str(x.get("empty_visit")))) if re.sub(r"\D", "", str(x.get("empty_visit") or "")) else "an error while it was entered"
             _T("%d visit(s) whose entry did NOT FINISH - for William, to look at in AdvancedMD (nobody knows what AdvancedMD kept of them; no routine sends them again): %s" % (len(_fo), _fsome(["%s (%s)" % (_fwhat(x), _vmade(x)) for x in _fo])))
