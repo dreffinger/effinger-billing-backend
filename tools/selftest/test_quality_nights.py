@@ -99,6 +99,8 @@ class Practice:
     # ---- the three modules the helper loads --------------------------------------------------------------------------------------------------
     def msg(self, action, cls, attrs=None, children=""): return '<ppmdmsg action="%s" class="%s"%s>%s</ppmdmsg>' % (action, cls, "".join(' %s="%s"' % kv for kv in (attrs or {}).items()), children)
     def post(self, body, timeout=0):
+        if 'action="gettxhistory"' in body:      # 12/5/2026: the import asks the chart's history itself, page by page (100 charge rows a page) - a read, not one of the posts
+            return ET.tostring(self.fetch(re.search(r'patientid="(\d*)"', body).group(1), int(re.search(r'pagenumber="(\d+)"', body).group(1))), encoding="unicode")
         self.posts.append(body); o = self.o
         if 'action="getdemographic"' in body:
             c = self.charts[re.search(r'patientid="(pat\d+)"', body).group(1)]
@@ -153,13 +155,13 @@ class Practice:
                 k, pc, x["fee"], "1" if x["void"] else "0", "1" if x["billed"] else "0", x["billed"][-1] if x["billed"] else "", self.charts.get(x["pid"], {}).get("resp", ""), "".join('<insbill billeddate="%s"/>' % d for d in x["billed"]), pays)
         plist = "<proccodelist>%s</proccodelist>" % "".join('<proccode id="%s" code="%s"/>' % kv for kv in sorted(texts.items())) if texts else ""
         return '<r><patient id="%s"/><visit id="%s" episode="eps1" refplan="" insorder="%s"/><chargelist>%s</chargelist>%s</r>' % (digits(c["pid"]), c["vid"], self.charts.get(c["pid"], {}).get("order", "1"), rows, plist)
-    def fetch(self, num):
+    def fetch(self, num, page=1):
         num = digits(num); self.reads["history"] += 1
         if self.o["history_raises"] > 0: self.o["history_raises"] -= 1; raise TimeoutError("read timed out")
         root = ET.Element("r")
-        for cid in sorted(self.charges, key=lambda k: int(k[6:])):
+        rows = [cid for cid in sorted(self.charges, key=lambda k: int(k[6:])) if self.charges[cid]["pid"] == "pat" + num and not (self.o["history_hides_zero"] and float(self.charges[cid]["fee"] or 0) == 0.0)]
+        for cid in rows[(int(page) - 1) * 100:int(page) * 100]:      # 100 charge rows a page, as AdvancedMD answers
             c = self.charges[cid]
-            if c["pid"] != "pat" + num or (self.o["history_hides_zero"] and float(c["fee"] or 0) == 0.0): continue
             ET.SubElement(root, "charge", {"id": cid, "proccode": c["cpt"], "dos": c["dos"], "void": "1" if c["void"] else "0", "fee": c["fee"], "facname": c.get("facname") or ""})
         return root
     def modules(self):

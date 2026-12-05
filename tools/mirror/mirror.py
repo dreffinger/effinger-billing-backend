@@ -208,6 +208,10 @@ PROTECTED = {"amd.py": "_REBILLED", "resave.py": "set_insorder never sends a sav
              # that they agree with this table; when a rule changes, change the line in the helper and here together, and in
              # boards/templates/tracker.html when it is a board rule)
              "facesheets_needed.py": 'FACESHEETS_NEEDED_VERSION = "2026-11-25.1"', "board_apply.py": 'BOARD_APPLY_VERSION = "2026-11-25.1"'}
+# 12/5/2026 (the strict chart read of the import): further sentences a workspace copy must carry, as (helper, sentence) pairs - a helper may need more than
+# one beside its lines in PROTECTED and PROTECTED_ALSO. The import's POS_RULE line above also stands in the copy from before that day, which took a Fault in
+# the chart's history for an empty chart and read only its first page: the same visit could go in twice (tools/selftest/test_mirror_feed_registers.py 13f).
+PROTECTED_MORE = [("claimocity_import.py", "A FAULT IN THE CHART'S HISTORY IS NO READ OF THE CHART")]
 # 11/25/2026 (the verification): a SECOND sentence a workspace copy must carry as well, for a helper whose marker above also stands in an older copy.
 # The shared helper list grew that day from 8 to 17 helpers (the identity rule's steps travel with the others) and its marker stayed the same: an
 # older copy with a fresher file time went back over the repository's, and nothing made the identity rule's helpers current in a workspace any more.
@@ -225,7 +229,7 @@ def sync_helpers():
             dst = os.path.join(dst_dir, name)
             if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
                 continue
-            markers = [m for m in (PROTECTED.get(name), PROTECTED_ALSO.get(name)) if m]
+            markers = [m for m in (PROTECTED.get(name), PROTECTED_ALSO.get(name)) if m] + [m for n_, m in PROTECTED_MORE if n_ == name]
             if markers and os.path.exists(dst):
                 text = open(src, errors="replace").read(); marker = next((m for m in markers if m not in text), None)
                 if marker:

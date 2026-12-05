@@ -1437,11 +1437,51 @@ def lines_in_answer(ans, n_codes, fee):
     if f is not None and len(same) == 2: return same[0], same[1]
     if not same and len(ans) == n_codes + 2: return len(ans) - 2, len(ans) - 1
     return None, None
+# 12/5/2026 - THE CHART'S HISTORY IS READ STRICTLY AND WHOLE (chart_history). What the chart's history shows decides two things: whether a visit AdvancedMD refused may be
+# sent a second time (the M0004 and 1123F steps in main(), through chart_lines_now) and whether a visit already stands on the chart (chart_ctx's live lines - the duplicate
+# check of every later start - and the place-of-service rule's visit rows). Until that day both took an answer that is a Fault for an EMPTY chart and read page 1 of the
+# history only (100 charge rows): a wrong "empty" could let the same visit go in twice. A FAULT IN THE CHART'S HISTORY IS NO READ OF THE CHART. Now every page is read,
+# 100 charge rows a page, until a page brings fewer new rows than that (resave.visit_charges' rule - a row a later page repeats counts once), HISTORY_PAGES pages at most;
+# and it RAISES - nothing is taken for the chart - when an answer holds a Fault element or says success="0" (an ELEMENT, never the letters: a memo can hold them), when the
+# history is longer than HISTORY_PAGES pages, or when there is no chart number. A read that raises leads where a failed read always led, and nothing is held for it: a
+# refusal step tries three times, then the visit is NOT sent again and stays a failed row for William; the visit's own read ends in main()'s error path - not entered, a
+# failed row for William. An answer with no charge row and no Fault is a read: an empty chart is empty. Each page is asked with txh.fetch's own request (the same attributes
+# and values - a hand-made form of the call answers nothing, without a Fault: captured_calls 9/19/2026) and its page number; the request is built here, so a workspace
+# copy of txh.py whose fetch knows no page cannot stop the reads.
+HISTORY_PAGE_ROWS = 100      # charge rows on a full page of a chart's history (resave.py: "gettxhistory is paginated (100 charges/page)", 9/11/2026)
+HISTORY_PAGES = 15           # pages one read takes at most (the longest history on any chart had 400 charge rows on 11/11/2026); a longer history is not read whole
+class HistoryNotRead(RuntimeError):
+    """The chart's history was not read whole - it is no read of the chart. The refusal steps write 'chart not read: <the class name>' (HistoryFault, HistoryTooLong)."""
+class HistoryFault(HistoryNotRead): pass
+class HistoryTooLong(HistoryNotRead): pass
+def _history_fault(root):
+    """True when a parsed answer is no answer: it holds a Fault element, or an element says success="0"."""
+    return any((isinstance(e.tag, str) and (e.tag == "Fault" or e.tag.endswith("}Fault"))) or e.get("success") == "0" for e in root.iter())
+def _history_page(num, page):
+    """One page of the chart's history, parsed - txh.fetch's request with the page number."""
+    return ET.fromstring(amd.post(amd.msg("gettxhistory", "demographics", {"patientid": str(num), "filterhistory": "0", "pagenumber": str(page), "typefilter": "0", "sortbypayment": "false",
+                                                                          "groupbyvisit": "0", "sortdescending": "1", "visitid": "0", "profileid": "", "getmemo": "false", "nocookie": "1"}), timeout=120))
+def chart_history(pid):
+    """Every charge row of the chart's history, READ STRICTLY AND WHOLE -> [(page, the row's attributes)] in the order AdvancedMD lists them (newest first).
+    Raises HistoryNotRead (HistoryFault, HistoryTooLong) where nothing may be taken for the chart - see the block above."""
+    num = re.sub(r"\D", "", str(pid or ""))
+    if not num: raise HistoryNotRead("no chart number - the chart's history was not read")
+    seen = set(); rows = []
+    for page in range(1, HISTORY_PAGES + 1):
+        root = _history_page(num, page)
+        if _history_fault(root): raise HistoryFault("the chart's history answered a Fault (page %d) - that is no read of the chart" % page)
+        new = 0
+        for c in root.iter("charge"):
+            a = dict(c.attrib); key = a.get("id") or tuple(sorted(a.items()))
+            if key in seen: continue
+            seen.add(key); new += 1; rows.append((page, a))
+        if new < HISTORY_PAGE_ROWS: return rows
+    raise HistoryTooLong("the chart's history is longer than %d pages (%d charge rows read) - not read whole, no read of the chart" % (HISTORY_PAGES, len(rows)))
 def chart_lines_now(pid):
-    """(code, DOS) of every live charge on the chart right now - one read of the chart's history, the same lines chart_ctx calls live."""
+    """(code, DOS) of every live charge on the chart right now - the chart's history read strictly and whole (chart_history: a Fault or a history too long RAISES), the
+    same lines chart_ctx calls live."""
     out = set()
-    for c in txh.fetch(re.sub(r"\D", "", pid)).iter("charge"):
-        a = c.attrib
+    for _page, a in chart_history(pid):
         if a.get("void") == "1" or (a.get("fee") or "").startswith("-"): continue
         out.add((a.get("proccode"), a.get("dos")))
     return out
@@ -2469,14 +2509,12 @@ def chart_ctx(pid):
     ("" when the answer gives none or one that cannot be read; the year-1900 placeholder is kept as written; None when the chart itself could not be read - like
     chart_insorder) - and 'name', both from the getdemographic answer made here anyway. They stay in memory: nothing prints them or writes them to a register."""
     if pid in _ctx: return _ctx[pid]
-    num = re.sub(r"\D", "", pid)
-    root = txh.fetch(num)
     live = set(); rows = set(); sample = None; newest = ""; qsample = None
-    for c in root.iter("charge"):
-        a = c.attrib
+    for page, a in chart_history(pid):      # 12/5/2026: STRICTLY and WHOLE - every page; a Fault or a history too long RAISES and the visit is a failed row for William (never entered on a wrong "empty")
         if a.get("void") == "1" or (a.get("fee") or "").startswith("-"): continue
         live.add((a.get("proccode"), a.get("dos")))
         if a.get("proccode") in NF_VISIT or a.get("proccode") in HOSP_VISIT or a.get("proccode") in HOME_VISIT: rows.add((a.get("proccode"), a.get("dos"), a.get("facname") or ""))
+        if page > 1: continue      # the sample charge (the new visit's episode and referral plan, below) is taken from page 1 as before 12/5/2026 - the newest charges
         if a.get("proccode") in QUALITY_SAME or a.get("proccode") == MVP_CODE: qsample = qsample or a.get("id")      # a no-charge line (1123F, 1124F or the M0004 line, 8.6) is the sample only when the chart has nothing else
         elif (a.get("dos") or "") > newest or sample is None:
             newest = a.get("dos") or ""; sample = a.get("id")

@@ -135,7 +135,7 @@ json.dump({"I10": "dcode1", "E119": "dcode2"}, open("dx.json", "w"))
 # ---- stand-ins for the AMD modules (nothing here can reach AdvancedMD) -------------------------------------------------------------
 POSTS = []
 amd = types.ModuleType("amd")
-amd.msg = lambda action, cls, attrs=None, children="": '<ppmdmsg action="%s" class="%s">%s</ppmdmsg>' % (action, cls, children)
+amd.msg = lambda action, cls, attrs=None, children="": '<ppmdmsg action="%s" class="%s"%s>%s</ppmdmsg>' % (action, cls, "".join(' %s="%s"' % kv for kv in (attrs or {}).items()) if action == "gettxhistory" else "", children)      # (12/5/2026) the history request keeps its attributes: the stand-in answers it by chart and page
 amd._msgtime = lambda: "t"
 amd.login_cached = lambda: None
 DEMOG = {"order": "1", "plans": ""}                                    # the stand-in chart: billing order and plan rows
@@ -149,6 +149,8 @@ PROC = {}                                                              # charge 
 REFUSED = set()                                                        # visits whose charge call the stand-in answered with a fault
 ECHO0 = dict(ECHO); SEQ = [100]                                         # visit numbers never repeat between runs (the charge numbers are built from them)                                  # flip: the stand-in stores 31 where 32 was sent; none: its answer carries no place of service
 def _post(body, timeout=0):
+    if 'action="gettxhistory"' in body:      # 12/5/2026: the import reads the chart's history itself, one request a page - a read, so it is not in POSTS
+        HBODIES.append(body); return ET.tostring(_fetch(re.search(r'patientid="(\d*)"', body).group(1), int(re.search(r'pagenumber="(\d+)"', body).group(1))), encoding="unicode")
     POSTS.append(body)
     if 'action="getdemographic"' in body or "getdemographic" in body: return '<r><patient respparty="resp9" insorder="%s" deceased=""/>%s</r>' % (DEMOG["order"], DEMOG["plans"])
     if 'action="addvisit"' in body:
@@ -189,14 +191,21 @@ def _detail(cid):
     if isinstance(b, dict): return '<r><visit episode="eps9" refplan=""/><charge id="charge%s" %s>%s</charge>%s</r>' % (cid, " ".join('%s="%s"' % kv for kv in dict({"proccode": pc} if pc else {}, **b).items()), pays, plist)
     return '<r><visit episode="eps9" refplan=""/><charge id="charge%s"%s><insbilllist>%s</insbilllist>%s</charge>%s</r>' % (cid, ' proccode="%s"' % pc if pc else "", "".join('<insbill billeddate="%s"/>' % d for d in b), pays, plist)
 resave.detail = _detail
-CHART = {}                                                             # chart number -> [(cpt, 'MM/DD/YYYY'[, facility name])] the stand-in history returns
+CHART = {}                                                             # chart number -> [(cpt, 'MM/DD/YYYY'[, facility name])] the stand-in history returns, in this order, 100 charge rows a page (gettxhistory)
+HFAULT = {}                                                            # 12/5/2026: chart number -> the first history call of that chart answered with AdvancedMD's Fault (1 = its first call since HCALLS was cleared) - that call and every later one
+HCALLS = {}; HPAGES = []; HBODIES = []                                 # chart number -> history calls asked of it; (chart number, page) of every history call, in order; the history requests sent through amd.post
+HFAULT_XML = "<PPMDResults><Results /><Error><Fault><faultcode>Client</faultcode><faultstring>history not available (test)</faultstring></Fault></Error></PPMDResults>"      # the shape of AdvancedMD's Fault
 txh = types.ModuleType("txh")
-def _fetch(num):
+def _fetch(num, page=1):
+    num = str(num); HCALLS[num] = HCALLS.get(num, 0) + 1; HPAGES.append((num, int(page)))
+    if num in HFAULT and HCALLS[num] >= HFAULT[num]: return ET.fromstring(HFAULT_XML)
     root = ET.Element("r")
-    for i, row in enumerate(CHART.get(str(num), [])):
-        ET.SubElement(root, "charge", dict({"id": "charge%d" % (i + 1), "proccode": row[0], "dos": row[1], "void": "0", "fee": "1.00"}, **({"facname": row[2]} if len(row) > 2 else {})))
+    for i, row in enumerate(CHART.get(num, [])):
+        if (int(page) - 1) * 100 <= i < int(page) * 100:
+            ET.SubElement(root, "charge", dict({"id": "charge%d" % (i + 1), "proccode": row[0], "dos": row[1], "void": "0", "fee": "1.00"}, **({"facname": row[2]} if len(row) > 2 else {})))
+    ET.SubElement(root, "Error")                                       # a good answer carries an empty <Error /> too - it is no Fault
     return root
-txh.fetch = _fetch
+txh.fetch = _fetch                                                     # helpers that read through txh.py get the same history (the import asks amd.post page by page - _post above)
 sys.modules.update({"amd": amd, "resave": resave, "txh": txh})
 spec = importlib.util.spec_from_file_location("claimocity_import", HELPER); ci = importlib.util.module_from_spec(spec); spec.loader.exec_module(ci)
 CODE_TEXT.update({v: k for k, v in ci.PCODE.items()}); CODE_TEXT[ci.QUALITY_PCODE] = ci.QUALITY_CODE; CODE_TEXT[ci.MVP_PCODE] = ci.MVP_CODE      # what the stand-in's charge detail names each procedure id
@@ -2161,6 +2170,49 @@ def _once(pid):
 ci.chart_lines_now = _once; out, regq4 = live(visits("20261102", (1,)), refuse_quality=True); ci.chart_lines_now = _cl
 check("refused and the chart read fails ONCE (NH-5): the second try reads it - the visit is entered without the line, nothing is left for entry by hand", regq4["failed"] == [] and len(regq4["created"]) == 1 and regq4["created"][0].get("quality_refused")
       and len(regq4["created"][0]["charges"]) == 1 and len(_tries) == 2 and regq4["quality_gate"]["off_until_reset"] == "", (regq4["failed"], regq4["created"], _tries))
+# 12/5/2026 (the chart's history, read strictly and whole): the refusal steps and the visit's own read go through the stand-in AdvancedMD above - 100 charge rows a
+# page, AdvancedMD's Fault where HFAULT says. Until that day a Fault was taken for an EMPTY chart and only page 1 was read: a refused visit could be sent a second time,
+# and a later start could enter a visit that stood on page 2 again.
+HFILL = [("36415", "01/02/2025")] * 99      # older charge rows that change no rule of the visit: no visit code, no reporting code, another year
+def hpages(num): return [p_ for n_, p_ in HPAGES if n_ == num]
+def hsends(): return sum(1 for b_ in POSTS if "updvisitwithnewcharges" in b_)
+clear_regs(); charts0(); HCALLS.clear(); del HPAGES[:]; HFAULT["401"] = 2      # the visit's own read before the send is answered; every read after the refusal is a Fault
+out, regh1 = live(visits("20261102", (1,)), refuse_quality=True); HFAULT.clear(); fh1 = regh1["failed"]
+check("12/5/2026 (strict chart read): refused, and the chart's history then answers a FAULT in all three tries - a Fault is NO read of the chart (it was taken for an empty chart, and the visit was sent a second time): "
+      "NOT sent again - a failed row for William with the visit, and the code probes from the next run",
+      len(fh1) == 1 and regh1["created"] == [] and fh1[0]["pid"] == "pat401" and fh1[0]["stored"] == ["chart not read: HistoryFault"] and str(fh1[0].get("empty_visit")).startswith("vst") and hsends() == 1
+      and HCALLS.get("401") == 4 and regh1["quality_gate"]["probe"].startswith("AdvancedMD answered a fault to a visit that carried the quality line and the chart could not be read afterwards - William looks (chart pat401"),
+      (fh1, regh1["created"], HCALLS, hsends()))
+clear_regs(); charts0(); CHART["401"] = [("99309", "10/03/2026")] + HFILL; HCALLS.clear(); del HPAGES[:]; del HBODIES[:]
+out, regh2 = live(visits("20261102", (1,)), refuse_quality=True, partial=("401", "99309", "11/02/2026")); fh2 = regh2["failed"]
+check("... 101 charge rows: page 2 is read - AdvancedMD answered the refusal with a fault but kept the visit's line as row 101 (page 1 alone showed the chart free of it, and the visit was sent a second time): NOT sent again, the failed row names the line",
+      len(fh2) == 1 and regh2["created"] == [] and fh2[0]["stored"] == [["99309", "11/02/2026"]] and hsends() == 1 and hpages("401") == [1, 2, 1, 2], (fh2, regh2["created"], hpages("401")))
+import ast as _ast_h
+_TXH_ATTRS = _ast_h.literal_eval(re.search(r"def fetch\(pid\):\s*body = amd\.msg\('gettxhistory',\s*'demographics',\s*(\{[^}]*\})\)", open(os.path.join(ROOT, "scripts", "helpers", "txh.py")).read()).group(1).replace("str(pid)", "'?'"))      # txh.fetch's request (8/30/2026)
+def hreq(num, page): return list(dict(_TXH_ATTRS, patientid=num, pagenumber=str(page)).items())
+_hb2 = [re.findall(r' (\w+)="([^"]*)"', b_.split(">", 1)[0])[2:] for b_ in HBODIES]
+check("... each page is asked with txh.fetch's own request - every attribute and value, in its order - and its page number (a hand-made form of the call answers nothing, without a Fault: captured_calls 9/19/2026)",
+      _hb2 == [hreq("401", 1), hreq("401", 2), hreq("401", 1), hreq("401", 2)], (_hb2[:2], hreq("401", 2)))
+clear_regs(); charts0(); CHART["402"] = [("99309", "10/03/2026")] + HFILL + [("99309", "11/02/2026")]; HCALLS.clear(); del HPAGES[:]
+out, regh3 = live(visits("20261102", (2,)))
+check("... a later start whose visit stands on the chart as row 101 (page 2): the duplicate check reads page 2 - 'all lines already in AMD', nothing is sent (with page 1 alone the same visit went in twice)",
+      regh3["created"] == [] and regh3["failed"] == [] and [x_.get("why") for x_ in regh3["skipped"]] == ["all lines already in AMD"] and not any('action="addvisit"' in b_ for b_ in POSTS) and hpages("402") == [1, 2],
+      (regh3["created"], regh3["failed"], regh3["skipped"], hpages("402")))
+clear_regs(); charts0(); CHART["401"] = []; HCALLS.clear(); del HPAGES[:]
+out, regh4 = live(visits("20261102", (1,)), refuse_quality=True)
+check("... an EMPTY chart is empty (an answer with no charge row and no Fault is a read): the visit goes in, and after the refusal the same visit is sent once more without the line - one page each read",
+      regh4["failed"] == [] and len(regh4["created"]) == 1 and regh4["created"][0].get("quality_refused") and hsends() == 2 and hpages("401") == [1, 1], (regh4["failed"], regh4["created"], hpages("401")))
+clear_regs(); charts0(); HCALLS.clear(); del HPAGES[:]; HFAULT["403"] = 1
+out, regh5 = live(visits("20261102", (3,))); HFAULT.clear()
+check("... the visit's OWN read of the chart (its duplicate check, its place of service) answered a Fault: NOT entered - a failed row for William, nothing sent to AdvancedMD for it (the Fault was taken for an empty chart and the visit went in, a second time if it stood there)",
+      regh5["created"] == [] and len(regh5["failed"]) == 1 and regh5["failed"][0]["pid"] == "pat403" and "Fault" in regh5["failed"][0]["err"] and not any('action="addvisit"' in b_ or "updvisitwithnewcharges" in b_ for b_ in POSTS),
+      (regh5["created"], regh5["failed"], [b_[:80] for b_ in POSTS]))
+clear_regs(); charts0(); CHART["404"] = [("99309", "10/03/2026")] + [("36415", "01/02/2025")] * 1500; HCALLS.clear(); del HPAGES[:]
+out, regh6 = live(visits("20261102", (4,)))
+check("... a history longer than 15 pages (1,501 charge rows) is not read whole - no read of the chart: NOT entered, a failed row for William, and no 16th page is asked",
+      regh6["created"] == [] and len(regh6["failed"]) == 1 and "longer than 15 pages" in regh6["failed"][0]["err"] and hpages("404") == list(range(1, 16)) and not any('action="addvisit"' in b_ for b_ in POSTS),
+      (regh6["created"], regh6["failed"], hpages("404")[-3:]))
+clear_regs(); charts0(); HCALLS.clear(); del HPAGES[:]
 # refused with AND without the line: the code is not blamed
 charts0(); out, rega = live(QB, refuse_all=True)
 check("refused with and without the line: an ordinary fault - no refusal of the code is recorded, and after two such visits no further line is tried in that run", len(rega["failed"]) == 5 and rega["created"] == []
