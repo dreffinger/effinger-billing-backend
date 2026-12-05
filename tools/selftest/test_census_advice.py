@@ -171,6 +171,17 @@ check("1q the helper's own day is the clock's day (this test fixes the day every
 check("1r a hospice answer with NO day to start from - no start day on the census and none carried from an earlier run - is NOT on hospice on any day: nobody knows since when",
       lambda: [CA._on([True, None, None, None], D(x)) for x in ("2026-11-01", "2026-12-05")] == [False, False] and CA._on([True, None, "2026-12-31", None], D("2026-12-05")) is False
       and CA._on([True, None, None], D("2026-12-05")) is False and CA._on([True, None, None, "2026-12-01"], D("2026-12-05")) is True)
+BADEND1 = ("11/20/26", "Nov 20, 2026", "2026/11/20", "11/20/2026 4:30 PM", "20 Nov 2026", "2026-11-5", "soon")
+check("1s a hospice row whose END day is written in a form this helper does not read (11/20/26, Nov 20, 2026, 2026/11/20, 11/20/2026 4:30 PM, ...) is never taken for a stay with no end: that row gives NO GV on any day, the chart does not count as on hospice and the line says how many such rows there were; an EMPTY end day, a placeholder end day (1900) and an end day that reads still work as before",
+      lambda: all((lambda c2: [CA.gv_due(C_(1), x, c2) for x in ("11/20/2026", "11/25/2026", "12/05/2026")] == [False, False, False] and c2["badend"] == 1 and c2["hospice"] == 2
+                   and "(the practice database, census as of 2026-12-04) [1 row(s) on hospice with an end day that does not read as a day: no GV for them; 3 row(s) without a chart id written pat12345 passed over]" not in CA.line(c2)
+                   and "[3 row(s) without a chart id written pat12345 passed over; 1 row(s) on hospice with an end day that does not read as a day: no GV for them]" in CA.line(c2) and "11/20" not in CA.line(c2) and "Nov" not in CA.line(c2))(read(rows(r1={"hospice_until": u}))) for u in BADEND1)
+      and (lambda c3: ([CA.gv_due(C_(1), x, c3) for x in ("11/20/2026", "12/05/2026")], c3["badend"], c3["hospice"], "end day" in CA.line(c3)) == ([True, True], 0, 3, False))(read(rows(r1={"hospice_until": "  "})))
+      and (lambda c4: ([CA.gv_due(C_(1), x, c4) for x in ("11/20/2026", "12/05/2026")], c4["badend"]) == ([True, True], 0))(read(rows(r1={"hospice_until": "01/01/1900"})))
+      and (lambda c5: ([CA.gv_due(C_(1), x, c5) for x in ("11/20/2026", "11/21/2026")], c5["badend"]) == ([True, False], 0))(read(rows(r1={"hospice_until": "11/20/2026"})))
+      and (lambda c6: (CA.gv_due(C_(3), "10/15/2026", c6), c6["badend"], "40003" in c6["charts"]) == (False, 0, False))(read(rows(r3={"hospice_until": "Oct 31, 2026"}))),
+      lambda: [(u, CA.line(read(rows(r1={"hospice_until": u})))) for u in BADEND1[:2]])
+os.remove(SNAP); c = read(rows())
 os.remove(SNAP); c = read(rows())
 
 # ---- 2. the ONE line and the saved copy: counts only ------------------------------------------------------------------------------------
@@ -1127,10 +1138,16 @@ check("9y6 ... a visit that carries 1123F AND the option code M0004 (the reporti
               and str(QM[k]["reg"]["failed"][0].get("empty_visit") or "").startswith("vst") and cline(QM[k]) == [HEAD + " - GV at entry in this run: 0 visit(s)" + NOT_ENTERED + STOPPED % WHY_CHART + FORW] and counts(QM[k], gv_unsettled=1) for k in ("part", "unread"))
       and QM["unread"]["reg"]["failed"][0].get("stored") == ["chart not read: RuntimeError"] and QM["part"]["reg"]["failed"][0].get("stored") == [["99309", "12/02/2026"]],
       lambda: [(QM[k]["err"], QMODS(QM[k]), QM[k]["after"], QM[k]["reg"] and QM[k]["reg"]["failed"], cline(QM[k])) for k in QM])
-ALL9 = [R0, R1, R2, R2s, R3, R3o, R3s, R4, R4v, R4b, R4c, R4e, R4d, R5, R5b, R5bo, R5c, RK, RU, RU2, RU3, R9, R10, R11, R12, R13, R13b, S1, S2, U1, U2, T1, T2, T3, T4, C2, C4, R6, R7, R8] + [Q9[k] for k in sorted(Q9)]      # forty-seven starts that ended by themselves
+RB = run(census=[dict(HOSPICE[0]), dict(HOSPICE[1], hospice_until="11/20/26"), dict(HOSPICE[2]), dict(HOSPICE[3]), dict(HOSPICE[4], hospice_until="Nov 20, 2026")])
+BADHEAD = "CENSUS: 5 chart(s) on the practice census, 2 on hospice (the practice database, census as of 2026-12-04) [2 row(s) on hospice with an end day that does not read as a day: no GV for them]"
+check("9y7 a whole run with a census whose hospice rows for two charts write the END day in a form the helper does not read (11/20/26, Nov 20, 2026): their visits go in WITHOUT GV, exactly as before 12/5/2026 - never as if their stays had no end - nothing is held, and the line says how many such rows there were",
+      lambda: RB["err"] == "" and sorted(rows_of(RB)) == sorted(KEYS) and RB["reg"]["failed"] == [] and len(RB["charges"]) == 4 and "mcode713" not in "".join(RB["posts"]) and RB["back"] == []
+      and cline(RB) == [BADHEAD + " - GV at entry in this run: 0 visit(s)" + NOTYET + CARE1 + NOH] and counts(RB, gv_without=1),
+      lambda: (RB["err"], cline(RB), RB["reg"] and RB["reg"].get("census"), [[m for m, _p in MODS(b)] for b in RB["charges"]]))
+ALL9 = [R0, R1, R2, R2s, R3, R3o, R3s, R4, R4v, R4b, R4c, R4e, R4d, R5, R5b, R5bo, R5c, RK, RU, RU2, RU3, R9, R10, R11, R12, R13, R13b, S1, S2, U1, U2, T1, T2, T3, T4, C2, C4, R6, R7, R8, RB] + [Q9[k] for k in sorted(Q9)]      # forty-eight starts that ended by themselves
 HELD9 = [R4, R4v, R4b, R4c, R4e, R5, R5b, R5c, T1, T2, T3, T4, C4, Q9["part"], Q9["unread"]]                           # ... fifteen of them with a visit that was not entered, or of which nobody knows
 check("9z1 in every one of these starts the import ended by itself (no start raised) and printed exactly ONE line that starts 'CENSUS' - no word about a single visit starts that way",
-      lambda: len(ALL9) == 47 and all(r["err"] == "" and len(cline(r)) == 1 and len([l for l in r["out"].splitlines() if l.startswith("CENSUS")]) == 1 for r in ALL9), lambda: [(i, r["err"], cline(r)) for i, r in enumerate(ALL9) if r["err"] or len(cline(r)) != 1][:3])
+      lambda: len(ALL9) == 48 and all(r["err"] == "" and len(cline(r)) == 1 and len([l for l in r["out"].splitlines() if l.startswith("CENSUS")]) == 1 for r in ALL9), lambda: [(i, r["err"], cline(r)) for i, r in enumerate(ALL9) if r["err"] or len(cline(r)) != 1][:3])
 check("9z2 the line says that nothing is held in every start but the fifteen that left a visit un-entered or unknown - there it says NOT ENTERED instead, never both; and a line that is for William ends with those words",
       lambda: all(("nothing is held for the census" in cline(r)[0]) != ("NOT ENTERED" in cline(r)[0]) for r in ALL9) and [r for r in ALL9 if "NOT ENTERED" in cline(r)[0]] == [r for r in ALL9 if any(r is h for h in HELD9)] and len(HELD9) == 15
       and all(cline(r)[0].endswith("nothing is held for the census") or cline(r)[0].endswith(FORW) for r in ALL9) and all(cline(r)[0].endswith(FORW) for r in HELD9), lambda: [cline(r)[0][-200:] for r in ALL9 if ("nothing is held for the census" in cline(r)[0]) == ("NOT ENTERED" in cline(r)[0])][:3])
@@ -1184,7 +1201,7 @@ def digest(reg):
 TOP = lambda r: digest(r["reg"])[1]; PC = "The practice census"
 REGS9 = [r for r in ALL9 if r["reg"]] + [C3, C5, C6]      # every register the starts above left with a census entry - those of three starts that were cut off too
 check("10a the digest prints the register's census line as one body line, word for word - for every register the runs above left, also a cut-off start's; a start cut off before the census had anything to say left no census entry, and nothing is printed for it",
-      lambda: len(REGS9) == 49 and all(digest(r["reg"])[0] == ["- " + r["reg"]["census"]["line"]] for r in REGS9) and all(r["reg"]["census"]["line"] == cline(r)[0] for r in ALL9 if r["reg"]) and digest(R1["reg"]) == (["- " + L1[0]], [])
+      lambda: len(REGS9) == 50 and all(digest(r["reg"])[0] == ["- " + r["reg"]["census"]["line"]] for r in REGS9) and all(r["reg"]["census"]["line"] == cline(r)[0] for r in ALL9 if r["reg"]) and digest(R1["reg"]) == (["- " + L1[0]], [])
       and "census" not in C1["reg"] and digest(C1["reg"]) == ([], []), lambda: (len(REGS9), [digest(r["reg"]) for r in REGS9 if digest(r["reg"])[0] != ["- " + r["reg"]["census"]["line"]]][:2], C1["reg"].get("census")))
 check("10b GV AT ENTRY STOPPED IN THIS RUN also stands at the TOP OF THE REPORT, for William - for each way it can stop without a visit left un-entered",
       lambda: TOP(R2) == TOP(R2s) == TOP(R4d) == TOP(U1) == TOP(Q9["refused"]) == [PC + STOPPED % WHY_TOOK + FORW] and TOP(R3) == TOP(R3s) == [PC + STOPPED % WHY_TWICE + FORW] and TOP(RK) == [PC + STOPPED % WHY_KEPT + FORW], lambda: (TOP(R2), TOP(U1), TOP(R3), TOP(RK)))

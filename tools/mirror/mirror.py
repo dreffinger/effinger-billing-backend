@@ -217,7 +217,7 @@ PROTECTED_ALSO = {"claimocity_helpers_current.py": "SINCE 11/25/2026 THE PARSER 
                   # markers above (the place-of-service versions) also stand in the copies from before that day - each carries a second one. The census helper itself
                   # is named here because it has no entry above: its marker is its own version line.
                   "claimocity_import.py": 'CENSUS_HELPER = "census_advice.py"', "claimocity_report.py": "GV AT ENTRY STOPPED IN THIS RUN",
-                  "census_advice.py": 'CENSUS_ADVICE_VERSION = "2026-12-05.3"'}
+                  "census_advice.py": 'CENSUS_ADVICE_VERSION = "2026-12-05.4"'}
 def sync_helpers():
     dst_dir = os.path.join(ROOT, "scripts", "helpers")
     os.makedirs(dst_dir, exist_ok=True)

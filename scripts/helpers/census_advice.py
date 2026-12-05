@@ -37,7 +37,9 @@
 #   hospice       = true / false.
 #   hospice_since, hospice_until = plain dates (2026-12-05); either may be empty - leave a day EMPTY when it is not known (a day before
 #                   the year 2000 is read as empty). An END day written with a time of day is read as the day BEFORE: a time kept in
-#                   UTC can lie one day late for an evening here, and a visit after hospice ended must not get GV.
+#                   UTC can lie one day late for an evening here, and a visit after hospice ended must not get GV. An END day written
+#                   in a form this helper does not read (anything but 2026-12-05 - with or without a time of day -, 12/05/2026 or
+#                   20261205) is never taken for "no end": that row gives no GV on any day, and the line counts such rows.
 #   as_of         = the day the census was last BROUGHT UP TO DATE (from the nurse practitioner's e-mails) - not the day the view is
 #                   read. A view that names no such day is no census: nobody can tell how old it is.
 #   No other column is read - no other name for one of these five is guessed - so the census can grow.
@@ -69,7 +71,7 @@
 #   Both print their answer and exit 0.
 import os, re, sys, json, time, datetime, threading, urllib.request, urllib.parse, urllib.error
 
-CENSUS_ADVICE_VERSION = "2026-12-05.3"            # change this line with every revision - tools/mirror/mirror.py PROTECTED names it
+CENSUS_ADVICE_VERSION = "2026-12-05.4"            # change this line with every revision - tools/mirror/mirror.py PROTECTED names it
 GV = "mcode713"                                   # modifier GV as AdvancedMD stores it (gv_rebill.py; rules.md 9/20/2026)
 VIEW = "census.billing_status"                    # the practice census's billing view: one row per chart on the census
 QUERY = "select to_jsonb(v) from %s v" % VIEW     # ONE read-only statement; every column travels, the ones not named above are ignored
@@ -134,20 +136,23 @@ def shape(rows):
     """The rows of the census view (dicts) -> the census this helper works with:
     {"total": charts on the census, "charts": {chart: [[hospice, since, until, seen], ...]} - only the charts with a hospice answer or a
     hospice period; seen (the first day this helper saw it on hospice) is filled by carry() -, "as_of": the census's own newest day,
-    "unread": rows without a chart id written "pat12345"}. Only the five columns of the contract are read, under their own names.
-    Never raises: a row it cannot read is counted and passed over."""
-    charts = {}; seen = set(); unread = 0; newest = None
+    "unread": rows without a chart id written "pat12345", "badend": hospice rows whose end day is written but does not read as a day}.
+    Only the five columns of the contract are read, under their own names. Never raises: a row it cannot read is counted and passed over."""
+    charts = {}; seen = set(); unread = 0; badend = 0; newest = None
     for row in rows or []:
         try:
             k = view_key(row.get("chart_id")) if isinstance(row, dict) else ""      # ONLY the column named chart_id, ONLY written "pat12345": another number of the census is never taken for a chart
             if not k: unread += 1; continue
             seen.add(k)
-            r = [yes(row.get("hospice")), _iso(row.get("hospice_since")), _end(row.get("hospice_until")), None]
+            u = row.get("hospice_until")
+            r = [yes(row.get("hospice")), _iso(row.get("hospice_since")), _end(u), None]
+            if r[0] and r[2] is None and day(u) is None and str(u if u is not None else "").strip():      # 12/5/2026 (third review): an END day written but not read is never "no end" - no GV from this row on any day
+                r[0] = False; badend += 1
             if r[0] or (r[1] and r[2]): charts.setdefault(k, []).append(r)
             a = day(_iso(row.get("as_of")))
             if a and (newest is None or a > newest): newest = a
         except Exception: unread += 1
-    return {"total": len(seen), "charts": charts, "as_of": newest.isoformat() if newest else None, "unread": unread}
+    return {"total": len(seen), "charts": charts, "as_of": newest.isoformat() if newest else None, "unread": unread, "badend": badend}
 def _on(r, d, read=None):
     """One census answer [hospice, since, until, seen] on the day d; read = the day the census was read. On hospice: from the day it
     began - the census's own day (since) or, when the census names none, the first day this helper saw the chart on hospice (seen) -
@@ -333,7 +338,8 @@ def census(force=False, fetcher=None, ws=None, limit=HARD_LIMIT):
             if c["total"] >= SHARE_FROM and c["hospice"] * 2 > c["total"]:
                 why = "the census view shows %d of its %d chart(s) on hospice - more than half is not a census" % (c["hospice"], c["total"]); c = None
         if c is not None:
-            c.update(ok=True, source="the practice database", note=("%d row(s) without a chart id written pat12345 passed over" % c["unread"]) if c["unread"] else "")
+            c.update(ok=True, source="the practice database", note="; ".join(w for w in (("%d row(s) without a chart id written pat12345 passed over" % c["unread"]) if c["unread"] else "",
+                     ("%d row(s) on hospice with an end day that does not read as a day: no GV for them" % c["badend"]) if c.get("badend") else "") if w))
             save(c, ws)
         else:
             s = saved(ws)
