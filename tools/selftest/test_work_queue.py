@@ -637,15 +637,19 @@ check("SG5 a secondary's $0 answer older than the primary's remit is no answer t
       CALLS == [("move", "79896", "1,2", False, False), ("freq1", "9896", "2")]
       and any(l.startswith("SKIP v9897 BILL-SECONDARY-1015:") and "already answered $0" in l for l in out), (CALLS, out))
 # SG6 - the actor: a COVERAGE answer from the secondary (PR-27 'coverage terminated') stops the claim even when it came BEFORE the primary's
-#   remit (chart 44997, 12/5/2026: UNI20 said PR-27 on 9/4, Medicare paid 9/9) - unless the visit was billed again after that answer
+#   remit (chart 44997, 12/5/2026: UNI20 said PR-27 on 9/4, Medicare paid 9/9), and even when the visit was billed again after it (a resend to
+#   Medicare); a non-coverage $0 of that age (CO-185, SG5) does not
 OLD27 = {"date": D(120), "amt": 0.0, "carrier": "UNI20", "reasons": [("PR27", 100.0)]}
-rows_6 = [sec_case("9898", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(130)), sec_case("9899", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(100))]
+OLD185 = {"date": D(120), "amt": 0.0, "carrier": "UNI20", "reasons": [("CO185", 100.0)]}
+rows_6 = [sec_case("9898", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(130)), sec_case("9899", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(100)),
+          sec_case("9895", "UNI20", "car4", pays=(OLD185, GOOD), billdate=D(100))]
 CALLS.clear()
 out = run(rows_6, "--live"); J = "\n".join(out)
-check("SG6 a secondary's PR-27 answer older than the primary's remit still stops the secondary claim (the member had no coverage with it on the DOS); once the "
-      "visit was billed again after that answer, the claim goes (ONE move + ONE claim)",
-      CALLS == [("move", "79899", "1,2", False, False), ("freq1", "9899", "2")]
-      and any(l.startswith("SKIP v9898 BILL-SECONDARY-1015:") and "no coverage with it on this date (PR27" in l for l in out), (CALLS, [l[:160] for l in out if "v9899" in l]))
+check("SG6 a secondary's PR-27 answer older than the primary's remit still stops the secondary claim (the member had no coverage with it on the DOS), also when "
+      "the visit was billed again after that answer; an old CO-185 of the same date does not (ONE move + ONE claim)",
+      CALLS == [("move", "79895", "1,2", False, False), ("freq1", "9895", "2")]
+      and all(any(l.startswith("SKIP v%s BILL-SECONDARY-1015:" % x) and "no coverage with it on this date (PR27" in l for l in out) for x in ("9898", "9899")),
+      (CALLS, [l[:160] for l in out if "v989" in l]))
 # SG7 - the actor: the secondary's coverage answer on ANOTHER visit of the chart - PR-27 / PR-200 for an earlier DOS (coverage ended), PR-26
 #   for a later one (not begun) - stops the claim, unless the plan paid a line dated past that answer's DOS (coverage resumed)
 def sec_on(vid, pid, dos, pays=(GOOD,)):

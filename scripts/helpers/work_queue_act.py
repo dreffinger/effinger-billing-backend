@@ -680,14 +680,14 @@ class Actor:
         """'' unless the secondary `code` has said the member had NO COVERAGE with it on this visit's date. 12/5/2026, chart 44997: UNI20 (its
         old Advantage plan) answered PR-27 'coverage terminated' on 9/4/2026 for every date from 4/2024, five days before Medicare's remit, and
         the 12/5 sweep guard passed it as a pre-remit answer (CAP07's PR-200 the same). Such an answer stays true whenever it was given:
-          - on THIS visit: a $0 from it with CARC 26 / 27 / 31 / 177 / 200, unless the visit was billed again after that answer;
+          - on THIS visit: a $0 from it with CARC 26 / 27 / 31 / 177 / 200, even when the visit was billed again after it (the old code's
+            Medicare resends of 11/2026 came after such answers; a plan the look-up corrects is re-routed by the look-up, not billed here);
           - on ANOTHER visit of the chart (page 1 of its history: the recent visits): 27 / 200 (coverage ended or lapsed) for a DOS on or before
             this one, or 26 (not yet begun) for a DOS on or after it - unless the plan PAID a line on the far side of that date (coverage resumed).
         Never a claim then: the look-up decides (end-date the dead plan, find the plan in force)."""
         cov = lambda p, codes: [k for k, _ in p["reasons"] if k[2:] in codes]
         when = lambda p: p["date"] or p["posted"]
-        lb = v.last_billed
-        own = [p for c in v.charges for p in c["zero"] if p["carrier"] == code and cov(p, COVERAGE_CARCS) and (lb is None or when(p) is None or when(p) >= lb)]
+        own = [p for c in v.charges for p in c["zero"] if p["carrier"] == code and cov(p, COVERAGE_CARCS)]
         if own:
             p = max(own, key=lambda p: when(p) or datetime.date.min)
             return ("the secondary %s answered that the member had no coverage with it on this date (%s, dated %s) - the same answer whenever it came, "
