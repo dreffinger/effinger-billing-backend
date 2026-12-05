@@ -26,7 +26,7 @@ TABLE = {
  "181": ("FIX",  "Procedure code invalid on DOS - recode, rebill", "CORRECT"),
  "197": ("FIX",  "Auth/precert absent - attach the auth (facesheet/VA), rebill; no auth -> hold, do not bill", None),
  "288": ("FIX",  "Referral absent - obtain referral, rebill", None),
- "B9":  ("FIX",  "Hospice - William 9/12: rebill Medicare with GV modifier (only if DOS within 12 months; older = untimely write-off). CCM codes are the exception: a CCM line denied B9, or denied after going out with GV, is written off WONCS - William 10/15/2026 (see triage_line)", None),
+ "B9":  ("FIX",  "Hospice - William 9/12: rebill Medicare with GV modifier (only if DOS within 12 months; older = untimely write-off). CCM codes are the exception: a CCM line denied B9 is written off WONCS - William 10/4 and 10/15/2026; since 12/5/2026 a CCM line denied for any other reason, with or without GV, is worked like any denial (see triage_line)", None),
  "226": ("FIX",  "Records requested from provider - William follows up from the list (no auto action)", None),
  "227": ("FIX",  "Info requested from patient not furnished - follow up", None),
  "252": ("FIX",  "Attachment/document required - resubmit with the attachment", None),
@@ -127,9 +127,11 @@ def family(name):
 INFO_REASONS = tuple(sorted({k.strip() for k, v in TABLE.items() if v[0] in ("CONTRACTUAL", "INFO", "PATIENT")}))
 DISPO_ORDER = ["FIX","COB","TIMELY","WRITEOFF","CRED","REVIEW","PATIENT","DUPLICATE","CONTRACTUAL","INFO","UNCLASSIFIED"]
 ACTIONABLE = {"FIX","COB","TIMELY","WRITEOFF","CRED","REVIEW"}
-# CCM / care-management codes: a denied CCM line on a hospice patient is never appealed or rebilled (William 10/15/2026:
+# CCM / care-management codes: a CCM line denied for hospice (CO-B9) is never appealed or rebilled (William 10/4/2026, and 10/15/2026:
 # "ccm denied with gv modifier write off, ccm isn't covered for hospice patients"). Evidence the same night: Medicare DOES pay
 # CCM billed with GV (17 of 29 CCM-GV visits on the unpaid list were paid in Oct 2026), so the rule is about the DENIED ones.
+# 12/5/2026 (William, when the practice census put GV at entry on every line of a hospice chart, care management too): ONLY the
+# hospice denial (CO-B9) writes a CCM line off - a CCM line denied for any other reason, with or without GV, is worked like any denial.
 CCM_CODES = {"99490", "99491", "99487", "99489", "99439", "99437", "G0506", "G0511", "99424", "99425", "99426", "99427"}
 # REPORTING LINES (11/10/2026, Medicare review M7): a no-charge quality code (1123F / 1124F, advance care plan) or option code (M0004) that
 # the feed import adds rides at $0.00 or $0.01 on a Medicare claim. Whatever reason or group code its remittance line carries, it is INFO:
@@ -155,12 +157,14 @@ def triage(carc, cpt=""):
     return ("UNCLASSIFIED", "No rule yet for CARC %s - review and add to DENIAL_RULES" % code)
 
 def triage_line(carc, cpt="", mods=""):
-    """CPT-aware triage (10/15/2026): a CCM line denied CO-B9, or denied (any non-informational, non-cost-share CARC) after it went
-    out carrying the GV hospice modifier, is a WONCS write-off - no appeal, no rebill (William 10/15/2026). Everything else = triage(carc)."""
+    """CPT-aware triage: a CCM line denied CO-B9 (hospice) is a WONCS write-off - no appeal, no rebill (William 10/4 and 10/15/2026).
+    12/5/2026 (William, GV at entry on care management too): ONLY the hospice denial - until that day a CCM line that went out with GV
+    was written off at its first denial of almost any kind; now a CCM line denied for any other reason, with or without GV, is worked
+    like every other denial. Everything else = triage(carc)."""
     code = norm(carc); c = str(cpt or "").strip().upper(); m = str(mods or "").upper()
     if c in REPORTING_CODES: return triage(carc, c)      # a reporting line is INFO whatever its reason code
-    if c in CCM_CODES and (code == "B9" or ("GV" in m and code not in ("45", "253", "23", "94", "1", "2", "3"))):
-        return ("WRITEOFF", "CCM denied on a hospice patient (%s%s) -> WONCS, no appeal (William 10/15/2026: CCM denied with GV / CO-B9 is written off)" % ("GV, " if "GV" in m else "", code))
+    if c in CCM_CODES and code == "B9":
+        return ("WRITEOFF", "CCM denied on a hospice patient (%s%s) -> WONCS, no appeal (William 10/4 and 10/15/2026: CCM denied CO-B9 is written off; 12/5/2026: only CO-B9)" % ("GV, " if "GV" in m else "", code))
     return triage(carc, c)
 
 def amd_status(visits):
@@ -202,7 +206,7 @@ def main():
     byv = {}
     for r in rows:
         code = str(r.get("carc") or "").strip()
-        dispo, action = triage(code, r.get("cpt"))      # the procedure too: a reporting line (1123F / 1124F / M0004) is INFO whatever its reason code
+        dispo, action = triage_line(code, r.get("cpt"), r.get("mods") or "")      # the procedure too: a reporting line (1123F / 1124F / M0004) is INFO whatever its reason code, a CCM line denied CO-B9 a WONCS write-off (10/4/2026) - as the live refresh (denials_refresh.py) reads it since 10/15/2026; this rebuild read CO-B9 on a CCM line as 'rebill with GV' until 12/5/2026
         key = (r["pid"], r["visitid"])
         rec = byv.get(key)
         rank = DISPO_ORDER.index(dispo) if dispo in DISPO_ORDER else len(DISPO_ORDER)

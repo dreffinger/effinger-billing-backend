@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 try:
     from working_denials import DENIAL_RULES, DISPO_ORDER, ACTIONABLE, norm, triage
     try:
-        from working_denials import triage_line          # CPT/modifier-aware (CCM + GV / B9 -> WRITEOFF, 10/15/2026)
+        from working_denials import triage_line          # CPT-aware (CCM denied CO-B9 -> WRITEOFF, 10/4 and 10/15/2026; CO-B9 only since 12/5/2026 - any other denial of a CCM line is worked)
     except ImportError:
         def triage_line(c, cpt="", mods=""): return triage(c)
 except ImportError:

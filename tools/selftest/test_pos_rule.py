@@ -77,6 +77,7 @@ def _no_network(*a, **k): raise RuntimeError("the self-test must not use the net
 _socket.socket.connect = _no_network; _socket.socket.connect_ex = _no_network; _socket.create_connection = _no_network
 for _k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"): os.environ[_k] = "http://127.0.0.1:9"
 os.environ.update(NO_PROXY="", no_proxy="")
+os.environ["CENSUS_ADVICE"] = "off"      # 12/5/2026: the import reads the practice census at every start (a billing workspace's saved copy too) - this self-test runs it switched off, so its result never depends on the machine; tools/selftest/test_census_advice.py is the census's own test
 AMD_MODULES = ("amd", "resave", "txh", "void_tx", "deceased_guard", "freq1_visit", "move_to_ins", "ins_update")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HELPER = os.path.join(ROOT, "scripts", "helpers", "claimocity_import.py")
@@ -3637,6 +3638,19 @@ for _wdp in (os.path.join(ROOT, "boards", "working_denials.py"), os.path.join(RO
     _byv = {v_["visitid"]: v_["dispo"] for v_ in _wout["visits"]}
     check("denial table (%s, M7): the board's own roll-up - a visit whose only remark is CO96 on its 1123F line is INFO, not one actionable visit; CO96 on a visit's own line is still REVIEW" % _rel,
           _byv == {"700001": "INFO", "700002": "REVIEW"} and _wout["actionable_visits"] == 1, _byv)
+    # 12/5/2026 (William's answer "GV + hospice-only write-off"): the rebuild reads a line as the live refresh does - it read CO-B9 on a care-management line as 'rebill with GV'
+    _wdd2 = tempfile.mkdtemp(prefix="posrule_wd_ccm_")
+    json.dump([{"pid": "9211", "visitid": "700011", "patient": "x", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99487", "mods": "", "billed": "80.00", "carc": "COB9", "group": "CO", "reason": "x", "check": "1", "amt": 80.0, "rarc": []},
+               {"pid": "9212", "visitid": "700012", "patient": "y", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99487", "mods": "GV", "billed": "80.00", "carc": "CO16", "group": "CO", "reason": "x", "check": "1", "amt": 80.0, "rarc": []},
+               {"pid": "9213", "visitid": "700013", "patient": "z", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99309", "mods": "", "billed": "141.00", "carc": "COB9", "group": "CO", "reason": "x", "check": "1", "amt": 141.0, "rarc": []}],
+              open(os.path.join(_wdd2, "denials_20261120.json"), "w"))
+    try:
+        os.chdir(_wdd2); _argv0 = sys.argv; sys.argv = ["working_denials.py"]
+        with contextlib.redirect_stdout(io.StringIO()): _wout2 = _m.main()
+    finally: os.chdir(_cwd0); sys.argv = _argv0
+    _byv2 = {v_["visitid"]: v_["dispo"] for v_ in _wout2["visits"]}
+    check("denial table (%s, 12/5/2026): the board's own rebuild reads a care-management line as the live refresh does - CO-B9 is the WONCS write-off, CO-16 with GV is fixed like any denial, and a visit line's CO-B9 is still the GV rebill" % _rel,
+          _byv2 == {"700011": "WRITEOFF", "700012": "FIX", "700013": "FIX"}, _byv2)
 # 13.3 THE AGEING PAGE (both copies; neither writes to AdvancedMD): a reporting line never makes a visit read as denied, and 246 is informational. Each copy is loaded
 # INSIDE this process, offline, from a copy whose workspace paths point at a sandbox (the real file names /home/claude/unbilled - never read here)
 _agd = tempfile.mkdtemp(prefix="posrule_ag_")
@@ -3645,6 +3659,11 @@ def _ag_visit(with_line, em_reasons, em_paid="88.00", carrier="AAR01", bal="22.0
     ch_ = [{"visit": "700001", "void": "0", "proccode": "99309", "modcodes": "", "billdate": "11/12/2026", "payments": [{"void": "0", "amount": em_paid, "carrier": "FLO02", "date": "11/20/2026", "reasons": em_reasons}]}]
     if with_line: ch_.append({"visit": "700001", "void": "0", "proccode": "1123F", "modcodes": "", "billdate": "11/12/2026", "payments": [{"void": "0", "amount": "0.00", "carrier": "FLO02", "date": "11/20/2026", "reasons": [qreason]}]})
     return r_, ch_, [{"code": "FLO02", "seq": "1", "begin": None, "end": None}, {"code": "AAR01", "seq": "2", "begin": None, "end": None}]
+def _ag_ccm(reason, gv=True):      # 12/5/2026: a care-management visit of a hospice chart (GV at entry on care management too, William's answer that day), both lines answered $0 with the same reason
+    r_ = {"carriercode": "FLO02", "insbalance": "120.00", "dateofservice": "2026-11-02", "visitid": "700003", "patientid": "9203", "totalvisitamount": "120.00"}
+    ch_ = [{"visit": "700003", "void": "0", "proccode": p_, "modcodes": m_ if gv else "", "billdate": "11/12/2026", "payments": [{"void": "0", "amount": "0.00", "carrier": "FLO02", "date": "11/20/2026", "reasons": [(reason, a_)]}]}
+           for p_, m_, a_ in (("99487", "GV", "80.00"), ("99489", "25 GV", "40.00"))]
+    return r_, ch_, [{"code": "FLO02", "seq": "1", "begin": None, "end": None}]
 for _agp in (os.path.join(ROOT, "tools", "button", "aging_refresh.py"), os.path.join(ROOT, "scripts", "helpers", "aging_refresh.py")):
     _src = open(_agp).read().replace("/home/claude/unbilled", _agd).replace("/home/claude/practices", os.path.join(_agd, "practices"))
     _cp = os.path.join(_agd, "aging_copy_%d.py" % len(_src)); open(_cp, "w").write(_src); _rel = os.path.relpath(_agp, ROOT)
@@ -3671,6 +3690,11 @@ for _agp in (os.path.join(ROOT, "tools", "button", "aging_refresh.py"), os.path.
     _r6, _c6, _p6 = _ag_visit(True, [("CO16", "141.00")], em_paid="0.00", carrier="FLO02", bal="141.00"); _c6[1].update(billdate="11/24/2026", payments=[])      # NH2-6's exact input: the 1123F line billed 11/24, no payment yet
     _d6 = _ag.decide(_r6, _c6, _p6, None)
     check("ageing page (%s, NH2-6): a reporting line billed LATER than the visit (11/24, no payment yet) is not the visit's last send - the visit's own CO-16 of 11/20 still reads CORRECT & RESEND, not WAIT" % _rel, _d6["rec"] == "CORRECT & RESEND" and _d6["carcs"] == "16", _d6)
+    _c16, _c16n, _cb9, _cb9n = (_ag.decide(*_ag_ccm(r_, g_), None) for r_, g_ in (("CO16", True), ("CO16", False), ("COB9", True), ("COB9", False)))
+    check("ageing page (%s, 12/5/2026 - William's answer 'GV + hospice-only write-off'): a care-management visit denied CO-16 WITH GV is corrected and sent again exactly as the same visit without GV; "
+          "only the hospice denial (CO-B9) writes it off (WONCS), with GV or without" % _rel,
+          _c16["rec"] == _c16n["rec"] == "CORRECT & RESEND" and _c16["rule"] == _c16n["rule"] and _c16["carcs"] == "16"
+          and _cb9["rec"] == _cb9n["rec"] == "WRITE OFF" and _cb9["rule"] == _cb9n["rule"] and _cb9["rule"].startswith("CCM denied on a hospice patient (CO-B9)"), (_c16, _c16n, _cb9, _cb9n))
 check("runbook and rulebook carry the owner's words for the quality code", '"yes for all: billing adds 1123F automatically, once per patient, to the next Medicare claim for every patient 65 and older."' in open(os.path.join(ROOT, "practices", "ehpa", "rules.md")).read() and "## Quality code 1123F, advance care plan" in step and "QUALITY_CODE=reset" in step and "grep -h '^QUALITY 1123F' logs/claimocity_<stamp>_*.log" in step and "in front of the claimocity_retry_dx.py command" in step)
 # the words (11/10/2026, version 2): what the runbook and the rulebook say is what the code does (the sentence-by-sentence notes are kept with the change)
 _rules = open(os.path.join(ROOT, "practices", "ehpa", "rules.md")).read(); _qrb = next(l_ for l_ in _rules.split("\n") if "QUALITY CODE 1123F, ADVANCE CARE PLAN" in l_)
@@ -7480,8 +7504,8 @@ check("... two DIFFERENT rewrites of the same bullet are never guessed: both sta
       _tw2 == ["PLACE OF SERVICE IN THE NURSING BUILDINGS (Brynwood"] and _t2.count("PLACE OF SERVICE") == 2 and RMG.one_bullet(_NEW + "\n" + _NEW + "\n", _base) == (_NEW + "\n", []))
 check("... a merge in which nobody rewrote a bullet is left exactly as git's union made it", RMG.one_bullet(_base + _INV + "\n", _base) == (_base + _INV + "\n", []))
 _rules = open(os.path.join(ROOT, "practices", "ehpa", "rules.md")).read()
-check("... the driver knows the four rewritten rules (place of service, clinician and building, the quality code with M0004, the initial nursing-facility visit), and each heading stands exactly once in the rulebook",
-      len(RMG.REPLACED) == 4 and all(sum(1 for ln_ in _rules.split("\n") if RMG.bullet_of(ln_) == k_) == 1 for k_ in RMG.REPLACED), [(k_, sum(1 for ln_ in _rules.split("\n") if RMG.bullet_of(ln_) == k_)) for k_ in RMG.REPLACED])
+check("... the driver knows the six rewritten rules (place of service, clinician and building, the quality code with M0004, the initial nursing-facility visit, the 10/15/2026 care-management write-off narrowed 12/5/2026, the practice census), and each heading stands exactly once in the rulebook",
+      len(RMG.REPLACED) == 6 and all(sum(1 for ln_ in _rules.split("\n") if RMG.bullet_of(ln_) == k_) == 1 for k_ in RMG.REPLACED), [(k_, sum(1 for ln_ in _rules.split("\n") if RMG.bullet_of(ln_) == k_)) for k_ in RMG.REPLACED])
 _msp = importlib.util.spec_from_file_location("mirror_t", os.path.join(ROOT, "tools", "mirror", "mirror.py")); MIRT = importlib.util.module_from_spec(_msp); _msp.loader.exec_module(MIRT)
 _gd = tempfile.mkdtemp(prefix="posrule_gitdir_", dir=tmp); _gcmds = []
 MIRT.sh = lambda cmd, check=True, **kw: (_gcmds.append(cmd), types.SimpleNamespace(stdout=_gd + "\n", stderr="", returncode=0))[1]      # git answers with this folder; nothing is started

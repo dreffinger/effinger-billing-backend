@@ -102,9 +102,14 @@ RULE_CODE = {"WO-CCM-HOSPICE-1015": "WONCS", "WO-CCM-MEDICAID-0911": "WONCS", "W
              "WO-COSTSHARE-1205": "WOCLTREQ"}      # William 12/5/2026 (answer 4): no payer behind Medicare for VA / an Advantage plan - the usual cost-share rule
 
 
-def guard_writeoff(code, rule, carrier, treasury_ok=False, aging_rule=None):
+CCM_HOSPICE_RULE = "CCM denied on a hospice patient"      # the ageing page's rule text of the hospice write-off (aging_refresh.py) - the planner reads the same words
+
+
+def guard_writeoff(code, rule, carrier, treasury_ok=False, aging_rule=None, codes=None):
     """The write-off code guard (William 11/26/2026): a rule id, a code the rulebook names AND the one code that rule names, WOINSBANK only
-    on a Treasury match, never FLO99."""
+    on a Treasury match, never FLO99. 12/5/2026 (William's answer "GV + hospice-only write-off"): a care-management line is written off only
+    on a hospice denial - WO-CCM-HOSPICE-1015, or the 11/2 rule over the ageing page's hospice rule, needs a B9 among the row's denial codes
+    (codes = the row's codes; the actor always passes them, a plan written by an older planner included)."""
     if not rule or rule not in wq.RULES: raise Refused("no rule id - no write-off")
     if rule not in wq.WRITE_OFF_RULES: raise Refused("rule %s is not a write-off rule" % rule)
     if code not in ALLOWED_WO: raise Refused("code %s is not one the rulebook names (%s)" % (code, "/".join(ALLOWED_WO)))
@@ -113,6 +118,9 @@ def guard_writeoff(code, rule, carrier, treasury_ok=False, aging_rule=None):
     if code == "WOINSBANK" and not treasury_ok: raise Refused("WOINSBANK only when the check number matches a Treasury ledger deposit")
     if code != "WOINSBANK" and rule == "WO-PAID-NOT-POSTED-1102": raise Refused("a paid-not-posted claim is written off WOINSBANK only")
     if str(carrier or "").strip() == "FLO99": raise Refused("FLO99 balances wait for the paper-check reconciliation (rules.md 9/22/2026)")
+    if codes is not None and (rule == "WO-CCM-HOSPICE-1015" or (rule == "WO-OLD-1102" and str(aging_rule or "").startswith(CCM_HOSPICE_RULE))) \
+            and not any(str(c_).strip().upper().endswith("B9") for c_ in codes):
+        raise Refused("a care-management line is written off only on a hospice denial, CO-B9 (William 12/5/2026) - this row's denial codes: %s" % ("/".join(str(c_) for c_ in codes) or "none"))
 
 
 # ------------------------------------------------------------------------------------------------------------------ the AdvancedMD door
@@ -406,14 +414,14 @@ class Actor:
         for c in v.charges:
             if c["insbal"] <= 0.004 and not (with_patient and c["patbal"] > 0.004): continue
             car = c["carrier"] if c["carrier"] in cars else (row.get("payer") if row.get("payer") in cars else c["carrier"])
-            guard_writeoff(code, row["rule"], car, treasury_ok=treasury_ok, aging_rule=row.get("aging_rule"))
+            guard_writeoff(code, row["rule"], car, treasury_ok=treasury_ok, aging_rule=row.get("aging_rule"), codes=row.get("codes") or [])
             if car not in cars: raise Refused("line c%s: no carrier code %s for the write-off" % (c["cid"], car))
             out.append((c, car))
         return out
 
     def write_off(self, row, v, code=None, check=None, depositdate=None, note=None, treasury_ok=False):
         code = code or row.get("code")
-        guard_writeoff(code, row["rule"], v.carrier, treasury_ok=treasury_ok, aging_rule=row.get("aging_rule"))
+        guard_writeoff(code, row["rule"], v.carrier, treasury_ok=treasury_ok, aging_rule=row.get("aging_rule"), codes=row.get("codes") or [])
         cars = self.port.carriers()
         move = code in COSTSHARE_CODES and v.patbal > 0.005
         if not self.wo_lines(row, v, code, cars, treasury_ok, with_patient=move): return self.skip(row, "no open insurance balance to write off")

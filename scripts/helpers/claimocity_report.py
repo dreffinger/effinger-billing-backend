@@ -124,6 +124,31 @@ try:
     for _x in [x for x in (reg.get("death_top") if isinstance(reg.get("death_top"), list) else []) if isinstance(x, str) and re.fullmatch(r"TOP OF REPORT: pat[0-9]{1,12}: [^\r\n]{1,300}", x) and not re.search(r"[0-9]", x.split(": ", 2)[-1].replace("11/26/2026", ""))]:
         _T(_x[len("TOP OF REPORT: "):])
 except Exception: L("  - TOP OF THE REPORT - the lines the deceased guard named for the top of the report could not be built - read death_top in the import register.")
+# 12/5/2026 (William, the practice census: "all billing runs should check in with this current practice census database when billing for example to know if they are on
+# hospice they will need a gv modifier added, i dont want anything in this to hold up billing codes though"): the import's ONE census line, as its register keeps it
+# (census.line) - counts and days only; a register from before 12/5/2026 has none. The census asks for no hold: it can put GV on the lines of a visit entered for a chart
+# on hospice and nothing else. What is for William ALSO stands at the top: GV AT ENTRY STOPPED IN THIS RUN (AdvancedMD did not take a visit with GV), and a visit that
+# carried GV and was NOT ENTERED, or of which nobody knows whether it was (refused with GV and not shown free of the chart, or its send ended in an error - the import's
+# block THE PRACTICE CENSUS; the visit itself is named above, among the visits whose entry did not finish). A line of another shape is not printed: a fixed line says so,
+# and the register's counts still put what is for William at the top - they do so too under a line that does not say NOT ENTERED although the counts hold such a visit.
+try:
+    _cx0 = reg.get("census") if isinstance(reg.get("census"), dict) else {}
+    _cx = _cx0.get("line") if isinstance(_cx0.get("line"), str) else ""
+    def _cn(_k):
+        try: return 0 if isinstance(_cx0.get(_k), bool) else max(0, int(_cx0.get(_k) or 0))
+        except Exception: return 0
+    _clost = _cn("gv_unsettled") + _cn("gv_error")      # visits sent with GV that were not entered, or of which nobody knows
+    if re.fullmatch(r"CENSUS: [A-Za-z0-9 _,.;:()\[\]'+=/-]{1,890}", _cx):
+        L("- " + _cx)
+        _cs = _cx.split(" - "); _ci = next((_i for _i, _x in enumerate(_cs) if "NOT ENTERED" in _x or _x.startswith("GV AT ENTRY STOPPED IN THIS RUN")), None)
+        if _ci is not None: _T("The practice census - " + " - ".join(_cs[_ci:]))
+        if _clost and "NOT ENTERED" not in _cx:      # the counts know more than the line (a start that was cut off, a line written by hand): the counts speak
+            _T("The practice census - the register of this batch counts %d visit(s) of a hospice chart sent with GV and NOT ENTERED, or not known to be entered; its line does not say so - read census and the failed rows in the import register - for William" % _clost)
+    elif "census" in reg:
+        L("- CENSUS: the import's census line is not of a shape this digest prints - read census in the import register.")
+        if _clost or _cn("gv_refused") or _cn("gv_not_kept"):
+            _T("The practice census - the register of this batch counts %d visit(s) of a hospice chart sent with GV and NOT ENTERED, or not known to be entered, %d entered without GV after AdvancedMD refused them with it and %d taken without the modifier; its line could not be printed - read census in the import register - for William" % (_clost, _cn("gv_refused"), _cn("gv_not_kept")))
+except Exception: L("- CENSUS: the practice census's line could not be built - read census in the import register.")
 # place of service in the nursing buildings (William 11/10/2026, rules.md): what the import's per-line rule did in this batch
 _ps = collections.Counter(); _NFV = {"99304", "99305", "99306", "99307", "99308", "99309", "99310", "99315", "99316"}; _CCM = {"99487", "99489"}
 _NURSING_FAC = {"fac34", "fac32", "fac33", "fac58", "fac1350"}                       # Brynwood, Aspire, Centre Pointe, Westminster Oaks-Bertrand, Oakes Southwood

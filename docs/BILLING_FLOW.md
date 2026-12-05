@@ -110,7 +110,7 @@ original claim.
 3. **Date-of-death check on every release path** — the Inspector bypass, the Unbilled repair, the payment-reason
    release and charge approval do not all check it today.
 4. **Hospice resends made safe and checkable** — read-back after the GV save (done 12/5/2026), Medicare only (done),
-   GV from the first claim for a patient the census already shows on hospice (asked).
+   GV from the first claim for a patient the census already shows on hospice (done 12/5/2026 - the practice census rule in rules.md, care-management visits too).
 5. **One "Needs the doctor" list** — every question with the date asked and the dollars waiting, one page, one daily
    email.
 6. **Scheduled runs carry out approved answers** — the package step looks for a status no item ever reaches.
