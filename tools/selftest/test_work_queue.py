@@ -105,6 +105,29 @@ check("P8 code_for: only named codes come back", wq.code_for("denied CO-29 timel
 fu = wq.build(dict(inputs, appeals={"5": D(31), "7": D(3)}), TODAY); F = {r["visitid"]: r for r in fu["rows"]}
 check("P9 William's 'sent' starts the 30-day follow-up: due 30 days after the appeal went out", F["5"]["rule"] == "FOLLOWUP-APPEAL-1126" and F["5"]["due"] == TODAY.isoformat()
       and F["7"]["rule"] == "FOLLOWUP-APPEAL-1126" and F["7"]["due"] == (TODAY + datetime.timedelta(days=27)).isoformat(), (F["5"], F["7"]))
+# P12 (12/5/2026): a hospice denial (CO-B9) is triaged with the visit's BILLABLE procedure - the no-charge reporting lines (1123F / 1124F, M0004) are
+#   never the code a reason is read against (1123F sorts before 99xxx: every reason read INFO, and the 9/20/2026 GV re-send became an owner card)
+HOSP_EM = "hospice CO-B9 on an E/M -> rebill Medicare with GV"
+_hag = lambda vid, pid, rule=HOSP_EM, rec="CORRECT & RESEND", dos=D(100): dict(ag(vid, pid, rec, rule, dos=dos, carcs="B9"), cpts="1123F 99309 M0004")
+q12 = wq.build({"wd": {"asof": TODAY.isoformat(), "visits": [ev_wd("61", "71", "B9", carrier="FLO02", dos=D(100), codes=["CO/COB9", "CO/CO246"])]},
+                "era": [{"visitid": "63", "pid": "73", "carrier": "FLO02", "dos": D(100), "claimstatus": 1, "when": D(1), "icn": "", "file": "x", "rarc": [],
+                         "charges": [{"cpt": "1124F", "charge": "70631", "carc": [("CO", "246")], "rarc": ["N620"]}, {"cpt": "99309", "charge": "70632", "carc": [("CO", "B9")], "rarc": []}]}],
+                "aging": {"asof": D(2), "rows": [_hag("61", "71"), _hag("62", "72"), _hag("64", "74", rule="hospice CO-B9 and DOS > 12 months -> untimely write-off", rec="WRITE OFF", dos=D(400))]}}, TODAY)
+R12 = {r["visitid"]: r for r in q12["rows"]}
+check("P12 (12/5/2026) a hospice CO-B9 on a visit with a reporting line (1123F / 1124F / M0004) is read against its billable code: the GV re-send to Medicare "
+      "(denials board and ageing page, the ageing page alone, a remit alone) and past 12 months William's hospice card - never OWNER-NO-RULE",
+      [(R12.get(v_) or {}).get("rule") for v_ in ("61", "62", "63", "64")] == ["FIX-HOSPICE-0920"] * 3 + ["OWNER-HOSPICE-OLD"], {k: R12[k].get("rule") for k in sorted(R12)})
+# P13 - and a remit's reporting line keeps its own reasons and remarks to itself (INFO whatever they are): read against the billable code they would make
+#   a correction card of a no-charge line, the dx cascade of its remark, or take a hospice visit away from the GV re-send
+_era13 = lambda vid, lines: {"visitid": vid, "pid": "8" + vid, "carrier": "FLO02", "dos": D(100), "claimstatus": 1, "when": D(1), "icn": "", "file": "x", "rarc": [],
+                             "charges": [{"cpt": c_, "charge": "7%s%d" % (vid, i), "carc": [("CO", k_)], "rarc": r_} for i, (c_, k_, r_) in enumerate(lines)]}
+q13 = wq.build({"era": [_era13("65", [("99309", "45", []), ("1123F", "16", ["N620"])]), _era13("66", [("99309", "B9", []), ("1123F", "16", [])]),
+                        _era13("67", [("99309", "16", ["MA130"]), ("1123F", "16", ["M76"])])], "aging": {"asof": D(2), "rows": []}}, TODAY)
+R13 = {r["visitid"]: r for r in q13["rows"]}
+check("P13 (12/5/2026) a remit's reporting line drives nothing: its own CO-16 makes no card, it does not take a hospice CO-B9 from the GV re-send, and its dx "
+      "remark (M76) does not start the dx cascade - the billable line's CO-16 MA130 is William's correction card",
+      "65" not in R13 and (R13.get("66") or {}).get("rule") == "FIX-HOSPICE-0920" and (R13.get("67") or {}).get("rule") == "OWNER-CORRECT"
+      and R13["67"].get("rarc") == ["MA130"] and "MA130" in R13["67"].get("kind", ""), {k: (R13[k].get("rule"), R13[k].get("rarc")) for k in sorted(R13)})
 
 # ------------------------------------------------------------------ the stand-in AdvancedMD
 import amd
@@ -170,7 +193,7 @@ working_denials_act.act = lambda item, dry: CALLS.append(("hospice", str(item["v
 import xml.etree.ElementTree as ET, deceased_guard
 def visit_charges(cid):      # the visit of a charge as resave.visit_charges answers: visit (its insurance order), patient, every live charge's detail
     c0 = CH[str(cid)]
-    lines = [ET.fromstring('<charge id="charge%s" proccode="pcode%s" diagcodes="dcode1 dcode2" pos="31" tos="01" units="1" fee="%.2f"/>' % (k, c["cpt"], c["insbal"]))
+    lines = [ET.fromstring('<charge id="charge%s" proccode="pcode%s" diagcodes="dcode1 dcode2" pos="31" tos="01" units="1" fee="%.2f" modcodes="%s"/>' % (k, c["cpt"], c["insbal"], c.get("mods", "")))
              for k, c in CH.items() if c["vid"] == c0["vid"] and c["void"] != "1"]
     return ET.fromstring('<visit id="vst%s" insorder="1" episode="ep1" profile="prof1" facility="fac1"/>' % c0["vid"]), ET.fromstring('<patient id="pat%s"/>' % c0["pid"]), lines
 resave.visit_charges = visit_charges
@@ -555,6 +578,25 @@ charge("79843", "9843", "9843", carrier="UNI20", dos=D(130), billdate=D(100)); C
 out = run([qrow("9843", "9843", "RESEND-SILENT-NOROUTE-1015", payer="UNI20", dos=D(130))], "--live", "--reroute", "9843=2,1"); J = "\n".join(out)
 check("HS4 --reroute finds a resend the actor listed for the look-up (its plan read INACTIVE): ONE re-route with the given order, no resend",
       CALLS == [("reroute", "9843", "2,1", False)], (CALLS, out))
+# HS5 - 12/5/2026: a hospice denial of a visit whose billable lines already went out with GV (the charge import puts GV on a hospice chart's visit lines at
+#   entry since 12/5/2026, never on its reporting lines) is never sent again unchanged: William's card OWNER-HOSPICE-GV-1205, ONE card (a second start
+#   makes none); a visit that went out without GV still gets GV and ONE frequency-1 rebill. The real working_denials_act.act, the save a stand-in
+charge("79981", "9981", "9981", dos=D(100), billdate=D(90)); CH["79981"]["mods"] = "mcode713"
+charge("79982", "9981", "9981", cpt="1123F", dos=D(100), billdate=D(90), insbal=0.0)
+charge("79983", "9983", "9983", dos=D(100), billdate=D(90)); charge("79984", "9983", "9983", cpt="1123F", dos=D(100), billdate=D(90), insbal=0.0)
+def _hs5_save(cid, insorder=None, dry=False, expect=None, **kw):      # the save lands the modifier on every live charge of the visit
+    for c_ in CH.values():
+        if c_["vid"] == CH[str(cid)]["vid"]: c_["mods"] = kw["add_mod"]
+    return "saved"
+_hs5 = (working_denials_act.act, working_denials_act.save_visit); working_denials_act.act = _WDA_ACT; working_denials_act.save_visit = _hs5_save; CALLS.clear()
+out = run([qrow("9981", "9981", "FIX-HOSPICE-0920", dos=D(100)), qrow("9983", "9983", "FIX-HOSPICE-0920", dos=D(100))], "--live", "--board-file", "outbox/board_hs5.json", "--items-dir", "board")
+out2 = run([qrow("9981", "9981", "FIX-HOSPICE-0920", dos=D(100))], "--live", "--board-file", "outbox/board_hs5b.json", "--items-dir", "board")
+working_denials_act.act, working_denials_act.save_visit = _hs5; J = "\n".join(out)
+ops5 = [o for o in json.load(open("outbox/board_hs5.json"))["ops"] if o["id"] in ("denial-9981-9981", "denial-9983-9983")] if os.path.exists("outbox/board_hs5.json") else []
+check("HS5 (12/5/2026) a hospice denial of a visit that already went out with GV on its billable lines (not on its 1123F line) is William's card "
+      "OWNER-HOSPICE-GV-1205 - nothing sent, ONE card, none on a second start; a visit without GV gets GV and ONE frequency-1 rebill",
+      CALLS == [("freq1", "9983", "1")] and "CARD v9981" in J and "OWNER-HOSPICE-GV-1205" in J and "CARD v9983" not in J
+      and [o["id"] for o in ops5] == ["denial-9981-9981"] and "already on William's turn" in "\n".join(out2) and not os.path.exists("outbox/board_hs5b.json"), (CALLS, out, out2))
 # RV - 12/5/2026 (the second review): a resend to a SECONDARY meets the secondary guard - no direct claim to Florida Blue, VA or an Advantage plan
 #   behind Original Medicare, whether Medicare paid money or put the line to the deductible; a Medigap behind Medicare is still re-sent, and a
 #   wrong plan's $0 denial (CO only) does not make the re-routed plan a secondary
@@ -695,7 +737,7 @@ check("TS1 two secondaries behind Medicare: VA / an Advantage plan is dropped an
 check("TS2 VA / an Advantage plan billed on/after Medicare's payment is HOLD-SEC-VA / HOLD-SEC-MA (no crossover reaches it), never OWNER-CROSSOVER-SILENT; "
       "Florida Blue keeps its crossover wait",
       RT.get("9916") == ("HOLD-SEC-VA-1205", "VACCN") and RT.get("9917") == ("HOLD-SEC-MA-1205", "UHCMA") and RT.get("9918") == ("OWNER-CROSSOVER-SILENT-0921", "BCBS"), RT)
-check("TS3 the planner's version is 2026-12-05.3 and the re-post constant is gone", wq.WORK_QUEUE_VERSION == "2026-12-05.3" and not hasattr(wq, "REPOST_DAYS"))
+check("TS3 the planner's version is 2026-12-05.4 and the re-post constant is gone", wq.WORK_QUEUE_VERSION == "2026-12-05.4" and not hasattr(wq, "REPOST_DAYS"))
 # LK - William 12/5/2026, rules 3 and 4: a dead secondary is END-DATED and its visits go to the insurance look-up; two secondaries -> the look-up
 #   picks, Medicaid plans always last. The planner reads the ENDDATE marker so a visit after the end date never reaches a cost-share write-off
 dd = lambda n: TODAY - datetime.timedelta(days=n)
@@ -799,14 +841,14 @@ json.dump({"rows": [{"charts": ["222"]}]}, open(os.path.join(bdir, "board_turn_2
 check("BC1 board_charts reads the newest board file by its stamp (12/05 over 12/03, whichever spelling)", wq.board_charts([bdir]) == ({"222"}, "board_turn_2026-12-05T0039Z.json"), wq.board_charts([bdir]))
 # WD - working_denials_act reads the visit back before the claim goes out: GV on every live charge, no charge dropped
 _saved = (working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges)
-_mods = {"m": ""}
+_mods = {"m": "", "after": ""}      # the charge's modifiers before the save, and what the save leaves on it
 working_denials_act.charge_state = lambda pid, vid: [{"cid": "charge1", "pays": 0, "wos": [], "insbal": 100.0, "patbal": 0.0, "cpt": "99309"}]
-working_denials_act.save_visit = lambda cid, insorder=None, dry=False, **kw: "saved: 1 live charges (was 1)"
+working_denials_act.save_visit = lambda cid, insorder=None, dry=False, **kw: (_mods.update(m=_mods["after"]), "saved: 1 live charges (was 1)")[1]
 resave.visit_charges = lambda cid: (ET.fromstring('<visit id="vst1"/>'), ET.fromstring('<patient id="pat1"/>'), [ET.fromstring('<charge id="charge1" modcodes="%s"/>' % _mods["m"])])
 CALLS.clear()
 item = {"who": "t", "pid": "1", "vid": "9851", "cid": "1", "seq": "1", "fix": "hospice"}
-r_bad = _WDA_ACT(item, False); n_bad = len(CALLS)
-_mods["m"] = "mcode713"; r_good = _WDA_ACT(item, False)
+_mods.update(m="", after=""); r_bad = _WDA_ACT(item, False); n_bad = len(CALLS)      # the save did not put GV on
+_mods.update(m="", after="mcode713"); r_good = _WDA_ACT(item, False)                    # it did
 working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges = _saved
 check("WD1 the hospice re-send is read back before it goes: GV missing on a live charge -> VERIFY-FAILED and no rebill; GV on every charge -> ONE frequency-1 rebill",
       str(r_bad).startswith("VERIFY-FAILED") and n_bad == 0 and CALLS == [("freq1", "9851", "1")] and str(r_good).endswith("-> 204"), (r_bad, r_good, CALLS))
@@ -844,6 +886,29 @@ _vc.update(dx="dcode7 dcode2"); r5c = _WDA_ACT(item5, False)
 working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges = _saved; resave.READ_NOTE = ""
 check("WD5 a dx fix that did not land (the old code still there, or the code to move last not last) is not rebilled; the corrected claim gets ONE rebill",
       "dcode1 is still on a live charge" in str(r5) and "dcode2 is not last" in str(r5b) and n5 == 0 and CALLS == [("freq1", "9853", "1")], (r5, r5b, r5c, CALLS))
+# WD6 - 12/5/2026: a hospice re-send whose BILLABLE lines all carry GV already (GV at entry since 12/5/2026 leaves 1123F / M0004 without it) would go out
+#   unchanged: GV-ALREADY - no write-off voided, nothing saved, nothing rebilled. GV only on a reporting line, or on no line: GV and ONE rebill as before
+_saved = (working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges, void_tx.void_writeoff)
+_g6 = {}; DONE6 = []
+working_denials_act.charge_state = lambda pid, vid: [{"cid": "charge1", "pays": 0, "wos": [("wo1", "WOINS", "100.00")], "insbal": 0.0, "patbal": 0.0, "cpt": "99309", "fee": "100.00"},
+                                                     {"cid": "charge2", "pays": 0, "wos": [], "insbal": 0.0, "patbal": 0.0, "cpt": "1123F", "fee": "0.00"},
+                                                     {"cid": "charge3", "pays": 0, "wos": [], "insbal": 0.0, "patbal": 0.0, "cpt": "M0004", "fee": "0.01"}]
+def _g6_read(cid):
+    resave.READ_NOTE = ""
+    return (ET.fromstring('<visit id="vst1" insorder="1"/>'), ET.fromstring('<patient id="pat1"/>'),
+            [ET.fromstring('<charge id="charge%d" modcodes="%s"/>' % (i, _g6.get(i, ""))) for i in (1, 2, 3)])
+resave.visit_charges = _g6_read
+working_denials_act.save_visit = lambda cid, insorder=None, dry=False, **kw: (DONE6.append(("save", kw.get("add_mod"))), _g6.update({1: GV_, 2: GV_, 3: GV_}), "saved")[2]
+void_tx.void_writeoff = lambda pid, cid, woid: (DONE6.append(("void", cid, woid)), (True, "voided"))[1]
+GV_ = "mcode713"; item6 = {"who": "t", "pid": "1", "vid": "9856", "cid": "1", "seq": "1", "fix": "hospice"}; res6 = []
+for m6 in ({1: GV_}, {1: "mcode25 " + GV_}, {1: GV_, 2: GV_, 3: GV_}, {2: GV_, 3: GV_}, {}):      # billable only, among others, every line; reporting lines only; none
+    _g6.clear(); _g6.update(m6); del DONE6[:]; CALLS.clear()
+    res6.append((str(_WDA_ACT(item6, False)), list(DONE6), list(CALLS)))
+working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges, void_tx.void_writeoff = _saved; resave.READ_NOTE = ""
+_sent6 = ([("void", "charge1", "wo1"), ("save", GV_)], [("freq1", "9856", "1")])
+check("WD6 (12/5/2026) GV already on every billable line (alone, among other modifiers, or on every line) -> GV-ALREADY: no write-off voided, nothing saved or "
+      "rebilled; GV only on the reporting lines, or nowhere -> GV on, ONE frequency-1 rebill",
+      all(r_.startswith("GV-ALREADY") and not d_ and not c_ for r_, d_, c_ in res6[:3]) and all(r_.endswith("-> 204") and (d_, c_) == _sent6 for r_, d_, c_ in res6[3:]), res6)
 
 print("\n%d check(s) failed" % len(FAILS) if FAILS else "\nall checks passed")
 sys.exit(1 if FAILS else 0)

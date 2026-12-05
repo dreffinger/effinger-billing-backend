@@ -12,7 +12,8 @@
 #     WOINSBANK  - paid but never posted: ONLY when the claim-status check number matches a deposit on the Treasury ledger (--treasury,
 #                  deposits_ledger.csv from Drive "treasury payments"; William 11/26/2026 decision 2) - otherwise a LIST line, nothing written
 #     FIX_DX     - dx_primary_fix.fix_visit with the payer's claim number (frequency 7 - the claim was adjudicated); no number = his card
-#     HOSPICE_GV - working_denials_act.act (fix kind hospice: GV + its own ONE frequency-1 rebill)
+#     HOSPICE_GV - working_denials_act.act (fix kind hospice: GV + its own ONE frequency-1 rebill); a visit whose billable lines carry GV
+#                  already (GV at entry since 12/5/2026) is never sent again unchanged - GV-ALREADY: his card OWNER-HOSPICE-GV-1205
 #     REDATE     - CO-151 on CCM: the visit re-entered on the last day of its month (addvisit + updvisitwithnewcharges, the pattern of
 #                  redate_recode_1119.py, all its lines in ONE new visit), then the old lines' postings and charges voided
 #     SECONDARY  - move_to_ins.move(--no-rebill) only when a balance must move or the visit order lacks the secondary, then ONE
@@ -526,6 +527,9 @@ class Actor:
         if self.death_hold(row, v): return None
         item = {"who": "v%s" % v.vid, "pid": v.pid, "vid": v.vid, "cid": v.first_cid(), "seq": seq, "fix": "hospice", "note": row["rule"]}
         r = self.port.hospice(item, not self.live)
+        if str(r).startswith("GV-ALREADY"):      # 12/5/2026: its billable lines went out with GV already (GV at entry) - never sent again unchanged: his card
+            return self.owner(dict(row, rule="OWNER-HOSPICE-GV-1205", step="OWNER", turn="william",
+                                   kind="hospice CO-B9 after the visit went out with GV - GV did not help"), v=v)
         ok = (" -> 204" in str(r)) if self.live else str(r).startswith("DRY")
         return self.finish(row, "HOSPICE_GV", v.insbal, r, ok)
 
@@ -1031,13 +1035,15 @@ class Actor:
     def card(self, row):
         rule = row["rule"]; words = wq.RULES[rule][2]; amt = _f(row.get("amount"))
         head = "%s ($%s, v%s, DOS %s, %s, %s%s)" % (
-            {"OWNER-APPEAL": "APPEAL", "OWNER-RECORDS": "RECORDS", "OWNER-AUTH": "AUTHORIZATION", "OWNER-CRED": "CREDENTIALING", "OWNER-POS-1110": "PLACE OF SERVICE",
+            {"OWNER-HOSPICE-GV-1205": "HOSPICE AFTER GV",
+             "OWNER-APPEAL": "APPEAL", "OWNER-RECORDS": "RECORDS", "OWNER-AUTH": "AUTHORIZATION", "OWNER-CRED": "CREDENTIALING", "OWNER-POS-1110": "PLACE OF SERVICE",
              "OWNER-PAST-12M-1120": "PAST 12 MONTHS", "OWNER-HANDOFF-1110": "ASK THE PAYER", "OWNER-TWO-SECONDARIES": "WHICH SECONDARY",
              "OWNER-NO-ICN": "CORRECTED CLAIM", "FOLLOWUP-APPEAL-1126": "APPEAL FOLLOW-UP", "OWNER-CROSSOVER-SILENT-0921": "ASK THE SECONDARY",
              "OWNER-REDATE-1004": "RE-DATE NOT FINISHED", "OWNER-LOOKUP-NONE-1205": "INSURANCE LOOK-UP"}.get(rule, "DENIAL"),
             ("%.2f" % amt).rstrip("0").rstrip("."), row["visitid"], row.get("dos") or "?", row.get("cpts") or "-", row.get("payer") or "-",
             (", " + ",".join(row.get("codes") or [])) if row.get("codes") else "")
-        ask = {"OWNER-APPEAL": "the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and send it by portal or fax, then say 'sent' on this card - the 30-day follow-up starts",
+        ask = {"OWNER-HOSPICE-GV-1205": "the visit already went out with GV and Medicare denied it CO-B9 again - GV did not help (for example the visit is related to the terminal illness): say what to do (bill the hospice, GW if the visit is not related to the terminal illness, an appeal, or write off with the code) - it is never sent again unchanged",
+               "OWNER-APPEAL": "the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and send it by portal or fax, then say 'sent' on this card - the 30-day follow-up starts",
                "OWNER-RECORDS": "the payer asks for records: send them, or say 'write off' with the code",
                "OWNER-AUTH": "paste the authorization / referral (face sheet or VA authorization), or say 'write off' with the code",
                "OWNER-CRED": "an enrollment gap - say what to do (fix the enrollment, re-render, or write off with the code)",

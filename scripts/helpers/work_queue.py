@@ -32,9 +32,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
 for _p in (os.path.join(os.path.dirname(os.path.dirname(HERE)), "boards"),):
     if os.path.isdir(_p) and _p not in sys.path: sys.path.append(_p)
-from working_denials import triage_line, norm, DISPO_ORDER, CCM_CODES      # the ONE table (TABLE in working_denials.py) through the board's own triage
+from working_denials import triage_line, norm, DISPO_ORDER, CCM_CODES, REPORTING_CODES      # the ONE table (TABLE in working_denials.py) through the board's own triage
 
-WORK_QUEUE_VERSION = "2026-12-05.3"
+WORK_QUEUE_VERSION = "2026-12-05.4"
 ALLOWED_WO = ("WOLATE", "WONCS", "WOINS", "WOCLTREQ", "WOCAID2ND", "WOINSBANK")      # the codes the rulebook names (rules.md 9/11, 11/2/2026)
 MEDICAID_FAMILY = {"MCAD", "SUN01", "FLO99", "SIM01", "WEL04", "UHCMA", "HUM07"}      # as aging_refresh.py
 NO_CS_ROUTE = {"FLO02", "RET01", "VACCN", "TRI00", "TRI05", "AAR01"}                # cs_rules.py CS_NO_ROUTE + CS_OFF: claim status cannot be asked
@@ -97,6 +97,7 @@ RULES = {
  "OWNER-POS-1110":      ("OWNER", "william", "place of service (Part A stay) - William says for that claim whether it goes again at 31", "rules.md 11/10/2026 part 7"),
  "OWNER-PAST-12M-1120": ("OWNER", "william", "a primary claim past 12 months from the DOS - listed for William, not sent and not written off", "rules.md 11/20/2026"),
  "OWNER-HOSPICE-OLD":   ("OWNER", "william", "hospice CO-B9 past 12 months - the 9/20 rule says never write it off, the 12-month rule says never send it: William decides", "rules.md 9/7 and 9/20/2026"),
+ "OWNER-HOSPICE-GV-1205": ("OWNER", "william", "hospice CO-B9 on a visit whose billable lines already went out with GV (the charge import puts GV on a hospice chart's visit at entry since 12/5/2026) - GV did not help (for example the visit is related to the terminal illness): never sent again unchanged, William decides (the actor's card: working_denials_act answers GV-ALREADY)", "rules.md 9/20/2026 (GV and ONE rebill); the work queue 12/5/2026"),
  "OWNER-NO-ICN":        ("OWNER", "william", "a correction to a claim the payer adjudicated needs its claim number (ICN) - none on file, never a guess", "rules.md line 8; billing_button.txt step 5(d)"),
  "OWNER-REDATE-1004":   ("OWNER", "william", "a CO-151 re-date did not finish (a new visit was made, then a later step did not) - William checks the chart: never two CCM claims in one month", "rules.md 10/4/2026 and 11/19/2026"),
  "OWNER-HANDOFF-1110":  ("OWNER", "william", "claim status handed off (no usable answer) - ask the payer by portal or phone", "rules.md 11/10/2026 HAND-OFF LIST"),
@@ -146,6 +147,12 @@ def norm_check(c):
 def last_day_of_month(d):
     nxt = (d.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
     return nxt - datetime.timedelta(days=1)
+def lead_cpt(cpts):
+    """The procedure a visit's denial reasons are read against (12/5/2026): its first BILLABLE code - never a no-charge reporting line
+    (1123F / 1124F, M0004 - working_denials.REPORTING_CODES), which reads every reason INFO: 1123F sorts before 99xxx, and a hospice CO-B9
+    on such a visit became an owner card instead of the 9/20/2026 GV re-send. A visit with reporting lines only keeps one (INFO, as before)."""
+    cs = sorted(c for c in (cpts or []) if c)
+    return next((c for c in cs if str(c).strip().upper() not in REPORTING_CODES), cs[0] if cs else "")
 def code_for(rule):
     """The write-off code a standing aging rule names (generalized from aging_writeoff_1102.py, 11/2/2026) - None when the rule names none.
     Only the codes the rulebook names can come back."""
@@ -550,9 +557,9 @@ def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm,
         if l.get("claimstatus") == 2 and (l.get("carrier") or payer) in MEDICAID_FAMILY and cods and cods <= {"23", "45", "253", "1", "2", "3", "94"}:
             return _row(ev, "WO-CROSSOVER-0911", today, code="WOCAID2ND", era_file=l.get("file"))
     # denials: the most actionable code decides (the board's own order)
-    best = None
+    best = None; lead = lead_cpt(ev.get("cpts"))      # 12/5/2026: read against the visit's billable code, never a reporting line's
     for c in codes:
-        dispo, _ = triage_line(c, next(iter(sorted(ev.get("cpts") or [""]))), " ".join(ev.get("mods") or []))
+        dispo, _ = triage_line(c, lead, " ".join(ev.get("mods") or []))
         if is_ccm and c == "B9": dispo = "WRITEOFF"
         if dispo in ("PATIENT", "DUPLICATE", "CONTRACTUAL", "INFO"): continue
         rank = DISPO_ORDER.index(dispo) if dispo in DISPO_ORDER else len(DISPO_ORDER)
@@ -686,6 +693,7 @@ def build(inputs, today):
         for ch in l["charges"]:
             if ch.get("cpt"): e["cpts"].add(ch["cpt"])
             if ch.get("charge") and not e["charge"]: e["charge"] = ch["charge"]
+            if str(ch.get("cpt") or "").strip().upper() in REPORTING_CODES: continue      # 12/5/2026: a reporting line's reasons and remarks are its own (INFO)
             for g, c in ch["carc"]:
                 if c not in ("23", "45", "253", "94", "1", "2", "3") or l.get("claimstatus") != 2:
                     e["codes"].add(c); e["codes_g"].add(g + c)
