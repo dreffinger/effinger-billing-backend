@@ -164,8 +164,11 @@ class Visit:
                 amt = abs(_f(p.get("amount")))
                 # date = the check / deposit date; posted = when it was POSTED (createtime, else date) - 'a payment since the plan' goes by posted
                 # (the independent review of 11/26/2026, finding 2: a remit posted today with a check dated before the plan was invisible)
+                # reasons = the posting's CARC lines (<payreasonlist><payreason code="PR2" amount=".."/>): AdvancedMD builds the next payer's claim only
+                # when |paid| + the reasons equal the charge fee (payreasons.balanced), and the PR lines are the cost-share the secondary owes
                 (pays if amt > 0.005 else zero).append({"date": wq._date(p.get("date")), "posted": wq._date(p.get("createtime")) or wq._date(p.get("date")),
-                                                        "amount": amt, "carrier": (p.get("carrier") or "").strip(), "check": wq.norm_check(p.get("checknumber"))})
+                                                        "amount": amt, "carrier": (p.get("carrier") or "").strip(), "check": wq.norm_check(p.get("checknumber")),
+                                                        "reasons": [((r.get("code") or "").strip().upper(), abs(_f(r.get("amount")))) for r in p.iter("payreason")]})
             self.charges.append({"cid": _d(c.get("id")), "cpt": (c.get("proccode") or "").strip(), "carrier": (c.get("carrier") or "").strip(),
                                  "dos": wq._date(c.get("dos") or c.get("dateofservice")), "fee": _f(c.get("fee") or c.get("amount")),
                                  "insbal": round(_f(c.get("insbal") or c.get("insbalance")), 2), "patbal": round(_f(c.get("patbal") or c.get("patbalance")), 2),
@@ -430,6 +433,13 @@ class Actor:
         order = [x for x in str((vis.get("insorder") if vis is not None else "") or "").replace(" ", "").split(",") if x]
         return order
 
+    @staticmethod
+    def in_force(plan, dos):
+        """The plan covers the date of service: its START date is not after it and its END date is not before it. 12/5/2026: only the end date
+        was compared, and AdvancedMD refused every claim to a plan whose start date is after the visit (21 of 23 Unbilled rows on 12/5)."""
+        begin, end = wq._date(plan.get("begindate")), wq._date(plan.get("enddate"))
+        return not (dos and begin and begin > dos) and not (dos and end and end < dos)
+
     def seq_for(self, v, payer):
         """The chart sequence of the payer the row names (getdemographic plans, the carrier code -> carN of carriers.json); no payer named = the
         first plan of the visit's order. None when that payer has no plan in force on the date of service."""
@@ -437,7 +447,7 @@ class Actor:
         car = self.port.carriers().get(payer)
         pa, plans = self.port.plans(v.pid)
         dos = v.charges[0]["dos"]
-        live = [p for p in plans if car and p.get("carrier") == car and not (wq._date(p.get("enddate")) and dos and wq._date(p.get("enddate")) < dos)]
+        live = [p for p in plans if car and p.get("carrier") == car and self.in_force(p, dos)]
         return str(live[0].get("sequence")) if len(live) == 1 else None
 
     def icn_live(self, v, payer):
@@ -478,6 +488,11 @@ class Actor:
         return self.finish(row, "FIX_DX", v.insbal, r, ok)
 
     def hospice(self, row, v):
+        # rules.md 9/20/2026: GV + ONE frequency-1 rebill TO MEDICARE. A hospice denial from any other plan (an Advantage plan) goes to the
+        # insurance look-up: during a hospice election Original Medicare is the payer, and a GV re-send to the plan that denied is refused again
+        if row.get("payer") and row["payer"] not in wq.MEDICARE_CODES:
+            return self.cascade(dict(row, rule="COB-WRONG-PAYER", step="CASCADE", turn="run",
+                                     why="hospice denial from %s, not Original Medicare - the look-up finds Medicare's plan; a GV re-send goes to Medicare only" % row["payer"]))
         seq = self.seq_for(v, row.get("payer"))
         if not seq: return self.skip(row, "no single plan of %s on the chart - next plan" % row.get("payer"))
         if self.death_hold(row, v): return None
@@ -528,6 +543,11 @@ class Actor:
         target = row.get("payer") or v.carrier
         got = v.paid_by(target)
         if got: return self.skip(row, "%s already paid on this visit (posted %s, $%.2f) - a resend would be a second claim" % (target, got[0]["posted"], got[0]["amount"]))
+        # 12/5/2026: a $0 posting of the payer after the last bill is its ANSWER (a PR-1 deductible, a denial), not silence - never a resend
+        lb = v.last_billed
+        ans = [p for c in v.charges for p in c["zero"] if p["carrier"] == target and lb and p["posted"] and p["posted"] >= lb]
+        if ans: return self.skip(row, "%s answered $0 after the last bill (posted %s, reasons %s) - an answer, not silence: its reasons decide, never a resend" % (
+            target, ans[-1]["posted"], ",".join(k for k, _ in ans[-1]["reasons"]) or "none on file"))
         if [p for c in v.charges for p in c["pays"] if p["carrier"] != target]:      # the target is a secondary: never a second claim to one that holds the crossover
             holds, why = self.holds_claim(v, target)
             if holds and why.startswith("an insurance bill marked X"): return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
@@ -563,16 +583,66 @@ class Actor:
         except Exception as e:
             return "error %s" % type(e).__name__
 
+    def secondary_guard(self, v, code):
+        """'' when nothing stands in the way of ONE secondary claim to `code`; else why it must not go - each a claim the payer or AdvancedMD
+        refuses, or one a standing rule forbids (the work-queue review of 12/5/2026: 33 of the 36 rows stuck in Unbilled / Exclusions were the
+        queue's own secondary re-sends of 11/27 and 11/29, each logged ok on AdvancedMD's 204). Reads only the visit history already read."""
+        cars = set(self.port.carriers() or {})                         # insurance postings only (a patient payment carries no carrier code)
+        # the primary's ANSWERS, a $0 one included: Medicare puts a whole line toward the deductible with a $0 payment (PR-1), and that
+        # answer still crosses over and still leaves the Medigap's share - counting money postings only held such a line as 'inflated'
+        # and let Florida Blue get a direct claim behind it
+        prim = [p for c in v.charges for p in c["pays"] + c["zero"] if p["carrier"] in cars and p["carrier"] != code]
+        if not prim:
+            return "no answer from the primary is posted on the visit - a secondary claim needs the primary's remit first"
+        medicare = bool({p["carrier"] for p in prim} & wq.MEDICARE_CODES)
+        if code == "VACCN" and medicare:
+            return "VA is never a secondary to Medicare (it pays only care it authorized) - no claim; the cost-share waits for William's answer"
+        if code in wq.MA_SECONDARY and medicare:
+            return "%s is a Medicare Advantage plan behind Original Medicare, which paid - an Advantage plan is never a secondary to Medicare; the look-up decides" % code
+        if code in wq.CROSSOVER_ONLY and medicare:
+            return "Florida Blue takes Medicare's crossover (William 9/13/2026) - never a direct secondary claim, on either frequency"
+        zero = sorted((p for c in v.charges for p in c["zero"] if p["carrier"] == code), key=lambda p: p["posted"] or datetime.date.min)
+        if zero:
+            z = zero[-1]
+            return "the secondary %s already answered $0 (posted %s, reasons %s) - its answer decides, never a second claim" % (
+                code, z["posted"], ",".join(k for k, _ in z["reasons"]) or "none on file")
+        days = [p["date"] for p in prim if p["date"]]
+        if days:
+            first = min(days)
+            if (self.today - first).days > 365:
+                return "the primary's remit %s is over 12 months old - the secondary's window is closed (10/15 rule: WOCLTREQ / WOCAID2ND)" % first
+            if v.dos and (first - v.dos).days > wq.REPOST_DAYS:
+                return "the primary's payment is dated %s, %d days after the DOS - a re-posted remit; the window runs from the original remit (William decides)" % (first, (first - v.dos).days)
+        for c in v.charges:                                            # AdvancedMD's own test before it builds the next payer's claim (payreasons.balanced)
+            for p in c["pays"] + c["zero"]:
+                if p["carrier"] in cars and (not p["reasons"] or abs(p["amount"] + sum(a for _, a in p["reasons"]) - c["fee"]) >= 0.011):
+                    return "a posted payment on charge %s has reason codes missing or not balancing to the fee - AdvancedMD refuses the claim (Unbilled); the payment-reasons repair first" % c["cid"]
+        money = [p for p in prim if p["amount"] > 0.005]               # the cost-share comes from the payer that paid; from the $0 answer only when none did
+        owed = round(sum(a for p in (money or prim) for k, a in p["reasons"] if k.startswith("PR")), 2)
+        bal = round(v.insbal + v.patbal, 2)
+        if not owed and not money:
+            return "the primary paid nothing and left no patient share (reasons %s) - its denial decides; no secondary claim" % (
+                ",".join(sorted({k for p in prim for k, _ in p["reasons"]})) or "none on file")
+        if bal > owed + 1.0:
+            return "the balance $%.2f is more than the primary's cost-share $%.2f (its PR lines) - the contractual write-off is missing (an inflated line); the payment-reasons repair first" % (bal, owed)
+        return ""
+
     def secondary(self, row, v):
         code = str(row.get("secondary") or "").strip()
         if not code or " " in code: return self.skip(row, "no single secondary on the plan")
         car = self.port.carriers().get(code)
         pa, plans = self.port.plans(v.pid)
         dos = v.charges[0]["dos"]
-        live = [p for p in plans if (car and p.get("carrier") == car) and not (wq._date(p.get("enddate")) and dos and wq._date(p.get("enddate")) < dos)]
+        mine = [p for p in plans if car and p.get("carrier") == car]
+        live = [p for p in mine if self.in_force(p, dos)]
+        if mine and not live:
+            return self.skip(row, "secondary %s: its plan is not in force on the DOS %s (begins %s, ends %s) - AdvancedMD refuses the claim; the coverage dates decide" % (
+                code, dos, mine[0].get("begindate") or "-", mine[0].get("enddate") or "-"))
         if len(live) != 1: return self.skip(row, "secondary %s: %d live plan(s) of that carrier on the chart - next plan" % (code, len(live)))
         holds, why = self.holds_claim(v, code)                         # the claim detail FIRST - before any move or rebill
         if holds: return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
+        if why: return self.skip(row, why)
+        why = self.secondary_guard(v, code)
         if why: return self.skip(row, why)
         if self.death_hold(row, v): return None
         sseq = str(live[0].get("sequence"))

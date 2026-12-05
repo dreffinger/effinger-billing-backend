@@ -93,7 +93,9 @@ def main():
                 else: rec.pop("member", None)                                                     # a plain answer: the number was only an echo - written nowhere
                 rec["death"] = m["death"]; rec["partA"] = m["partA"]; rec["partB"] = m["partB"]
                 ma = [o for o in m["other"] if o["code"] in ("U", "R") and (o["type"] or "") in ("HN", "HM", "PR", "PS", "IN", "MC", "MD")]
-                hosp = [o for o in m["other"] if "45" in json.dumps(o)]
+                # a hospice election is a code-X line for service type 45 (stedi._hospice_line); '45' anywhere in the answer also matched the Part A
+                # lines that list 45 for every beneficiary (the review of 12/5/2026)
+                hosp = j.get("hospice") is True or any(stedi._hospice_line(x) for x in (j.get("benefitsInformation") or []))
                 if m["errors"]: rec["result"] = "not found on Medicare: " + "; ".join(m["errors"])
                 elif ma: rec["result"] = "ADVANTAGE PLAN on DOS: " + "; ".join("%s %s" % (e[0], e[1] or "") for o in ma for e in o["entity"]) + " (dates %s)" % json.dumps(ma[0]["dates"])
                 elif m["death"]: rec["result"] = "DATE OF DEATH " + m["death"]

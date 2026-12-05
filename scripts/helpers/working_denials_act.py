@@ -78,8 +78,18 @@ def act(item, dry):
     kw = {}
     if item["fix"] == "hospice": kw["add_mod"] = GV
     if item["fix"] == "dx": kw["dx_map"] = item.get("dx_map"); kw["dx_reorder_last"] = item.get("dx_last")
+    n_before = len(resave.visit_charges(item["cid"])[2]) if not dry else 0
     r = save_visit(item["cid"], insorder=item.get("insorder"), dry=dry, **kw); L("  %s" % r)
     if dry or r.startswith("FAULT"): return r
+    # 2b) read back BEFORE the claim goes out (12/5/2026, as gv_visit.py does): a save that leaves out a charge voids it (core/resave.py), and a
+    #     hospice re-send without GV on every line is denied CO-B9 again
+    v2, p2, c2 = resave.visit_charges(item["cid"])
+    if len(c2) != n_before:
+        L("  VERIFY-FAILED v%s: %d live charge(s) after the save, %d before - NOT rebilled" % (item["vid"], len(c2), n_before))
+        return "VERIFY-FAILED: %d live charge(s) after the save, %d before - not rebilled" % (len(c2), n_before)
+    if item["fix"] == "hospice" and any(GV not in (x.get("modcodes") or "").split() for x in c2):
+        L("  VERIFY-FAILED v%s: GV is not on every live charge after the save - NOT rebilled" % item["vid"])
+        return "VERIFY-FAILED: GV is not on every live charge after the save - not rebilled"
     # 3) freq-1 + rebill the target sequence
     r2 = freq1_visit.run(str(item["vid"]), str(item["cid"]).replace("charge", ""), item["seq"]); L("  %s" % r2); time.sleep(0.4)
     return r2

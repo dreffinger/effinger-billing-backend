@@ -43,6 +43,11 @@ RECORDS_CODES = {"226", "252", "163", "251"}
 AUTH_CODES = {"197", "288"}
 APPEAL_CODES = {"29", "50", "39", "167", "96", "272", "216", "119", "198", "286"}
 RESEND_AFTER = {"primary": 91, "secondary": 61}      # a silent claim of a payer with no claim-status route (rules.md 10/15/2026 aging bands)
+# 12/5/2026 (the work-queue review): secondary claims AdvancedMD or the payer refuses are never sent
+MEDICARE_CODES = {"FLO02", "RET01"}                   # Original Medicare (Florida Medicare, Railroad Medicare)
+MA_SECONDARY = {"UHCMA"}                              # a Medicare Advantage plan by definition (UHC Dual Complete, a D-SNP): never a secondary to Original Medicare
+CROSSOVER_ONLY = {"BCBS"}                             # Florida Blue takes Medicare's crossover - never a direct secondary claim, on either frequency (William 9/13/2026)
+REPOST_DAYS = 395                                     # a primary payment dated more than 13 months after the DOS is a re-posted remit (the 9/9/2026 re-posts)
 WAIT_DAYS = 30                                        # never two rebills of one visit inside 30 days (OA-18); an action waits 30 days
 # the ageing rules that come from a DENIAL with nothing sent since (their 'carcs' are the visit's live denial); every other row lists old codes too
 DENIAL_AGING_RULES = ("denied CO-29", "hospice CO-B9", "wrong-payer denial", "CO-18 duplicate", "CO-151", "bundled", "correctable denial",
@@ -96,6 +101,9 @@ RULES = {
  "HOLD-AET12-0921":     ("HOLD", "hold", "AET12 hold - do not rebill", "rules.md 9/21/2026"),
  "HOLD-DEATH":          ("HOLD", "hold", "date of death - the date-of-death rule of the runs decides (void), never the queue", "rules.md 10/4 and 11/25/2026"),
  "HOLD-OPEN-CARD":      ("HOLD", "hold", "the queue's card for this visit is already on William's turn", "William 11/26/2026: one card per visit"),
+ "HOLD-SEC-VA-1205":    ("HOLD", "hold", "VA (VACCN) is on the chart behind Medicare, and Medicare paid - VA is never a secondary to Medicare (it pays only care it authorized): no secondary claim; the cost-share waits for William's answer", "VA rule (no VA authorization = do not bill); work queue review 12/5/2026"),
+ "HOLD-SEC-MA-1205":    ("HOLD", "hold", "a Medicare Advantage plan (UHC Dual Complete) is on the chart behind Original Medicare, and Medicare paid - an Advantage plan is never a secondary to Medicare: no secondary claim; the insurance cascade or William says which plan was live", "work queue review 12/5/2026"),
+ "HOLD-SEC-WINDOW-1205": ("HOLD", "hold", "the secondary's 12-month window cannot be judged from the posting: the primary's payment is dated more than 13 months after the DOS (the 9/9/2026 re-posts) or is over 12 months old - no secondary claim; William decides the cost-share (WOCLTREQ / WOCAID2ND under the 10/15 rule)", "rules.md 10/15/2026; work queue review 12/5/2026"),
 }
 WRITE_OFF_RULES = {r for r, v in RULES.items() if v[0] in ("WRITE_OFF", "WOINSBANK")}
 
@@ -363,7 +371,9 @@ def board_charts(dirs):
     """The charts waiting on William's turn for a FACE SHEET, a card or a number in the newest board_turn_<stamp>.json (facesheets_needed.py): their
     insurance is in question, so the board holds every visit of them. A 'decision' card holds only its own visit (the queue's own cards are
     decisions, one per visit - the actor tracks them by visit in its register)."""
-    files = sorted({p for d in dirs for p in glob.glob(os.path.join(d, "board_turn_*.json"))}, key=lambda p: os.path.basename(p))
+    # newest by the stamp's DIGITS: the file names mix two spellings (board_turn_20261203T0040Z and board_turn_2026-12-05T0039Z), and a plain name
+    # sort put the 12/03 file after the 12/05 one ('0' > '-'), so the queue held visits on a two-day-old board (the review of 12/5/2026)
+    files = sorted({p for d in dirs for p in glob.glob(os.path.join(d, "board_turn_*.json"))}, key=lambda p: (_digits(os.path.basename(p)), os.path.basename(p)))
     if not files: return set(), None
     j = _load(files[-1], {}) or {}
     return {_digits(c) for r in j.get("rows", []) if isinstance(r, dict) and r.get("kind") != "decision" for c in (r.get("charts") or []) if _digits(c)}, os.path.basename(files[-1])
@@ -422,14 +432,14 @@ def decide(ev, ctx):
         return _row(ev, "HOLD-OPEN-CARD", today, was=row["rule"], card_made=last["card"][row["rule"]].isoformat())
     return row
 
-def _silent_secondary(ev, today, sec, sent, paid):
+def _silent_secondary(ev, today, sec, sent, paid, why=None):
     """'Primary paid - the cost-share belongs to the live secondary', but the claim was billed ON/AFTER the primary's payment: the crossover
     signature of rules.md 9/21/2026 (billed date = the primary's posting date, claim run N/A) or the secondary AdvancedMD sent itself - the
     secondary already HOLDS the claim. Never a second claim (the independent review of 11/26/2026, finding 3): its answer is awaited 61 days
     from that bill (the aging band of a secondary), then its claim status goes to William - ONE card: ask the payer by portal or phone. (Not a
     STATUS-BY-NEED row: the Sunday claim-status step asks the claim's own carrier - cs_rules.due reads the ageing row's payer, here the primary
     that already paid, 'payment posted for this payer' - so it never asks the secondary, and such a row would wait for ever.)"""
-    why = "the secondary %s already holds the claim: billed %s, on/after the primary's payment %s - claim status, never a second claim (rules.md 9/21/2026)" % (sec, sent.isoformat(), paid.isoformat())
+    why = why or "the secondary %s already holds the claim: billed %s, on/after the primary's payment %s - claim status, never a second claim (rules.md 9/21/2026)" % (sec, sent.isoformat(), paid.isoformat())
     days = (today - sent).days; limit = RESEND_AFTER["secondary"]
     if days >= limit:
         return _row(ev, "OWNER-CROSSOVER-SILENT-0921", today, payer=sec, secondary=sec, why=why, days_silent=days, kind="secondary %s silent %d days since it got the claim" % (sec, days))
@@ -499,7 +509,25 @@ def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm,
             sent, paid = _date(a.get("sent")), _date(a.get("paid_on")) or _date(a.get("denied"))
             if secs and sent and paid and sent >= paid:      # billed on/after the primary's payment: the secondary already holds the claim
                 return _silent_secondary(ev, today, secs[0], sent, paid)
-            return _row(ev, "BILL-SECONDARY-1015", today, secondary=" ".join(secs), paid_on=paid.isoformat() if paid else "")
+            # 12/5/2026 (the work-queue review: 33 of the 36 rows stuck in Unbilled / Exclusions were the queue's own secondary re-sends of 11/27
+            # and 11/29) - never a secondary claim the payer or AdvancedMD refuses
+            sec = secs[0] if secs else ""
+            medicare = payer in MEDICARE_CODES or bool(MEDICARE_CODES & set(str(a.get("paid_by") or "").split()))
+            dos_ = _date(ev.get("dos"))
+            kw = {"secondary": " ".join(secs), "paid_on": paid.isoformat() if paid else ""}
+            if sec == "VACCN" and medicare: return _row(ev, "HOLD-SEC-VA-1205", today, **kw)
+            if sec in MA_SECONDARY and medicare: return _row(ev, "HOLD-SEC-MA-1205", today, **kw)
+            if paid and (today - paid).days > 365:
+                return _row(ev, "HOLD-SEC-WINDOW-1205", today, why="the primary's payment %s is over 12 months old (10/15 rule)" % paid.isoformat(), **kw)
+            if paid and dos_ and (paid - dos_).days > REPOST_DAYS:
+                return _row(ev, "HOLD-SEC-WINDOW-1205", today, why="the primary's payment is dated %s, %d days after the DOS - a re-posted remit; the window runs from the original remit" % (
+                    paid.isoformat(), (paid - dos_).days), **kw)
+            if sec in CROSSOVER_ONLY and medicare:            # Florida Blue: Medicare's crossover carries the claim - wait for its answer, then claim status
+                anchor = paid or sent or today
+                return _silent_secondary(ev, today, sec, anchor, anchor, why="Florida Blue takes Medicare's crossover (William 9/13/2026, board row bcbs-secondary-dcn-0910): never a "
+                                         "direct secondary claim, on either frequency - its answer is awaited 61 days from Medicare's payment (%s), then claim status" % (
+                                             paid.isoformat() if paid else "date not on file"))
+            return _row(ev, "BILL-SECONDARY-1015", today, **kw)
         if rule_txt.startswith("no bill date on the charges"): return _row(ev, "RESEND-NEVER-SENT", today)
         if rule_txt.startswith("wrong-payer denial"): return _row(ev, "COB-WRONG-PAYER", today)
         if rule_txt.startswith(("sent 61-90", "sent 91-120", "sent > 120", "secondary unanswered")):
