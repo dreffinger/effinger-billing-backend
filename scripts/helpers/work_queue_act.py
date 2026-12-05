@@ -59,10 +59,20 @@ COSTSHARE_CODES = ("WOCAID2ND", "WOCLTREQ")          # nothing stays on the pati
 COVERAGE_ENDED = ("27", "200")
 COVERAGE_NOT_YET = ("26",)
 COVERAGE_CARCS = COVERAGE_ENDED + COVERAGE_NOT_YET + ("31", "177")
+# William 12/5/2026 (rule 3): the 'no coverage' answers that END-DATE the secondary the day before the first such date of service - 27 coverage
+# ended, 200 a lapse, 31 not identified as its insured - then the visit goes to the insurance look-up. 26 (not yet begun) and 177 (not
+# eligible) send the visit to the look-up with no end-date: an end-date the day before a 'not begun' date would also end the coverage that
+# begins after it (the look-up sets the plan's dates)
+END_DATE_CARCS = ("27", "200", "31")
 
 
 class Refused(Exception):
     """A guard refused the action - nothing was sent."""
+
+
+class Dead(str):
+    """coverage_dead's answer: its words (a str like any guard's reason) that mark a COVERAGE answer of the secondary - William's rule 3
+    (12/5/2026) sends such a visit to the insurance look-up, never a claim and never a silent skip."""
 
 
 def _f(x):
@@ -137,6 +147,11 @@ class Port:
         import freq1_visit; return freq1_visit.run(str(vid), str(cid), seq)
     def reroute(self, vid, cid, order, dry):
         import freq1_visit; return freq1_visit.reroute(str(vid), str(cid), order, dry=dry)
+    def end_date(self, pid, insid, mdy, dry):
+        """William 12/5/2026 (rule 3): the plan's end date (ins_update.update - an end-date edit blanks the patient's insurance order, and it
+        puts the order back). A dry start makes no call."""
+        if dry: return True, "DRY end-date %s -> %s" % (insid, mdy)
+        import ins_update; return ins_update.update(str(pid), str(insid), enddate=mdy)
     def dx_fix(self, pid, vid, cid, seq, dry, icn):
         import dx_primary_fix; return dx_primary_fix.fix_visit(pid, vid, str(cid), seq, dry=dry, icn=icn)
     def hospice(self, item, dry):
@@ -240,6 +255,9 @@ class Actor:
         self.reg_path = os.path.join(self.regs, "work_queue_act_%s%s.jsonl" % (self.stamp, "" if self.live else "_dry"))
         self.cards = []; self.counts = collections.Counter(); self.skips = collections.Counter(); self.done = set(); self.n_actions = 0
         self.chart_cache = {}                                          # pid -> page 1 of the chart's history (the secondary's coverage answers)
+        self.ended = {}                                                # (pid, carrier code) -> the end date this start wrote (rule 3: once per chart)
+        # chart -> the visit whose INSURANCE LOOK-UP card is up (William 12/5/2026: ONE card per chart - its other look-up visits wait on the same answer)
+        self.lookup_cards = {str(e.get("pid")): str(e.get("visit")) for e in wq.act_lines(dirs) if e.get("action") == "CARD" and e.get("rule") == "OWNER-LOOKUP-NONE-1205" and e.get("ok")}
         self.reroute = dict(x.split("=", 1) for x in (a.reroute or []) if "=" in x)      # each --reroute is ONE visit=order (an order holds commas)
         self.reroute = {_d(k): v.strip() for k, v in self.reroute.items() if _d(k) and re.fullmatch(r"\d+(,\d+)*", v.strip())}
         self.no_plan = {_d(x) for x in (a.no_plan or "").split(",") if _d(x)}
@@ -561,6 +579,13 @@ class Actor:
         target = row.get("payer") or v.carrier
         got = v.paid_by(target)
         if got: return self.skip(row, "%s already paid on this visit (posted %s, $%.2f) - a resend would be a second claim" % (target, got[0]["posted"], got[0]["amount"]))
+        # William 12/5/2026 (rule 3): a resend to a SECONDARY (another plan adjudicated on the visit) whose plan said 'no coverage' - on this visit,
+        # before or after the last bill, or on another visit of the chart - goes to the look-up (its end-date, then RULE C), never a resend
+        cars0 = set(self.port.carriers() or {})
+        if any(p["carrier"] in cars0 and p["carrier"] != target and (p["amount"] > 0.005 or any(k.startswith("PR") for k, _ in p["reasons"]))
+               for c in v.charges for p in c["pays"] + c["zero"]):
+            dead = self.coverage_dead(v, target)
+            if dead: return self.lookup(row, v, target, dead) if isinstance(dead, Dead) else self.skip(row, dead)
         # 12/5/2026: a $0 posting of the payer after the last bill is its ANSWER (a PR-1 deductible, a denial), not silence - never a resend
         # The second review of 12/5/2026: by the CHECK's date, as aging_refresh dates a denial - an old remit posted after the rebill (an ERA
         # backlog, a restored check, a paper remit) is no answer to it, and the planner, still reading silence, re-planned the resend every run
@@ -698,33 +723,106 @@ class Actor:
         own = [p for c in v.charges for p in c["zero"] if p["carrier"] == code and cov(p, COVERAGE_CARCS)]
         if own:
             p = max(own, key=lambda p: when(p) or datetime.date.min)
-            return ("the secondary %s answered that the member had no coverage with it on this date (%s, dated %s) - the same answer whenever it came, "
-                    "Medicare's remit or not; never a claim - the look-up decides (end-date the plan, find the one in force)" % (code, ",".join(cov(p, COVERAGE_CARCS)), when(p)))
+            return Dead("the secondary %s answered that the member had no coverage with it on this date (%s, dated %s) - the same answer whenever it came, "
+                        "Medicare's remit or not; never a claim - the look-up decides (end-date the plan, find the one in force)" % (code, ",".join(cov(p, COVERAGE_CARCS)), when(p)))
         dos = v.dos
         if not dos: return ""
-        if v.pid not in self.chart_cache:
-            try: self.chart_cache[v.pid] = self.port.chart_history(v.pid)
-            except Exception as e:
-                return "the chart's history could not be read (%s) - %s's coverage answers on the other visits are unknown; next run" % (cut(str(e)), code)
-        root = self.chart_cache[v.pid]
-        others = []
-        for vid in dict.fromkeys(str(c.get("visit") or c.get("visitid") or "") for c in root.iter("charge")):
-            if vid and vid != v.vid:
-                o = Visit(v.pid, vid, root)
-                if o.dos: others.append(o)
+        try: others = self.other_visits(v)
+        except Exception as e:
+            return "the chart's history could not be read (%s) - %s's coverage answers on the other visits are unknown; next run" % (cut(str(e)), code)
         paid = [o.dos for o in others if o.paid_by(code)] + ([dos] if v.paid_by(code) else [])
         for o in sorted(others, key=lambda o: o.dos):
             for p in (p for c in o.charges for p in c["zero"] if p["carrier"] == code):
                 ended, notyet = cov(p, COVERAGE_ENDED), cov(p, COVERAGE_NOT_YET)
                 if ended and o.dos <= dos and not any(d >= o.dos for d in paid):
-                    return ("the secondary %s answered that the member's coverage had ended (%s on visit %s, DOS %s) and has paid nothing dated since - this "
-                            "DOS %s is later: never a claim - the look-up decides (end-date the plan, find the one in force)" % (code, ",".join(ended), o.vid, o.dos, dos))
+                    return Dead("the secondary %s answered that the member's coverage had ended (%s on visit %s, DOS %s) and has paid nothing dated since - this "
+                                "DOS %s is later: never a claim - the look-up decides (end-date the plan, find the one in force)" % (code, ",".join(ended), o.vid, o.dos, dos))
                 if notyet and o.dos >= dos and not any(d <= o.dos for d in paid):
-                    return ("the secondary %s answered that the member's coverage had not begun (%s on visit %s, DOS %s) and has paid nothing dated before it - "
-                            "this DOS %s is earlier: never a claim - the look-up decides (the plan's start date)" % (code, ",".join(notyet), o.vid, o.dos, dos))
+                    return Dead("the secondary %s answered that the member's coverage had not begun (%s on visit %s, DOS %s) and has paid nothing dated before it - "
+                                "this DOS %s is earlier: never a claim - the look-up decides (the plan's start date)" % (code, ",".join(notyet), o.vid, o.dos, dos))
         return ""
 
-    def secondary(self, row, v):
+    def other_visits(self, v):
+        """The chart's OTHER visits with a date of service, from page 1 of its history (the recent visits) - read once per chart per start."""
+        if v.pid not in self.chart_cache: self.chart_cache[v.pid] = self.port.chart_history(v.pid)
+        root = self.chart_cache[v.pid]; out = []
+        for vid in dict.fromkeys(str(c.get("visit") or c.get("visitid") or "") for c in root.iter("charge")):
+            if vid and vid != v.vid:
+                o = Visit(v.pid, vid, root)
+                if o.dos: out.append(o)
+        return out
+
+    def dead_since(self, v, code):
+        """William 12/5/2026 (rule 3): the FIRST date of service on which the secondary `code` said the member had no coverage with it - a $0
+        answer with CARC 27 / 200 / 31 (END_DATE_CARCS), on this visit or on page 1 of the chart's history - and after which it paid nothing
+        (a payment for a later date means the coverage went on: that answer is not the end). None when there is no such date."""
+        try: visits = [v] + self.other_visits(v)
+        except Exception: visits = [v]
+        days = sorted({o.dos for o in visits if o.dos for c in o.charges for p in c["zero"]
+                       if p["carrier"] == code and any(k[2:] in END_DATE_CARCS for k, _ in p["reasons"])})
+        paid = [o.dos for o in visits if o.dos and o.paid_by(code)]
+        return next((d for d in days if not any(x >= d for x in paid)), None)
+
+    def seq_codes(self, v):
+        """sequence -> carrier code of the chart's plans (getdemographic; carriers.json carN -> code)."""
+        try: pa, plans = self.port.plans(v.pid)
+        except Exception: return {}
+        rev = {car: code for code, car in self.port.carriers().items()}
+        return {str(p.get("sequence")): rev.get(p.get("carrier"), "") for p in plans}
+
+    def medicaid_last(self, v, seqs):
+        """William 12/5/2026 (rule 4): Medicaid plans always go LAST in a visit's insurance order - the order kept as it is otherwise."""
+        codes = self.seq_codes(v)
+        return sorted(seqs, key=lambda s: codes.get(str(s), "") in wq.MEDICAID_LAST)
+
+    def lookup(self, row, v, code, why):
+        """William 12/5/2026 (rule 3): the secondary `code` answered 'no coverage' - its plan is END-DATED the day before the first such date
+        of service (dead_since: 27 / 200 / 31, never followed by a payment), ONCE per chart, and the visit goes to the insurance look-up (RULE C,
+        the run's CASCADE list), which finds the plan in force and bills it (--reroute) or puts William's card up (--no-plan). No end-date:
+        a 26 / 177 answer, a plan that paid a later date, a plan that begins after that day or already ends on or before it, more than one plan
+        of that carrier on the chart, the run's action cap - the look-up decides its dates. The end-date line (ENDDATE) is not a claim: it
+        does not start the visit's 30-day wait, so the look-up's re-route can follow in the same run."""
+        first = self.dead_since(v, code)
+        note = ""
+        if first and first <= (v.dos or first):
+            end = first - datetime.timedelta(days=1)
+            done = self.ended.get((v.pid, code))
+            if done and done <= end: note = "end-dated %s earlier this run" % _mdy(done)
+            else:
+                car = self.port.carriers().get(code)
+                try: pa, plans = self.port.plans(v.pid)
+                except Exception as e: plans = None; note = "the chart's plans could not be read (%s) - not end-dated" % type(e).__name__
+                mine = [p for p in plans or [] if car and p.get("carrier") == car]
+                if plans is None: pass
+                elif len(mine) != 1: note = "%d plans of %s on the chart - not end-dated; the look-up decides" % (len(mine), code)
+                else:
+                    p = mine[0]; begin, cur = wq._date(p.get("begindate")), wq._date(p.get("enddate"))
+                    if begin and begin > end: note = "the plan begins %s, after the end date %s - not end-dated; the look-up decides its dates" % (_mdy(begin), _mdy(end))
+                    elif cur and cur <= end: note = "the plan already ends %s" % _mdy(cur); self.ended[(v.pid, code)] = cur
+                    elif self.n_actions >= self.a.max: note = "the run's action cap is reached - not end-dated this run (the next run, or the look-up)"
+                    else:
+                        mdy = _mdy(end)
+                        try: good, msg = self.port.end_date(v.pid, p.get("id"), mdy, not self.live)
+                        except Exception as e: good, msg = False, "%s %s" % (type(e).__name__, e)
+                        if good and self.live:                         # read back: the plan's end date is the one written
+                            try:
+                                pa2, plans2 = self.port.plans(v.pid)
+                                p2 = next((x for x in plans2 if x.get("id") == p.get("id")), {})
+                                good = wq._date(p2.get("enddate")) == end
+                                if not good: msg = "%s | read back: the plan's end date is %s, not %s" % (msg, p2.get("enddate") or "blank", mdy)
+                            except Exception as e: good, msg = False, "%s | the read back failed (%s)" % (msg, type(e).__name__)
+                        rec = dict(row, rule="LOOKUP-DEAD-SECONDARY-1205")
+                        self.finish(rec, "ENDDATE", 0, "%s plan %s end %s (first no-coverage DOS %s): %s" % (code, p.get("id"), mdy, _mdy(first), cut(msg)), good,
+                                    code=code, extra={"enddate": mdy, "first_dos": _mdy(first)})
+                        if good: self.ended[(v.pid, code)] = end
+                        note = ("end-dated %s" % mdy) if good else "the end-date did not go through - the look-up decides"
+        elif first: note = "its first no-coverage date %s is after this DOS - not end-dated" % _mdy(first)
+        else: note = "a 'not begun' / 'not eligible' answer, or the plan paid a later date - not end-dated; the look-up decides"
+        return self.cascade(dict(row, rule="LOOKUP-DEAD-SECONDARY-1205", step="CASCADE", turn="run", was=row["rule"], secondary=code,
+                                 why="%s; %s - the look-up finds the plan in force on the DOS and answers --reroute <visit>=<the primary's sequence>,<that plan's sequence>"
+                                     % (why.split(" - the look-up decides")[0].split("; never a claim")[0], note)))
+
+    def secondary(self, row, v, order=None):
         code = str(row.get("secondary") or "").strip()
         if not code or " " in code: return self.skip(row, "no single secondary on the plan")
         car = self.port.carriers().get(code)
@@ -733,18 +831,29 @@ class Actor:
         mine = [p for p in plans if car and p.get("carrier") == car]
         live = [p for p in mine if self.in_force(p, dos)]
         if mine and not live:
-            return self.skip(row, "secondary %s: its plan is not in force on the DOS %s (begins %s, ends %s) - AdvancedMD refuses the claim; the coverage dates decide" % (
-                code, dos, mine[0].get("begindate") or "-", mine[0].get("enddate") or "-"))
+            why = "secondary %s: its plan is not in force on the DOS %s (begins %s, ends %s) - AdvancedMD refuses the claim" % (
+                code, dos, mine[0].get("begindate") or "-", mine[0].get("enddate") or "-")
+            if order is None:      # William 12/5/2026 (rule 3): the insurance look-up finds the plan in force on the DOS - never a silent skip
+                return self.cascade(dict(row, rule="LOOKUP-DEAD-SECONDARY-1205", step="CASCADE", turn="run", was=row["rule"], secondary=code,
+                                         why=why + " - the look-up finds the plan in force on the DOS and answers --reroute <visit>=<the primary's sequence>,<that plan's sequence>"))
+            return self.skip(row, why + " - the look-up's order names it; next plan")
         if len(live) != 1: return self.skip(row, "secondary %s: %d live plan(s) of that carrier on the chart - next plan" % (code, len(live)))
         holds, why = self.holds_claim(v, code)                         # the claim detail FIRST - before any move or rebill
         if holds: return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
         if why: return self.skip(row, why)
         why = self.secondary_guard(v, code)
-        if why: return self.skip(row, why)
+        if why:
+            if isinstance(why, Dead) and order is None: return self.lookup(row, v, code, why)      # William 12/5/2026 (rule 3)
+            return self.skip(row, why)
         if self.death_hold(row, v): return None
         sseq = str(live[0].get("sequence"))
-        order = self.seq_of(v)
-        new_order = None if sseq in order else ",".join(order + [sseq])
+        cur = self.seq_of(v)
+        if order:                                                      # the look-up's order (--reroute): exactly that order, Medicaid last
+            want = self.medicaid_last(v, [x for x in order.split(",") if x])
+            if sseq not in want: return self.skip(row, "the look-up's order %s does not name %s's sequence %s - next plan" % (order, code, sseq))
+        else:                                                          # the secondary joins the visit's order - before a Medicaid plan (rule 4)
+            want = cur if sseq in cur else self.medicaid_last(v, cur + [sseq])
+        new_order = None if want == cur else ",".join(want)
         if v.patbal > 0.005 or new_order:
             r = self.port.move(v.first_cid(), new_order, not self.live)
             self.say("  move_to_ins --no-rebill v%s order %s: %s" % (v.vid, new_order or "unchanged", cut(r)))
@@ -847,23 +956,47 @@ class Actor:
     def cascade(self, row):
         vid = str(row["visitid"])
         if vid in self.no_plan:
+            if row["rule"] in wq.LOOKUP_RULES:                         # William 12/5/2026: the look-up found no plan for the cost-share - ONE card per chart says what it needs
+                pid = str(row.get("pid") or "")
+                if pid and pid in self.lookup_cards:
+                    return self.skip(row, "the chart's INSURANCE LOOK-UP card is already on William's turn (visit %s) - one card per chart" % self.lookup_cards[pid])
+                card = self.owner(dict(row, rule="OWNER-LOOKUP-NONE-1205", step="OWNER", turn="william", was=row["rule"],
+                                       kind="insurance look-up: no plan found in force on the DOS for the cost-share"))
+                if card and pid: self.lookup_cards[pid] = str(row["visitid"])
+                return card
             return self.owner(dict(row, rule="OWNER-NO-RULE", step="OWNER", turn="william", kind="insurance: the RULE C cascade found no live plan - face sheet needed"))
         if vid in self.reroute:
             if self.cap(row): return None
             v = self.precheck(row)
             if v is None: return None
             order = self.reroute[vid]
-            seq0 = order.split(",")[0]; car_id, target = self.plan_at(v, seq0)
-            if not car_id: return self.skip(row, "no plan at sequence %s on the chart - next plan" % seq0)
-            if not target: return self.skip(row, "the plan at sequence %s (%s) has no carrier code in carriers.json - next plan" % (seq0, car_id))
-            got = v.paid_by(target)
-            if got: return self.skip(row, "%s already paid on this visit (posted %s, $%.2f) - a re-route to it would be a second claim" % (target, got[0]["posted"], got[0]["amount"]))
+            seqs = [x for x in order.split(",") if x]
+            fixed = self.medicaid_last(v, seqs)
+            if fixed != seqs:                                          # William 12/5/2026 (rule 4): Medicaid plans always go last
+                self.say("  v%s: the look-up's order %s puts a Medicaid plan ahead of another plan - sent as %s (Medicaid last, William 12/5/2026)" % (vid, order, ",".join(fixed)))
+                seqs = fixed; order = ",".join(fixed)
+            at = []
+            for x in seqs:
+                car_id, code = self.plan_at(v, x)
+                if not car_id: return self.skip(row, "no plan at sequence %s on the chart - next plan" % x)
+                if not code: return self.skip(row, "the plan at sequence %s (%s) has no carrier code in carriers.json - next plan" % (x, car_id))
+                at.append((x, code, bool(v.paid_by(code))))
+            seq0, target, lead_paid = at[0]
+            if lead_paid:
+                # William 12/5/2026 (rules 3 and 4): the lead plan - the primary - already paid, so the look-up's order is for the COST-SHARE: the first
+                # plan of the order that has not paid is billed as the secondary, in exactly that order and through every guard of a secondary claim
+                nxt = next((code for x, code, paid in at[1:] if not paid), None)
+                if nxt: return self.secondary(dict(row, secondary=nxt), v, order=order)
+                got = v.paid_by(target)
+                return self.skip(row, "%s already paid on this visit (posted %s, $%.2f) - a re-route to it would be a second claim" % (target, got[0]["posted"], got[0]["amount"]))
+            if any(paid for x, code, paid in at[1:]):
+                return self.refuse(row, "the order %s puts %s, which has not paid, ahead of a plan that paid on the visit - the cost-share goes after the payer that paid" % (order, target))
             if self.death_hold(row, v): return None
             if v.patbal > 0.005:                                   # never the patient balance: it goes back with the order, then ONE rebill
                 r = self.port.move(v.first_cid(), order, not self.live)
-                if not self.live: return self.finish(dict(row), "REROUTE", v.insbal + v.patbal, "%s | DRY freq1 + rebill seq %s" % (r, order.split(",")[0]), True)
+                if not self.live: return self.finish(dict(row), "REROUTE", v.insbal + v.patbal, "%s | DRY freq1 + rebill seq %s" % (r, seq0), True)
                 if str(r).startswith("FAULT"): return self.finish(row, "REROUTE", v.insbal + v.patbal, "move failed: %s" % r, False)
-                r2 = self.port.freq1(v.vid, v.first_cid(), order.split(",")[0])
+                r2 = self.port.freq1(v.vid, v.first_cid(), seq0)
                 return self.finish(row, "REROUTE", v.insbal + v.patbal, "%s | %s" % (r, r2), " -> 204" in str(r2))
             r = self.port.reroute(v.vid, v.first_cid(), order, not self.live)
             ok = (" -> 204" in str(r)) if self.live else "DRY" in str(r)
@@ -872,8 +1005,8 @@ class Actor:
             self.skips["the run's cascade cap"] += 1; return None
         self.cascade_charts.add(row.get("pid"))
         self.counts["CASCADE"] += 1
-        self.say("CASCADE v%s pat%s charge %s %s %s $%.2f%s: RULE C decides the live plan, then `python3 work_queue_act.py --live --stamp %s --reroute %s=<order>` (nothing found: --no-plan %s)" % (
-            vid, row.get("pid"), row.get("charge") or "-", row.get("payer"), ",".join(row.get("codes") or []) or "-", _f(row.get("amount")),
+        self.say("CASCADE v%s pat%s %s charge %s %s %s $%.2f%s: RULE C decides the live plan, then `python3 work_queue_act.py --live --stamp %s --reroute %s=<order>` (nothing found: --no-plan %s)" % (
+            vid, row.get("pid"), row["rule"], row.get("charge") or "-", row.get("payer"), ",".join(row.get("codes") or []) or "-", _f(row.get("amount")),
             (" (" + row["why"] + ")") if row.get("why") else "", self.stamp, vid, vid))
         return None
 
@@ -909,7 +1042,7 @@ class Actor:
             {"OWNER-APPEAL": "APPEAL", "OWNER-RECORDS": "RECORDS", "OWNER-AUTH": "AUTHORIZATION", "OWNER-CRED": "CREDENTIALING", "OWNER-POS-1110": "PLACE OF SERVICE",
              "OWNER-PAST-12M-1120": "PAST 12 MONTHS", "OWNER-HANDOFF-1110": "ASK THE PAYER", "OWNER-TWO-SECONDARIES": "WHICH SECONDARY",
              "OWNER-NO-ICN": "CORRECTED CLAIM", "FOLLOWUP-APPEAL-1126": "APPEAL FOLLOW-UP", "OWNER-CROSSOVER-SILENT-0921": "ASK THE SECONDARY",
-             "OWNER-REDATE-1004": "RE-DATE NOT FINISHED"}.get(rule, "DENIAL"),
+             "OWNER-REDATE-1004": "RE-DATE NOT FINISHED", "OWNER-LOOKUP-NONE-1205": "INSURANCE LOOK-UP"}.get(rule, "DENIAL"),
             ("%.2f" % amt).rstrip("0").rstrip("."), row["visitid"], row.get("dos") or "?", row.get("cpts") or "-", row.get("payer") or "-",
             (", " + ",".join(row.get("codes") or [])) if row.get("codes") else "")
         ask = {"OWNER-APPEAL": "the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and send it by portal or fax, then say 'sent' on this card - the 30-day follow-up starts",
@@ -923,7 +1056,11 @@ class Actor:
                "OWNER-NO-ICN": "the payer adjudicated this claim; the correction goes out as frequency 7 with the payer's claim number - paste the number from the remit or the portal",
                "FOLLOWUP-APPEAL-1126": "the appeal you sent on %s has no answer in 30 days: ask the payer by portal or phone (claim status is not bought for a claim with a denial on file)" % row.get("appeal_sent"),
                "OWNER-CROSSOVER-SILENT-0921": "the secondary %s has held this claim since it crossed over (%s days, no answer; the Sunday claim status asks only the primary that paid): ask it by portal or phone and say what it answered - never a second claim (rules.md 9/21/2026)" % (row.get("secondary") or row.get("payer") or "?", row.get("days_silent", "?")),
-               "OWNER-REDATE-1004": "the CO-151 re-date did not finish (%s): look at the chart in AdvancedMD - one CCM claim in the month goes out, never two; say what to keep" % (row.get("kind") or "see the register")}.get(
+               "OWNER-REDATE-1004": "the CO-151 re-date did not finish (%s): look at the chart in AdvancedMD - one CCM claim in the month goes out, never two; say what to keep" % (row.get("kind") or "see the register"),
+               "OWNER-LOOKUP-NONE-1205": (("the insurance look-up could not tell which of %s was in force on this DOS: say which one is billed (Medicaid goes last), or paste the face sheet" % (row.get("secondary") or "the plans"))
+                                          if row.get("was") == "LOOKUP-TWO-SECONDARIES-1205" else
+                                          ("the insurance look-up found no plan in force on this DOS for the cost-share%s: paste the plan's member id or the face sheet (the look-up then bills it), or say 'write off' with the code - one card for the chart: its other visits waiting on the look-up follow your answer"
+                                           % ((" (%s said no coverage%s)" % (row["secondary"], (", end-dated %s" % row["ended"]) if row.get("ended") else "")) if row.get("secondary") else "")))}.get(
                    rule, "say what to do (correct and send, appeal, or write off with the code)")
         need = "%s: %s" % (head, ask)
         appeal = None
@@ -981,9 +1118,12 @@ class Actor:
             # in the plan - a hospice denial of a plan other than Original Medicare (hospice()) and a resend whose plan AdvancedMD reads INACTIVE
             # (resend()) - so they are taken as the wrong-payer row they were listed as (the second review of 12/5/2026: the pass dropped them,
             # and they were listed again every run, never re-routed or carded)
+            # 12/5/2026 (William, rule 3): a SECONDARY row the actor listed for the look-up (its plan said 'no coverage', or is not in force on the
+            # DOS) is taken as the dead-secondary row it was listed as
             named = set(self.reroute) | self.no_plan
-            rows = [r if r.get("step") == "CASCADE" else dict(r, rule="COB-WRONG-PAYER", step="CASCADE", turn="run", was=r.get("rule"))
-                    for r in rows if str(r.get("visitid")) in named and r.get("step") in ("CASCADE", "HOSPICE_GV", "RESEND")]
+            rows = [r if r.get("step") == "CASCADE" else dict(r, rule="LOOKUP-DEAD-SECONDARY-1205" if r.get("step") == "SECONDARY" else "COB-WRONG-PAYER",
+                                                              step="CASCADE", turn="run", was=r.get("rule"))
+                    for r in rows if str(r.get("visitid")) in named and r.get("step") in ("CASCADE", "HOSPICE_GV", "RESEND", "SECONDARY")]
         self.cascade_charts = set()
         due = [r for r in rows if (wq._date(r.get("due")) or self.today) <= self.today or r.get("step") == "FOLLOW_UP"]
         if any(r["step"] not in ("WAIT", "HOLD", "LIST") for r in due): self.port.login()
