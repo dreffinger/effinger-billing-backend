@@ -556,6 +556,14 @@ class Actor:
                       and (p["date"] or p["posted"]) >= lb), key=lambda p: p["date"] or p["posted"])
         if ans: return self.skip(row, "%s answered $0 after the last bill (check dated %s, reasons %s) - an answer, not silence: its reasons decide, never a resend" % (
             target, ans[-1]["date"] or ans[-1]["posted"], ",".join(k for k, _ in ans[-1]["reasons"])))
+        # 12/5/2026 (the secondary sweep): a $0 answer that put the line to the deductible / coinsurance (PR-1/2/3) ADJUDICATED the claim - it is
+        # on file and decided, whatever was billed after it. 10 Medicare resends of 11/27-12/4 went out behind such 5/28/2026 answers (the
+        # ageing engine read 'PR-1 + CO-45' as silence); a resend only earns a duplicate denial, and the cost-share goes to the secondary or the write-off
+        dec = sorted((p for c in v.charges for p in c["zero"] if p["carrier"] == target
+                      and any(k[:2] == "PR" and k[2:] in ("1", "2", "3") for k, _ in p["reasons"])), key=lambda p: p["date"] or p["posted"] or datetime.date.min)
+        if dec: return self.skip(row, "%s adjudicated the visit with a $0 cost-share answer (check dated %s, reasons %s) - the claim is on file and decided; "
+                                 "a resend would be a duplicate - the cost-share goes to the secondary or the write-off" % (
+            target, dec[-1]["date"] or dec[-1]["posted"], ",".join(k for k, _ in dec[-1]["reasons"])))
         if [p for c in v.charges for p in c["pays"] if p["carrier"] != target]:      # the target is a secondary: never a second claim to one that holds the crossover
             holds, why = self.holds_claim(v, target)
             if holds and why.startswith("an insurance bill marked X"): return self.skip(row, "the secondary already holds the claim (%s) - claim status, never a second claim (rules.md 9/21/2026)" % why)
@@ -622,7 +630,12 @@ class Actor:
             return "%s is a Medicare Advantage plan behind Original Medicare, which paid - an Advantage plan is never a secondary to Medicare; the look-up decides" % code
         if code in wq.CROSSOVER_ONLY and medicare:
             return "Florida Blue takes Medicare's crossover (William 9/13/2026) - never a direct secondary claim, on either frequency"
-        zero = sorted((p for c in v.charges for p in c["zero"] if p["carrier"] == code), key=lambda p: p["posted"] or datetime.date.min)
+        # 12/5/2026 (the secondary sweep): the secondary's $0 answers it gave BEFORE the primary's latest posting were not answers to a claim
+        # carrying the primary's remit (billed early, 'primary EOB needed'); only one posted on/after it decides. Humana paid 9 claims on a
+        # chart this test, counting every $0, would have held
+        prim_last = max([p["posted"] for p in prim if p["posted"]] or [None], key=lambda d: d or datetime.date.min)
+        zero = sorted((p for c in v.charges for p in c["zero"] if p["carrier"] == code and (prim_last is None or (p["posted"] and p["posted"] >= prim_last))),
+                      key=lambda p: p["posted"] or datetime.date.min)
         if zero and not resend:
             z = zero[-1]
             return "the secondary %s already answered $0 (posted %s, reasons %s) - its answer decides, never a second claim" % (
@@ -632,8 +645,6 @@ class Actor:
             first = min(days)
             if (self.today - first).days > 365:
                 return "the primary's remit %s is over 12 months old - the secondary's window is closed (10/15 rule: WOCLTREQ / WOCAID2ND)" % first
-            if v.dos and (first - v.dos).days > wq.REPOST_DAYS:
-                return "the primary's payment is dated %s, %d days after the DOS - a re-posted remit; the window runs from the original remit (William decides)" % (first, (first - v.dos).days)
         for c in v.charges:                                            # AdvancedMD's own test before it builds the next payer's claim (payreasons.balanced)
             for p in c["pays"] + c["zero"]:
                 if p["carrier"] in cars and (not p["reasons"] or abs(p["amount"] + sum(a for _, a in p["reasons"]) - c["fee"]) >= 0.011):

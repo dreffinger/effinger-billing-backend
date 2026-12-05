@@ -71,7 +71,9 @@ original claim.
   Medicare, read back before it goes out; a CCM claim denied for hospice is written off (WONCS).
 - **Secondaries (12/5/2026):** never VA behind Medicare, never a Medicare Advantage plan as a secondary, never a direct
   claim to Florida Blue behind Medicare (it takes the crossover), never past 12 months from the primary's remit, never
-  on a re-posted remit or a payment whose reason codes do not balance.
+  on a payment whose reason codes do not balance. A VA or Advantage plan on the chart is not a second secondary.
+- **A $0 deductible answer is an answer:** Medicare's "$0, applied to the deductible" (PR-1 with CO-45) settles the
+  primary. The cost-share goes to the secondary or the write-off. The claim is never re-sent to Medicare.
 - **Pace:** at most 25 work-queue actions a run, one per visit, 30 days between sends of the same visit.
 
 ## Where William comes in
