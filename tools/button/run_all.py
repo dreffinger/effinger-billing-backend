@@ -260,8 +260,10 @@ class Run:
             self.fail(s, "AMD_PSW is not set and no .amd_cred.json exists - nothing can log in to AdvancedMD")
         if self.login_locked():
             self.fail(s, ".amd_login_lock exists - a prior login failed; a human must check the password and remove the lock")
+        # (12/5/2026: no 'no STEDI_API_KEY' warning any more - the engine starts no Stedi step itself and the network proxy supplies the key to
+        #  the routines' Stedi calls (nightly/live/cascade.txt line 5); the warning was a false alarm in 53 reports)
         if not self.stedi:
-            self.warn(s, "no STEDI_API_KEY - the Stedi steps (precheck, sweep) are skipped")
+            s["counts"]["stedi key"] = "from the network proxy"
         s["ended"] = iso()
         return s["status"] != "failed"
 
@@ -350,8 +352,15 @@ class Run:
                 s["counts"]["unbilled reason-code rows"] = int(m.group(1))
                 s["counts"]["unbilled prior-payor rows"] = int(m.group(2))
                 s["counts"]["unbilled rows left alone"] = int(m.group(3))
-            s["counts"]["unbilled released" if self.live else "unbilled releasable"] = sum(
-                1 for r in rows if "releas" in str(r.get("outcome", "")).lower() and "held" not in str(r.get("outcome", "")).lower())
+            # unbilled_repair writes a live release under "release" as [ok, AdvancedMD's text] (payreasons.release_visit) - the old count read
+            # "outcome" and was always 0 (the review of 12/5/2026)
+            def _released(r):
+                rel = r.get("release")
+                if isinstance(rel, (list, tuple)):
+                    return bool(rel) and rel[0] is True
+                words = ("%s %s" % (r.get("outcome", ""), rel or "")).lower()
+                return not self.live and "release" in words and "held" not in words
+            s["counts"]["unbilled released" if self.live else "unbilled releasable"] = sum(1 for r in rows if _released(r))
             held_money = sum(1 for r in rows if "held" in str(r.get("outcome", "")).lower())
             if held_money:
                 self.waiting.append("Unbilled: %d reason-code row(s) whose code-less payment carries money - the ERA-linked re-post needs the era_details cache line" % held_money)
@@ -380,11 +389,13 @@ class Run:
                     self.warn(s, "%s run %s rc %s: %s" % (helper, rid, rc, self.tail(text, 3)))
         # 5. rescan
         rc, text, after, _ = self.scan("after")
-        ca = self.counts_of(after) if after else dict(cb)
+        ca = self.counts_of(after) if after else {}
+        if not after:      # unknown is not unchanged (the review of 12/5/2026: a failed after-read was reported as the before counts)
+            self.warn(s, "the after-scan could not be read (columns_scan rc %s) - the columns after this run are unknown" % rc)
         self.summary["columns"]["after"] = ca
         s["summary"] = "CR %s->%s, CI %s->%s, Unbilled %s->%s, Exclusions %s->%s" % (
-            cb["charge_review"], ca["charge_review"], cb["claim_inspector"], ca["claim_inspector"],
-            cb["unbilled"], ca["unbilled"], cb["exclusions"], ca["exclusions"])
+            cb["charge_review"], ca.get("charge_review", "?"), cb["claim_inspector"], ca.get("claim_inspector", "?"),
+            cb["unbilled"], ca.get("unbilled", "?"), cb["exclusions"], ca.get("exclusions", "?"))
         if cb["charge_review"]:
             self.waiting.append("Charge Review: %d visit(s) - the CCM / modifier-25 gate and approvecharges are a chat-session step" % cb["charge_review"])
         if held.get("missing data / dx"):

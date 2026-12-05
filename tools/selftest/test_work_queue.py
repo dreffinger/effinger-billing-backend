@@ -21,7 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TMP = tempfile.mkdtemp(prefix="selftest_wq_"); os.chdir(TMP); os.makedirs("registers"); os.makedirs("outbox")
 os.environ["BILLING_WORKSPACE"] = TMP
 os.environ["DECEASED_CACHE"] = os.path.join(TMP, "registers", "deceased_cache.json")      # the guard's cache in the temp directory, never the repository's
-json.dump({"car1": ["FLO02", "Medicare"], "car2": ["BCBS", "Florida Blue"], "car3": ["FLO99", "FCC"], "car4": ["UNI20", "UHC"]}, open("carriers.json", "w"))
+json.dump({"car1": ["FLO02", "Medicare"], "car2": ["BCBS", "Florida Blue"], "car3": ["FLO99", "FCC"], "car4": ["UNI20", "UHC"], "car5": ["VACCN", "VA CCN"],
+           "car6": ["UHCMA", "UHC Dual Complete"], "car7": ["TRI05", "TRICARE For Life"]}, open("carriers.json", "w"))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "helpers")); sys.path.insert(1, os.path.join(ROOT, "core"))
 FAILS = []
 def check(name, cond, extra=""):
@@ -63,13 +64,13 @@ def ev_wd(vid, pid, carc, cpt="99309", carrier="BCBS", dos=D(60), bal=200.0, cod
 def ag(vid, pid, rec, rule, payer="FLO02", dos=D(100), bal=50.0, secondary="", sent=D(70), paid_by="", carcs=""):
     return {"visitid": vid, "pid": pid, "rec": rec, "rule": rule, "payer": payer, "dos": dos, "bal": bal, "secondary": secondary, "sent": sent, "paid_by": paid_by, "carcs": carcs, "cpts": "99309", "mods": ""}
 inputs = {
- "wd": {"asof": TODAY.isoformat(), "visits": [ev_wd("1", "11", "27"), ev_wd("2", "12", "16"), ev_wd("3", "13", "B9"), ev_wd("4", "14", "B9", cpt="99487", codes=["CO/COB9"]),
-                                              ev_wd("5", "15", "29"), ev_wd("6", "16", "16", dos=D(400)), ev_wd("7", "17", "16"), ev_wd("8", "18", "226"), ev_wd("13", "23", "22", carrier="FLO99")]},
+ "wd": {"asof": TODAY.isoformat(), "visits": [ev_wd("1", "11", "27"), ev_wd("2", "12", "16"), ev_wd("3", "13", "B9", carrier="FLO02"), ev_wd("4", "14", "B9", cpt="99487", codes=["CO/COB9"]),
+                                              ev_wd("5", "15", "29"), ev_wd("6", "16", "16", dos=D(400)), ev_wd("7", "17", "16"), ev_wd("8", "18", "226"), ev_wd("13", "23", "22", carrier="FLO99"), ev_wd("24", "34", "B9")]},
  "era": [{"visitid": "2", "pid": "", "carrier": "BCBS", "dos": D(60), "claimstatus": 1, "charges": [{"cpt": "99309", "charge": "70002", "carc": [("CO", "16")], "rarc": ["MA63"]}], "rarc": [], "when": D(5), "icn": "", "file": "x"},
          {"visitid": "6", "pid": "", "carrier": "BCBS", "dos": D(400), "claimstatus": 1, "charges": [{"cpt": "99309", "charge": "70006", "carc": [("CO", "16")], "rarc": ["MA63"]}], "rarc": [], "when": D(5), "icn": "", "file": "x"},
          {"visitid": "9", "pid": "", "carrier": "FLO02", "dos": D(40), "claimstatus": 1, "charges": [{"cpt": "99487", "charge": "70009", "carc": [("CO", "151")], "rarc": []}, {"cpt": "99489", "charge": "70010", "carc": [("CO", "234")], "rarc": []}], "rarc": [], "when": D(3), "icn": "", "file": "x"}],
  "aging": {"asof": TODAY.isoformat(), "rows": [ag("9", "19", "WAIT", "sent 0-30 days ago - inside normal adjudication"),
-                                               ag("10", "20", "CORRECT & RESEND", "primary paid - cost-share belongs to the live secondary on the chart: move it there and bill", secondary="BCBS", paid_by="FLO02"),
+                                               ag("10", "20", "CORRECT & RESEND", "primary paid - cost-share belongs to the live secondary on the chart: move it there and bill", secondary="TRI05", paid_by="FLO02"),
                                                ag("11", "21", "CORRECT & RESEND", "primary paid - cost-share belongs to the live secondary on the chart: move it there and bill", secondary="HUM01 WEL04", paid_by="FLO02"),
                                                ag("12", "22", "WRITE OFF", "primary unpaid > 12 months from DOS, no adjudication -> WOINS untimely (dated note)", dos=D(400)),
                                                ag("14", "24", "WRITE OFF", "primary paid, no secondary on the chart -> WOCLTREQ cost-share (10/13 rule: nothing stays on the patient)", paid_by="FLO02"),
@@ -88,10 +89,12 @@ q = wq.build(inputs, TODAY); R = {r["visitid"]: r for r in q["rows"]}
 expect = {"1": "COB-WRONG-PAYER", "2": "FIX-DX-0914", "3": "FIX-HOSPICE-0920", "4": "WO-CCM-HOSPICE-1015", "5": "OWNER-APPEAL", "6": "OWNER-PAST-12M-1120", "7": "OWNER-CORRECT",
           "8": "OWNER-RECORDS", "9": "FIX-REDATE-1004", "10": "BILL-SECONDARY-1015", "11": "OWNER-TWO-SECONDARIES", "12": "WO-OLD-1102", "13": "HOLD-FLO99-0922",
           "14": "WAIT-COSTSHARE-12M", "15": "RESEND-SILENT-NOROUTE-1015", "16": "STATUS-BY-NEED-1110", "17": "WAIT-SILENT", "18": "WAIT-ACTED-30D", "19": "HOLD-TF-WATCH-1006",
-          "20": "HOLD-BOARD", "21": "WO-PAID-NOT-POSTED-1102", "22": "RESEND-NOT-ON-FILE-1110"}
+          "20": "HOLD-BOARD", "21": "WO-PAID-NOT-POSTED-1102", "22": "RESEND-NOT-ON-FILE-1110", "24": "COB-WRONG-PAYER"}
 for vid, rule in expect.items():
     check("P1 visit %s -> %s" % (vid, rule), (R.get(vid) or {}).get("rule") == rule, (R.get(vid) or {}).get("rule"))
 check("P2 the 11/2 rule names its code (WOINS) and the CCM hospice rule WONCS", R["12"].get("code") == "WOINS" and R["4"].get("code") == "WONCS")
+check("P4 (12/5/2026) a hospice denial from a plan that is not Original Medicare is planned as a wrong-payer row (CASCADE), never the GV fix",
+      R["24"]["step"] == "CASCADE" and "not Original Medicare" in R["24"].get("why", "") and R["3"]["step"] == "HOSPICE_GV", (R["24"], R["3"]))
 check("P3 the re-date goes to the last day of the DOS month", R["9"].get("redate_to") == wq.last_day_of_month(datetime.date.fromisoformat(D(40))).isoformat())
 check("P4 the paid-not-posted row carries the check number and ICN from the claim-status run file", R["21"].get("checks") == ["CHK777"] and R["21"].get("icn") == "ICN21")
 check("P5 every row has a rule id, a step, a turn and a due date", all(r.get("rule") in wq.RULES and r.get("step") and r.get("turn") and r.get("due") for r in q["rows"]))
@@ -107,23 +110,25 @@ check("P9 William's 'sent' starts the 30-day follow-up: due 30 days after the ap
 import amd
 CH = {}      # charge id -> dict(pid, vid, cpt, carrier, dos, insbal, patbal, billdate, pays=[(date, amt) or {date, amt, createtime, carrier, check, icn}], insbills, void)
 POSTS = []; CALLS = []
+PLANS = {}      # chart -> [(carN, sequence, begin date, end date)] (12/5/2026: the coverage-date guard)
 RAISE = set(); FAULTPOST = set(); VOID_FAIL = set(); NEWV = [99000]; SA = {"newcharges_fault": False}      # stand-in switches of the F checks
-CARNUM = {"FLO02": "1", "BCBS": "2", "FLO99": "3", "UNI20": "4"}      # carriers.json above: carN -> the payment's carrierfid is N
+CARNUM = {"FLO02": "1", "BCBS": "2", "FLO99": "3", "UNI20": "4", "VACCN": "5", "UHCMA": "6", "TRI05": "7"}      # carriers.json above: carN -> the payment's carrierfid is N
 def charge(cid, pid, vid, carrier="FLO02", cpt="99309", insbal=100.0, patbal=0.0, dos=D(400), billdate=D(200), pays=(), insbills=()):
     CH[cid] = dict(pid=pid, vid=vid, carrier=carrier, cpt=cpt, insbal=insbal, patbal=patbal, dos=dos, billdate=billdate, pays=list(pays), insbills=list(insbills), void="0")
 def mdy(iso): y, m, d = iso.split("-"); return "%s/%s/%s" % (m, d, y)
 def _pays(c):
     for p in c["pays"]:
         p = p if isinstance(p, dict) else {"date": p[0], "amt": p[1]}
-        yield dict({"createtime": p["date"], "carrier": c["carrier"], "check": "", "icn": ""}, **p)
+        yield dict({"createtime": p["date"], "carrier": c["carrier"], "check": "", "icn": "", "reasons": []}, **p)
 def stand_in(body, timeout=180, **k):
     act_ = re.match(r'<ppmdmsg action="([^"]*)"', body).group(1)
     if act_ == "gettxhistory":
         pid = re.search(r'patientid="(\d+)"', body).group(1); vid = re.search(r'visitid="(\d+)"', body).group(1)
         rows = "".join('<charge id="%s" visit="%s" proccode="%s" carrier="%s" dos="%s" insbal="%.2f" patbal="%.2f" billdate="%s" fee="100.00" void="%s">%s</charge>' % (
             cid, c["vid"], c["cpt"], c["carrier"], mdy(c["dos"]), c["insbal"], c["patbal"], mdy(c["billdate"]) if c["billdate"] else "", c["void"],
-            "".join('<payment amount="%.2f" date="%s" createtime="%s 10:00:00 AM" carrier="%s" checknumber="%s" void="0"/>' % (
-                p["amt"], mdy(p["date"]), mdy(p["createtime"]), p["carrier"], p["check"]) for p in _pays(c)))
+            "".join('<payment amount="%.2f" date="%s" createtime="%s 10:00:00 AM" carrier="%s" checknumber="%s" void="0"><payreasonlist>%s</payreasonlist></payment>' % (
+                p["amt"], mdy(p["date"]), mdy(p["createtime"]), p["carrier"], p["check"],
+                "".join('<payreason code="%s" amount="%.2f"/>' % (k, a) for k, a in p["reasons"])) for p in _pays(c)))
             for cid, c in CH.items() if c["pid"] == pid and (vid == "0" or c["vid"] == vid))
         return "<PPMDResults><Results>%s</Results></PPMDResults>" % rows
     if act_ == "getchargedetaildataicd10":
@@ -135,7 +140,10 @@ def stand_in(body, timeout=180, **k):
         return ('<PPMDResults><Results><patient id="pat%s"/><visit id="vst%s" date="%s" profile="prof1" insorder="1,2"/><charge id="charge%s" insbalance="%.2f" insportion="%.2f" '
                 'patportion="0.00" patbalance="0.00">%s</charge>%s</Results></PPMDResults>') % (c["pid"], c["vid"], mdy(c["dos"]), cid, c["insbal"], c["insbal"], pays, bills)
     if act_ == "getdemographic":
-        return '<PPMDResults><Results><patient id="pat1" name="chart one" dob=""/><respparty id="resp1"/><insplan id="ins1" carrier="car1" sequence="1"/><insplan id="ins2" carrier="car2" sequence="2"/></Results></PPMDResults>'
+        m_ = re.search(r'patientid="(?:pat)?(\d+)"', body); pid = m_.group(1) if m_ else "1"
+        plans = PLANS.get(pid) or [("car1", "1", "", ""), ("car2", "2", "", "")]
+        return '<PPMDResults><Results><patient id="pat%s" name="chart one" dob=""/><respparty id="resp1"/>%s</Results></PPMDResults>' % (pid, "".join(
+            '<insplan id="ins%d" carrier="%s" sequence="%s" begindate="%s" enddate="%s"/>' % (i + 1, car, seq, mdy(b) if b else "", mdy(e) if e else "") for i, (car, seq, b, e) in enumerate(plans)))
     if act_ == "addpayments":
         if any("charge%s" % x in body for x in RAISE): raise RuntimeError("the connection dropped")
         if any("charge%s" % x in body for x in FAULTPOST):
@@ -157,6 +165,7 @@ freq1_visit.run = lambda vid, cid, seq: CALLS.append(("freq1", str(vid), str(seq
 freq1_visit.reroute = lambda vid, cid, order, seq=None, dry=False: CALLS.append(("reroute", str(vid), order, dry)) or ("DRY reroute" if dry else "order set | freq1 + rebill seq 1 -> 204")
 move_to_ins.move = lambda cid, seq=None, dry=False, rebill_seq=None, rebill=True: CALLS.append(("move", str(cid), seq, dry, rebill)) or ("DRY move" if dry else "moved 0.00")
 dx_primary_fix.fix_visit = lambda pid, vid, cid, seq="1", dry=False, bad=None, icn=None: CALLS.append(("dx", str(vid), icn, dry)) or ("DRY v%s move" % vid if dry else "MOVE v%s -> freq7 icn %s + rebill seq 1 -> 204" % (vid, icn))
+_WDA_ACT = working_denials_act.act      # the real one, for WD1 (its read-back before the claim goes out)
 working_denials_act.act = lambda item, dry: CALLS.append(("hospice", str(item["vid"]), dry)) or ("DRY save" if dry else "freq1 + rebill seq 1 -> 204")
 import xml.etree.ElementTree as ET, deceased_guard
 def visit_charges(cid):      # the visit of a charge as resave.visit_charges answers: visit (its insurance order), patient, every live charge's detail
@@ -227,8 +236,9 @@ check("A13 a dx correction with no payer claim number is William's card, never a
 charge("70117", "117", "817", dos=D(100)); CALLS.clear()
 out = run([qrow("817", "117", "FIX-DX-0914", dos=D(100), icn="ICN817")], "--live")
 check("A14 with the claim number the dx cascade resends as frequency 7", CALLS == [("dx", "817", "ICN817", False)], CALLS)
-charge("70118", "118", "818", dos=D(100), billdate=D(90), pays=[(D(60), 50.0)]); CALLS.clear()      # Medicare paid 60 days ago, nothing billed since
-out = run([qrow("818", "118", "BILL-SECONDARY-1015", dos=D(100), secondary="BCBS")], "--live")
+charge("70118", "118", "818", dos=D(100), billdate=D(90), insbal=20.0, pays=[{"date": D(60), "amt": 50.0, "reasons": [("CO45", 30.0), ("PR2", 20.0)]}]); CALLS.clear()      # Medicare paid 60 days ago, nothing billed since
+PLANS["118"] = [("car1", "1", "", ""), ("car4", "2", "", "")]
+out = run([qrow("818", "118", "BILL-SECONDARY-1015", dos=D(100), secondary="UNI20")], "--live")
 check("A15 the secondary: the visit order gains its sequence (move_to_ins, no rebill), then ONE frequency-1 rebill to it",
       CALLS == [("move", "70118", "1,2", False, False), ("freq1", "818", "2")], CALLS)
 charge("70119", "119", "819", cpt="99487", dos=D(40), billdate=D(35)); charge("70120", "119", "819", cpt="99489", dos=D(40), billdate=D(35))
@@ -294,7 +304,7 @@ check("F2 (finding 2) 'a payment since the plan' goes by when it was POSTED (pos
 def ag3(vid, sec, sent, paid):
     return {"visitid": vid, "pid": vid, "rec": "CORRECT & RESEND", "rule": "primary paid - cost-share belongs to the live secondary on the chart: move it there and bill",
             "payer": "FLO02", "dos": D(90), "bal": 40.0, "secondary": sec, "sent": sent, "paid_on": paid, "paid_by": "FLO02", "carcs": "", "cpts": "99309", "mods": ""}
-q3 = wq.build({"aging": {"asof": TODAY.isoformat(), "rows": [ag3("9311", "BCBS", D(40), D(45)), ag3("9312", "AAR01", D(65), D(70)), ag3("9313", "BCBS", D(67), D(70)), ag3("9314", "BCBS", D(75), D(70))]}}, TODAY)
+q3 = wq.build({"aging": {"asof": TODAY.isoformat(), "rows": [ag3("9311", "BCBS", D(40), D(45)), ag3("9312", "AAR01", D(65), D(70)), ag3("9313", "BCBS", D(67), D(70)), ag3("9314", "TRI05", D(75), D(70))]}}, TODAY)
 R3 = {r["visitid"]: (r["rule"], r.get("payer")) for r in q3["rows"]}
 charge("79301", "9301", "9301", insbal=40.0, dos=D(80), billdate=D(70), pays=[(D(45), 110.0)],
        insbills=[{"carrier": "FLORIDA MEDICARE", "date": D(70)}, {"carrier": "FLORIDA BLUE", "date": D(45), "paperedi": "X", "run": "N/A"}])
@@ -448,6 +458,285 @@ Rh = {r["visitid"]: r["rule"] for r in qh["rows"]}
 check("EH1 the enrollment-hold list holds a visit until its date (HOLD-ENROLLMENT-1127); past the date the visit's own rule applies again",
       Rh.get("9701") == "HOLD-ENROLLMENT-1127" and Rh.get("9702") == "HOLD-CROSSOVER-1127", Rh)
 check("EH2 enrollment_holds reads the register shape", wq.enrollment_holds(os.devnull) == {})
+
+# ------------------------------------------------------------------ SG. 12/5/2026: never a secondary claim the payer or AdvancedMD refuses
+def ag_s(vid, sec, sent, paid, dos=D(90), payer="FLO02"):
+    return dict(ag3(vid, sec, sent, paid), dos=dos, payer=payer, paid_by=payer)
+qs = wq.build({"aging": {"asof": TODAY.isoformat(), "rows": [
+    ag_s("9801", "VACCN", D(75), D(70)), ag_s("9802", "UHCMA", D(75), D(70)), ag_s("9803", "TRI05", D(75), D(30), dos=D(600)),
+    ag_s("9804", "TRI05", D(420), D(400), dos=D(430)), ag_s("9805", "BCBS", D(40), D(20)), ag_s("9806", "BCBS", D(75), D(70)),
+    ag_s("9807", "TRI05", D(75), D(70)), ag_s("9808", "VACCN", D(75), D(70), payer="UNI20")]}}, TODAY)
+RS = {r["visitid"]: r for r in qs["rows"]}
+check("SG1 the planner: VA behind Medicare -> HOLD-SEC-VA-1205; UHC Dual Complete behind Medicare -> HOLD-SEC-MA-1205; a primary payment over 12 months old -> "
+      "HOLD-SEC-WINDOW-1205, but one dated 13+ months after the DOS (a re-posted remit) is billed (12/5 sweep: Humana paid such claims); Florida Blue behind Medicare "
+      "waits for the crossover (61 days from Medicare's payment, then claim status - never a direct claim); a Medigap without such a rule, and VA behind a plan that "
+      "is not Medicare, are still billed",
+      {k: (v["rule"], v.get("payer")) for k, v in RS.items()} == {
+          "9801": ("HOLD-SEC-VA-1205", "FLO02"), "9802": ("HOLD-SEC-MA-1205", "FLO02"), "9803": ("BILL-SECONDARY-1015", "FLO02"), "9804": ("HOLD-SEC-WINDOW-1205", "FLO02"),
+          "9805": ("WAIT-CROSSOVER-0921", "BCBS"), "9806": ("OWNER-CROSSOVER-SILENT-0921", "BCBS"), "9807": ("BILL-SECONDARY-1015", "FLO02"), "9808": ("BILL-SECONDARY-1015", "UNI20")}
+      and "over 12 months" in RS["9804"].get("why", "") and "crossover" in RS["9805"].get("why", ""),
+      {k: (v["rule"], v.get("payer"), v.get("why")) for k, v in RS.items()})
+GOOD = {"date": D(60), "amt": 50.0, "reasons": [("CO45", 30.0), ("PR2", 20.0)]}      # Medicare: paid 50 + CO45 30 + PR2 20 = the fee 100; the cost-share is 20
+def sec_case(vid, sec, carn, pays=(GOOD,), insbal=20.0, dos=D(100), billdate=D(90), begin="", end=""):
+    charge("7" + vid, vid, vid, dos=dos, billdate=billdate, insbal=insbal, pays=list(pays))
+    PLANS[vid] = [("car1", "1", "", ""), (carn, "2", begin, end)]
+    return qrow(vid, vid, "BILL-SECONDARY-1015", dos=dos, secondary=sec)
+rows_s = [sec_case("9821", "UNI20", "car4", begin=D(50)), sec_case("9822", "VACCN", "car5"), sec_case("9823", "UHCMA", "car6"),
+          sec_case("9824", "UNI20", "car4", pays=(GOOD, {"date": D(30), "amt": 0.0, "carrier": "UNI20", "reasons": [("PR27", 100.0)]})),
+          sec_case("9825", "UNI20", "car4", pays=({"date": D(100), "amt": 50.0, "reasons": [("CO45", 30.0), ("PR2", 20.0)]},), dos=D(600), billdate=D(590)),
+          sec_case("9826", "UNI20", "car4", pays=({"date": D(400), "amt": 50.0, "reasons": [("CO45", 30.0), ("PR2", 20.0)]},), dos=D(430), billdate=D(425)),
+          sec_case("9827", "UNI20", "car4", pays=({"date": D(60), "amt": 50.0},)), sec_case("9828", "UNI20", "car4", insbal=50.0), sec_case("9829", "BCBS", "car2")]
+CALLS.clear()
+out = run(rows_s, "--live"); J = "\n".join(out)
+want = {"9821": "its plan is not in force on the DOS", "9822": "VA is never a secondary to Medicare", "9823": "Medicare Advantage plan behind Original Medicare",
+        "9824": "no coverage with it on this date (PR27", "9826": "over 12 months old", "9827": "reason codes missing or not balancing",
+        "9828": "the contractual write-off is missing", "9829": "Florida Blue takes Medicare's crossover"}
+miss = [v for v, w in want.items() if not any(l.startswith("SKIP v%s BILL-SECONDARY-1015:" % v) and w in l for l in out)]
+check("SG2 the actor: no move and no rebill when the secondary's plan does not cover the DOS (start date), VA or an Advantage plan sits behind Medicare, the secondary "
+      "already answered $0, the primary's payment is over 12 months old, a posting's reason codes do not balance (AdvancedMD refuses the claim), the balance "
+      "is more than the primary's PR cost-share (an inflated line), or the secondary is Florida Blue behind Medicare (the crossover); a primary payment dated long "
+      "after the DOS (a re-posted remit, 12/5 sweep) is billed", CALLS == [("move", "79825", "1,2", False, False), ("freq1", "9825", "2")] and not miss, (CALLS, miss, out))
+DEDUCT = {"date": D(60), "amt": 0.0, "reasons": [("CO45", 30.0), ("PR1", 70.0)]}      # Medicare: $0 paid, the whole allowed 70 to the deductible
+rows_d = [sec_case("9861", "UNI20", "car4", pays=(DEDUCT,), insbal=70.0), sec_case("9862", "BCBS", "car2", pays=(DEDUCT,), insbal=70.0),
+          sec_case("9863", "UNI20", "car4", pays=({"date": D(60), "amt": 0.0, "reasons": [("CO50", 100.0)]},), insbal=100.0)]
+CALLS.clear()
+out = run(rows_d, "--live"); J = "\n".join(out)
+check("SG3 a $0 Medicare answer is an answer: all to the deductible (PR-1) -> the Medigap is billed (its share is the PR line, not an 'inflated line'); Florida Blue "
+      "behind it still waits for the crossover; a $0 denial with no patient share (CO only) -> no secondary claim",
+      CALLS == [("move", "79861", "1,2", False, False), ("freq1", "9861", "2")]
+      and any(l.startswith("SKIP v9862 BILL-SECONDARY-1015:") and "Florida Blue takes Medicare's crossover" in l for l in out)
+      and any(l.startswith("SKIP v9863 BILL-SECONDARY-1015:") and "paid nothing and left no patient share" in l for l in out), (CALLS, out))
+# RS - a $0 answer of the payer after the last bill is an answer, not silence; one before the last bill does not stop the resend
+charge("79831", "9831", "9831", dos=D(130), billdate=D(100), pays=[{"date": D(50), "amt": 0.0, "reasons": [("PR1", 100.0)]}])
+charge("79832", "9832", "9832", dos=D(130), billdate=D(40), pays=[{"date": D(60), "amt": 0.0, "reasons": [("CO16", 100.0)]}])
+CALLS.clear()
+out = run([qrow("9831", "9831", "RESEND-NOT-ON-FILE-1110", dos=D(130)), qrow("9832", "9832", "RESEND-NOT-ON-FILE-1110", dos=D(130))], "--live"); J = "\n".join(out)
+check("RS1 a resend never goes when the payer posted a $0 answer after the last bill (a PR-1 deductible is an answer); an answer before the last bill does not stop it",
+      "SKIP v9831 RESEND-NOT-ON-FILE-1110: FLO02 answered $0 after the last bill" in J and CALLS == [("freq1", "9832", "1")], (CALLS, out))
+# RS2 - 12/5/2026 (the second review): an old remit - its check dated before the rebill - posted after it is no answer to the rebill (the ageing
+#   engine dates a denial by the check); a $0 posting with no reasons (a zero post, a write-off line) is no answer either
+charge("79833", "9833", "9833", dos=D(130), billdate=D(40), pays=[{"date": D(60), "createtime": D(20), "amt": 0.0, "reasons": [("CO16", 100.0)]}])
+charge("79834", "9834", "9834", dos=D(130), billdate=D(40), pays=[{"date": D(20), "amt": 0.0, "reasons": []}])
+CALLS.clear()
+out = run([qrow("9833", "9833", "RESEND-NOT-ON-FILE-1110", dos=D(130)), qrow("9834", "9834", "RESEND-NOT-ON-FILE-1110", dos=D(130))], "--live"); J = "\n".join(out)
+check("RS2 a remit dated before the last bill but posted after it, and a code-less $0 posting, do not stop the resend (the planner reads silence for both)",
+      CALLS == [("freq1", "9833", "1"), ("freq1", "9834", "1")], (CALLS, out))
+# SG4 - the cost-share charge by charge: Medicare paid one line and put the other wholly to the deductible - the Medigap is billed, not held as inflated
+charge("79891", "9891", "9891", dos=D(100), billdate=D(90), insbal=20.0, pays=[GOOD])
+charge("79892", "9891", "9891", dos=D(100), billdate=D(90), insbal=70.0, pays=[DEDUCT])
+PLANS["9891"] = [("car1", "1", "", ""), ("car4", "2", "", "")]; CALLS.clear()
+out = run([qrow("9891", "9891", "BILL-SECONDARY-1015", dos=D(100), secondary="UNI20")], "--live"); J = "\n".join(out)
+check("SG4 a two-line visit - one line paid with a PR-2 coinsurance, the other all to the PR-1 deductible - owes both PR lines: the Medigap gets ONE claim",
+      CALLS == [("move", "79891", "1,2", False, False), ("freq1", "9891", "2")], (CALLS, out))
+# HS - a hospice GV re-send goes to Original Medicare only; a hospice denial from another plan goes to the insurance look-up
+charge("79841", "9841", "9841", carrier="HUM01", dos=D(100), billdate=D(90)); CALLS.clear()
+out = run([qrow("9841", "9841", "FIX-HOSPICE-0920", payer="HUM01", dos=D(100))], "--live"); J = "\n".join(out)
+check("HS1 a hospice denial from a plan that is not Original Medicare is listed for the RULE C look-up - no GV re-send to it", not CALLS and "CASCADE v9841" in J and "not Original Medicare" in J, (CALLS, out))
+charge("79842", "9842", "9842", carrier="UHCMA", dos=D(100), billdate=D(90)); PLANS["9842"] = [("car6", "1", "", ""), ("car1", "2", "", "")]; CALLS.clear()
+out = run([qrow("9842", "9842", "FIX-HOSPICE-0920", payer="", dos=D(100))], "--live"); J = "\n".join(out)
+check("HS2 (12/5/2026) a hospice row with no payer is judged by the carrier the visit is billed to: an Advantage plan -> the look-up, never a GV re-send to the first plan of the order",
+      not CALLS and "CASCADE v9842" in J and "hospice denial from UHCMA" in J, (CALLS, out))
+CALLS.clear()
+out = run([qrow("9842", "9842", "FIX-HOSPICE-0920", payer="", dos=D(100))], "--live", "--reroute", "9842=2,1"); J = "\n".join(out)
+check("HS3 --reroute finds a hospice row the actor lists for the look-up (its step stays HOSPICE_GV in the plan): ONE re-route with the given order",
+      CALLS == [("reroute", "9842", "2,1", False)], (CALLS, out))
+charge("79843", "9843", "9843", carrier="UNI20", dos=D(130), billdate=D(100)); CALLS.clear()
+out = run([qrow("9843", "9843", "RESEND-SILENT-NOROUTE-1015", payer="UNI20", dos=D(130))], "--live", "--reroute", "9843=2,1"); J = "\n".join(out)
+check("HS4 --reroute finds a resend the actor listed for the look-up (its plan read INACTIVE): ONE re-route with the given order, no resend",
+      CALLS == [("reroute", "9843", "2,1", False)], (CALLS, out))
+# RV - 12/5/2026 (the second review): a resend to a SECONDARY meets the secondary guard - no direct claim to Florida Blue, VA or an Advantage plan
+#   behind Original Medicare, whether Medicare paid money or put the line to the deductible; a Medigap behind Medicare is still re-sent, and a
+#   wrong plan's $0 denial (CO only) does not make the re-routed plan a secondary
+MPAID = dict(GOOD, carrier="FLO02"); MDED = dict(DEDUCT, carrier="FLO02")
+def rv(vid, code, carn, pays=(MPAID,), insbal=20.0, rule="RESEND-NOT-ON-FILE-1110", plans=None):
+    charge("7" + vid, vid, vid, carrier=code, dos=D(100), billdate=D(90), insbal=insbal, pays=list(pays))
+    PLANS[vid] = plans or [("car1", "1", "", ""), (carn, "2", "", "")]
+    return qrow(vid, vid, rule, payer=code, dos=D(100))
+rows_v = [rv("9871", "BCBS", "car2"), rv("9872", "VACCN", "car5", rule="RESEND-SILENT-NOROUTE-1015"), rv("9873", "UHCMA", "car6"),
+          rv("9874", "BCBS", "car2", pays=(MDED,), insbal=70.0), rv("9875", "TRI05", "car7"),
+          rv("9876", "UNI20", "car4", pays=({"date": D(60), "amt": 0.0, "carrier": "BCBS", "reasons": [("CO109", 100.0)]},), insbal=100.0,
+             plans=[("car4", "1", "", ""), ("car2", "2", "", "")])]
+CALLS.clear()
+out = run(rows_v, "--live"); J = "\n".join(out)
+want = {"9871": "Florida Blue takes Medicare's crossover", "9872": "VA is never a secondary to Medicare", "9873": "Medicare Advantage plan behind Original Medicare",
+        "9874": "Florida Blue takes Medicare's crossover"}
+miss = [v for v, w in want.items() if not any(l.startswith("SKIP v%s RESEND-" % v) and "a secondary on this visit, would not stand" in l and w in l for l in out)]
+check("RV1 a resend to a secondary behind Original Medicare that a payer refuses never goes (Florida Blue - also behind a deductible-only answer -, VA, an Advantage "
+      "plan); a Medigap behind Medicare is re-sent to its own sequence; a plan re-routed after a wrong plan's CO-only $0 denial is re-sent as the primary",
+      not miss and CALLS == [("freq1", "9875", "2"), ("freq1", "9876", "1")], (miss, CALLS, out))
+# RP - the planner: a RESEND whose payer is the secondary meets the holds of BILL-SECONDARY ('not found', or silent past 61 days)
+_rp = lambda vid, payer, sent=D(150), paid=D(120), dos=D(160): dict(ag(vid, vid, "CORRECT & RESEND", "secondary unanswered > 60 days -> check status, resend as original (verify the plan first)",
+                                                                       payer=payer, sent=sent, paid_by="FLO02", dos=dos), paid_on=paid)
+_nf = lambda vid, payer: ("%s|%s" % (vid, payer), {"vid": vid, "pid": vid, "payer": payer, "answer": "not found", "final": False, "sent": D(150), "dos": D(160)})
+qv = wq.build({"aging": {"asof": TODAY.isoformat(), "rows": [_rp("9881", "BCBS"), _rp("9882", "UHCMA"), _rp("9883", "HUMMA1"), _rp("9884", "VET01"), _rp("9885", "VACCN"),
+                                                             _rp("9886", "HUM01"), _rp("9887", "TRI05", sent=D(420), paid=D(400), dos=D(430)), _rp("9888", "TRI05"),
+                                                             _rp("9889", "UHCMA", paid=D(120)), dict(_rp("9890", "VACCN"), paid_by="GEO04")]},
+               "ledger": dict([_nf("9881", "BCBS"), _nf("9882", "UHCMA"), _nf("9883", "HUMMA1"), _nf("9884", "VET01"), _nf("9886", "HUM01")])}, TODAY)
+RV = {r["visitid"]: (r["rule"], r.get("was", "")) for r in qv["rows"]}
+check("RP1 the planner: 'not found' or a long silence does not make a direct claim to Florida Blue (the crossover card), an Advantage plan (UHC Dual Complete, Humana "
+      "Gold Plus) or VA (VET01, VACCN - also behind Georgia Medicare) behind Original Medicare stand, nor one past the secondary's window; a Medigap is still re-sent",
+      RV == {"9881": ("OWNER-CROSSOVER-SILENT-0921", ""), "9882": ("HOLD-SEC-MA-1205", "RESEND-NOT-ON-FILE-1110"), "9883": ("HOLD-SEC-MA-1205", "RESEND-NOT-ON-FILE-1110"),
+             "9884": ("HOLD-SEC-VA-1205", "RESEND-NOT-ON-FILE-1110"), "9885": ("HOLD-SEC-VA-1205", "RESEND-SILENT-NOROUTE-1015"), "9886": ("RESEND-NOT-ON-FILE-1110", ""),
+             "9887": ("HOLD-SEC-WINDOW-1205", "RESEND-SILENT-NOROUTE-1015"), "9888": ("RESEND-SILENT-NOROUTE-1015", ""),
+             "9889": ("STATUS-BY-NEED-1110", ""), "9890": ("HOLD-SEC-VA-1205", "RESEND-SILENT-NOROUTE-1015")}, RV)
+# ------------------------------------------------------------------ SW. 12/5/2026: the secondary sweep (what the old sends showed)
+# AG - the ageing engine (both copies, loaded offline from sandbox copies): a $0 answer that puts the line to the deductible WITH its contractual
+#   line (PR-1 + CO-45) settles the primary like a PR-only $0 - it fell to 'sent > 120, no adjudication' and the queue re-sent it to Medicare
+import importlib.util as _iu
+_agd = tempfile.mkdtemp(prefix="wq_ag_", dir=TMP)
+def _ag_case(reasons, plans=("FLO02", "AET12"), amount="0.00"):
+    r_ = {"carriercode": "FLO02", "insbalance": "70.00", "dateofservice": D(200), "visitid": "990001", "patientid": "9901", "totalvisitamount": "100.00"}
+    ch_ = [{"visit": "990001", "void": "0", "proccode": "99309", "modcodes": "", "billdate": mdy(D(190)),
+            "payments": [{"void": "0", "amount": amount, "carrier": "FLO02", "date": mdy(D(150)), "reasons": list(reasons)}]}]
+    return r_, ch_, [{"code": c, "seq": str(i + 1), "begin": None, "end": None} for i, c in enumerate(plans)]
+_agres = {}
+for _agp in (os.path.join(ROOT, "tools", "button", "aging_refresh.py"), os.path.join(ROOT, "scripts", "helpers", "aging_refresh.py")):
+    _src = open(_agp).read().replace("/home/claude/unbilled", _agd).replace("/home/claude/practices", os.path.join(_agd, "practices"))
+    _cp = os.path.join(_agd, "ag_%d.py" % len(_agres)); open(_cp, "w").write(_src)
+    _old_mods = {k_: sys.modules.get(k_) for k_ in ("amd", "txh", "era_post", "requests")}; _argv0 = sys.argv
+    try:
+        for k_ in _old_mods: sys.modules[k_] = types.ModuleType(k_)      # never used offline
+        sys.argv = ["aging_refresh.py", "--offline", "none.json", "x", "--today", TODAY.isoformat()]
+        _sp = _iu.spec_from_file_location("wq_ag_%d" % len(_agres), _cp); _ag = _iu.module_from_spec(_sp); _sp.loader.exec_module(_ag)
+    finally:
+        sys.argv = _argv0
+        for k_, v_ in _old_mods.items():
+            if v_ is None: sys.modules.pop(k_, None)
+            else: sys.modules[k_] = v_
+    _agres[os.path.relpath(_agp, ROOT)] = [_ag.decide(*_ag_case(rs, **kw), None) for rs, kw in (
+        ([("PR1", "70.00"), ("CO45", "30.00")], {}),                          # a: the deductible remit, a Medigap on the chart
+        ([("PR1", "70.00"), ("CO45", "30.00")], {"plans": ("FLO02",)}),      # b: the same, no secondary
+        ([("CO50", "100.00")], {}),                                           # c: a non-covered denial
+        ([("PR1", "70.00"), ("CO45", "20.00"), ("CO97", "10.00")], {}),      # d: a deductible line beside a bundling denial
+        ([("CO45", "100.00")], {}))]                                          # e: contractual only (no patient share)
+for _rel, (a_, b_, c_, d_, e_) in _agres.items():
+    check("AG1 %s: a $0 'PR-1 + CO-45' answer settles the primary - the cost-share goes to the chart's secondary (or the write-off when there is none), dated by the "
+          "answer; a CO-50 $0 stays a denial, a deductible line beside a CO-97 stays the CO-97 denial, a contractual-only $0 is not settled" % _rel,
+          a_["rule"].startswith("primary paid - cost-share belongs to the live secondary") and a_["secondary"] == "AET12" and abs(a_["pr"] - 70.0) < 0.01 and a_["denied"] == D(150)
+          and b_["rule"].startswith("primary paid, no secondary on the chart") and c_["carcs"] == "50" and not c_["rule"].startswith("primary paid")
+          and d_["carcs"] == "97" and d_["rule"].startswith("bundled") and not e_["rule"].startswith("primary paid") and e_["carcs"] == "",
+          [(x["rule"][:60], x["carcs"], x["pr"], x["secondary"]) for x in (a_, b_, c_, d_, e_)])
+# RS3 - the actor: a payer that ADJUDICATED the visit with a $0 cost-share answer (PR-1/2/3) gets no resend, even when the visit was billed again
+#   after that answer (the 10 Medicare resends behind 5/28/2026 deductible answers); a $0 PR-27 before the last bill is no such answer
+charge("79835", "9835", "9835", dos=D(130), billdate=D(40), pays=[{"date": D(110), "amt": 0.0, "reasons": [("CO45", 30.0), ("PR1", 70.0)]}])
+charge("79836", "9836", "9836", dos=D(130), billdate=D(40), pays=[{"date": D(110), "amt": 0.0, "reasons": [("PR27", 100.0)]}])
+CALLS.clear()
+out = run([qrow("9835", "9835", "RESEND-NOT-ON-FILE-1110", dos=D(130)), qrow("9836", "9836", "RESEND-NOT-ON-FILE-1110", dos=D(130))], "--live"); J = "\n".join(out)
+check("RS3 no resend to a payer whose $0 answer put the line to the deductible (PR-1 + CO-45), even dated before the last bill - the claim is on file and decided; "
+      "a $0 PR-27 before the last bill does not stop the resend",
+      "SKIP v9835 RESEND-NOT-ON-FILE-1110: FLO02 adjudicated the visit with a $0 cost-share answer" in J and CALLS == [("freq1", "9836", "1")], (CALLS, out))
+# SG5 - the actor: the secondary's own $0 posted BEFORE the primary's latest posting (billed early: a CO-185 when it was billed as the primary)
+#   does not stop the secondary claim - Humana paid 9 such claims on one chart; a $0 the secondary posted after the primary's remit still does
+OLDSEC = {"date": D(120), "amt": 0.0, "carrier": "UNI20", "reasons": [("CO185", 100.0)]}
+NEWSEC = {"date": D(30), "amt": 0.0, "carrier": "UNI20", "reasons": [("CO185", 100.0)]}
+rows_5 = [sec_case("9896", "UNI20", "car4", pays=(OLDSEC, GOOD)), sec_case("9897", "UNI20", "car4", pays=(GOOD, NEWSEC))]
+CALLS.clear()
+out = run(rows_5, "--live"); J = "\n".join(out)
+check("SG5 a secondary's $0 answer older than the primary's remit is no answer to the secondary claim (it is billed: ONE move + ONE claim); a $0 posted after "
+      "the primary's remit still decides (no claim)",
+      CALLS == [("move", "79896", "1,2", False, False), ("freq1", "9896", "2")]
+      and any(l.startswith("SKIP v9897 BILL-SECONDARY-1015:") and "already answered $0" in l for l in out), (CALLS, out))
+# SG6 - the actor: a COVERAGE answer from the secondary (PR-27 'coverage terminated') stops the claim even when it came BEFORE the primary's
+#   remit (chart 44997, 12/5/2026: UNI20 said PR-27 on 9/4, Medicare paid 9/9), and even when the visit was billed again after it (a resend to
+#   Medicare); a non-coverage $0 of that age (CO-185, SG5) does not
+OLD27 = {"date": D(120), "amt": 0.0, "carrier": "UNI20", "reasons": [("PR27", 100.0)]}
+OLD185 = {"date": D(120), "amt": 0.0, "carrier": "UNI20", "reasons": [("CO185", 100.0)]}
+rows_6 = [sec_case("9898", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(130)), sec_case("9899", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(100)),
+          sec_case("9895", "UNI20", "car4", pays=(OLD185, GOOD), billdate=D(100))]
+CALLS.clear()
+out = run(rows_6, "--live"); J = "\n".join(out)
+check("SG6 a secondary's PR-27 answer older than the primary's remit still stops the secondary claim (the member had no coverage with it on the DOS), also when "
+      "the visit was billed again after that answer; an old CO-185 of the same date does not (ONE move + ONE claim)",
+      CALLS == [("move", "79895", "1,2", False, False), ("freq1", "9895", "2")]
+      and all(any(l.startswith("SKIP v%s BILL-SECONDARY-1015:" % x) and "no coverage with it on this date (PR27" in l for l in out) for x in ("9898", "9899")),
+      (CALLS, [l[:160] for l in out if "v989" in l]))
+# SG7 - the actor: the secondary's coverage answer on ANOTHER visit of the chart - PR-27 / PR-200 for an earlier DOS (coverage ended), PR-26
+#   for a later one (not begun) - stops the claim, unless the plan paid a line dated past that answer's DOS (coverage resumed)
+def sec_on(vid, pid, dos, pays=(GOOD,)):
+    charge("7" + vid, pid, vid, dos=dos, billdate=D(90), insbal=20.0, pays=list(pays))
+    PLANS[pid] = [("car1", "1", "", ""), ("car4", "2", "", "")]
+    return qrow(vid, pid, "BILL-SECONDARY-1015", dos=dos, secondary="UNI20")
+def other(vid, pid, dos, reasons, amt=0.0):
+    charge("7" + vid, pid, vid, dos=dos, billdate=D(290), insbal=0.0, pays=[{"date": D(150), "amt": amt, "carrier": "UNI20", "reasons": list(reasons)}])
+other("9901", "9900", D(300), [("PR27", 100.0)]);  rows_7 = [sec_on("9902", "9900", D(200))]                 # ended before this DOS -> held
+other("9904", "9903", D(100), [("PR27", 100.0)]);  rows_7 += [sec_on("9905", "9903", D(200))]                # ended AFTER this DOS -> billed
+other("9907", "9906", D(300), [("PR200", 100.0)]); other("9908", "9906", D(250), [("CO45", 30.0)], amt=70.0)
+rows_7 += [sec_on("9909", "9906", D(200))]                                                                       # lapse, then paid since -> billed
+other("9911", "9910", D(100), [("PR26", 100.0)]);  rows_7 += [sec_on("9912", "9910", D(200))]                # not begun by a later DOS -> held
+CALLS.clear()
+out = run(rows_7, "--live"); J = "\n".join(out)
+check("SG7 the secondary's coverage answer on another visit of the chart stops the claim - coverage ended (PR-27) on an earlier DOS, or not begun (PR-26) on a "
+      "later one; an ending dated after this DOS, or a lapse (PR-200) the plan has paid past, does not",
+      CALLS == [("move", "79905", "1,2", False, False), ("freq1", "9905", "2"), ("move", "79909", "1,2", False, False), ("freq1", "9909", "2")]
+      and any(l.startswith("SKIP v9902 BILL-SECONDARY-1015:") and "coverage had ended (PR27 on visit 9901" in l for l in out)
+      and any(l.startswith("SKIP v9912 BILL-SECONDARY-1015:") and "coverage had not begun (PR26 on visit 9911" in l for l in out), (CALLS, out))
+# TS - the planner: VA and an Advantage plan are not a second live secondary behind Original Medicare; VA / an Advantage plan billed after
+#   Medicare's payment is HELD, never a 'silent crossover' card
+qt = wq.build({"aging": {"asof": TODAY.isoformat(), "rows": [
+    ag3("9911", "TRI05 VACCN", D(75), D(70)), ag3("9912", "AAR01 UHCMA", D(75), D(70)), ag3("9913", "UHCMA VACCN", D(75), D(70)),
+    ag3("9914", "AAR01 TRI05", D(75), D(70)), dict(ag3("9915", "TRI05 VACCN", D(75), D(70)), payer="UNI20", paid_by="UNI20"),
+    ag3("9916", "VACCN", D(65), D(70)), ag3("9917", "UHCMA", D(65), D(70)), ag3("9918", "BCBS", D(65), D(70))]}}, TODAY)
+RT = {r["visitid"]: (r["rule"], r.get("secondary")) for r in qt["rows"]}
+check("TS1 two secondaries behind Medicare: VA / an Advantage plan is dropped and the other is billed (TRI05, AAR01); both VA and Advantage -> held; two real "
+      "secondaries -> William's card; behind a commercial primary VA is not dropped",
+      RT.get("9911") == ("BILL-SECONDARY-1015", "TRI05") and RT.get("9912") == ("BILL-SECONDARY-1015", "AAR01") and RT.get("9913") == ("HOLD-SEC-MA-1205", "UHCMA")
+      and RT.get("9914") == ("OWNER-TWO-SECONDARIES", "AAR01 TRI05") and RT.get("9915") == ("OWNER-TWO-SECONDARIES", "TRI05 VACCN"), RT)
+check("TS2 VA / an Advantage plan billed on/after Medicare's payment is HOLD-SEC-VA / HOLD-SEC-MA (no crossover reaches it), never OWNER-CROSSOVER-SILENT; "
+      "Florida Blue keeps its crossover wait",
+      RT.get("9916") == ("HOLD-SEC-VA-1205", "VACCN") and RT.get("9917") == ("HOLD-SEC-MA-1205", "UHCMA") and RT.get("9918") == ("OWNER-CROSSOVER-SILENT-0921", "BCBS"), RT)
+check("TS3 the planner's version is 2026-12-05.2 and the re-post constant is gone", wq.WORK_QUEUE_VERSION == "2026-12-05.2" and not hasattr(wq, "REPOST_DAYS"))
+# BC - the newest board file by its stamp's digits, whichever spelling the name uses
+bdir = tempfile.mkdtemp(prefix="bc_", dir=TMP)
+json.dump({"rows": [{"charts": ["111"]}]}, open(os.path.join(bdir, "board_turn_20261203T0040Z.json"), "w"))
+json.dump({"rows": [{"charts": ["222"]}]}, open(os.path.join(bdir, "board_turn_2026-12-05T0039Z.json"), "w"))
+check("BC1 board_charts reads the newest board file by its stamp (12/05 over 12/03, whichever spelling)", wq.board_charts([bdir]) == ({"222"}, "board_turn_2026-12-05T0039Z.json"), wq.board_charts([bdir]))
+# WD - working_denials_act reads the visit back before the claim goes out: GV on every live charge, no charge dropped
+_saved = (working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges)
+_mods = {"m": ""}
+working_denials_act.charge_state = lambda pid, vid: [{"cid": "charge1", "pays": 0, "wos": [], "insbal": 100.0, "patbal": 0.0, "cpt": "99309"}]
+working_denials_act.save_visit = lambda cid, insorder=None, dry=False, **kw: "saved: 1 live charges (was 1)"
+resave.visit_charges = lambda cid: (ET.fromstring('<visit id="vst1"/>'), ET.fromstring('<patient id="pat1"/>'), [ET.fromstring('<charge id="charge1" modcodes="%s"/>' % _mods["m"])])
+CALLS.clear()
+item = {"who": "t", "pid": "1", "vid": "9851", "cid": "1", "seq": "1", "fix": "hospice"}
+r_bad = _WDA_ACT(item, False); n_bad = len(CALLS)
+_mods["m"] = "mcode713"; r_good = _WDA_ACT(item, False)
+working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges = _saved
+check("WD1 the hospice re-send is read back before it goes: GV missing on a live charge -> VERIFY-FAILED and no rebill; GV on every charge -> ONE frequency-1 rebill",
+      str(r_bad).startswith("VERIFY-FAILED") and n_bad == 0 and CALLS == [("freq1", "9851", "1")] and str(r_good).endswith("-> 204"), (r_bad, r_good, CALLS))
+# WD2-WD5 - 12/5/2026 (the second review): nothing is saved unless the read holds every live charge of the tx history, and nothing is rebilled
+#   unless the save landed whole (charge count, the dx change, the insurance order)
+_saved = (working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges)
+_vc = {"n": 1, "note": "", "dx": "dcode1 dcode2", "order": "1"}
+def _vc_read(cid):
+    resave.READ_NOTE = _vc["note"]
+    return (ET.fromstring('<visit id="vst1" insorder="%s"/>' % _vc["order"]), ET.fromstring('<patient id="pat1"/>'),
+            [ET.fromstring('<charge id="charge%d" modcodes="" diagcodes="%s"/>' % (i, _vc["dx"])) for i in range(_vc["n"])])
+_st2 = [{"cid": "charge0", "pays": 0, "wos": [], "insbal": 100.0, "patbal": 0.0, "cpt": "99309", "fee": "100.00"},
+        {"cid": "charge1", "pays": 0, "wos": [], "insbal": 100.0, "patbal": 0.0, "cpt": "99489", "fee": "50.00"},
+        {"cid": "charge9", "pays": 0, "wos": [], "insbal": 0.0, "patbal": 0.0, "cpt": "99309", "fee": "-100.00"}]      # a reversal line: not a live charge to echo
+working_denials_act.charge_state = lambda pid, vid: list(_st2)
+resave.visit_charges = _vc_read
+item2 = {"who": "t", "pid": "1", "vid": "9852", "cid": "1", "seq": "1", "fix": "order", "insorder": "2,1"}
+CALLS.clear(); res2 = []
+for n, note in ((1, ""), (0, ""), (2, "gettxhistory page 2 for visit vst1 of chart pat1 answered a Fault")):      # short, empty, a READ_NOTE
+    _vc.update(n=n, note=note); res2.append(_WDA_ACT(item2, False))
+_vc.update(n=2, note="")
+check("WD2 a short read is refused BEFORE the save (one of two live charges, none, or a READ_NOTE) - nothing saved, nothing rebilled; a reversal line is not counted",
+      all(str(r).startswith("REFUSED") for r in res2) and not CALLS and "1 live charge(s) read, 2 live in the tx history" in res2[0] and "not all read" in res2[2], (res2, CALLS))
+working_denials_act.save_visit = lambda cid, insorder=None, dry=False, **kw: "saved"
+_vc.update(n=1); r3 = _WDA_ACT(item2, False)
+check("WD3 a save that leaves a charge out (1 live after, 2 in the tx history) is not rebilled", str(r3).startswith("VERIFY-FAILED") and "1 live charge(s) after the save, 2" in r3 and not CALLS, (r3, CALLS))
+_vc.update(n=2, order="1,2"); r4 = _WDA_ACT(item2, False); n4 = len(CALLS)
+_vc.update(order="2, 1"); r4b = _WDA_ACT(item2, False)
+check("WD4 an order fix whose insurance order did not land is not rebilled; once it reads back (spacing aside) ONE frequency-1 rebill",
+      str(r4).startswith("VERIFY-FAILED") and "insurance order is 1,2" in r4 and n4 == 0 and CALLS == [("freq1", "9852", "1")], (r4, r4b, CALLS))
+item5 = {"who": "t", "pid": "1", "vid": "9853", "cid": "1", "seq": "1", "fix": "dx", "dx_map": {"dcode1": "dcode7"}, "dx_last": "dcode2"}
+CALLS.clear(); _vc.update(order="1", dx="dcode1 dcode2"); r5 = _WDA_ACT(item5, False)
+_vc.update(dx="dcode2 dcode7"); r5b = _WDA_ACT(item5, False); n5 = len(CALLS)
+_vc.update(dx="dcode7 dcode2"); r5c = _WDA_ACT(item5, False)
+working_denials_act.charge_state, working_denials_act.save_visit, resave.visit_charges = _saved; resave.READ_NOTE = ""
+check("WD5 a dx fix that did not land (the old code still there, or the code to move last not last) is not rebilled; the corrected claim gets ONE rebill",
+      "dcode1 is still on a live charge" in str(r5) and "dcode2 is not last" in str(r5b) and n5 == 0 and CALLS == [("freq1", "9853", "1")], (r5, r5b, r5c, CALLS))
 
 print("\n%d check(s) failed" % len(FAILS) if FAILS else "\nall checks passed")
 sys.exit(1 if FAILS else 0)
