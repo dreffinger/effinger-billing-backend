@@ -40,7 +40,11 @@
 #       the first of the four tries that handed one off until now: a payer that answered its other claim on the first of those nights,
 #       or paid it or answered it 'pending' the Sunday before the first try (weekly runs, a week passing between them), is never
 #       proposed, live or in a dry run; the hand-off reason says no other claim of the payer gave a usable answer only when that is true;
-#       a payer that answers nobody is proposed until one of its claims answers again.
+#       a payer that answers nobody is proposed until one of its claims answers again;
+#     - (12/5/2026, William's answer 3) the weekly run asks a crossover's SECONDARY itself: a visit whose cost-share the secondary holds
+#       (work_queue.crossover_status_rows) is asked under the secondary's own member and payer id and filed as visit|secondary; its 'not
+#       found' reads NOT ON FILE - ONE secondary claim; a secondary whose claim status is switched off (AARP) is not added, a 40-day one is
+#       not due; a run that cannot load the work queue still asks the ageing file's own payers and says why none were added.
 # Run: python3 tools/selftest/test_claim_status_rules.py   (exit 1 on any failure; the last line says how many checks ran and how many failed)
 import os, sys, io, re, json, types, glob, time, shutil, atexit, argparse, datetime, tempfile, contextlib, subprocess, traceback, collections
 import importlib.abc, importlib.machinery
@@ -988,8 +992,48 @@ def t_replay():
     print("     with the year rule as well (spec 9.3: a claim a year old or more gets no check at all): kept %d; %d of the final answers were on claims a year old or more when they came" % (y["kept"], y["year_finals"]))
     check("replay: with the year rule as well even fewer checks are kept", lambda: y["kept"] < r["kept"])
 
+def t_crossover():
+    """William 12/5/2026 (answer 3): the Sunday claim status asks a crossover's SECONDARY itself. The rows come from
+    work_queue.crossover_status_rows, loaded here from its file with working_denials (the ONE triage table it reads)."""
+    sys.modules["txh"] = standin("txh")              # working_denials loads txh only inside amd_status(), which nothing here calls
+    try:
+        WD = load("scripts/helpers/working_denials.py", "working_denials"); sys.modules["working_denials"] = WD
+        WQ = load("scripts/helpers/work_queue.py", "work_queue"); sys.modules["work_queue"] = WQ
+    finally: sys.modules.pop("txh", None)
+    try:
+        reset(); ws = new_ws()
+        rule = "primary paid - cost-share belongs to the live secondary on the chart: move it there and bill"
+        def xover(sec, sent, paid):
+            c = claim(payer="FLO02", dos=sent + 30, sent=sent, paid_by="FLO02", paid_on=paid, rec="CORRECT & RESEND", rule=rule)
+            c["row"]["secondary"] = sec; c["sec_member"] = "ZQS%06d" % _n()
+            CHARTS[c["pid"]]["plans"].append((CODE_TO_CAR[sec], c["sec_member"])); return c
+        due_ = xover("UNI20", 70, 75)                  # billed to the secondary 70 days ago, 5 days after Medicare paid: silent 70 days -> asked
+        aarp = xover("AAR01", 70, 75)                  # AARP: claim status switched off -> not added (William's card asks it by portal or phone)
+        young = xover("UNI20", 40, 45)                 # 40 days: added, not due (a secondary is due at 60 days)
+        ANSWERS[due_["sec_member"]] = [("json", NOT_FOUND_A(due_))]
+        write_aging(ws, [due_, aarp, young])
+        code, out, err = sweep(ws, "--go"); rf = {r["visitid"]: r for r in run_file(ws)}
+        sent_ = cs_sent(); asked_ = asked_members()
+        check("crossover: the secondary itself is asked (its own member id, its own payer id), never Medicare",
+              lambda: code == 0 and asked_ == [due_["sec_member"]] and sent_[0][1]["tradingPartnerServiceId"] == CS.route("UNI20", PC.CAR2STEDI)[0] == "87726", (code, asked_, err[-300:]))
+        check("crossover: the answer is on the ledger under visit|secondary; nothing under the primary",
+              lambda: lrow(ws, dict(due_, payer="UNI20")).get("answer") == "not found" and not lrow(ws, due_), ledger(ws)["rows"].keys())
+        check("crossover: the header counts the secondaries added tonight (the AARP one is not: its claim status is switched off)",
+              lambda: "+ 2 crossover secondaries asked of the secondary itself" in out and "none added tonight" not in out, out[:600])
+        check("crossover: the run file names the primary that paid, and a 'not found' reads NOT ON FILE - ONE secondary claim, a second goes to William",
+              lambda: rf[due_["vid"]]["crossover"] == "FLO02" and rf[due_["vid"]]["carrier"] == "UNI20"
+              and rf[due_["vid"]]["action"].startswith("NOT ON FILE - the secondary has no record of the crossover claim") and "BILL-SECONDARY-NOTFOUND-1205" in rf[due_["vid"]]["action"], rf.get(due_["vid"]))
+        check("crossover: the 40-day one and the AARP one are not asked and have no ledger row",
+              lambda: young["vid"] not in rf and aarp["vid"] not in rf and not lrow(ws, dict(young, payer="UNI20")) and not lrow(ws, dict(aarp, payer="AAR01")), sorted(rf))
+        reset(); ws2 = new_ws(); write_aging(ws2, [due_]); sys.modules.pop("work_queue", None)
+        code2, out2, err2 = sweep(ws2, "--go")
+        check("crossover: when the work queue cannot be loaded the run still asks the ageing file's own payers and says why none were added",
+              lambda: code2 == 0 and "crossover secondaries: none added tonight" in out2 and cs_sent() == [], out2[:600])
+    finally:
+        sys.modules.pop("work_queue", None); sys.modules.pop("working_denials", None)
+
 TESTS = [t_prices_caps, t_labels, t_need, t_waits, t_record_stop, t_files, t_cli, t_inputs, t_need_run, t_request_shape_and_log, t_ledger_run, t_stop_run,
-         t_payer_stop_and_caps, t_answers_run, t_concurrent, t_cut_off, t_full_and_exact, t_review_fixes, t_clear_cli, t_engine, t_texts, t_copies, t_replay]
+         t_payer_stop_and_caps, t_answers_run, t_concurrent, t_cut_off, t_full_and_exact, t_review_fixes, t_clear_cli, t_engine, t_crossover, t_texts, t_copies, t_replay]
 _PATH = list(sys.path)
 def _run(t):
     try: t()

@@ -26,6 +26,11 @@
 #   9/21/2026): its answer is awaited 61 days, then its claim status goes to William (one card: ask the payer); a visit the actor's deceased
 #   guard did not clear (a HOLD-DEATH register line) is held for good; a line
 #   that wrote in AdvancedMD (the re-date's new visit) counts as acted at once.
+# 12/5/2026, William's answers 3 and 4: a crossover secondary that answers claim status electronically is asked by the Sunday sweep
+#   itself (crossover_status_rows; the row waits as STATUS-SECONDARY-1205; its answer: paid -> WOINSBANK after a Treasury match, not
+#   found -> ONE secondary claim BILL-SECONDARY-NOTFOUND-1205, a denial -> its rule) - the 61-day card above stays only where the
+#   secondary cannot answer (TRICARE For Life, AARP, the VA); VA or an Advantage plan behind Original Medicare goes to the insurance
+#   look-up (LOOKUP-SEC-VA-MA-1205), and a visit it finds no plan for follows the cost-share rule (WOCLTREQ at 12 months, WO-COSTSHARE-1205).
 import argparse, collections, csv, datetime, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,10 +39,15 @@ for _p in (os.path.join(os.path.dirname(os.path.dirname(HERE)), "boards"),):
     if os.path.isdir(_p) and _p not in sys.path: sys.path.append(_p)
 from working_denials import triage_line, norm, DISPO_ORDER, CCM_CODES      # the ONE table (TABLE in working_denials.py) through the board's own triage
 
-WORK_QUEUE_VERSION = "2026-12-05.3"
+WORK_QUEUE_VERSION = "2026-12-05.4"
 ALLOWED_WO = ("WOLATE", "WONCS", "WOINS", "WOCLTREQ", "WOCAID2ND", "WOINSBANK")      # the codes the rulebook names (rules.md 9/11, 11/2/2026)
 MEDICAID_FAMILY = {"MCAD", "SUN01", "FLO99", "SIM01", "WEL04", "UHCMA", "HUM07"}      # as aging_refresh.py
 NO_CS_ROUTE = {"FLO02", "RET01", "VACCN", "TRI00", "TRI05", "AAR01"}                # cs_rules.py CS_NO_ROUTE + CS_OFF: claim status cannot be asked
+# William 12/5/2026 (answer 3): the SECONDARIES whose claim status the Sunday sweep can ask electronically - the codes of precheck.CAR2STEDI
+# that have a vendor payer id, less cs_rules.CS_OFF and CS_NO_ROUTE, plus cs_rules.CS_ROUTE_EXTRA (BCBS1). The self-test keeps this list in
+# step with those tables. A crossover secondary outside it (TRICARE For Life, AARP, VA) stays William's card: ask it by portal or phone.
+CS_SECONDARY_ROUTE = frozenset({"UNI20", "UHCMA", "UMR", "CIPSC", "HUM01", "AET07", "CIG09", "CIG13", "BCBS", "BCBS1", "SUN01", "WEL04", "AMB03",
+                                "SIM01", "CAP07", "MCAD"})
 DX_REMARKS = {"MA63", "M76", "M64"}                                                # 'diagnosis cannot be primary' (billing_button.txt step 4 / 5(d))
 RECORDS_CODES = {"226", "252", "163", "251"}
 AUTH_CODES = {"197", "288"}
@@ -56,8 +66,10 @@ CROSSOVER_ONLY = {"BCBS"}                             # Florida Blue takes Medic
 # Simply, Staywell, Molina) and Georgia Medicaid. A code whose kind the chart does not show (HUM01, WEL04, WEL07, UHCMA, CAP07, UNI20 can be an
 # Advantage, Medicaid or supplement plan) is not sorted: the look-up reads the plan's kind from its eligibility answer
 MEDICAID_LAST = {"MCAD", "SUN01", "FLO99", "SIM01", "STA03", "MOL10", "GEO05"}
-# the insurance look-up's own rows (RULE C, the run's CASCADE list): a dead secondary (rule 3) and two secondaries (rule 4) - William 12/5/2026
-LOOKUP_RULES = ("LOOKUP-DEAD-SECONDARY-1205", "LOOKUP-TWO-SECONDARIES-1205")
+# the insurance look-up's own rows (RULE C, the run's CASCADE list): a dead secondary (rule 3), two secondaries (rule 4) and VA / an Advantage
+# plan behind Original Medicare (answer 4) - William 12/5/2026
+LOOKUP_RULES = ("LOOKUP-DEAD-SECONDARY-1205", "LOOKUP-TWO-SECONDARIES-1205", "LOOKUP-SEC-VA-MA-1205")
+CROSSOVER_RULES = ("primary paid - cost-share belongs to the live secondary", "secondary never sent")      # the ageing rules of a cost-share the secondary owes
 WAIT_DAYS = 30                                        # never two rebills of one visit inside 30 days (OA-18); an action waits 30 days
 # the ageing rules that come from a DENIAL with nothing sent since (their 'carcs' are the visit's live denial); every other row lists old codes too
 DENIAL_AGING_RULES = ("denied CO-29", "hospice CO-B9", "wrong-payer denial", "CO-18 duplicate", "CO-151", "bundled", "correctable denial",
@@ -104,7 +116,12 @@ RULES = {
  "LOOKUP-DEAD-SECONDARY-1205": ("CASCADE", "run", "the secondary said 'no coverage' (CARC 27 / 200 / 31; 26 / 177 too, with no end-date) and its plan is end-dated the day before the first such date of service - the insurance look-up finds the plan in force for the cost-share and bills it (--reroute <visit>=<primary seq>,<that plan's seq>), else William's card; never a cost-share write-off while the secondary's window is open", "William 12/5/2026 (rule 3); rules.md 12/5/2026"),
  "LOOKUP-TWO-SECONDARIES-1205": ("CASCADE", "run", "two live secondaries behind the primary that paid - the insurance look-up checks which plan was in force on the date of service and bills it, Medicaid plans always last (--reroute <visit>=<primary seq>,<plan seq>[,<Medicaid seq>]), else William's card", "William 12/5/2026 (rule 4); rules.md 12/5/2026"),
  "OWNER-LOOKUP-NONE-1205": ("OWNER", "william", "the insurance look-up found no plan in force on the date of service for the cost-share (or could not tell which of two) - William gives the member id / face sheet or which plan, or says 'write off'", "William 12/5/2026 (rules 3 and 4)"),
- "OWNER-CROSSOVER-SILENT-0921": ("OWNER", "william", "the secondary has held the claim 61 days or more since it crossed over, with no answer - ask it by portal or phone (the Sunday claim status asks the claim's own carrier, the primary that paid, never the secondary); never a second claim", "rules.md 9/21/2026; 10/15/2026 aging"),
+ "OWNER-CROSSOVER-SILENT-0921": ("OWNER", "william", "the secondary has held the claim 61 days or more since it crossed over and the Sunday claim status cannot settle it - its claim status cannot be asked electronically (TRICARE For Life, AARP, no route), the claim is over a year old, Florida Blue behind Medicare has no record of the crossover, or the secondary said 'not found' again after the one secondary claim: ask it by portal or phone; never a second claim", "rules.md 9/21/2026; 10/15/2026 aging; William 12/5/2026 (answer 3)"),
+ "STATUS-SECONDARY-1205": ("WAIT", "payer", "the secondary has held the claim 61 days or more since it crossed over (or was billed on/after the primary's payment), with no answer, and its claim status can be asked - the Sunday claim status asks the SECONDARY itself: 'paid' goes to the paid-not-posted path, 'not found' to ONE secondary claim, a denial to its rule; never a second claim before it answers", "William 12/5/2026 (answer 3); rules.md 9/21/2026"),
+ "BILL-SECONDARY-NOTFOUND-1205": ("SECONDARY", "claude", "the secondary's claim status says it has no record of the claim it got by crossover - ONE claim to the secondary through every guard of BILL-SECONDARY (move_to_ins --no-rebill, then ONE frequency-1 rebill to it); never to Florida Blue behind Medicare (Medicare's crossover only - William 9/13/2026); a second 'not found' goes to William's card", "William 12/5/2026 (answer 3)"),
+ "LOOKUP-SEC-VA-MA-1205": ("CASCADE", "run", "Medicare paid and the plan behind it on the chart is VA (VACCN / VET01 / VAP04) or a Medicare Advantage plan (UHC Dual Complete, Humana Gold Plus, Care Improvement Plus) - neither is ever a secondary to Medicare: the insurance look-up checks the DOS for a Medicaid or supplement plan and bills it (--reroute <visit>=<Medicare's seq>,<that plan's seq>); an Advantage plan in force on the DOS: --reroute <visit>=<its seq> puts up William's card (Medicare paid - which plan was live); nothing found: --no-plan <visit> - the usual cost-share rule (WOCLTREQ once the visit is a year old)", "William 12/5/2026 (answer 4)"),
+ "WO-COSTSHARE-1205":   ("WRITE_OFF", "claude", "VA / an Advantage plan behind Medicare, the look-up found no Medicaid or supplement plan for the cost-share (--no-plan), and the visit is a year old - the usual cost-share rule: WOCLTREQ", "William 12/5/2026 (answer 4); rules.md 9/11 and 11/2/2026"),
+ "OWNER-PAID-LEFT-OUT-1205": ("OWNER", "william", "the look-up's insurance order leaves out a plan that already PAID on the visit (an Advantage plan in force where Medicare paid) - William says which plan was live; the other plan's payment is taken back first, and nothing is billed until he answers", "William 12/5/2026 (answer 4)"),
  "OWNER-NO-RULE":       ("OWNER", "william", "no standing rule covers it - William's turn", "William 11/26/2026 decision 1"),
  "LIST-PAID-NO-MATCH":  ("LIST", "william", "paid but never posted, no Treasury deposit matches the check yet - stays on his list", "William 11/26/2026 decision 2"),
  "HOLD-FLO99-0922":     ("HOLD", "hold", "FCC (FLO99) pays by paper check - every FLO99 write-off and re-route waits for the reconciliation", "rules.md 9/22/2026"),
@@ -114,8 +131,9 @@ RULES = {
  "HOLD-AET12-0921":     ("HOLD", "hold", "AET12 hold - do not rebill", "rules.md 9/21/2026"),
  "HOLD-DEATH":          ("HOLD", "hold", "date of death - the date-of-death rule of the runs decides (void), never the queue", "rules.md 10/4 and 11/25/2026"),
  "HOLD-OPEN-CARD":      ("HOLD", "hold", "the queue's card for this visit is already on William's turn", "William 11/26/2026: one card per visit"),
- "HOLD-SEC-VA-1205":    ("HOLD", "hold", "VA (VACCN / VET01 / VAP04) is on the chart behind Medicare, and Medicare paid - VA is never a secondary to Medicare (it pays only care it authorized): no secondary claim; the cost-share waits for William's answer", "VA rule (no VA authorization = do not bill); work queue review 12/5/2026"),
- "HOLD-SEC-MA-1205":    ("HOLD", "hold", "a Medicare Advantage plan (UHC Dual Complete, Humana Gold Plus, Care Improvement Plus) is on the chart behind Original Medicare, and Medicare paid - an Advantage plan is never a secondary to Medicare: no secondary claim; the insurance cascade or William says which plan was live", "work queue review 12/5/2026"),
+ # (since William's answer 4 of 12/5/2026 the planner sends these visits to the look-up first - LOOKUP-SEC-VA-MA-1205; the two holds stay for plans written before)
+ "HOLD-SEC-VA-1205":    ("HOLD", "hold", "VA (VACCN / VET01 / VAP04) is on the chart behind Medicare, and Medicare paid - VA is never a secondary to Medicare (it pays only care it authorized): no secondary claim; the cost-share waits for William's answer (since 12/5/2026: LOOKUP-SEC-VA-MA-1205)", "VA rule (no VA authorization = do not bill); work queue review 12/5/2026"),
+ "HOLD-SEC-MA-1205":    ("HOLD", "hold", "a Medicare Advantage plan (UHC Dual Complete, Humana Gold Plus, Care Improvement Plus) is on the chart behind Original Medicare, and Medicare paid - an Advantage plan is never a secondary to Medicare: no secondary claim; the insurance cascade or William says which plan was live (since 12/5/2026: LOOKUP-SEC-VA-MA-1205)", "work queue review 12/5/2026"),
  "HOLD-SEC-WINDOW-1205": ("HOLD", "hold", "the primary's payment is over 12 months old - the secondary's window is closed: no secondary claim; William decides the cost-share (WOCLTREQ / WOCAID2ND under the 10/15 rule). A payment dated long after the DOS (a re-posted remit) is NOT held: the 12/5 sweep found Humana paying such claims", "rules.md 10/15/2026; work queue review 12/5/2026; secondary sweep 12/5/2026"),
 }
 WRITE_OFF_RULES = {r for r, v in RULES.items() if v[0] in ("WRITE_OFF", "WOINSBANK")}
@@ -188,18 +206,23 @@ def act_lines(dirs):
     return out
 def last_actions(lines):
     """visit -> {'acted': last date it was acted on (COUNTING actions that succeeded, or any line that WROTE in AdvancedMD - the re-date's new
-    visit), 'card': {rule: date}, 'tries': n, 'death': day the deceased guard held it (a HOLD-DEATH line), 'new_visit': a re-date's new visit}."""
+    visit), 'card': {rule: date}, 'tries': n, 'death': day the deceased guard held it (a HOLD-DEATH line), 'new_visit': a re-date's new visit,
+    'rules': {rule: last date a COUNTING action of that rule went through} (William 12/5/2026: ONE secondary claim after 'not found'),
+    'noplan': the day the insurance look-up found no plan for the cost-share (a NOPLAN line - answer 4)}."""
     out = {}
     for e in lines:
         v = str(e.get("visit") or ""); d = _date(e.get("at"))
         if not v or not d: continue
-        s = out.setdefault(v, {"acted": None, "card": {}, "tries": 0})
+        s = out.setdefault(v, {"acted": None, "card": {}, "tries": 0, "rules": {}})
         if e.get("action") == "CARD":      # a card counts once it went into a board file (ok) - a card only in the outbox is proposed again
             if e.get("ok"): s["card"][e.get("rule")] = max(d, s["card"].get(e.get("rule")) or d)
         elif e.get("action") == "HOLD-DEATH":      # the deceased guard did not clear the visit: held for good - the date-of-death rule decides (void)
             s["death"] = max(d, s.get("death") or d)
+        elif e.get("action") == "NOPLAN":          # the look-up found no Medicaid or supplement plan behind Medicare: the usual cost-share rule
+            if e.get("ok"): s["noplan"] = max(d, s.get("noplan") or d)
         elif e.get("action") in COUNTING and e.get("ok"):
             s["tries"] += 1; s["acted"] = max(d, s["acted"] or d)
+            if e.get("rule"): s["rules"][e["rule"]] = max(d, s["rules"].get(e["rule"]) or d)
         if e.get("wrote"):                 # a partial write counts as acted at once (the independent review of 11/26/2026: a re-date whose charge step
             s["acted"] = max(d, s["acted"] or d)      # faulted was 'not acted on', and every start made another new visit)
         if e.get("new_visit"): s["new_visit"] = str(e.get("new_visit"))
@@ -266,7 +289,7 @@ def worked_visits(lines):
     as recovered (write-offs close a balance; they recover nothing)."""
     out = {}
     for e in sorted(lines, key=lambda x: str(x.get("at"))):
-        if e.get("action") in ("WRITE_OFF", "WOINSBANK", "HOLD-DEATH", "ENDDATE") or not e.get("ok"): continue      # a card counts once it went into a board file; a death hold and an end-date sent nothing
+        if e.get("action") in ("WRITE_OFF", "WOINSBANK", "HOLD-DEATH", "ENDDATE", "NOPLAN") or not e.get("ok"): continue      # a card counts once it went into a board file; a death hold, an end-date and a look-up's 'no plan' sent nothing
         v = str(e.get("visit") or ""); d = _date(e.get("at"))
         if not v or not d: continue
         w = out.setdefault(v, {"pid": str(e.get("pid") or ""), "at": d.isoformat(), "actions": []})
@@ -367,7 +390,9 @@ def era_lines(paths):
                                 "rarc": [], "when": str(j.get("stamp") or ""), "icn": "", "file": stamp})
     return out
 def claimstatus_rows(paths):
-    """vid -> {'checks': [...], 'paid_on', 'paid', 'icn'} from the claim-status run files (payments: check, date, amount, payerClaim)."""
+    """vid -> {'checks': [...], 'paid_on', 'paid', 'icn', 'by': {carrier asked: the same four of that carrier's answers alone}} from the
+    claim-status run files (payments: check, date, amount, payerClaim). Since William's answer 3 of 12/5/2026 a visit can be asked of its
+    secondary as well as its primary: a paid-not-posted row takes the checks of the payer that said 'paid' only ('by')."""
     out = {}
     for p in paths:
         j = _load(p)
@@ -376,14 +401,18 @@ def claimstatus_rows(paths):
             if not isinstance(r, dict): continue
             v = _digits(r.get("visitid") or r.get("vid"))
             if not v: continue
-            s = out.setdefault(v, {"checks": [], "paid_on": "", "paid": 0.0, "icn": "", "carrier": str(r.get("carrier") or "")})
+            car = str(r.get("carrier") or "").strip()
+            s = out.setdefault(v, {"checks": [], "paid_on": "", "paid": 0.0, "icn": "", "carrier": car, "by": {}})
+            b = s["by"].setdefault(car, {"checks": [], "paid_on": "", "paid": 0.0, "icn": ""})
             for pay in r.get("payments") or []:
                 c = str(pay.get("check") or "").strip()
-                if c and c not in s["checks"]: s["checks"].append(c); s["paid"] = round(s["paid"] + _money(pay.get("amount")), 2)
-                s["paid_on"] = max(s["paid_on"], str(pay.get("date") or "")[:10])
-                s["icn"] = s["icn"] or str(pay.get("payerClaim") or "")
+                for t in (s, b):
+                    if c and c not in t["checks"]: t["checks"].append(c); t["paid"] = round(t["paid"] + _money(pay.get("amount")), 2)
+                    t["paid_on"] = max(t["paid_on"], str(pay.get("date") or "")[:10])
+                    t["icn"] = t["icn"] or str(pay.get("payerClaim") or "")
             for l in (r.get("status") if isinstance(r.get("status"), list) else []) or []:
-                if isinstance(l, dict): s["icn"] = s["icn"] or str(l.get("payerClaim") or "")
+                if isinstance(l, dict):
+                    for t in (s, b): t["icn"] = t["icn"] or str(l.get("payerClaim") or "")
     return out
 def watch_visits(path):
     w = _load(path, {}) or {}
@@ -451,23 +480,35 @@ def decide(ev, ctx):
     if payer == "AET12" or "AET12" in secs: return _row(ev, "HOLD-AET12-0921", today)
     row = _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm, cs)
     if row is None: return None
+    last = ctx["acted"].get(vid) or {}
     # 12/5/2026 (the second review): a RESEND whose payer is the secondary (another plan paid on the visit) meets the holds of BILL-SECONDARY -
     # a 'not found' claim-status answer or a silence past 61 days does not make a direct claim to VA, an Advantage plan or Florida Blue behind
     # Original Medicare stand, nor one outside the secondary's window (9 Florida Blue rows behind Medicare were one 'not found' from such a send)
     if row["step"] == "RESEND" and is_secondary:
         held = _secondary_hold(ev, a, payer, bool(MEDICARE_CODES & set(str(a.get("paid_by") or "").split())), today,
-                               {"secondary": payer, "paid_on": str(a.get("paid_on") or "")[:10], "was": row["rule"]})
+                               {"secondary": payer, "paid_on": str(a.get("paid_on") or "")[:10], "was": row["rule"]}, last=last)
         if held: row = held
+    # William 12/5/2026 (answer 3): a secondary that has no record of the claim gets ONE claim - a 'not found' again after it (a second
+    # 'not found' in its claim-status history, or the one claim already sent since the primary's payment) is William's card, never a loop
+    if row["rule"] == "RESEND-NOT-ON-FILE-1110" and is_secondary:
+        ppaid = _date(a.get("paid_on")) or _date(a.get("denied")); rules = last.get("rules") or {}; nf_day = rules.get("RESEND-NOT-ON-FILE-1110")
+        one = bool(rules.get("BILL-SECONDARY-NOTFOUND-1205")) or bool(nf_day and (not ppaid or nf_day >= ppaid))
+        if _not_found(cs) >= 2 or one:
+            row = _row(ev, "OWNER-CROSSOVER-SILENT-0921", today, payer=payer, secondary=payer, was=row["rule"],
+                       kind="secondary %s: 'not found' again after the one secondary claim" % payer, cs_note="'not found' again after the one secondary claim")
     # 2. guards on every row: past 12 months, acted on in the last 30 days, a card already on his turn
     # (a secondary is timely from the primary's remit - rules.md 9/7/2026 - so billing the secondary, and a secondary balance, are never held here)
     # (the look-up's rows are a SECONDARY's cost-share behind a primary that paid inside 12 months - timely from that remit, never held here)
     if row["step"] in ("FIX_DX", "HOSPICE_GV", "REDATE", "RESEND", "CASCADE") and row["rule"] not in LOOKUP_RULES and not is_secondary and age is not None and age > 365:
         row = _row(ev, "OWNER-PAST-12M-1120", today, was=row["rule"])
-    last = ctx["acted"].get(vid) or {}
     acted = max([d for d in (last.get("acted"), ctx["rebilled"].get(vid)) if d] or [None], key=lambda d: d or datetime.date.min)
     if acted and (today - acted).days < WAIT_DAYS and row["turn"] in ("claude", "run") and row["step"] != "FOLLOW_UP":
         return _row(ev, "WAIT-ACTED-30D", today, due=acted + datetime.timedelta(days=WAIT_DAYS), was=row["rule"], last_action=acted.isoformat())
-    if acted and row["rule"] == "OWNER-CROSSOVER-SILENT-0921" and (today - acted).days < RESEND_AFTER["secondary"]:      # re-sent since the snapshot: its answer is awaited first
+    sec_ = str(row.get("secondary") or row.get("payer") or "").strip()
+    asked_ = _date(((ev.get("cs_sec") or {}).get(sec_) or {}).get("asked")) or _date(cs.get("asked"))
+    if acted and row["rule"] in ("OWNER-CROSSOVER-SILENT-0921", "STATUS-SECONDARY-1205", "BILL-SECONDARY-NOTFOUND-1205") and (today - acted).days < RESEND_AFTER["secondary"] \
+            and not (asked_ and asked_ > acted):
+        # re-sent since the snapshot: its answer is awaited first (a claim-status answer asked AFTER that action is already its answer)
         return _row(ev, "WAIT-CROSSOVER-0921", today, due=acted + datetime.timedelta(days=RESEND_AFTER["secondary"]), payer=row["payer"], secondary=row.get("secondary"),
                     why=row.get("why"), was=row["rule"], last_action=acted.isoformat())
     if row["turn"] == "william" and row["rule"] in (last.get("card") or {}):
@@ -475,38 +516,144 @@ def decide(ev, ctx):
     lc = (last.get("card") or {}).get("OWNER-LOOKUP-NONE-1205") or (ctx.get("lookup_cards") or {}).get(ev.get("pid") or "")
     if row["rule"] in LOOKUP_RULES and lc:      # the look-up found nothing: his card for the chart is up - no look-up bought again
         return _row(ev, "HOLD-OPEN-CARD", today, was=row["rule"], card_made=lc.isoformat())
+    po = (last.get("card") or {}).get("OWNER-PAID-LEFT-OUT-1205")
+    if row["rule"] in LOOKUP_RULES and po:      # answer 4: the look-up's plan leaves out the plan that paid - his card says which was live
+        return _row(ev, "HOLD-OPEN-CARD", today, was=row["rule"], card_made=po.isoformat())
     return row
 
-def _silent_secondary(ev, today, sec, sent, paid, why=None):
+def _not_found(L):
+    """How many 'not found' answers the claim-status ledger row holds in its history (kept across a fresh start - cs_rules.record)."""
+    return sum(1 for h in ((L or {}).get("history") or []) if isinstance(h, (list, tuple)) and len(h) > 1 and h[1] == "not found")
+
+def _silent_secondary(ev, today, sec, sent, paid, why=None, medicare=False, last=None):
     """'Primary paid - the cost-share belongs to the live secondary', but the claim was billed ON/AFTER the primary's payment: the crossover
     signature of rules.md 9/21/2026 (billed date = the primary's posting date, claim run N/A) or the secondary AdvancedMD sent itself - the
-    secondary already HOLDS the claim. Never a second claim (the independent review of 11/26/2026, finding 3): its answer is awaited 61 days
-    from that bill (the aging band of a secondary), then its claim status goes to William - ONE card: ask the payer by portal or phone. (Not a
-    STATUS-BY-NEED row: the Sunday claim-status step asks the claim's own carrier - cs_rules.due reads the ageing row's payer, here the primary
-    that already paid, 'payment posted for this payer' - so it never asks the secondary, and such a row would wait for ever.)"""
+    secondary already HOLDS the claim. Never a second claim before it answers (the independent review of 11/26/2026, finding 3): its answer is
+    awaited 61 days from that bill (the aging band of a secondary). William 12/5/2026 (answer 3): then the Sunday claim status asks the
+    SECONDARY itself (crossover_status_rows adds the row with the secondary as its payer - until then it asked only the primary that paid,
+    'payment posted for this payer') wherever the secondary answers electronically (CS_SECONDARY_ROUTE), and its answer decides here:
+    'paid' -> the paid-not-posted path (WOINSBANK on a Treasury match), 'not found' -> ONE secondary claim (BILL-SECONDARY-NOTFOUND-1205; never
+    to Florida Blue behind Medicare, never a second time), 'not eligible' or a coverage status (88 / 97) -> the insurance look-up, a
+    Medicaid-family $0 -> WOCAID2ND, any other $0 or denial -> William, a hand-off -> William. A secondary whose claim status cannot be asked
+    (TRICARE For Life, AARP), or a claim over a year old, stays William's card: ask it by portal or phone. `sent` is the day the secondary got
+    the claim, `last` the visit's register summary (last_actions)."""
     why = why or "the secondary %s already holds the claim: billed %s, on/after the primary's payment %s - claim status, never a second claim (rules.md 9/21/2026)" % (sec, sent.isoformat(), paid.isoformat())
+    a = ev.get("aging") or {}
+    L = (ev.get("cs_sec") or {}).get(sec) or (ev.get("cs") or {} if str(ev.get("payer") or "").strip() == sec else {})
+    ans, final = str(L.get("answer") or ""), bool(L.get("final"))
+    ppaid = _date(a.get("paid_on")) or _date(a.get("denied")) or paid       # the primary's own payment: the secondary's 12-month window runs from it
+    closed = bool(ppaid and (today - ppaid).days > 365)
     days = (today - sent).days; limit = RESEND_AFTER["secondary"]
-    if days >= limit:
-        return _row(ev, "OWNER-CROSSOVER-SILENT-0921", today, payer=sec, secondary=sec, why=why, days_silent=days, kind="secondary %s silent %d days since it got the claim" % (sec, days))
-    return _row(ev, "WAIT-CROSSOVER-0921", today, due=sent + datetime.timedelta(days=limit), payer=sec, secondary=sec, why=why, days_silent=days)
+    asked = " (claim status of %s asked %s)" % (sec, L.get("asked") or "?")
+    window = lambda what: _row(ev, "HOLD-SEC-WINDOW-1205", today, payer=sec, secondary=sec, paid_on=ppaid.isoformat(),
+                               why="the secondary %s %s, and the primary's payment %s is over 12 months old (10/15 rule)" % (sec, what, ppaid.isoformat()))
+    card = lambda note: _row(ev, "OWNER-CROSSOVER-SILENT-0921", today, payer=sec, secondary=sec, why=why, days_silent=days, cs_note=note,
+                             kind="secondary %s silent %d days since it got the claim" % (sec, days))
+    if ans == "paid" and final:
+        pay = ((ev.get("cs_pay") or {}).get("by") or {}).get(sec) or {}
+        return _row(ev, "WO-PAID-NOT-POSTED-1102", today, code="WOINSBANK", payer=sec, secondary=sec, checks=pay.get("checks") or [], paid=pay.get("paid") or None,
+                    paid_on=pay.get("paid_on") or "", why="the secondary %s says paid%s - never posted" % (sec, asked))
+    st = str(L.get("status") or "").split("/")[-1]
+    if ans == "not eligible" or (ans in ("finalized at $0", "denied") and final and st in ("88", "97")):
+        what = "said %s on the DOS%s" % ("not eligible" if ans == "not eligible" else "claim status %s" % L.get("status"), asked)
+        if closed: return window(what)
+        return _row(ev, "LOOKUP-DEAD-SECONDARY-1205", today, payer=sec, secondary=sec, paid_on=ppaid.isoformat() if ppaid else "",
+                    why="the secondary %s %s - the insurance look-up finds the plan in force on DOS %s for the cost-share and answers --reroute <visit>=<the primary's "
+                        "sequence>,<that plan's sequence> or --no-plan <visit>" % (sec, what, ev.get("dos") or "?"))
+    if ans == "not found":
+        if closed: return window("has no record of the claim%s" % asked)
+        if sec in CROSSOVER_ONLY and medicare:
+            return card("Florida Blue has no record of Medicare's crossover - no direct claim can go to it (William 9/13/2026)")
+        if _not_found(L) >= 2 or ((last or {}).get("rules") or {}).get("BILL-SECONDARY-NOTFOUND-1205"):
+            return card("'not found' again after the one secondary claim")
+        return _row(ev, "BILL-SECONDARY-NOTFOUND-1205", today, payer=sec, secondary=sec, paid_on=ppaid.isoformat() if ppaid else "",
+                    why="the secondary %s has no record of the claim it got %s%s - ONE claim to it (William 12/5/2026, answer 3)" % (sec, sent.isoformat(), asked))
+    if ans in ("finalized at $0", "denied") and final:
+        if ans == "finalized at $0" and sec in MEDICAID_FAMILY:
+            return _row(ev, "WO-CROSSOVER-0911", today, code="WOCAID2ND", payer=sec, secondary=sec,
+                        why="the Medicaid-family secondary %s finalized the cost-share at $0%s - contractual" % (sec, asked))
+        return _row(ev, "OWNER-NO-RULE", today, payer=sec, secondary=sec, status=L.get("status"),
+                    kind="claim status %s from the secondary %s with no denial reason on file" % (ans, sec))
+    if L.get("stopped"):
+        return _row(ev, "OWNER-HANDOFF-1110", today, payer=sec, secondary=sec, kind="claim status of the secondary %s handed off (%s)" % (sec, ans or "no usable answer"))
+    if days < limit:
+        return _row(ev, "WAIT-CROSSOVER-0921", today, due=sent + datetime.timedelta(days=limit), payer=sec, secondary=sec, why=why, days_silent=days)
+    if sec in CS_SECONDARY_ROUTE and days < 365:
+        return _row(ev, "STATUS-SECONDARY-1205", today, due=today + datetime.timedelta(days=(6 - today.weekday()) % 7), payer=sec, secondary=sec, why=why, days_silent=days)
+    return card("over a year since the secondary got the claim - the Sunday claim status asks no claim that old (rules.md 11/10/2026)" if sec in CS_SECONDARY_ROUTE
+                else "its claim status cannot be asked electronically")
 
-def _secondary_hold(ev, a, sec, medicare, today, kw):
+def _secondary_hold(ev, a, sec, medicare, today, kw, last=None):
     """The secondary claims the payer or AdvancedMD refuses, or a standing rule forbids (the work-queue review of 12/5/2026) -> the row that
     holds the claim instead, or None when nothing stands in the way. `sec` is the secondary's carrier code, `medicare` whether Original Medicare
-    paid on the visit, `a` the ageing row (paid_on / denied / sent). Used for BILL-SECONDARY and, since the second review of 12/5/2026, for a
-    RESEND whose payer is the secondary: a 'not found' claim-status answer or a silence does not make the same claim stand."""
+    paid on the visit, `a` the ageing row (paid_on / denied / sent), `last` the visit's register summary. Used for BILL-SECONDARY and, since the
+    second review of 12/5/2026, for a RESEND whose payer is the secondary: a 'not found' claim-status answer or a silence does not make the
+    same claim stand. William 12/5/2026 (answer 4): VA and an Advantage plan behind Original Medicare go to the insurance look-up first
+    (LOOKUP-SEC-VA-MA-1205: a Medicaid or supplement plan in force on the DOS is billed); once the look-up found none (a NOPLAN line), the
+    usual cost-share rule - WAIT-COSTSHARE-12M, then WOCLTREQ once the visit is a year old (WO-COSTSHARE-1205)."""
     paid = _date(a.get("paid_on")) or _date(a.get("denied")); sent = _date(a.get("sent"))
-    if sec in VA_CODES and medicare: return _row(ev, "HOLD-SEC-VA-1205", today, **kw)
-    if sec in MA_SECONDARY and medicare: return _row(ev, "HOLD-SEC-MA-1205", today, **kw)
+    vama = bool(medicare) and (sec in VA_CODES or sec in MA_SECONDARY)
+    noplan = (last or {}).get("noplan")
+    if vama and noplan:          # before the window test: a closed window later must not strand a visit the look-up already answered
+        dos = _date(ev.get("dos"))
+        why = ("the look-up found no Medicaid or supplement plan behind Medicare on DOS %s (%s on the chart; --no-plan %s) - the usual cost-share rule: "
+               "WOCLTREQ once the visit is a year old (William 12/5/2026, answer 4)" % (ev.get("dos") or "?", sec, noplan.isoformat()))
+        if dos and (today - dos).days > 365: return _row(ev, "WO-COSTSHARE-1205", today, code="WOCLTREQ", why=why, **kw)
+        return _row(ev, "WAIT-COSTSHARE-12M", today, due=(dos + datetime.timedelta(days=366)) if dos else today, code="WOCLTREQ", why=why, **kw)
     if paid and (today - paid).days > 365:
         return _row(ev, "HOLD-SEC-WINDOW-1205", today, why="the primary's payment %s is over 12 months old (10/15 rule)" % paid.isoformat(), **kw)
+    if vama:
+        return _row(ev, "LOOKUP-SEC-VA-MA-1205", today, why="%s %s is on the chart behind Medicare, which paid %s - never a secondary to Medicare: the look-up checks DOS %s for a "
+                    "Medicaid or supplement plan and answers --reroute <visit>=<Medicare's sequence>,<that plan's sequence>; an Advantage plan in force: "
+                    "--reroute <visit>=<its sequence> (William's card); nothing found: --no-plan <visit>" % (
+                        "VA" if sec in VA_CODES else "the Advantage plan", sec, paid.isoformat() if paid else "(date not on file)", ev.get("dos") or "?"), **kw)
     # (12/5/2026, the secondary sweep: the 'payment dated 13+ months after the DOS = a re-posted remit' hold is gone - Humana paid 9 such claims)
     if sec in CROSSOVER_ONLY and medicare:            # Florida Blue: Medicare's crossover carries the claim - wait for its answer, then claim status
         anchor = paid or sent or today
         return _silent_secondary(ev, today, sec, anchor, anchor, why="Florida Blue takes Medicare's crossover (William 9/13/2026, board row bcbs-secondary-dcn-0910): never a "
                                  "direct secondary claim, on either frequency - its answer is awaited 61 days from Medicare's payment (%s), then claim status" % (
-                                     paid.isoformat() if paid else "date not on file"))
+                                     paid.isoformat() if paid else "date not on file"), medicare=True, last=last)
     return None
+
+def crossover_claim(a, today):
+    """William 12/5/2026 (answer 3): the ageing row of a cost-share the SECONDARY already holds -> (secondary, anchor date, medicare) or None.
+    The row is 'primary paid - the cost-share belongs to the live secondary' or 'secondary never sent' (CORRECT & RESEND), ONE secondary is left
+    once VA and Advantage plans behind Original Medicare are set aside (never a secondary to it - LOOKUP-SEC-VA-MA-1205), and either the claim
+    was billed on/after the primary's payment (anchor = that bill) or the secondary is Florida Blue behind Medicare, whose crossover carries the
+    claim (anchor = Medicare's payment), inside its 12-month window. The planner and the Sunday claim status (crossover_status_rows) read it alike."""
+    if str(a.get("rec") or "") != "CORRECT & RESEND" or not str(a.get("rule") or "").startswith(CROSSOVER_RULES): return None
+    payer = str(a.get("payer") or "").strip()
+    medicare = payer in MEDICARE_CODES or bool(MEDICARE_CODES & set(str(a.get("paid_by") or "").split()))
+    secs = [s for s in str(a.get("secondary") or "").split() if s]
+    vama = lambda s: medicare and (s in VA_CODES or s in MA_SECONDARY)
+    if medicare and len(secs) > 1: secs = [s for s in secs if not vama(s)] or secs[:1]
+    if len(secs) != 1 or vama(secs[0]): return None
+    sec = secs[0]; paid = _date(a.get("paid_on")) or _date(a.get("denied")); sent = _date(a.get("sent"))
+    if sent and paid and sent >= paid: return sec, sent, medicare
+    if sec in CROSSOVER_ONLY and medicare and (paid or sent) and not (paid and (today - paid).days > 365): return sec, paid or sent, medicare
+    return None
+
+def crossover_status_rows(rows, today):
+    """William 12/5/2026 (answer 3): the rows the Sunday claim status (claim_status_sweep.py) adds to tonight's ageing rows - one per visit
+    whose cost-share the secondary already holds (crossover_claim), at a secondary whose claim status can be asked (CS_SECONDARY_ROUTE), under
+    a year from the day it got the claim. Each is the ageing row with the SECONDARY as its payer (ledger key visit|secondary); sent and paid_on
+    are that day, so cs_rules counts the secondary's 60 days and its year from it; 'crossover' names the primary that paid; the rule no longer
+    reads 'primary paid' (cs_rules.posted would take that as an answer already posted); the denial codes stay only when the denial is dated
+    after that day (then it is the secondary's own answer)."""
+    out = []
+    for r in rows or []:
+        if not isinstance(r, dict): continue
+        cx = crossover_claim(r, today)
+        if not cx: continue
+        sec, anchor, _ = cx
+        if sec not in CS_SECONDARY_ROUTE or (today - anchor).days >= 365: continue
+        primary_code = str(r.get("payer") or "").strip()
+        d = dict(r, payer=sec, sent=anchor.isoformat(), paid_on=anchor.isoformat(), crossover=primary_code, paid_by=str(r.get("paid_by") or "").strip() or primary_code,
+                 rule="secondary %s holds the claim (crossed over / billed on/after the primary's payment) - the claim status asks it (William 12/5/2026)" % sec)
+        den = _date(r.get("denied"))
+        if not (den and den > anchor): d["carcs"] = ""; d["denied"] = ""
+        out.append(d)
+    return out
 
 def _ended_lookup(ev, ctx, a, secs, rule_txt, today):
     """William 12/5/2026 (rule 3) -> the LOOKUP-DEAD-SECONDARY-1205 row, or None. The chart carries an ENDDATE marker (ended_markers) for a
@@ -531,6 +678,7 @@ def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm,
     # paid but never posted (a FINAL 'paid' claim-status answer) - WOINSBANK after a Treasury match (decision 2)
     if ans == "paid" and final:
         pay = ev.get("cs_pay") or {}
+        pay = (pay.get("by") or {}).get(str(cs.get("payer") or payer).strip()) or pay      # the checks of the payer that said 'paid' (a visit can be asked of two)
         return _row(ev, "WO-PAID-NOT-POSTED-1102", today, code="WOINSBANK", checks=pay.get("checks") or [], paid=pay.get("paid") or None, paid_on=pay.get("paid_on") or "")
     # William 12/5/2026 (rule 3): a secondary END-DATED after its 'no coverage' answers - the visits after its end date go to the insurance look-up
     # while the secondary's window is open, BEFORE the cost-share write-offs below (WO-OLD-1102, WO-CROSSOVER, WAIT-COSTSHARE)
@@ -610,15 +758,17 @@ def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm,
             sent, paid = _date(a.get("sent")), _date(a.get("paid_on")) or _date(a.get("denied"))
             sec = secs[0] if secs else ""
             kw = {"secondary": " ".join(secs), "paid_on": paid.isoformat() if paid else ""}
-            # 12/5/2026 (the secondary sweep): VA / an Advantage plan behind Original Medicare is held even when billed on/after Medicare's
-            # payment - no crossover reaches it, so 'silent since the crossover' (36 VA cards) only ever asked William about a claim that cannot stand
+            last = ctx["acted"].get(ev["visitid"]) or {}
+            # 12/5/2026 (the secondary sweep): VA / an Advantage plan behind Original Medicare never gets a claim even when billed on/after
+            # Medicare's payment - no crossover reaches it, so 'silent since the crossover' (36 VA cards) only ever asked William about a claim that
+            # cannot stand. William 12/5/2026 (answer 4): the insurance look-up first (LOOKUP-SEC-VA-MA-1205), then the usual cost-share rule
             if medicare and (sec in VA_CODES or sec in MA_SECONDARY):
-                return _secondary_hold(ev, a, sec, medicare, today, kw)
+                return _secondary_hold(ev, a, sec, medicare, today, kw, last=last)
             if secs and sent and paid and sent >= paid:      # billed on/after the primary's payment: the secondary already holds the claim
-                return _silent_secondary(ev, today, secs[0], sent, paid)
+                return _silent_secondary(ev, today, secs[0], sent, paid, medicare=medicare, last=last)
             # 12/5/2026 (the work-queue review: 33 of the 36 rows stuck in Unbilled / Exclusions were the queue's own secondary re-sends of 11/27
             # and 11/29) - never a secondary claim the payer or AdvancedMD refuses
-            return _secondary_hold(ev, a, sec, medicare, today, kw) or _row(ev, "BILL-SECONDARY-1015", today, **kw)
+            return _secondary_hold(ev, a, sec, medicare, today, kw, last=last) or _row(ev, "BILL-SECONDARY-1015", today, **kw)
         if rule_txt.startswith("no bill date on the charges"): return _row(ev, "RESEND-NEVER-SENT", today)
         if rule_txt.startswith("wrong-payer denial"): return _row(ev, "COB-WRONG-PAYER", today)
         if rule_txt.startswith(("sent 61-90", "sent 91-120", "sent > 120", "secondary unanswered")):
@@ -711,12 +861,24 @@ def build(inputs, today):
         vid = _digits(L.get("vid") or str(key).split("|")[0]); ans = L.get("answer")
         if not vid or ans not in ("paid", "finalized at $0", "denied", "not found", "not eligible") and not L.get("stopped"): continue
         if ans in ("paid", "finalized at $0", "denied") and not L.get("final"): continue
+        r = aging_any.get(vid) or {}
+        lpayer = str(L.get("payer") or (str(key).split("|") + [""])[1]).strip(); apayer = str(r.get("payer") or "").strip()
+        if r and lpayer and apayer and lpayer != apayer:
+            # William 12/5/2026 (answer 3): the Sunday claim status asked the SECONDARY of a crossover (the ageing row's payer is the primary that
+            # paid) - its answer is the secondary's, kept apart (_silent_secondary reads it); it is never the visit's own claim-status answer
+            cx = crossover_claim(r, today)
+            if not cx or cx[0] != lpayer: continue                                         # not (or no longer) that secondary's crossover
+            if str(L.get("sent") or "") and cx[1].isoformat() > str(L.get("sent")): continue   # billed to it again since that answer: stale
+            if L.get("stopped") and not L.get("final") and (today - cx[1]).days > 365: continue  # listed while under a year old (rules.md 11/10/2026)
+            e = get(vid); e["source"].add("claim status"); e.setdefault("cs_sec", {})[lpayer] = L; e.setdefault("basis", []).append(_date(L.get("asked")) or today)
+            e["amount"] = max(e["amount"], _money(r.get("bal"))); e["pid"] = e["pid"] or _digits(L.get("pid")) or aging_pid.get(vid, "")
+            e["cs_pay"] = (inputs.get("cs") or {}).get(vid) or {}
+            continue
         s_now = aging_sent.get(vid, "")
         if s_now and str(L.get("sent") or "") and s_now > str(L.get("sent")): continue      # sent again since that answer: the answer is stale
         if vid not in aging_sent and ans != "paid": continue                             # no longer on the unpaid list
         if L.get("stopped") and not L.get("final") and _date(L.get("dos")) and (today - _date(L.get("dos"))).days > 365: continue   # listed while under a year old (rules.md 11/10/2026)
         e = get(vid); e["source"].add("claim status"); e["cs"] = L; e.setdefault("basis", []).append(_date(L.get("asked")) or today)
-        r = aging_any.get(vid) or {}
         e["amount"] = max(e["amount"], _money(r.get("bal"))); e["sent"] = e.get("sent") or str(r.get("sent") or ""); e["cpts"] |= set(str(r.get("cpts") or "").split())
         e["pid"] = e["pid"] or _digits(L.get("pid")) or aging_pid.get(vid, ""); e["payer"] = e["payer"] or str(L.get("payer") or ""); e["dos"] = e["dos"] or str(L.get("dos") or "")[:10]
         e["cs_pay"] = (inputs.get("cs") or {}).get(vid) or {}
