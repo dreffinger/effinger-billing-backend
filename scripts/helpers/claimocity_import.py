@@ -8,6 +8,11 @@
 # Modifier 25 and Humana (William 11/25/2026, "yes try that"): the 99489 add-on of a chart whose first plan in billing order is Humana goes in WITHOUT modifier 25 (Humana denies it
 #   with the modifier - CO-4); the row says so (no_mod25). The order read is the chart's OWN: a chart with no billing order is built as before, with the modifier (the "1" its
 #   visit is created with is a stand-in, not its first plan). The standing CCM gate's helper (mod25_addon.py) reads the same rule from this file. See NO_MOD25 below.
+# The practice census and hospice (William 12/5/2026: "all billing runs should check in with this current practice census database when billing for example to know if they are
+#   on hospice they will need a gv modifier added, i dont want anything in this to hold up billing codes though"): a visit or care-management line entered for a chart the practice
+#   census shows ON HOSPICE on the line's date of service goes in with modifier GV (mcode713) behind any modifier it already has; the row says so (census_gv). THE PRACTICE CENSUS
+#   IS READ ONCE A RUN AND NEVER KEEPS A VISIT OUT: with no census - the helper census_advice.py is not there, the practice database cannot be reached, the chart is not listed,
+#   any error - every line is built exactly as before that day. See CENSUS below.
 # Whose chart (11/25/2026, William: a feed patient goes to the chart that patient already has): the match file names a chart for EACH Claimocity id of an entry (by_id - the driver
 #   writes it) and a message is entered on its OWN id's chart (chart_of); an id the entry does not name has no chart and is not entered. Until then the chart came from the
 #   name-and-date key alone, so two feed patients under one name and one birth date shared a chart.
@@ -216,6 +221,92 @@ def first_carrier(ctx):
             if str(seq) == first: return car if isinstance(car, str) else ""
     except Exception: pass
     return ""
+# THE PRACTICE CENSUS: GV ON A HOSPICE CHART'S LINES, NEVER A HOLD (William 12/5/2026, in chat: "all billing runs should check in with this current practice census database when
+# billing for example to know if they are on hospice they will need a gv modifier added, i dont want anything in this to hold up billing codes though"). The practice census is the
+# practice's own list of its active patients - where each lives, and whether each is on hospice (kept up from the nurse practitioner's e-mails). Its helper census_advice.py reads
+# the census's billing view in the practice database ONCE a run (main() -> census_load(); never longer than the helper's 30 seconds by the clock) and answers ONE question per line: does the
+# census show this chart on hospice on this date of service? Yes -> the line carries modifier GV (mcode713 - rules.md: "Hospice patients: Medicare with modifier GV"; 9/20/2026:
+# never held for a per-patient GV/GW decision) behind any modifier it has, and the row names the codes (census_gv). The quality lines 1123F / M0004 never carry a modifier.
+# NOTHING ELSE CHANGES AND NOTHING IS KEPT OUT: no census (the helper is in neither place, the practice database cannot be reached, the view is not made yet), a chart the census
+# does not list, an error of any kind - the line is built exactly as before 12/5/2026. build() never reads the census itself: it asks what main() loaded, so a build with no
+# main() (the self-tests) asks nobody. CENSUS_ADVICE=off in front of the command switches the census off for one run.
+# A VISIT ADVANCEDMD REFUSES WITH GV GOES IN WITHOUT IT (census_refused, called by main()): GV comes off that visit's requests - they are then, byte for byte, the requests of
+# before 12/5/2026 - and when a fresh read of the chart (three tries) shows nothing of the visit stored, the SAME visit is sent again without GV. Accepted: GV was the cause, the
+# visit is in, and no further line gets GV in this run (CENSUS[2]). Refused too: GV was not the cause, and the visit goes on exactly as a refused visit did before 12/5/2026. The
+# chart shows part of the visit, or cannot be read: nothing is sent a second time (as for any refused visit - a second send could double it), and no further line gets GV in this
+# run. The second send itself ends in an error (a time-out): nobody knows what AdvancedMD kept, so no further line gets GV in this run either, and main() handles that error
+# exactly as it handles an error of the first send. A visit that went in without GV is not lost money: a hospice denial is answered by GV + rebill (rules.md, 9/20/2026).
+CENSUS_GV = "mcode713"                     # modifier GV as AdvancedMD stores it (gv_rebill.py)
+CENSUS_HELPER = "census_advice.py"         # read from the repository clone first (main is the record), else from beside this file - no run has to copy it
+CENSUS_REPO = "/home/claude/effinger-billing-backend/scripts/helpers"
+CENSUS_COUNT = "census: visit(s) entered with GV for a chart on hospice (William 12/5/2026)"
+CENSUS_REFUSED = "CENSUS GV NOT ACCEPTED by AdvancedMD - the visit was entered without it"
+CENSUS_NOT_CAUSE = "census: a visit refused with GV was refused without it as well - GV was not the cause"
+CENSUS_UNSHOWN = "census: a visit refused with GV was NOT sent again (the chart shows part of it, or could not be read)"
+CENSUS_SECOND_ERR = "census: a visit refused with GV ended in an error when it was sent again without it"
+CENSUS = [None, "CENSUS: not read (this run did not load the census) - every charge goes exactly as without the census; nothing is held for the census", "", 0]      # [the helper once it has a census - None = no census this run, the line for the log, why no further line gets GV in this run - "" = GV is on, the visits AdvancedMD refused with GV in this run]
+def census_load(dirs=None):
+    """main() calls this ONCE: load census_advice.py and let it read the practice census. CENSUS[0] = the helper when it has a census, else None; CENSUS[1] = the helper's
+    line for the log. Never raises: whatever goes wrong leaves CENSUS[0] None - every line is then built exactly as without the census - and the line says why."""
+    _none = " - every charge goes exactly as without the census; nothing is held for the census"
+    try:
+        CENSUS[0] = None; CENSUS[2] = ""; CENSUS[3] = 0
+        if (_os.environ.get("CENSUS_ADVICE") or "").strip().lower() == "off": CENSUS[1] = "CENSUS: switched off for this run (CENSUS_ADVICE=off)" + _none; return
+        import importlib.util
+        for _d in (dirs if dirs is not None else (CENSUS_REPO, _os.path.dirname(_os.path.abspath(__file__)))):
+            _p = _os.path.join(_d, CENSUS_HELPER)
+            if not _os.path.isfile(_p): continue
+            _spec = importlib.util.spec_from_file_location("census_advice", _p); _m = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_m)
+            _c = _m.census(); CENSUS[1] = str(_m.line(_c)); CENSUS[0] = _m if _c.get("ok") else None; return
+        CENSUS[1] = "CENSUS: not read (%s is neither in the repository clone nor beside the import)" % CENSUS_HELPER + _none
+    except Exception as e:
+        CENSUS[0] = None; CENSUS[1] = "CENSUS: not read (%s)" % (re.sub(r"[^A-Za-z]", "", type(e).__name__)[:40] or "error") + _none
+def census_gv(ctx, d):
+    """True when this run holds a census and it shows the chart on hospice on the day d (MM/DD/YYYY) - the line carries GV. False for everything else: no census this run, a
+    chart it does not list, an error. Never raises and never reads anything: the census was read once, by census_load()."""
+    try: return CENSUS[0] is not None and not CENSUS[2] and CENSUS[0].gv_due(ctx.get("pid"), d) is True
+    except Exception: return False
+def census_strip(x):
+    """The same request without the census's GV: mcode713 out of every modcodes value. The feed itself never brings a modifier (build(): modifier 25 or nothing), so what is left
+    is, byte for byte, the request build() makes with no census."""
+    return re.sub(r'modcodes="([^"]*)"', lambda m: 'modcodes="%s"' % " ".join(t for t in m.group(1).split() if t != CENSUS_GV), x)
+def census_refused(r, body, plain, info, pid, visit, stats):
+    """AdvancedMD refused (r) a visit that carried the census's GV. -> (the answer that counts now, body, plain) - both requests WITHOUT GV from here on, so every step behind
+    this one works on the requests of before 12/5/2026. The row says so: census_gv goes, census_gv_tried names the codes. See the block's header for the four ways it ends.
+    An error of the second send is raised - main() handles it exactly as it handles an error of the first - after GV is switched off for the rest of the run."""
+    why = re.sub(r"\s+", " ", str(r)[:200]); CENSUS[3] += 1
+    info["census_gv_tried"] = info.pop("census_gv", None) or []
+    body, plain = census_strip(body), census_strip(plain)
+    mine = set(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))) | ({(QUALITY_CODE, info.get("quality_dos"))} if info.get("quality_codes") else set()) \
+        | ({(MVP_CODE, info.get("mvp_dos"))} if info.get("mvp_codes") else set())
+    stored = ["chart not read"]
+    for _try in (1, 2, 3):      # read up to three times, as the quality line's own step does: one failed read must not decide it
+        try: stored = sorted(chart_lines_now(pid) & mine); break
+        except Exception as e:
+            stored = ["chart not read: %s" % type(e).__name__]
+            if _try < 3: time.sleep(1.0)
+    if stored:      # the fault came, but the chart shows the visit (or cannot be read): not sent a second time here; the steps below treat it as they treat any such visit
+        CENSUS[2] = CENSUS[2] or "a visit that carried GV was refused and the chart could not be shown free of it"; stats[CENSUS_UNSHOWN] += 1
+        print("CENSUS GV: refused visit not sent again", pid, info["dos"], "the chart shows part of it, or could not be read - no further line gets GV in this run"); return r, body, plain
+    try: r2 = amd.post(body.replace("%VISIT%", visit), timeout=180)
+    except Exception:      # nobody knows what AdvancedMD kept of the second send: no further line gets GV in this run; the error itself goes to main(), as an error of the first send does
+        CENSUS[2] = CENSUS[2] or "a visit that carried GV was refused and ended in an error when it was sent again without GV"; stats[CENSUS_SECOND_ERR] += 1
+        print("CENSUS GV: the second send of a refused visit ended in an error", pid, info["dos"], "- no further line gets GV in this run"); raise
+    if "Fault" in r2 or 'success="0"' in r2: stats[CENSUS_NOT_CAUSE] += 1; return r2, body, plain      # refused without GV as well: GV is not the cause - the census stays on for the other visits
+    info["census_gv_refused"] = why; CENSUS[2] = CENSUS[2] or "AdvancedMD refused a visit that carried GV and took it without"; stats[CENSUS_REFUSED] += 1
+    print("CENSUS GV REFUSED", pid, info["dos"], why[:160]); return r2, body, plain
+def census_line(reg, dry, built):
+    """The CENSUS line of this run's log with what it did: the visits (and their charts) entered with GV - a live run: the rows this batch's register holds as created; a
+    dry run: what it built. Counts and days only. Never raises."""
+    try:
+        rows = [r for r in ((built or []) if dry else (reg.get("created") or [])) if isinstance(r, dict) and r.get("census_gv")]
+        gv = (len(rows), len({str(r.get("pid")) for r in rows}))
+        line = str(CENSUS[0].line(gv=gv)) if CENSUS[0] is not None else CENSUS[1]
+        if CENSUS[2]:      # said in the same line, so the digest carries it: GV at entry stopped in this run, and why
+            _n = int(CENSUS[3])      # every visit AdvancedMD refused with GV in this run - counted where it happens (a visit whose second send ended in an error leaves a row without its codes)
+            line += " - GV AT ENTRY STOPPED IN THIS RUN: %s (%d visit(s) sent again or left without GV; a hospice denial is answered by GV + rebill, 9/20/2026) - for William" % (CENSUS[2], _n)
+        return line, gv
+    except Exception: return CENSUS[1], (0, 0)
 def mdy(yyyymmdd):
     return "%s/%s/%s" % (yyyymmdd[4:6], yyyymmdd[6:8], yyyymmdd[0:4])
 # ---- PLACE OF SERVICE IN THE NURSING BUILDINGS (William 11/10/2026, STANDING - practices/ehpa/rules.md) -------------------------------
@@ -2427,6 +2518,7 @@ def build(msg, ctx):
     # skipped as before: there is nothing to change. When I10 is not in the list (_instead is empty) every line is built exactly as before 11/25/2026.
     _instead = DX.get(DX_INSTEAD); dx_replaced = False
     _first_car = first_carrier(ctx); no_mod25 = []      # 11/25/2026 (William, Humana): the add-on line of a Humana chart goes in without modifier 25 - NO_MOD25 above
+    census_codes = []                                   # 12/5/2026 (William, the practice census): the codes of this visit that go in with GV because the census shows the chart on hospice that day - CENSUS above
     for _k, (c, cpos) in enumerate(zip(lines, lpos)):
         dcodes = []; _rep = False
         for code in c["dx"].split("^"):
@@ -2441,6 +2533,7 @@ def build(msg, ctx):
         mod = "mcode7" if c["cpt"] in MOD25 and len(cpts) > 1 else ""
         if mod and _first_car and _first_car in NO_MOD25.get(c["cpt"], ()): mod = ""; no_mod25.append(c["cpt"])
         fee = FEE[c["cpt"]]; d = mdy(c["dos"][:8])
+        if census_gv(ctx, d): mod = (mod + " " + CENSUS_GV).strip(); census_codes.append(c["cpt"])      # 12/5/2026 (William): the practice census shows this chart on hospice on this line's day - GV behind any modifier it has; without a census the line is exactly as before
         dcodes = dcodes[:12]
         chg += ('<charge id="" respparty="%s" begindate="%s" enddate="%s" diagcodes="%s" modcodes="%s" aging="%s" billins="1" proccode="%s" cobcode="" pos="%s" tos="01" '
                 'units="%s" netfee="0" fee="%s" allowed="%s" patportion="0.00" insportion="%s" patbalance="0.00" insbalance="%s" finclasscode="MC" lineitemnote="">'
@@ -2498,6 +2591,7 @@ def build(msg, ctx):
                             # digest - only in the raw feed files - so nobody could add the building (ten 11/17/2026 visits went in with no facility); the digest names it now
                             **({"feed_building": " ".join(str(facname).split())[:80]} if (not fac and str(facname or "").strip()) else {}),
                             **({"no_mod25": no_mod25} if no_mod25 else {}),      # 11/25/2026 (William, Humana): the codes of this visit left WITHOUT modifier 25 because Humana is the chart's first plan
+                            **({"census_gv": census_codes} if census_codes else {}),      # 12/5/2026 (William, the practice census): the codes of this visit entered WITH modifier GV because the practice census shows the chart on hospice on their day
                             **({"stay": _stay} if _stay else {}),      # 11/25/2026 (inpatient rehab stays): the stay of a hospital visit from the hospital building - kind rehab | acute, the date of its initial visit ('' when none is in hand), the sign that showed a rehab stay
                             # 11/25/2026 (verification): the days its pos_err names, 'MM/DD/YYYY'. hospital_at61 = visits that stand at HCA REHAB / 61 and belong to the HOSPITAL stay this initial
                             # visit starts (pos61_monitor.py takes them out of the rehab visits at 61); mixed_at61 = visits at 61 behind which this follow-up went in at 21. Only on a row that says it
@@ -2511,6 +2605,7 @@ def main():
     a = sys.argv[1:]; dry = "--dry" in a; one = a[a.index("--one") + 1] if "--one" in a else None
     limit = int(a[a.index("--limit") + 1]) if "--limit" in a else 10 ** 9
     amd.login_cached()
+    census_load()      # 12/5/2026 (William): the practice census, read ONCE - it can add GV to a hospice chart's lines and can never keep a visit out (CENSUS above)
     reg = json.load(open(REG)) if __import__("os").path.exists(REG) else {"created": [], "skipped": [], "failed": []}
     # a feed id is the PATIENT (PID-3), not the message: dedupe on (patient, DOS, CPT set) - the live-charge check is the backstop.
     # EVERY earlier batch register counts (a visit re-dated after its import, e.g. the CCI 24078 re-dates, no longer matches the feed DOS
@@ -2681,6 +2776,7 @@ def main():
     if MVP.get("reset"): MVP["reset_after"] = [len(reg["created"]), len(reg["failed"])]
     elif _mg0.get("reset") is True: MVP["reset"] = True; MVP["reset_after"] = _mg0.get("reset_after")
     n = 0; stats = collections.Counter()
+    _cbuilt = []      # 12/5/2026 (the practice census): what a DRY run built with GV - {pid, census_gv} - for the CENSUS line (a live run counts its register's created rows)
     _dobs = {}      # William 11/25/2026 (THE CHART'S OWN BIRTH DATE): chart -> the dob_note words of the visits this run enters or tries to enter (a dry run: would enter), for the ONE line at the end
     if BATCH_NF_ERR[0]: stats["POS RULE: batch visit list not built - nursing visit lines kept at the feed's 31 (CCM lines 32)"] += 1
     # A PROVISIONAL ROW (confirm review F5): before the call that carries the quality line, a failed row {quality_unknown, provisional} is written to
@@ -2743,6 +2839,7 @@ def main():
             n += 1
             if not dry: _built = (ctx, list(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))))      # a dry run sends nothing: what it built stands as what a live run would enter
             if info.get("dob_note"): _dobs.setdefault(pid, set()).add(info["dob_note"])      # for the BIRTH DATES line; the row itself carries the words
+            if info.get("census_gv") and dry: _cbuilt.append({"pid": pid, "census_gv": info["census_gv"]})      # 12/5/2026: for the CENSUS line of a dry run
             if info.get("pos_err"): print("POS RULE NOT APPLIED", pid, info["dos"], info["cpts"], info["pos_err"])
             if info.get("msg_own") is False and not info.get("pos_err"): print("POS CHECK not own message", pid, info["dos"], info["cpts"], "the raw files gave no single answer for this message - where its copies differ: %s; for William" % (info.get("msg_fallback") or "the patient's last-read values"))
             if info.get("prof_default"): print("POS CHECK clinician not known", pid, info["dos"], info["cpts"], "the feed message names no clinician id the profile table has - entered under the physician profile; for William")
@@ -2768,7 +2865,11 @@ def main():
                             "empty_visit": vm.group(1), "quality_unknown": info.get("quality_fee") or "0.00", "provisional": True,
                             "err": "provisional: the call that carries the quality line was sent; the run ended before its answer was recorded - William looks at that visit"}
                 reg["failed"].append(_prov[0]); json.dump(reg, open(REG, "w"), indent=1)
-            try: r = amd.post(body.replace("%VISIT%", vm.group(1)), timeout=180)
+            try:
+                r = amd.post(body.replace("%VISIT%", vm.group(1)), timeout=180)
+                # 12/5/2026 (William: "i dont want anything in this to hold up billing codes"): a visit refused WITH the census's GV goes again WITHOUT it, before anything
+                # else is tried - the census never keeps a visit out (census_refused; an error of its send is handled by the lines below like an error of the send above)
+                if ("Fault" in r or 'success="0"' in r) and info.get("census_gv"): r, body, plain = census_refused(r, body, plain, info, pid, vm.group(1), stats)
             except Exception as e:
                 if not info.get("quality_codes"): raise
                 _unprov()
@@ -2967,7 +3068,15 @@ def main():
         _dtop = list(dict.fromkeys(x for x in (_dtl if isinstance(_dtl, list) else []) if isinstance(x, str) and re.fullmatch(r"TOP OF REPORT: pat[0-9]{1,12}: [^\r\n]{1,300}", x)))
     except Exception: _dtop = []
     if _dtop: reg["death_top"] = _dtop; stats["date of death: chart(s) for the TOP OF THE REPORT (Medicare decided, or could not be asked - entered)"] = len(_dtop)
+    # 12/5/2026 (William, the practice census): the run's ONE census line - counts and days only - into the register (the digest and the practice database read it there),
+    # the DONE line's counts and, below, the import's log. Whatever goes wrong here the register is written as before.
+    _cl, _cg = census_line(reg, dry, _cbuilt)
+    try:
+        reg["census"] = {"line": str(_cl)[:900], "gv_visits": int(_cg[0]), "gv_charts": int(_cg[1])}; json.dumps(reg["census"])
+        if _cg[0]: stats[CENSUS_COUNT] = int(_cg[0])
+    except Exception: reg.pop("census", None)
     if not dry: json.dump(reg, open(REG, "w"), indent=1)
+    print(str(_cl)[:900])      # 12/5/2026: the practice census's ONE line (it starts 'CENSUS:') - ABOVE the two QUALITY lines, so the lines a run and the ingest read from the end of this log stand where they stood; a run reads it by its start (grep '^CENSUS' in the import's log)
     try: print(quality_log(_qn, dry))
     except Exception as e: print("QUALITY 1123F: this line could not be built (%s) - read quality_gate in the import register" % type(e).__name__)
     try: print(mvp_log(_mn, dry))

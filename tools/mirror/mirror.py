@@ -207,7 +207,12 @@ PROTECTED = {"amd.py": "_REBILLED", "resave.py": "set_insorder never sends a sav
 # The shared helper list grew that day from 8 to 17 helpers (the identity rule's steps travel with the others) and its marker stayed the same: an
 # older copy with a fresher file time went back over the repository's, and nothing made the identity rule's helpers current in a workspace any more.
 PROTECTED_ALSO = {"claimocity_helpers_current.py": "SINCE 11/25/2026 THE PARSER CARRIES A SENTENCE OF ITS OWN TOO",
-                  "feed_order_sweep.py": "DEATH_UNCHECKED = "}      # the sweep that refuses ONE visit when the date of death could not be checked and goes on (a copy from before stops at that chart)
+                  "feed_order_sweep.py": "DEATH_UNCHECKED = ",      # the sweep that refuses ONE visit when the date of death could not be checked and goes on (a copy from before stops at that chart)
+                  # 12/5/2026 (William, the practice census): the import that puts GV on a hospice chart's lines at entry and the digest that carries its line. Their
+                  # markers above (the place-of-service versions) also stand in the copies from before that day - each carries a second one. The census helper itself
+                  # is named here because it has no entry above: its marker is its own version line.
+                  "claimocity_import.py": 'CENSUS_HELPER = "census_advice.py"', "claimocity_report.py": "GV AT ENTRY STOPPED IN THIS RUN",
+                  "census_advice.py": 'CENSUS_ADVICE_VERSION = "2026-12-05.1"'}
 def sync_helpers():
     dst_dir = os.path.join(ROOT, "scripts", "helpers")
     os.makedirs(dst_dir, exist_ok=True)

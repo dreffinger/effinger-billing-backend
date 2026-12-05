@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+# PLAIN ENGLISH (the practice census in the billing runs - William 12/5/2026, in chat: "all billing runs should check in with this current
+#   practice census database when billing for example to know if they are on hospice they will need a gv modifier added, i dont want
+#   anything in this to hold up billing codes though")
+# Decides: ONE thing - whether a charge line carries the hospice modifier GV (mcode713, "attending physician not employed by the
+#   hospice"). It does when the practice census shows the line's chart ON HOSPICE on the line's date of service. The census is the
+#   practice's own list of its active patients - where each one lives and whether each is on hospice, kept up from the nurse
+#   practitioner's e-mails. The billing runs read its billing view in the practice database (Neon: census.billing_status, one row per
+#   chart) with ONE read-only question a run. This is William's standing rule put BEFORE the claim instead of after the denial:
+#   rules.md "Hospice patients: Medicare with modifier GV" and the 9/20/2026 rule "HOSPICE DENIAL = GV + REBILL ... never hold it for a
+#   per-patient GV/GW decision".
+# NEVER A HOLD (the point of William's sentence): this helper has NO answer that means "do not bill", "wait", "ask William" or "void".
+#   Its only two answers are "this line carries GV" and "this line goes as it is". When the census cannot be read (no connection
+#   string here, the view not made yet, a time-out, an answer it cannot read), when it does not list the chart, when it does not know
+#   the day: the line goes as it is - exactly what the runs did before 12/5/2026 - and the ONE line this helper prints says so. A claim
+#   that then comes back denied for hospice is picked up by the 9/20/2026 rule (GV + rebill) as before. Every function here answers
+#   and never raises; every command ends with exit code 0, whatever happened; the census is never waited for longer than 30 seconds
+#   by the clock (one read a run; a read that has not answered by then is left behind and the run goes on without the census).
+# Who uses it:
+#   - the charge feed (claimocity_import.py): a visit it ENTERS for such a chart goes in with GV on every visit and care-management
+#     line (the two quality lines 1123F / M0004 never carry a modifier - the import's own rule). The visit's row says so (census_gv:
+#     the codes) and the import's log carries this helper's line (it starts "CENSUS:"). The import loads the repository's copy of this
+#     file itself, so no run has to copy it anywhere.
+#   - every billing run: `refresh` prints the same line for its digest.
+#   A charge that reaches AdvancedMD another way (typed in by hand) is not changed by this helper: it goes out as it is, and the
+#   9/20/2026 rule adds GV and re-sends it if Medicare denies it for hospice. This helper never talks to AdvancedMD.
+# What it reads of a census row (columns it does not know are ignored, so the census can grow): chart_id (AdvancedMD's chart id -
+#   "pat12345" and "12345" are the same chart), hospice (true / false), hospice_since and hospice_until (days; either may be empty),
+#   as_of. GV on a date of service D only when the census POSITIVELY shows the chart on hospice on D: the row says hospice, D is on or
+#   after the day hospice began and not after hospice_until (when given); or the row no longer says hospice but gives both days and D
+#   lies between them (a visit made while the patient was on hospice). A chart with several rows: one row that says so is enough.
+#   THE DAY HOSPICE BEGAN is the census's hospice_since. When the census names no day, it is the first day THIS HELPER saw the chart on
+#   hospice (kept in the saved copy below and carried from run to run) - the census cannot vouch for a day before it was told. A visit
+#   dated before that day goes as it is. Why the careful side: a line that goes WITHOUT a GV it needed comes back denied for hospice
+#   and the 9/20/2026 rule adds GV and re-sends it by itself; a line that goes WITH a GV it did not need has no such rule behind it.
+# The saved copy: the charts the last census read showed on hospice are kept in the workspace's patient_db/census_snapshot.json (chart
+#   ids, the hospice answer, its two days and the first day this helper saw it - patient_db/ is never in git; it travels between runs
+#   in the state bundle). It answers for up to 14 days when the practice database cannot be reached, and the line then says which
+#   day's copy it is. Nothing of the census is written anywhere else: no name, no birth date, no building and no hospice day
+#   reaches a register, a digest line or a printed line - those carry counts only.
+# Never touches: a charge's codes, days, diagnosis list, plans, amounts, payments or approval; the census itself (one SELECT);
+#   AdvancedMD.
+#   python3 census_advice.py refresh                               read the census, keep the copy, print the CENSUS line
+#   python3 census_advice.py check <chart id> <date of service>    what the census says for one chart and day (GV, or as it is)
+#   Both print their answer and exit 0.
+import os, re, sys, json, datetime, threading, urllib.request, urllib.parse, urllib.error
+
+CENSUS_ADVICE_VERSION = "2026-12-05.1"            # change this line with every revision - tools/mirror/mirror.py PROTECTED names it
+GV = "mcode713"                                   # modifier GV as AdvancedMD stores it (gv_rebill.py; rules.md 9/20/2026)
+VIEW = "census.billing_status"                    # the practice census's billing view: one row per chart on the census
+QUERY = "select to_jsonb(v) from %s v" % VIEW     # ONE read-only statement; every column travels, the ones not named above are ignored
+TIMEOUT = 20                                      # seconds: no single step of the ONE read (connect, each answer part) waits longer
+HARD_LIMIT = 30                                   # seconds by the clock: a read that has not answered by then is left behind
+KEEP_DAYS = 14                                    # how long the saved copy answers when the practice database cannot be reached
+MAX_ROWS = 20000                                  # a census is a few hundred charts; more rows than this is not a census
+NO_HOLD = "nothing is held for the census"        # the words every CENSUS line ends with
+AS_BEFORE = "every charge goes exactly as without the census; " + NO_HOLD
+REPO = os.environ.get("EHPA_REPO") or "/home/claude/effinger-billing-backend"
+WS = os.environ.get("BILLING_WORKSPACE") or os.environ.get("EHPA_WS") or "/home/claude/unbilled"
+SNAP = os.path.join("patient_db", "census_snapshot.json")
+_MEM = {}                                         # the census this process read (read ONCE per process)
+
+def today(): return datetime.date.today()
+def chart_key(x):
+    """A chart id as the census and AdvancedMD both mean it - the digits of "pat12345" or "12345"; "" for anything else (a chart
+    number with letters or a dash is another kind of number and is never guessed into a chart id). Never raises."""
+    try:
+        m = re.fullmatch(r"(?:pat)?(\d{1,12})", str(x if x is not None else "").strip().lower())
+        return (m.group(1).lstrip("0") or "0") if m else ""
+    except Exception: return ""
+def day(x):
+    """A day from 2026-12-05, 2026-12-05T04:00:00Z, 12/05/2026, 20261205 or a date - None for anything else. Never raises."""
+    try:
+        if isinstance(x, datetime.datetime): return x.date()
+        if isinstance(x, datetime.date): return x
+        s = str(x if x is not None else "").strip()
+        for pat, order in ((r"(\d{4})-(\d{2})-(\d{2})(?:$|[T ])", (1, 2, 3)), (r"(\d{1,2})/(\d{1,2})/(\d{4})$", (3, 1, 2)), (r"(\d{4})(\d{2})(\d{2})$", (1, 2, 3))):
+            m = re.match(pat, s)
+            if m: return datetime.date(*(int(m.group(i)) for i in order))
+    except Exception: pass
+    return None
+def yes(x):
+    """True for a census answer that says yes (true, "true", "t", "yes", "y", 1, "1"). Never raises."""
+    return x is True or (not isinstance(x, bool) and str(x if x is not None else "").strip().lower() in ("true", "t", "yes", "y", "1"))
+def _hospice(row):
+    """What a census row says about hospice: its `hospice` column; a row without one, its hospice_status / status column when that
+    reads exactly 'hospice' or 'on hospice'."""
+    if "hospice" in row: return yes(row.get("hospice"))
+    return any(str(row.get(k) or "").strip().lower().replace("_", " ") in ("hospice", "on hospice") for k in ("hospice_status", "status"))
+def _first(row, names):
+    for k in names:
+        if row.get(k) not in (None, ""): return row.get(k)
+    return None
+def _iso(x):
+    d = day(x); return d.isoformat() if d else None
+
+def shape(rows):
+    """The rows of the census view (dicts) -> the census this helper works with:
+    {"total": charts on the census, "charts": {chart: [[hospice, since, until, seen], ...]} - only the charts with a hospice answer or a
+    hospice period; seen (the first day this helper saw it on hospice) is filled by carry() -, "as_of": the census's own newest day,
+    "unread": rows without a chart id}. Never raises: a row it cannot read is counted and passed over."""
+    charts = {}; seen = set(); unread = 0; newest = None
+    for row in rows or []:
+        try:
+            k = chart_key(row.get("chart_id")) if isinstance(row, dict) else ""      # ONLY the column named chart_id: another number of the census is never taken for a chart
+            if not k: unread += 1; continue
+            seen.add(k)
+            r = [bool(_hospice(row)), _iso(_first(row, ("hospice_since", "hospice_start", "hospice_election_date"))), _iso(_first(row, ("hospice_until", "hospice_end"))), None]
+            if r[0] or (r[1] and r[2]): charts.setdefault(k, []).append(r)
+            a = day(_first(row, ("as_of", "updated_at")))
+            if a and (newest is None or a > newest): newest = a
+        except Exception: unread += 1
+    return {"total": len(seen), "charts": charts, "as_of": newest.isoformat() if newest else None, "unread": unread}
+def _on(r, d):
+    """One census answer [hospice, since, until, seen] on the day d. On hospice: from the day it began - the census's own day (since)
+    or, when the census names none, the first day this helper saw the chart on hospice (seen) - to `until` when given; with neither
+    day nobody knows since when, and the answer is no. Not on hospice any more: only between the two days the census gives."""
+    since, until, seen = day(r[1]), day(r[2]), (day(r[3]) if len(r) > 3 else None)
+    if r[0]:
+        start = since or seen
+        return bool(start) and start <= d and not (until and d > until)
+    return bool(since and until and since <= d <= until)
+def carry(c, before):
+    """Fill the first-seen day of every hospice answer the census gives no start day for: the day the saved copy already holds for
+    that chart (before: {chart: day}), else today. Then the two counts: charts on hospice today, and how many of them the census
+    names no start day for. Never raises."""
+    t = today()
+    try:
+        for k, rs in c["charts"].items():
+            for r in rs:
+                if r[0] and not r[1]: r[3] = _iso((before or {}).get(k)) or t.isoformat()
+    except Exception: pass
+    try:
+        c["hospice"] = sum(1 for rs in c["charts"].values() if any(_on(r, t) for r in rs))
+        c["nostart"] = sum(1 for rs in c["charts"].values() if any(r[0] for r in rs) and not any(r[0] and r[1] for r in rs))
+    except Exception: c["hospice"] = 0; c["nostart"] = 0
+    return c
+
+# ---- the ONE read of the practice database -------------------------------------------------------------------------------------------
+def _url():
+    """The practice database's connection string, found where tools/db/neon_db.py finds it - "" when there is none. It is a secret:
+    never printed, never part of any message this helper makes. Never raises."""
+    try:
+        for k in ("NEON_DATABASE_URL", "DATABASE_URL"):
+            v = re.sub(r"\s+", "", os.environ.get(k) or "")
+            if v.startswith("postgres"): return v
+        for p in (os.path.join(REPO, "secrets", "neon_database_url"), os.path.join(WS, "secrets", "neon_database_url"), os.path.expanduser("~/.config/ehpa/neon_database_url")):
+            if os.path.isfile(p):
+                raw = open(p, "rb").read()
+                v = re.sub(r"\s+", "", raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig", "replace"))
+                if v.startswith("postgres"): return v
+    except Exception: pass
+    return ""
+def fetch(url=None, timeout=TIMEOUT, opener=None):
+    """ONE read-only statement over Neon's HTTPS SQL route (the route tools/db/neon_db.py and ccm_build.py use) -> (the view's rows as
+    dicts, "") or (None, why in a few fixed words). The words name the kind of failure only - never the connection string, never the
+    server's text. Never raises."""
+    try:
+        url = _url() if url is None else url
+        if not url: return None, "no connection string for the practice database in this container"
+        host = urllib.parse.urlparse(url).hostname
+        if not host: return None, "the practice database's connection string does not read as a URL"
+        req = urllib.request.Request("https://%s/sql" % host, data=json.dumps({"query": QUERY, "params": []}).encode("utf-8"), method="POST",
+                                     headers={"Neon-Connection-String": url, "Content-Type": "application/json", "Neon-Array-Mode": "true", "Neon-Raw-Text-Output": "true"})
+        with (opener or urllib.request.urlopen)(req, timeout=timeout) as r: j = json.loads(r.read().decode("utf-8"))
+        out = []
+        for row in (j.get("rows") if isinstance(j, dict) else None) or []:
+            v = row[0] if isinstance(row, (list, tuple)) and row else row
+            v = json.loads(v) if isinstance(v, str) else v
+            if isinstance(v, dict): out.append(v)
+            if len(out) > MAX_ROWS: return None, "the census view answered more than %d rows - that is not a census" % MAX_ROWS
+        return out, ""
+    except urllib.error.HTTPError as e:
+        code = ""
+        try: code = str((json.loads(e.read().decode("utf-8", "replace")) or {}).get("code") or "")
+        except Exception: pass
+        if code in ("42P01", "3F000"): return None, "the census view %s is not in the practice database yet" % VIEW
+        return None, "the practice database answered HTTP %s%s" % (int(getattr(e, "code", 0) or 0), (" (Postgres %s)" % code) if re.fullmatch(r"[0-9A-Z]{5}", code) else "")
+    except Exception as e:
+        return None, "the practice database could not be reached (%s)" % (re.sub(r"[^A-Za-z]", "", type(e).__name__)[:40] or "error")
+
+def bounded(fn, seconds=HARD_LIMIT):
+    """fn() with a limit by the clock: its answer, or (None, why) when it has not come within `seconds`. The read then goes on in a
+    thread that is left behind (a daemon thread: it never keeps a run alive and its late answer is dropped). Never raises."""
+    box = []
+    def run():
+        try: box.append(fn())
+        except Exception as e: box.append((None, "the practice database could not be reached (%s)" % (re.sub(r"[^A-Za-z]", "", type(e).__name__)[:40] or "error")))
+    try:
+        t = threading.Thread(target=run, daemon=True); t.start(); t.join(seconds)
+    except Exception as e: return None, "the read of the practice database could not be started (%s)" % (re.sub(r"[^A-Za-z]", "", type(e).__name__)[:40] or "error")
+    return box[0] if box else (None, "the practice database did not answer within %s seconds" % ("%g" % seconds))
+
+# ---- the saved copy (the workspace's patient_db/ - never in git) ----------------------------------------------------------------------
+def _snap_path(ws=None): return os.path.join(ws or WS, SNAP)
+def save(c, ws=None):
+    """Keep what was just read for a run that cannot reach the practice database. Only when the workspace is there (it is never made
+    for this); a copy that cannot be written is simply not kept. Never raises."""
+    try:
+        ws = ws or WS
+        if not os.path.isdir(ws): return False
+        os.makedirs(os.path.join(ws, "patient_db"), exist_ok=True)
+        tmp = _snap_path(ws) + ".part"
+        with open(tmp, "w") as f: json.dump({"schema": "census-snapshot/1", "view": VIEW, "read_on": today().isoformat(), "as_of": c.get("as_of"), "total": c.get("total"), "hospice": c.get("hospice"), "charts": c.get("charts")}, f)
+        os.replace(tmp, _snap_path(ws)); return True
+    except Exception: return False
+def _copy(ws=None):
+    """The saved copy as written, whatever its age: (the day it was read, {chart: [[hospice, since, until, seen], ...]}, the file's
+    own fields) - or None when it is not there or does not read. Never raises."""
+    try:
+        with open(_snap_path(ws)) as f: s = json.load(f)
+        d = day(s.get("read_on"))
+        if s.get("schema") != "census-snapshot/1" or not isinstance(s.get("charts"), dict) or d is None: return None
+        charts = {}
+        for k, v in s["charts"].items():
+            rs = [[r[0] is True, _iso(r[1]), _iso(r[2]), _iso(r[3]) if len(r) > 3 else None] for r in (v if isinstance(v, list) else []) if isinstance(r, list) and len(r) >= 3]
+            if chart_key(k) and rs: charts.setdefault(chart_key(k), []).extend(rs)
+        return d, charts, s
+    except Exception: return None
+def seen_before(ws=None):
+    """{chart: the first day this helper saw it on hospice} from the saved copy - of any age: a chart that was on hospice then and is
+    on hospice now has been on hospice since at least that day. Never raises."""
+    try:
+        x = _copy(ws); out = {}
+        for k, rs in (x[1] if x else {}).items():
+            days = sorted(d for d in (day(r[3]) for r in rs if r[0]) if d)
+            if days: out[k] = days[0].isoformat()
+        return out
+    except Exception: return {}
+def saved(ws=None):
+    """The saved copy when it is there, readable and not older than KEEP_DAYS - else None. Never raises."""
+    try:
+        x = _copy(ws)
+        if not x or not (0 <= (today() - x[0]).days <= KEEP_DAYS): return None
+        c = {"total": int(x[2].get("total") or 0), "charts": x[1], "as_of": _iso(x[2].get("as_of")), "unread": 0, "read_on": x[0].isoformat()}
+        t = today()
+        c["hospice"] = sum(1 for rs in c["charts"].values() if any(_on(r, t) for r in rs))
+        c["nostart"] = sum(1 for rs in c["charts"].values() if any(r[0] for r in rs) and not any(r[0] and r[1] for r in rs))
+        return c
+    except Exception: return None
+
+# ---- the census of this run -----------------------------------------------------------------------------------------------------------
+def census(force=False, fetcher=None, ws=None, limit=HARD_LIMIT):
+    """The census this process works with, read ONCE (force=True reads again):
+    {"ok": True, "source": "the practice database" | "the saved copy", "total", "hospice", "nostart", "charts", "as_of", "note"} or
+    {"ok": False, "note": why}. ok False - no census - changes nothing on any charge. Never raises, never takes longer than `limit`
+    seconds by the clock."""
+    if _MEM.get("c") is not None and not force: return _MEM["c"]
+    try:
+        rows, why = bounded(fetcher or fetch, limit)
+        c = shape(rows) if rows is not None else None
+        if c is not None and not c["total"]:
+            why = ("the census view answered %d row(s) and none carries a chart id this helper can read" % len(rows)) if rows else "the census view is empty"; c = None
+        if c is not None:
+            carry(c, seen_before(ws))
+            c.update(ok=True, source="the practice database", note=("%d row(s) without a chart id passed over" % c["unread"]) if c["unread"] else "")
+            save(c, ws)
+        else:
+            s = saved(ws)
+            c = dict(s, ok=True, source="the saved copy", note=why) if s else {"ok": False, "note": why}
+    except Exception as e:
+        c = {"ok": False, "note": "an error of the census helper's own (%s)" % (re.sub(r"[^A-Za-z]", "", type(e).__name__)[:40] or "error")}
+    _MEM["c"] = c
+    return c
+def gv_due(chart_id, dos, c=None):
+    """True when the census shows this chart ON HOSPICE on that date of service - the line carries GV. False for everything else: no
+    census, a chart it does not list, a chart not on hospice that day, a day that does not read as a day, an error of this helper's
+    own - the line goes as it is. Never raises, never asks anything twice (the census is read once)."""
+    try:
+        c = census() if c is None else c
+        if not c.get("ok"): return False
+        k = chart_key(chart_id); d = day(dos)
+        return bool(k) and d is not None and any(_on(r, d) for r in (c.get("charts") or {}).get(k, ()))
+    except Exception: return False
+def line(c=None, gv=None):
+    """The ONE line for a run's log and digest: counts and days only - never a chart id, a name or a hospice day. gv = (visits, charts)
+    this run entered with GV, when the caller counted them. Never raises."""
+    try:
+        c = census() if c is None else c
+        if not c.get("ok"): return "CENSUS: not read (%s) - %s" % (c.get("note") or "no reason given", AS_BEFORE)
+        s = "CENSUS: %d chart(s) on the practice census, %d on hospice (%s%s%s)" % (c.get("total") or 0, c.get("hospice") or 0, c.get("source"),
+            (" of %s" % c["read_on"]) if c.get("source") == "the saved copy" and c.get("read_on") else "", (", census as of %s" % c["as_of"]) if c.get("as_of") else "")
+        if c.get("nostart"): s += " [%d on hospice with no start day on the census - GV from the first day the billing runs saw each on hospice]" % int(c["nostart"])
+        if c.get("note"): s += " [%s]" % c["note"]
+        if gv is not None: s += " - GV at entry: %d visit(s) on %d chart(s)" % (int(gv[0]), int(gv[1]))
+        return s + " - a visit entered for a chart on hospice carries GV; " + NO_HOLD
+    except Exception: return "CENSUS: not read (the line could not be built) - " + AS_BEFORE
+
+def main(argv):
+    try:
+        cmd = argv[0] if argv else "refresh"
+        if cmd == "refresh": print(line(census(force=True)))
+        elif cmd == "check" and len(argv) >= 3:
+            c = census(); k = chart_key(argv[1]); d = day(argv[2])
+            if not c.get("ok"): print("AS IT IS: no census was read (%s) - %s" % (c.get("note") or "no reason given", AS_BEFORE))
+            elif not k or d is None: print("AS IT IS: that is not a chart id and a day this helper reads (pat12345 or 12345; 12/05/2026 or 2026-12-05) - %s" % NO_HOLD)      # what was typed is not printed back
+            elif gv_due(k, d, c): print("GV: the practice census shows chart pat%s on hospice on that day - a line entered for it carries GV (%s); %s" % (k, GV, NO_HOLD))
+            else: print("AS IT IS: the practice census does not show chart pat%s on hospice on that day - the line goes as it is; %s" % (k, NO_HOLD))
+        else: print("census_advice: refresh | check <chart id> <date of service> - it only reads the census and prints; %s" % NO_HOLD)
+    except Exception as e:
+        print("CENSUS: not read (%s) - %s" % (re.sub(r"[^A-Za-z]", "", type(e).__name__)[:40] or "error", AS_BEFORE))
+    return 0
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
