@@ -1,0 +1,1527 @@
+{
+ "schema": "button-run/1",
+ "stamp": "2026-12-05T0553Z",
+ "mode": "live",
+ "status": "warn",
+ "headline": "Columns CR/CI/Unb/Exc 0/0/53/21 -> 0/0/2/4; ERA 3 checks $358.70 -> 0 checks $0.00; posted $358.70 pay + $2011.61 write-offs; re-sent 19 visits",
+ "note": "Chat-session Billing Button run (William 12/5/2026: clear the 51 + 20 columns, run every billing routine and the insurance cascade, report when finished). Work-queue BILL-SECONDARY held pending the guard fix.",
+ "run_url": "https://claude.ai/code/session_01HHfWRDqsgbDhVifjg7zMEG",
+ "started": "2026-12-05T05:53:47Z",
+ "ended": "2026-12-05T08:01:10Z",
+ "engine": "claude",
+ "trigger": "trig_01S771Si8VJ8DvcwgHMHGYB5",
+ "summary": {
+  "columns": {
+   "before": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 53,
+    "exclusions": 21
+   },
+   "after": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 2,
+    "exclusions": 4
+   }
+  },
+  "era": {
+   "before": {
+    "checks": 3,
+    "unposted": 358.7
+   },
+   "after": {
+    "checks": 0,
+    "unposted": 0.0
+   }
+  },
+  "posted": {
+   "pay": 358.7,
+   "woins": 1648.99,
+   "wocaid2nd": 346.92,
+   "wolate": 0.0,
+   "wocltreq": 15.7
+  },
+  "resent": {
+   "visits": 19,
+   "dollars": 4703.7
+  },
+  "written_off": {
+   "count": 50,
+   "dollars": 2011.61
+  },
+  "packages": {
+   "applied": 0,
+   "refused": 0,
+   "skipped": 0
+  },
+  "outstanding": {
+   "total": 349212.03,
+   "visits": 2750,
+   "charts": 507,
+   "over_365": {
+    "n": 520,
+    "dollars": 25887.59
+   }
+  }
+ },
+ "steps": [
+  {
+   "name": "board",
+   "title": "Insurance Refresh Board input",
+   "status": "ok",
+   "summary": "no new rows on Claude's turn since the 00:39Z routine; 22 inbox files wait for the board page to be opened (unopened since 11/28)",
+   "counts": {},
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-05T05:53:47Z",
+   "ended": "2026-12-05T05:58:00Z"
+  },
+  {
+   "name": "columns",
+   "title": "Charge Review, Claim Inspector, Unbilled, Exclusions",
+   "status": "ok",
+   "summary": "CR/CI/Unb/Exc 0/0/53/21 -> 0/0/2/4; 34 prior-payor visits settled, 50 Unbilled rows released, 16 exclusions completed, 3 Claim Inspector advisories bypassed, $94.00 of patient balances moved back to insurance",
+   "counts": {
+    "settled_visits": 34,
+    "released": 50,
+    "exclusions_completed": 16,
+    "inspector_bypassed": 3,
+    "patbal_moved_visits": 7
+   },
+   "dollars": {
+    "patbal_moved": 94.0,
+    "woins": 1648.99,
+    "wocltreq": 15.7,
+    "wocaid2nd": 346.92
+   },
+   "lines": [
+    {
+     "step": "columns/unbilled",
+     "chart": "17469423",
+     "visit": "19364723",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "65.82",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17469423",
+     "visit": "19364723",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17469423",
+     "visit": "19364735",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "65.82",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17469423",
+     "visit": "19364735",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17469423",
+     "visit": "19364840",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "65.82",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17469423",
+     "visit": "19364840",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19369676",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "48.40",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19369676",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19369706",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "48.40",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19369706",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19369726",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "172.78",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19369726",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19370060",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "48.40",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19370060",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19370081",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "48.40",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19370081",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19370099",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "48.40",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17470811",
+     "visit": "19370099",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12181744",
+     "visit": "19384132",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "50.46",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12181744",
+     "visit": "19384132",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "50.46",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12181744",
+     "visit": "19384132",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "50.46",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12181744",
+     "visit": "19384132",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "177.05",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12181744",
+     "visit": "19384132",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12181744",
+     "visit": "19384238",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "50.46",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12181744",
+     "visit": "19384238",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471832",
+     "visit": "19388904",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "49.45",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471832",
+     "visit": "19388904",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471832",
+     "visit": "19388905",
+     "action": "settle (UNI20)",
+     "code": "WOINS",
+     "dollars": "49.45",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471832",
+     "visit": "19388905",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "25903",
+     "visit": "19390716",
+     "action": "settle (FLO02)",
+     "code": "WOINS",
+     "dollars": "33.76",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "25903",
+     "visit": "19390716",
+     "action": "settle (FLO02)",
+     "code": "WOCLTREQ",
+     "dollars": "15.70",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "25903",
+     "visit": "19390716",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "20407",
+     "visit": "19395842",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "12.52",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "20407",
+     "visit": "19395842",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19398126",
+     "action": "settle (FLO02)",
+     "code": "WOINS",
+     "dollars": "45.41",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19398126",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "12.52",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19398126",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19402238",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "28.30",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19402238",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19403545",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "12.14",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19403545",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19404184",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "17.65",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19404184",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19405204",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "17.65",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19405204",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19405350",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "12.14",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19405350",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19405942",
+     "action": "settle (SUN01)",
+     "code": "WOCAID2ND",
+     "dollars": "17.50",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19405942",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19405966",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "17.50",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19405966",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406723",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "33.75",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406723",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "14.54",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406723",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406752",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "15.41",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406752",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406828",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "15.41",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406828",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406829",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "15.41",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19406829",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19418040",
+     "action": "settle (HUM01)",
+     "code": "WOCAID2ND",
+     "dollars": "17.65",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19418040",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19419580",
+     "action": "settle (HUM01)",
+     "code": "WOCAID2ND",
+     "dollars": "17.65",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471333",
+     "visit": "19419580",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19425343",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "12.14",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19425343",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19429015",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "11.59",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19429015",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19435210",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "11.59",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472396",
+     "visit": "19435210",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "20729",
+     "visit": "19453356",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "16.93",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "20729",
+     "visit": "19453356",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "20729",
+     "visit": "19453498",
+     "action": "settle (MCAD)",
+     "code": "WOCAID2ND",
+     "dollars": "16.93",
+     "result": "posted"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "20729",
+     "visit": "19453498",
+     "action": "release from Unbilled",
+     "code": "",
+     "dollars": "0.00",
+     "result": "settled+released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17472098",
+     "visit": "19389211",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "23391",
+     "visit": "19392347",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "24853",
+     "visit": "19452223",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "21885",
+     "visit": "19453682",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "21885",
+     "visit": "19455351",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "25541",
+     "visit": "19455362",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "46692",
+     "visit": "19455872",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "46692",
+     "visit": "19455895",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "45024",
+     "visit": "19455907",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "20452",
+     "visit": "19455935",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "21238",
+     "visit": "19455951",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "12232001",
+     "visit": "19461773",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471688",
+     "visit": "19461774",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471172",
+     "visit": "19461781",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "17471172",
+     "visit": "19461782",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/unbilled",
+     "chart": "23493",
+     "visit": "19462776",
+     "action": "release prior-payor row (primary still unanswered / secondary owed its answer)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "released"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17474021",
+     "visit": "19416417",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17474021",
+     "visit": "19416418",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17474537",
+     "visit": "19422162",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17477498",
+     "visit": "19462424",
+     "action": "i63 swap + rebill",
+     "code": "",
+     "dollars": "206.00",
+     "result": "rebill 204"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17477498",
+     "visit": "19462424",
+     "action": "complete exclusion (STROKE)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17477168",
+     "visit": "19449331",
+     "action": "set hospitalization-from date",
+     "code": "",
+     "dollars": "0.00",
+     "result": "ok"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17477168",
+     "visit": "19449331",
+     "action": "freq1 + rebill",
+     "code": "",
+     "dollars": "310.00",
+     "result": "rebill 204"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17477168",
+     "visit": "19449331",
+     "action": "complete exclusion (ADMIT)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17475222",
+     "visit": "19455295",
+     "action": "contractual left by the primary (crossover)",
+     "code": "WOINS",
+     "dollars": "39.90",
+     "result": "posted"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389101",
+     "action": "contractual left by the primary (crossover)",
+     "code": "WOINS",
+     "dollars": "34.69",
+     "result": "posted"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389101",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389662",
+     "action": "contractual left by the primary (crossover)",
+     "code": "WOINS",
+     "dollars": "33.76",
+     "result": "posted"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389662",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389758",
+     "action": "contractual left by the primary (crossover)",
+     "code": "WOINS",
+     "dollars": "51.87",
+     "result": "posted"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389758",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19392348",
+     "action": "contractual left by the primary (crossover)",
+     "code": "WOINS",
+     "dollars": "34.54",
+     "result": "posted"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19392348",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19392514",
+     "action": "contractual left by the primary (crossover)",
+     "code": "WOINS",
+     "dollars": "45.41",
+     "result": "posted"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19392514",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19393295",
+     "action": "contractual left by the primary (crossover)",
+     "code": "WOINS",
+     "dollars": "45.41",
+     "result": "posted"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19393295",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19398876",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "25710",
+     "visit": "19462121",
+     "action": "complete exclusion (CROSSOVER)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "completed"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389101",
+     "action": "patient balance back to insurance (no re-send)",
+     "code": "",
+     "dollars": "6.77",
+     "result": "moved"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389662",
+     "action": "patient balance back to insurance (no re-send)",
+     "code": "",
+     "dollars": "15.70",
+     "result": "moved"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19389758",
+     "action": "patient balance back to insurance (no re-send)",
+     "code": "",
+     "dollars": "18.12",
+     "result": "moved"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19392348",
+     "action": "patient balance back to insurance (no re-send)",
+     "code": "",
+     "dollars": "14.73",
+     "result": "moved"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19392514",
+     "action": "patient balance back to insurance (no re-send)",
+     "code": "",
+     "dollars": "12.52",
+     "result": "moved"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "21577",
+     "visit": "19393295",
+     "action": "patient balance back to insurance (no re-send)",
+     "code": "",
+     "dollars": "12.52",
+     "result": "moved"
+    },
+    {
+     "step": "columns/exclusions",
+     "chart": "17475222",
+     "visit": "19455295",
+     "action": "patient balance back to insurance (no re-send)",
+     "code": "",
+     "dollars": "13.64",
+     "result": "moved"
+    },
+    {
+     "step": "columns/inspector",
+     "chart": "12232512",
+     "visit": "19462678",
+     "action": "bypass Pattern 35790 (99489 carries 25, 99487 does not)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "bypassed"
+    },
+    {
+     "step": "columns/inspector",
+     "chart": "17473065",
+     "visit": "19430668",
+     "action": "bypass Pattern 35790 (99489 carries 25, 99487 does not)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "bypassed"
+    },
+    {
+     "step": "columns/inspector",
+     "chart": "17473065",
+     "visit": "19433880",
+     "action": "bypass Pattern 35790 (99489 carries 25, 99487 does not)",
+     "code": "",
+     "dollars": "0.00",
+     "result": "bypassed"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-05T05:59:00Z",
+   "ended": "2026-12-05T07:53:00Z"
+  },
+  {
+   "name": "era",
+   "title": "ERA posting",
+   "status": "ok",
+   "summary": "3 orphan ERA lines re-linked to the live charges and posted: $358.70 paid",
+   "counts": {
+    "checks_before": 3,
+    "checks_after": 0
+   },
+   "dollars": {
+    "unposted_before": 358.7,
+    "unposted_after": 0.0,
+    "pay": 358.7
+   },
+   "lines": [
+    {
+     "check": "1053664",
+     "chart": "17469446",
+     "visit": "19461790",
+     "pay": 88.28,
+     "woins": 52.72,
+     "outcome": "posted"
+    },
+    {
+     "check": "1053683",
+     "chart": "17472396",
+     "visit": "19462775",
+     "pay": 97.59,
+     "woins": 43.41,
+     "outcome": "posted"
+    },
+    {
+     "check": "1053748",
+     "chart": "17477499",
+     "visit": "19462739",
+     "pay": 172.83,
+     "woins": 98.08,
+     "outcome": "posted"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-05T06:15:00Z",
+   "ended": "2026-12-05T06:22:00Z"
+  },
+  {
+   "name": "cascade",
+   "title": "The insurance cascade (member not found / wrong payer)",
+   "status": "ok",
+   "summary": "3 visits re-pointed by the exclusion cascade (R1 member number, R2 switch to FCC, R4 LTC plan) + 12 visits re-routed by the work queue's COB-WRONG-PAYER rule (12 rebills, 204 each)",
+   "counts": {
+    "exclusion_cascade": 3,
+    "cob_reroutes": 12
+   },
+   "dollars": {
+    "cob_reroutes": 3520.0
+   },
+   "lines": [
+    {
+     "step": "cascade",
+     "chart": "12232512",
+     "visit": "19462678",
+     "action": "cascade R4: resave vst19462678 insorder 3 -> 4,2, list [3] -> [4,2], 2 live charges (was 2) | freq1 + rebill seq 4 -> 204 | chart order 4,2: ok=True insorder 4,2 ",
+     "code": "",
+     "dollars": "315.00",
+     "result": "re-sent"
+    },
+    {
+     "step": "cascade",
+     "chart": "17475222",
+     "visit": "19455295",
+     "action": "left: member number written; AMD's 271 now answers INACTIVE - not re-sent",
+     "code": "",
+     "dollars": "13.64",
+     "result": "left"
+    },
+    {
+     "step": "cascade",
+     "chart": "42200",
+     "visit": "19369637",
+     "action": "left: Florida Medicaid's 271 answered error 62",
+     "code": "",
+     "dollars": "21.76",
+     "result": "left"
+    },
+    {
+     "step": "cascade",
+     "chart": "25561",
+     "visit": "19459060",
+     "action": "cascade R2: plan FLO99 seq 3 ready | end-date SUN01 02/28/2026: ok=True c-b22j7\" lst=\"12/04/2026 23:14:40\"><Results success=\"1\"><patient insorder=\"\" /></Results><",
+     "code": "",
+     "dollars": "25.06",
+     "result": "re-sent"
+    },
+    {
+     "step": "cascade",
+     "chart": "17475222",
+     "visit": "19455295",
+     "action": "cascade R1: freq1 + rebill seq 2 -> 204 | hideexclusions -> True ",
+     "code": "",
+     "dollars": "13.64",
+     "result": "re-sent"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-05T07:00:00Z",
+   "ended": "2026-12-05T07:53:00Z"
+  },
+  {
+   "name": "workqueue",
+   "title": "The work queue (denials worked by rule)",
+   "status": "warn",
+   "summary": "14 actions live (12 COB reroutes + 2 hospice GV fixes, $3,834); 49 BILL-SECONDARY rows ($1,806.39) HELD - the rule would send VA, MA D-SNP, Medicaid MMA, already-answered and inflated secondaries; the rest waits out the 30-day window",
+   "counts": {
+    "live_actions": 14,
+    "reroutes": 12,
+    "hospice_gv": 2,
+    "bill_secondary_held": 49,
+    "woinsbank_no_check": 49
+   },
+   "dollars": {
+    "live": 3834.0,
+    "bill_secondary_held": 1806.39,
+    "woinsbank_no_check": 8311.95
+   },
+   "lines": [
+    {
+     "step": "workqueue",
+     "chart": "17473065",
+     "visit": "19437920",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "443.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17475778",
+     "visit": "19460034",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "389.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473065",
+     "visit": "19430668",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "315.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473065",
+     "visit": "19433880",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "315.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473422",
+     "visit": "19427225",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "315.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473422",
+     "visit": "19430609",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "315.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473422",
+     "visit": "19433941",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "315.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473422",
+     "visit": "19438570",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "315.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473422",
+     "visit": "19439595",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "315.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473065",
+     "visit": "19438063",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "163.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473065",
+     "visit": "19437932",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "160.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17473065",
+     "visit": "19437956",
+     "action": "REROUTE (COB-WRONG-PAYER)",
+     "code": "",
+     "dollars": "160.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17478265",
+     "visit": "19462143",
+     "action": "HOSPICE_GV (FIX-HOSPICE-0920)",
+     "code": "",
+     "dollars": "207.00",
+     "result": "ok"
+    },
+    {
+     "step": "workqueue",
+     "chart": "17476032",
+     "visit": "19461455",
+     "action": "HOSPICE_GV (FIX-HOSPICE-0920)",
+     "code": "",
+     "dollars": "107.00",
+     "result": "ok"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-05T07:20:00Z",
+   "ended": "2026-12-05T07:53:00Z"
+  },
+  {
+   "name": "packages",
+   "title": "Approved packages",
+   "status": "skipped",
+   "summary": "no approved package waiting",
+   "counts": {},
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-05T08:01:10Z",
+   "ended": "2026-12-05T08:01:10Z"
+  },
+  {
+   "name": "cred",
+   "title": "Credentialing check",
+   "status": "skipped",
+   "summary": "left to the 12:39Z routine (read-only check, nothing due from this chat run)",
+   "counts": {},
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-05T08:01:10Z",
+   "ended": "2026-12-05T08:01:10Z"
+  },
+  {
+   "name": "outstanding",
+   "title": "Outstanding claims",
+   "status": "skipped",
+   "summary": "not refreshed here - the 00:50Z snapshot stands: $349,212.03 on 2,750 visits / 507 charts",
+   "counts": {},
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-05T08:01:10Z",
+   "ended": "2026-12-05T08:01:10Z"
+  },
+  {
+   "name": "denials",
+   "title": "Denials refresh",
+   "status": "skipped",
+   "summary": "not refreshed here (the local refresh takes ~50 min); the routine's copy was used: 97 actionable, $17,856.32",
+   "counts": {},
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-05T08:01:10Z",
+   "ended": "2026-12-05T08:01:10Z"
+  }
+ ],
+ "packages": [],
+ "waiting": [
+  "MERGE WORD NEEDED before the 12:39Z routine: the work queue's BILL-SECONDARY rule would send 49 unsafe secondary claims ($1,806.39: VA behind Medicare, an MA D-SNP behind Original Medicare, Medicaid MMA residuals, secondaries that already answered $0, inflated 2024-25 balances). Held in this run; the guard fix is on branch claude/awesome-edison-xuy8uj.",
+  "Exclusions left (4): 24750 v19455937 AET12 PREF0288 = the carrier's payer id/CPID record (board row aet12-carrier-cpid); 42200 v19369637 CIGFS 2023, patient deceased, eligibility not found - recommend WOCLTREQ $21.76; 17476789 v19444459 VACCN NPV074 - needs the veteran's ICN/EDIPI and a VA auth; 48449 v19462421 BCBS PREF0283 - your existing card on chart 48449 (Part A only, Florida Blue says MA primary over 65).",
+  "Unbilled left (2, $630): 48449 v19448810 - the MSP type on the Insurance tab; 17478219 v19462480 - insurance order missing (the CHP member number).",
+  "WOINSBANK 49 rows $8,311.95 (paid but not posted) - no check number on file for any of them; they stay on your list until a Treasury-matched check number exists.",
+  "Cascade charts not acted on: 17476748 and 17475777 need a Preferred Care Partners carrier in AMD; 17475837 and 25558 Care Improvement Plus D-SNP routing; 17470791 CIG09 PR177 with a blank chart insurance order; 17476089 (4 visits, $842) Part B only from 12/1/2026 + a HealthSmart employer plan (working aged).",
+  "Pam's 2 hospice cards (charts 22603 and 17477225): GV or GW, and from which date of service."
+ ],
+ "errors": []
+}
