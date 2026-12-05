@@ -3638,6 +3638,19 @@ for _wdp in (os.path.join(ROOT, "boards", "working_denials.py"), os.path.join(RO
     _byv = {v_["visitid"]: v_["dispo"] for v_ in _wout["visits"]}
     check("denial table (%s, M7): the board's own roll-up - a visit whose only remark is CO96 on its 1123F line is INFO, not one actionable visit; CO96 on a visit's own line is still REVIEW" % _rel,
           _byv == {"700001": "INFO", "700002": "REVIEW"} and _wout["actionable_visits"] == 1, _byv)
+    # 12/5/2026 (William's answer "GV + hospice-only write-off"): the rebuild reads a line as the live refresh does - it read CO-B9 on a care-management line as 'rebill with GV'
+    _wdd2 = tempfile.mkdtemp(prefix="posrule_wd_ccm_")
+    json.dump([{"pid": "9211", "visitid": "700011", "patient": "x", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99487", "mods": "", "billed": "80.00", "carc": "COB9", "group": "CO", "reason": "x", "check": "1", "amt": 80.0, "rarc": []},
+               {"pid": "9212", "visitid": "700012", "patient": "y", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99487", "mods": "GV", "billed": "80.00", "carc": "CO16", "group": "CO", "reason": "x", "check": "1", "amt": 80.0, "rarc": []},
+               {"pid": "9213", "visitid": "700013", "patient": "z", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99309", "mods": "", "billed": "141.00", "carc": "COB9", "group": "CO", "reason": "x", "check": "1", "amt": 141.0, "rarc": []}],
+              open(os.path.join(_wdd2, "denials_20261120.json"), "w"))
+    try:
+        os.chdir(_wdd2); _argv0 = sys.argv; sys.argv = ["working_denials.py"]
+        with contextlib.redirect_stdout(io.StringIO()): _wout2 = _m.main()
+    finally: os.chdir(_cwd0); sys.argv = _argv0
+    _byv2 = {v_["visitid"]: v_["dispo"] for v_ in _wout2["visits"]}
+    check("denial table (%s, 12/5/2026): the board's own rebuild reads a care-management line as the live refresh does - CO-B9 is the WONCS write-off, CO-16 with GV is fixed like any denial, and a visit line's CO-B9 is still the GV rebill" % _rel,
+          _byv2 == {"700011": "WRITEOFF", "700012": "FIX", "700013": "FIX"}, _byv2)
 # 13.3 THE AGEING PAGE (both copies; neither writes to AdvancedMD): a reporting line never makes a visit read as denied, and 246 is informational. Each copy is loaded
 # INSIDE this process, offline, from a copy whose workspace paths point at a sandbox (the real file names /home/claude/unbilled - never read here)
 _agd = tempfile.mkdtemp(prefix="posrule_ag_")

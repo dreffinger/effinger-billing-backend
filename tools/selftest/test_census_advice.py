@@ -1352,6 +1352,33 @@ check("11j the mirror never lets an older workspace copy go back over the census
       lambda: all(('"%s": %s' % (n, json.dumps(m) if "'" in m else "'%s'" % m)) in MIR or ('"%s": "%s"' % (n, m)) in MIR for n, m in (("claimocity_report.py", "GV AT ENTRY STOPPED IN THIS RUN"),))
       and '"claimocity_import.py": \'CENSUS_HELPER = "census_advice.py"\'' in MIR and '"census_advice.py": \'CENSUS_ADVICE_VERSION = "%s"\'' % CA.CENSUS_ADVICE_VERSION in MIR
       and 'CENSUS_HELPER = "census_advice.py"' in _read(REL_IMPORT) and "GV AT ENTRY STOPPED IN THIS RUN" in RSRC and ('CENSUS_ADVICE_VERSION = "%s"' % CA.CENSUS_ADVICE_VERSION) in SRC)
+def _lit(rel, name):
+    """the literal a file's source gives a name at its top level - read from the text, nothing is loaded or run"""
+    for node in ast.parse(_read(rel)).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets): return ast.literal_eval(node.value)
+    return None
+_PA = _lit("tools/mirror/mirror.py", "PROTECTED_ALSO") or {}
+_PA_WANT = {"working_denials.py": ('if c in CCM_CODES and code == "B9":', ("scripts/helpers/working_denials.py", "boards/working_denials.py")),
+            "aging_refresh.py": ('elif is_ccm and not real_pays and "B9" in denial_codes:', ("scripts/helpers/aging_refresh.py", "tools/button/aging_refresh.py")),
+            "work_queue.py": ('ccm_hospice = rule_txt.startswith("CCM denied on a hospice patient")', ("scripts/helpers/work_queue.py",)),
+            "work_queue_act.py": ('CCM_HOSPICE_RULE = "CCM denied on a hospice patient"', ("scripts/helpers/work_queue_act.py",))}
+check("11j2 ... and over William's answer of 12/5/2026 ('GV + hospice-only write-off'): the mirror names the narrowed line of the denial table, the ageing page, the work queue's planner and its actor, "
+      "and each marker stands once in every copy of its helper - a copy from before writes a GV care-management claim off at its first denial of almost any kind",
+      lambda: all(_PA.get(n) == m and all(_read(p).count(m) == 1 for p in ps) for n, (m, ps) in _PA_WANT.items()),
+      lambda: {n: (_PA.get(n) == m, [_read(p).count(m) for p in ps]) for n, (m, ps) in _PA_WANT.items()})
+SKILL_OVER = ('Where a skill and rules.md disagree, rules.md wins - for one: a care-management line is written off WONCS only when it is denied for hospice (B9), with or without GV, and denied for any other reason it is worked like every other denial (rules.md 12/5/2026, William\'s answer "GV + hospice-only write-off"), whatever `billing-unpaid-claims-task` says of a CCM line denied with GV (its 10/15/2026 line).')
+_BOOT = _read("tools/nightly_bootstrap.sh").splitlines()
+_bix = lambda s: [i for i, l in enumerate(_BOOT) if l.startswith(s)]
+_TPL = _read("boards/templates/working_denials_template.html"); _ORD = re.search(r"const ORDER=\[([^\]]*)\]", _TPL); _DO = _lit("scripts/helpers/working_denials.py", "DISPO_ORDER")
+check("11l the 12/5/2026 rules reach every run: (a) the two routines that load billing-unpaid-claims-task say rules.md wins over a skill, with the narrowed care-management write-off "
+      "(the org skill still carries its 10/15/2026 line); (b) a fresh container's bootstrap copies the current rulebook LAST, over the registers folder - the stale copy of 11/27 in "
+      "practices/ehpa/registers/ is gone and the Button's copy-back never puts one there again; (c) the denial board has a group for every disposition the engine gives, the care-management write-off (WRITEOFF) included, in the engine's order",
+      lambda: all(T[k].count(SKILL_OVER) == 1 for k in ("columns", "billing_button"))
+      and _bix('cp -r "$R"/practices/ehpa/registers/. "$W/registers/"') and _bix('cp "$R"/practices/ehpa/rules.md "$W/registers/"')
+      and max(_bix('cp "$R"/practices/ehpa/rules.md "$W/registers/"')) > max(_bix('cp -r "$R"/practices/ehpa/registers/. "$W/registers/"'))
+      and not os.path.exists(os.path.join(ROOT, "practices", "ehpa", "registers", "rules.md")) and T["billing_button"].count("NEVER rules.md (its home is practices/ehpa/rules.md") == 1
+      and _ORD is not None and [x_.strip().strip("'\"") for x_ in _ORD.group(1).split(",")] == _DO and all(re.search(r"\b%s:\['" % d_, _TPL) for d_ in _DO),
+      lambda: ([k for k in ("columns", "billing_button") if T[k].count(SKILL_OVER) != 1], _bix('cp "$R"/practices/ehpa/rules.md'), _ORD and _ORD.group(1), _DO))
 def codes_of(rel, name):
     """the set a helper's source gives a name at its top level - read from the text, nothing is loaded or run"""
     for node in ast.parse(_read(rel)).body:

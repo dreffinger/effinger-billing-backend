@@ -360,6 +360,7 @@ const D=/*__DATA__*/null;
   FIX:['fix','FIX','Correctable — the defect is fixed on the claim and it goes back out as an original.'],
   COB:['cob','WRONG PAYER','Coordination of benefits — find the real payer, correct the chart, re-route the claim.'],
   TIMELY:['timely','TIMELY FILING','Filing limit passed — appeal with proof of timely submission, otherwise a deliberate, documented write-off.'],
+  WRITEOFF:['none','WRITE-OFF','Care-management line denied for hospice (B9) — written off WONCS, no appeal, no rebill (rules.md 10/4/2026; only the hospice denial since 12/5/2026).'],
   CRED:['cred','CREDENTIALING','Provider or network enrollment gap — cleared on the Credentialing Board, then rebilled.'],
   REVIEW:['review','REVIEW','Needs a human read of the remark — patient responsibility, non-covered, or a recode.'],
   PATIENT:['patient','PATIENT RESPONSIBILITY','Deductible / coinsurance / copay — moves to the patient or the secondary.'],
@@ -367,7 +368,7 @@ const D=/*__DATA__*/null;
   CONTRACTUAL:['none','CONTRACTUAL','Allowed-amount write-downs — normal, no action.'],
   INFO:['none','INFORMATIONAL','Prior-payer / sequestration notes — no action.'],
   UNCLASSIFIED:['none','UNCLASSIFIED','No triage rule yet — add the CARC to DENIAL_RULES.']};
- const ORDER=['FIX','COB','TIMELY','CRED','REVIEW','PATIENT','DUPLICATE','CONTRACTUAL','INFO','UNCLASSIFIED'];
+ const ORDER=['FIX','COB','TIMELY','WRITEOFF','CRED','REVIEW','PATIENT','DUPLICATE','CONTRACTUAL','INFO','UNCLASSIFIED'];
  let s=D.summary, bs=D.bystatus||{};
  function renderHead(){
   s=D.summary; bs=D.bystatus||{};
