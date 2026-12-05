@@ -30,7 +30,7 @@ HL7_DIR = _os.environ.get("FEED_HL7_DIR", "/tmp/claude-0/-home-claude/b8abe0d4-8
 DXCACHE = _os.environ.get("FEED_DX_CACHE", "dx_cache_feed.json")   # ICD-10 -> dcode map shared by every run (null = not in AMD's table)
 CHART_PREFIX = _os.environ.get("FEED_CHART_PREFIX", "F" + STAMP)   # chart-number series for charts this run creates
 import json, os, re, collections, datetime
-POS_REPORT_VERSION = "2026-11-25.5"     # the place-of-service block below; mirror.py PROTECTED names this line - change it with every revision of the block
+POS_REPORT_VERSION = "2026-12-05.1"     # the place-of-service block below; mirror.py PROTECTED names this line - change it with every revision of the block
 reg = json.load(open(("registers/feed_import_%s.json" % STAMP))); newc = json.load(open(("registers/feed_newcharts_%s.json" % STAMP))) if os.path.exists(("registers/feed_newcharts_%s.json" % STAMP)) else {"created": [], "failed": []}
 insp = json.load(open(("registers/feed_inspector_%s.json" % STAMP))) if os.path.exists(("registers/feed_inspector_%s.json" % STAMP)) else {}
 fix = json.load(open(("registers/feed_fixholds_%s.json" % STAMP))) if os.path.exists(("registers/feed_fixholds_%s.json" % STAMP)) else {}
@@ -274,6 +274,10 @@ except Exception as _e:                                    # never stops the dig
 # November 12, 2026 - fix round 2 (K14-K17): a visit of a fault run held for its own reason (no 1123F line on it) is named in the state line for William
 # but pauses nothing; after a cut or a fault the state line says what is known (a try cut off, a line that could not be looked for, a line found off
 # already, what this run's inspector step found); a held visit this run's retry pass freed is said free under Claim Inspector pass.
+# 12/5/2026 - THE ONE HOSPITAL VISIT (William, in chat: "hospital go ahead"; rules.md): ONE inpatient hospital visit of a clinician who has no M0004 line carries the
+# 1123F line and the M0004 line. What becomes of that pair STANDS APART from everything this block says about the code (no refusal, no probe, no pause), so its
+# removal entries, its held rows and its stuck items are left out of the sentences here and said in the HOSPITAL PAIR lines of the M0004 block below. One thing is
+# NOT apart: a hospital pair whose call nobody saw the end of (a fault run) is treated as for every visit, and stays in this block's sentences.
 try:
     _qg = reg.get("quality_gate") if isinstance(reg.get("quality_gate"), dict) else {}
     _qc = lambda x: isinstance(x, dict) and isinstance(x.get("quality_codes"), list) and bool(x.get("quality_codes"))
@@ -295,10 +299,13 @@ try:
     _rem += [e for v in ver.values() if isinstance(v, dict) for e in (v.get("quality_removed") if isinstance(v.get("quality_removed"), list) else []) if isinstance(e, dict)]
     _rem = [e for e in _rem if str(e.get("code") or "").upper() != "M0004"]      # an entry for the option code's M0004 line is said in its own block below
     _gone = {_num(e.get("visit")) for e in _rem if e.get("void_ok") is True}
+    _hpv = {_num(x.get("visit")) for x in reg["created"] if isinstance(x, dict) and x.get("quality_hospital") is True} | {_num(e.get("visit")) for e in _rem if e.get("hospital") is True}      # 12/5/2026: the hospital pair's visits
+    _rem = [e for e in _rem if not (e.get("hospital") is True and e.get("fault") is not True)]      # ... whose removals are said in the HOSPITAL PAIR lines below (a fault run's are said here, as for every visit)
     _legacy = not (isinstance(insp, dict) and "quality_removed" in insp)                           # an inspector step older than 11/10/2026 writes no such key and marks no row
     _qvis = {_num(x.get("visit")): x for x in _qa if _num(x.get("visit"))}
     _qh = [(_qvis.get(_num(h.get("visit"))) or h, str(h.get("why") or "")[:140]) for h in _insp_rows if isinstance(h, dict) and _num(h.get("visit")) not in _gone
-           and not any(_num(e.get("visit")) == _num(h.get("visit")) for e in _rem) and (h.get("quality") is True or (_legacy and _num(h.get("visit")) in _qvis))]
+           and not any(_num(e.get("visit")) == _num(h.get("visit")) for e in _rem) and (h.get("quality") is True or (_legacy and _num(h.get("visit")) in _qvis))
+           and h.get("hospital") is not True and _num(h.get("visit")) not in _hpv]      # (12/5/2026: never the hospital pair - its line does not stay on a held visit; the HOSPITAL PAIR lines say it)
     _moved = [(x, (ver.get(x.get("pid")) or {}).get("lead", {}).get("code")) for x in _qa if isinstance(ver.get(x.get("pid")), dict) and ver[x.get("pid")].get("decision") == "RELEASE"
               and isinstance(ver[x.get("pid")].get("lead"), dict) and ver[x.get("pid")]["lead"].get("code") not in (None, "", "FLO02") and _num(x.get("visit")) not in _gone]
     _off = str(_qg.get("off") or ""); _lasting = str(_qg.get("off_until_reset") or ""); _notes = [str(n) for n in _lst("notes")]
@@ -307,7 +314,7 @@ try:
     _ans = _qg.get("medicare_answer") if isinstance(_qg.get("medicare_answer"), dict) else None; _mw = _qg.get("medicare_wait") if isinstance(_qg.get("medicare_wait"), dict) else None
     _pw = _qg.get("proof_wait") if isinstance(_qg.get("proof_wait"), dict) else None; _nr = _qg.get("not_renewed") if isinstance(_qg.get("not_renewed"), dict) else {}
     # 11/12/2026 - the code never switches itself off: why it probes, why this run is paused, the visits stuck held with their line, an older register's own OFF, what a person wrote about N620
-    _probe = str(_qg.get("probe") or ""); _paused = str(_qg.get("paused") or ""); _stuck = [x for x in _lst("stuck") if isinstance(x, dict)]
+    _probe = str(_qg.get("probe") or ""); _paused = str(_qg.get("paused") or ""); _stuck = [x for x in _lst("stuck") if isinstance(x, dict) and not (x.get("hospital") is True and x.get("fault") is not True)]      # (12/5/2026: the hospital pair stuck with a line pauses nothing and is said below)
     _stand = _qg.get("standing_restart") if isinstance(_qg.get("standing_restart"), dict) else None; _seen = str(_qg.get("n620_seen") or "")[:40]
     if (_qa or _qn or _qr or _qf or _off or _notes or _qg.get("proof") or _qg.get("wait") or _dead or _qg.get("reset") or _rem or _skip_h or _unread or _late or _nr
             or (_qg.get("confirmed") is True and (_ans or _mw)) or _qh or _moved or _qg):
@@ -329,7 +336,7 @@ try:
             ("PILOT, waiting - no line was added in this run: the outcome of the first line(s) is not decided yet (%s) - the lines below say why" % ", ".join(_pend[:6])) if _qg.get("wait") else
             "PILOT - at most %s visit(s) carry it, then no more until one such line is seen billed to insurance in AdvancedMD" % (_qg.get("pilot_cap") or 3)))
         T = lambda s_: L("  - TOP OF THE REPORT - " + s_)
-        if _qa: L("  - carried by: %s%s" % ("; ".join("%s %s %s" % (x.get("pid"), x.get("visit"), x.get("quality_charge") or "?") for x in _qa[:30]), (" (+%d more)" % (len(_qa) - 30)) if len(_qa) > 30 else ""))
+        if _qa: L("  - carried by: %s%s" % ("; ".join("%s %s %s%s" % (x.get("pid"), x.get("visit"), x.get("quality_charge") or "?", " (the hospital visit - HOSPITAL PAIR below)" if x.get("quality_hospital") is True else "") for x in _qa[:30]), (" (+%d more)" % (len(_qa) - 30)) if len(_qa) > 30 else ""))
         # ONCE, before the state line: Medicare's own answer (the first run whose gate carries it while the gate before carried neither), and the restart on William's standing word
         _acc_before = (isinstance(_pg.get("medicare_answer"), dict) and bool(_pg["medicare_answer"].get("charge"))) or _pg.get("n620") is True
         if (_ans or _qg.get("n620") is True) and not _acc_before:
@@ -348,6 +355,7 @@ try:
             _t = [e for e in _rem if e.get("retry_of") and _num(e.get("visit")) == _num(x.get("visit"))]; return _t[-1] if _t else None
         def _didof(_e, x):
             _nt = str((_e or {}).get("note") or ""); _flt = x.get("fault") is True
+            _hpf = "; it was the hospital pair, so no refusal of the line is counted for it (William 12/5/2026)" if (x.get("hospital") is True or (_e or {}).get("hospital") is True) else ""      # (review of 12/5/2026) a fault run's hospital pair is said here, never in the removal lines below
             return ("This run's inspector step recorded no new try for that visit; the next run %s again." % ("looks at it" if _flt else "tries the void and the re-save") if _e is None else
                     "This run found the visit free (%s): nothing was done to it, and the next run goes on by itself, probing." % (
                         "no longer listed by the Claim Inspector" if "no longer listed" in _nt else "only advisories remained - bypassed" if "only advisories" in _nt else "the visit was billed" if "was billed" in _nt else (_nt[:80] or "no longer held")) if _e.get("listed") is False else
@@ -355,8 +363,8 @@ try:
                     "This run's step could not look for its quality line (%s); the next run looks again." % (_nt[:140] or "a read failed") if _e.get("looked") is False else
                     "This run's try was cut off before it ended; the next run's step looks again." if (_e.get("void_ok") is not True and not _nt) else
                     "This run tried again and could not take the line off (%s); every run tries again, and a person can take the line off that visit at any time." % (_nt[:120] or "the void failed") if _e.get("void_ok") is not True else
-                    "This run found the line off already, re-saved the visit and it went out; the next run goes on by itself, probing." if (_e.get("released") is True and _e.get("was_void") is True) else
-                    "This run took the line off, re-saved the visit and it went out; the next run goes on by itself, probing." if _e.get("released") is True else
+                    "This run found the line off already, re-saved the visit and it went out%s; the next run goes on by itself, probing." % _hpf if (_e.get("released") is True and _e.get("was_void") is True) else
+                    "This run took the line off, re-saved the visit and it went out%s; the next run goes on by itself, probing." % _hpf if _e.get("released") is True else
                     "This run re-saved the visit again, but the listing after it failed, so the visit is not shown free; the next run lists it again." if "the listing after the re-save failed" in _nt else
                     "This run re-saved the visit again and it is still listed for the edit about the line%s; every run tries again." % ("; the re-save failed" if _e.get("resave_ok") is False else "") if (_e.get("still_named") is True or _e.get("resave_ok") is False) else
                     "This run took the line off; the visit is still held for its own reason (%s), which is not this code's; the next run goes on by itself, probing." % str(_e.get("why") or "")[:100])
@@ -471,7 +479,7 @@ try:
             "the code is OFF until William restarts it - no line is added before then; after the restart a later eligible visit of the same year carries the code" if _lasting else
             "a later eligible visit of the same year carries the code (a line of an earlier year is not replaced by a visit of the new year)"))
         for r_ in _late: L("  - a quality line read as left off on %s was billed later: %s counts as coded%s." % (r_[3], r_[0], ("; %s carries two billed quality lines for %s (the later one on %s); nothing to do" % (r_[0], r_[5] if len(r_) > 5 else "the year", r_[4])) if len(r_) > 4 and r_[4] else ""))
-        if _skip_h: L("  - %d hospital visit(s) of Medicare patients 65 and older did not get the quality line: hospital visits are not coded in this version (William decides for 2027)." % _skip_h)
+        if _skip_h: L("  - %d hospital visit(s) of Medicare patients 65 and older did not get the quality line: a hospital visit carries it only as the ONE inpatient hospital visit (place of service 21) of a clinician who still has no M0004 line (William 12/5/2026: \"hospital go ahead\") - every other hospital visit is left out, as before." % _skip_h)
         for _n in [n_ for n_ in _notes if not n_.startswith("NOTHING TO RESTART") and "started again in this run" not in n_][:5]: L("  - %s" % _n[:220])
 except Exception as _e:                                    # never stops the digest
     L("- Quality code 1123F: this line could not be built (%s) - read quality_gate in the import register." % (type(_e).__name__ + ": " + str(_e))[:120])
@@ -479,6 +487,10 @@ except Exception as _e:                                    # never stops the dig
 # 1123F line once that line is proven. Its ledger is the import register's "mvp_gate". Everything that needs William is ONE line "  - TOP OF THE REPORT - ",
 # said in the run where it began (the previous import register's mvp_gate tells); from December 1 a clinician without an M0004 line is at the top every run.
 # 11/12/2026: M0004 never switches itself off either - where it used to go off it probes (one M0004 line a run in all) or pauses for one run.
+# 12/5/2026 - THE ONE HOSPITAL VISIT (William, in chat: "hospital go ahead"; rules.md): the HOSPITAL PAIR lines at the end of this block say what became of the ONE
+# inpatient hospital visit of a clinician without M0004 that carries the 1123F line and the M0004 line - from the gate's "hospital" block (written BEFORE this batch's
+# insurance check and inspector step) together with what those two steps of this batch recorded ("hospital": true on their removal entries and held rows). What
+# happens to that pair is never said as a refusal, a probe or a pause of either code: the sentences above this point leave its entries out.
 try:
     _mg = reg.get("mvp_gate") if isinstance(reg.get("mvp_gate"), dict) else {}
     _qg2 = reg.get("quality_gate") if isinstance(reg.get("quality_gate"), dict) else {}
@@ -495,21 +507,24 @@ try:
     _mns = [x for x in reg["created"] if isinstance(x, dict) and x.get("mvp_not_stored")]                                                               # stored without it
     _mrem = [e for e in (insp.get("quality_removed") if isinstance(insp, dict) and isinstance(insp.get("quality_removed"), list) else []) if isinstance(e, dict) and str(e.get("code") or "").upper() == "M0004"]
     _mrem += [e for v in ver.values() if isinstance(v, dict) for e in (v.get("quality_removed") if isinstance(v.get("quality_removed"), list) else []) if isinstance(e, dict) and str(e.get("code") or "").upper() == "M0004"]
+    _mrem = [e for e in _mrem if e.get("hospital") is not True]      # 12/5/2026: the hospital pair's M0004 line is said in the HOSPITAL PAIR lines below - never as a probe of M0004
     _mcl = {k: v for k, v in (_mg.get("clinicians").items() if isinstance(_mg.get("clinicians"), dict) else ()) if isinstance(v, dict)}
     _moff = str(_mg.get("off") or ""); _mlast = str(_mg.get("off_until_reset") or ""); _mnotes = [str(n) for n in _mlst("notes")]
     _mprobe = str(_mg.get("probe") or ""); _mpaused = str(_mg.get("paused") or ""); _mstand = _mg.get("standing_restart") if isinstance(_mg.get("standing_restart"), dict) else None      # 11/12/2026: M0004 probes or pauses where it used to go off
     _mans = {k: v for k, v in (_mg.get("answer").items() if isinstance(_mg.get("answer"), dict) else ()) if isinstance(v, dict)}
-    _mlo = [str(c) for c in _mlst("left_off_lines")]; _mlate = [r_ for r_ in _mlst("late_rows") if isinstance(r_, list) and len(r_) >= 5]
+    _mlo = [str(c) for c in _mlst("left_off_lines") if str(c) not in {str(h_) for h_ in _mlst("left_off_hospital_lines")}]; _mlate = [r_ for r_ in _mlst("late_rows") if isinstance(r_, list) and len(r_) >= 5]
     _WHO = {"prof13": "prof13 (the physician)", "prof15": "prof15 (the nurse practitioner)"}
     _st = lambda p_: str((_mcl.get(p_) or {}).get("state") or "not yet")
     _dec = bool(re.match(r"^\d{8}T", _st8)) and _st8[4:6] == "12"      # a batch of December: the registration year ends on the 31st
-    if _mg and (_ma or _mr or _mns or _mrem or _mlast or _moff or _mnotes or _mlo or _mlate or _mprobe or _mstand or _qg2.get("confirmed") is True or any(_st(p_) != "not yet" for p_ in _mcl)):
+    _mhg = _mg.get("hospital") if isinstance(_mg.get("hospital"), dict) else {}      # (12/5/2026) THE ONE HOSPITAL VISIT's block of the gate: its rows and its switch are news of their own
+    if _mg and (_ma or _mr or _mns or _mrem or _mlast or _moff or _mnotes or _mlo or _mlate or _mprobe or _mstand or _qg2.get("confirmed") is True or any(_st(p_) != "not yet" for p_ in _mcl)
+                or (isinstance(_mhg.get("rows"), list) and bool(_mhg["rows"])) or bool(_mhg.get("off"))):
         L("- Option code M0004 (Quality Care for Patients with Neurological Conditions - the option the group and both clinicians are registered for; William 11/10/2026: \"use it\"; a line that pays nothing, once per clinician, on a claim that carries 1123F): on %d visit(s) in this batch; %s; %s." % (
             len(_ma), "; ".join("%s: %s" % (_WHO.get(p_, p_), _st(p_)) for p_ in sorted(_mcl)) or "no clinician known yet",
             "paused this run - no M0004 line was added" if _mpaused else "probing - one M0004 line a run in all until one is billed" if _mprobe else ("no M0004 line in this run (%s)" % _moff[:120]) if _moff else
             "it rides with the next eligible visit of a clinician who has none" if _qg2.get("confirmed") is True else "it rides only once the quality code is proven"))
         T2 = lambda s_: L("  - TOP OF THE REPORT - " + s_)
-        if _ma: L("  - M0004 carried by: %s" % "; ".join("%s %s %s (%s)" % (x.get("pid"), x.get("visit"), x.get("mvp_charge"), x.get("mvp_prof") or "?") for x in _ma[:10]))
+        if _ma: L("  - M0004 carried by: %s" % "; ".join("%s %s %s (%s%s)" % (x.get("pid"), x.get("visit"), x.get("mvp_charge"), x.get("mvp_prof") or "?", "; the hospital visit - HOSPITAL PAIR below" if x.get("quality_hospital") is True else "") for x in _ma[:10]))
         if _mstand: T2("the option code M0004: restarted on William's standing word of November 11, 2026 - an earlier run had switched it off (%s)." % str(_mstand.get("was") or "")[:220])
         if _mpaused: T2("the option code M0004 is paused this run: %s." % (_mpaused[len("paused this run: "):] if _mpaused.startswith("paused this run: ") else _mpaused)[:300].rstrip("."))
         if _mprobe and not str(_mpg.get("probe") or ""): T2("the option code M0004 probes (one M0004 line a run in all until one is billed): %s. The 1123F line goes on as before." % _mprobe[:260].rstrip("."))
@@ -534,10 +549,133 @@ try:
             ("Medicare's remittance shows the M0004 line for %s (visit %s, $%s on %s)" % (p_, (_mans[p_].get("visit") or "?"), _mans[p_].get("amount") or "?", _mans[p_].get("date") or "?")) if p_ in _mans else ("not yet for %s (its line billed %s)" % (p_, (_mcl.get(p_) or {}).get("billed") or "?")) for p_ in _billed))
         if _mlo: L("  - %d M0004 line(s) were read as left off their claims (each visit went out without it, still so three days later; such a line is read again for 30 days): %s - listed for William; no routine voids them. That clinician gets M0004 once more; after a second left-off line M0004 probes: AdvancedMD leaves the line off the claim, which needs a setting in AdvancedMD (a person or AdvancedMD's support)." % (len(_mlo), ", ".join(_mlo[:6])))
         for r_ in _mlate: L("  - an M0004 line read as left off on %s was billed later: %s counts as done for %s%s." % (r_[4], r_[0], r_[6] if len(r_) > 6 else "the year", ("; %s carries two billed M0004 lines (the later one on %s); nothing to do" % (r_[0], r_[5])) if len(r_) > 5 and r_[5] else ""))
+        # THE ONE HOSPITAL VISIT (12/5/2026 - the comment above this block). _hg = the gate's "hospital" block; _hn(p, y) = hospital tries the registers show for that
+        # clinician and year; _hmax = the tries allowed; _hopen(p, y) = may a hospital visit of that clinician still carry the pair (as far as this gate knows)?
+        _hg = _mg.get("hospital") if isinstance(_mg.get("hospital"), dict) else {}
+        _hint = lambda x_, d_=0: x_ if isinstance(x_, int) and not isinstance(x_, bool) else d_
+        _hmax = _hint(_hg.get("max"), 0); _hoff = str(_hg.get("off") or "")
+        _htr = {str(k_): _hint(v_) for k_, v_ in (_hg.get("tries").items() if isinstance(_hg.get("tries"), dict) else ())}
+        _hn = lambda p_, y_: _htr.get("%s %s" % (p_, y_), 0)
+        _hopen = lambda p_, y_: _hg.get("on") is True and _hmax > 0 and _hn(p_, y_) < _hmax
         if _dec:
             for p_ in sorted(_mcl):
-                if _st(p_) not in ("billed", "waiting"): T2("%s has no M0004 line billed or waiting for %s - the year ends December 31 (M0004 must be on at least one of that clinician's Medicare claims that carries 1123F)%s." % (
-                    _WHO.get(p_, p_), (_mcl.get(p_) or {}).get("year") or "the year", (": M0004 probes - " + _mprobe[:120]) if _mprobe else ""))
+                _y = str((_mcl.get(p_) or {}).get("year") or ""); _due = str((_mcl.get(p_) or {}).get("due_again") or "")      # (review of 12/5/2026) due_again: the 30-day rule of a left-off line holds that clinician back
+                if _st(p_) not in ("billed", "waiting"): T2("%s has no M0004 line billed or waiting for %s - the year ends December 31 (M0004 must be on at least one of that clinician's Medicare claims that carries 1123F)%s.%s" % (
+                    _WHO.get(p_, p_), _y or "the year", (": M0004 probes - " + _mprobe[:120]) if _mprobe else "",
+                    (" No new M0004 line - hospital or other - rides for that clinician for now: its last M0004 line was read as left off its claim on a day that cannot be shown, and AdvancedMD may still bill that line for 30 days after it (the 30-day rule)."
+                     if _due == "not shown" else
+                     " No new M0004 line - hospital or other - rides for that clinician before %s: its last M0004 line was read as left off its claim, and AdvancedMD may still bill that line until then (the 30-day rule)%s." % (
+                        _due, " - that is after December 31, so the year ends without a new M0004 line unless AdvancedMD bills the left-off line" if _y and _due[-4:] > _y else "")) if _due else
+                    "" if not (_hg.get("on") is True and _hmax > 0 and _y) else
+                    (" Hospital pair (William 12/5/2026): the next eligible inpatient hospital visit of that clinician carries 1123F + M0004 - hospital try %d of %d%s." % (
+                        _hn(p_, _y) + 1, _hmax, (" (not in this run: %s)" % _hoff[:140].rstrip(".")) if _hoff else " (not in this run: M0004 is paused)" if _mpaused else
+                        (" (not in this run: %s)" % re.sub(r"^this run: ", "", _moff)[:140].rstrip(".")) if _moff else "; not while M0004 probes" if _mprobe else "")) if _hopen(p_, _y) else
+                    " Hospital pair (William 12/5/2026): the %d hospital tries for that clinician are used - M0004 can still ride with a nursing-facility or home visit of that clinician that carries 1123F." % _hmax))
+        # THE HOSPITAL PAIR LINES: one line per hospital visit that needs a word in THIS run, then ONE plain line with the year's tries. Their own try: an error here never loses the block above.
+        try:
+            _hrows = [dict(r_) for r_ in (_hg.get("rows") if isinstance(_hg.get("rows"), list) else []) if isinstance(r_, dict)]
+            _hpg = _mpg.get("hospital") if isinstance(_mpg.get("hospital"), dict) else {}
+            _hprev = {(_mnum(r_.get("visit")), str(r_.get("register") or "")): str(r_.get("outcome") or "") for r_ in (_hpg.get("rows") if isinstance(_hpg.get("rows"), list) else []) if isinstance(r_, dict)}
+            _hreg = "feed_import_%s.json" % STAMP; _hv = lambda v_: str(v_) if str(v_ or "").startswith("vst") else "vst%s" % _mnum(v_)
+            _hcre = {_mnum(x.get("visit")): x for x in reg["created"] if isinstance(x, dict) and x.get("quality_hospital") is True and _mnum(x.get("visit"))}      # this batch's own rows of the pair
+            _hent = [dict(e, _src="insp") for e in (insp.get("quality_removed") if isinstance(insp, dict) and isinstance(insp.get("quality_removed"), list) else []) if isinstance(e, dict) and e.get("hospital") is True]
+            _hent += [dict(e, _src="ver") for v in ver.values() if isinstance(v, dict) for e in (v.get("quality_removed") if isinstance(v.get("quality_removed"), list) else []) if isinstance(e, dict) and e.get("hospital") is True]
+            _hst = [x for x in (_mlst("stuck") + (_qg2.get("stuck") if isinstance(_qg2.get("stuck"), list) else [])) if isinstance(x, dict) and x.get("hospital") is True]
+            _hfv = {_mnum(e.get("visit")) for e in _hent if e.get("fault") is True} | {_mnum(x.get("visit")) for x in _hst if x.get("fault") is True}      # a fault run's pair: said in the 1123F block above, as for every visit
+            _hent = [e for e in _hent if _mnum(e.get("visit")) not in _hfv]; _hst = [x for x in _hst if _mnum(x.get("visit")) not in _hfv]
+            _hheld = [h for h in (insp.get("held") if isinstance(insp, dict) and isinstance(insp.get("held"), list) else []) if isinstance(h, dict) and (h.get("hospital") is True or _mnum(h.get("visit")) in _hcre) and _mnum(h.get("visit")) not in _hfv]
+            def _hfound(vn):
+                """What THIS batch's insurance check and inspector step did to that visit - the newest entry per line decides: ('', '') nothing recorded; 'nooff' a line
+                could not be taken off; 'still' the lines are off but the visit is still listed for the edit about a line (or the listing failed); 'free' found free,
+                nothing done, a line of the pair still on it; 'freeoff' found free with every line void (an earlier run took them off); 'off' the lines are off and
+                the claim went through (also when this run's step took them off and its retry pass then found the visit free); 'offown' the lines are off, held for its own reason; 'own' held for its own reason
+                with no line of the pair on it; 'held' a held row with a line and no removal entry."""
+                es = [e for e in _hent if _mnum(e.get("visit")) == vn]
+                if not es:
+                    hh = [h for h in _hheld if _mnum(h.get("visit")) == vn]
+                    if not hh: return "", ""
+                    return ("held" if (hh[-1].get("quality") is True or hh[-1].get("mvp") is True) else "own"), str(hh[-1].get("why") or "")[:120]
+                nw = {}
+                for e in es: nw[str(e.get("code") or "1123F").upper()] = e
+                ne = list(nw.values()); why = str(ne[-1].get("why") or "")[:120]; nt = next((str(e.get("note")) for e in ne if e.get("note")), "")[:120]
+                if all(e.get("listed") is False for e in ne):
+                    if all(e.get("void_ok") is True for e in ne):      # (review of 12/5/2026) found free with every line of the pair void: its lines ARE off - 'off' when THIS run's own step took them off before
+                        _vd = [e for e in es if e.get("_src") == "insp" and e.get("listed") is not False and e.get("void_ok") is True]      # the retry pass found it free (the listing after the re-save had failed); 'freeoff' when an earlier run did
+                        return ("off", str(_vd[-1].get("why") or "")[:120]) if _vd else ("freeoff", nt or "no longer held")
+                    return "free", nt or "no longer held"
+                if any(e.get("own_reason") is True for e in ne): return "own", nt or why
+                if any(e.get("void_ok") is not True and e.get("listed") is not False for e in ne): return "nooff", nt or why or "the void failed"
+                if any(e.get("released") is not True and e.get("listed") is not False and (e.get("still_named") is True or e.get("resave_ok") is False) for e in ne):
+                    return "still", ("the listing after the re-save failed" if "the listing after the re-save failed" in nt else (why + ("; the re-save after the void failed" if any(e.get("resave_ok") is False for e in ne) else "")))
+                if any(e.get("_src") == "ver" for e in ne) and all(e.get("released") is True for e in ne): return "offver", why      # the insurance check's save was refused with the lines and taken without them
+                return ("off" if all(e.get("released") is True or e.get("listed") is False for e in ne) else "offown"), why
+            _hdays = lambda name: (lambda a_, b_: (datetime.datetime.strptime(b_.group(1), "%Y%m%d") - datetime.datetime.strptime(a_.group(1), "%Y%m%d")).days if (a_ and b_) else None)(re.search(r"(\d{8})T", str(name or "")), re.search(r"(\d{8})T", _st8))
+            _hentered = lambda head_, row_, n_: ("HOSPITAL PAIR ENTERED (William 12/5/2026: \"hospital go ahead\") - %s carries the 1123F line %s and the M0004 line %s: hospital try %d of %d for that clinician this year. If AdvancedMD's claim check holds that claim, the inspector step takes both lines off by itself and the claim goes out without them; once its M0004 line is read billed, that clinician is done for the year." % (
+                head_, row_.get("quality_charge") or "?", row_.get("mvp_charge") or "?", n_, _hmax))
+            _hcount = {}; _hsum = {}
+            for r_ in _hrows:
+                vn = _mnum(r_.get("visit")); p_ = str(r_.get("prof") or ""); y_ = str(r_.get("dos") or "")[-4:]; out_ = str(r_.get("outcome") or "not known"); mine_ = str(r_.get("register") or "") == _hreg
+                _hcount[(p_, y_)] = _hcount.get((p_, y_), 0) + 1; n_ = _hcount[(p_, y_)]; who_ = _WHO.get(p_, p_ or "the clinician"); vis_ = _hv(r_.get("visit")) if vn else "(no visit number)"
+                head_ = "hospital visit %s (chart %s, %s, date of service %s)" % (vis_, r_.get("chart") or "?", who_, r_.get("dos") or "?")
+                left_ = (" %d hospital tr%s left for that clinician this year." % (_hmax - _hn(p_, y_), "y is" if _hmax - _hn(p_, y_) == 1 else "ies are")) if _hopen(p_, y_) else " No hospital try is left for that clinician this year."
+                nurse_ = " The next nursing-facility or home visit of that clinician that carries 1123F may carry M0004."
+                kind_, why_ = _hfound(vn) if (vn and vn not in _hfv) else ("", ""); row_ = _hcre.get(vn) or {}
+                if vn in _hfv: pass      # a fault run's pair: the 1123F block above says it
+                elif kind_ == "offver":
+                    out_ = "taken off"
+                    T2("HOSPITAL PAIR TAKEN OFF - AdvancedMD refused the insurance check's save of %s while it carried the two lines (its words: %s), so the routine saved it once more without them and the claim goes out without them. That hospital try (%d of %d) did not bring M0004; no refusal is counted against the 1123F line.%s%s" % (head_, why_ or "?", n_, _hmax, nurse_, left_))
+                elif kind_ == "off":
+                    out_ = "taken off"
+                    T2("HOSPITAL PAIR TAKEN OFF - AdvancedMD's claim check held %s (the hold: %s), so the routine took the two lines off and the claim went through without them. That hospital try (%d of %d) did not bring M0004; nothing else changed - no refusal is counted against the 1123F line.%s%s" % (head_, why_ or "?", n_, _hmax, nurse_, left_))
+                elif kind_ == "offown":
+                    out_ = "taken off"
+                    T2("HOSPITAL PAIR TAKEN OFF - AdvancedMD's claim check held %s, so the routine took the two lines off; the visit is still held for its own reason (%s), which is not about the two lines - it is listed under Claim Inspector pass. That hospital try (%d of %d) did not bring M0004; no refusal is counted against the 1123F line.%s%s" % (head_, why_ or "?", n_, _hmax, nurse_, left_))
+                elif kind_ == "nooff":
+                    out_ = "held"
+                    T2("HOSPITAL PAIR: the routine could NOT take a line off held %s (%s) - that claim is held WITH the line. Every run tries the void and the re-save again, and a person can take the line off that visit at any time; no further hospital visit carries the pair while that is so. The 1123F line and M0004 on other visits go on as before." % (head_, why_))
+                elif kind_ == "still":
+                    out_ = "held"
+                    T2("HOSPITAL PAIR: the two lines are off %s, but the visit is still listed for the edit about a line (%s) - every run re-saves the visit again (one re-save should release it); no further hospital visit carries the pair while that is so." % (head_, why_ or "?"))
+                elif kind_ == "held":
+                    out_ = "held"
+                    T2("HOSPITAL PAIR: %s is HELD by the Claim Inspector with a line of the pair still on it (%s) and this run's step recorded no removal - the next run's inspector step takes the lines off; a person can take them off at any time. No further hospital visit carries the pair while that is so." % (head_, why_ or "?"))
+                elif kind_ == "freeoff":      # (review of 12/5/2026) an earlier run took its lines off; now the claim is free and goes out without them
+                    out_ = "taken off"
+                    L("  - hospital pair: %s, which was held with a line of the pair, is free again (%s) - its two lines had come off, so the claim goes out without them: that hospital try (%d of %d) did not bring M0004.%s%s" % (head_, why_, n_, _hmax, nurse_, left_))
+                elif kind_ == "free":      # found free with a line of the pair still on it: the claim goes out with the lines - the try waits for its M0004 line to be read billed
+                    if mine_ and out_ == "waiting": T2(_hentered(head_, row_, n_))      # (review of 12/5/2026) THIS run's own try is still said entered
+                    out_ = "waiting"; L("  - hospital pair: %s, which was held with a line of the pair, is free again (%s) - nothing was done to it." % (head_, why_))
+                elif mine_ and out_ == "waiting": T2(_hentered(head_, row_, n_))
+                elif mine_ and out_ == "refused":
+                    T2("HOSPITAL PAIR REFUSED by AdvancedMD - %s was entered WITHOUT the two lines%s. That was hospital try %d of %d; neither code is blamed and nothing else changed.%s%s" % (
+                        head_, (" (AdvancedMD's words: \"%s\")" % str(row_.get("hospital_refused"))[:120]) if isinstance(row_.get("hospital_refused"), str) and row_.get("hospital_refused") else "", n_, _hmax, nurse_, left_))
+                elif mine_ and out_ == "one line":
+                    _miss = str(row_.get("hospital_not_stored") or "")
+                    T2("HOSPITAL PAIR: AdvancedMD stored %s %s - William looks at that visit; a line of the pair that is on it comes off by itself if the claim check holds the visit. That was hospital try %d of %d.%s" % (
+                        head_, "with NEITHER of the two lines that were sent with it" if _miss == "both" else ("WITHOUT its %s line (the other line is on it)" % _miss) if _miss else "with only one of the two lines", n_, _hmax, left_))
+                elif mine_ and out_ == "not known":
+                    T2("HOSPITAL PAIR: nobody knows what AdvancedMD kept of %s - the call that carried the two lines ended in an error or a fault. William looks at that visit; the quality-code lines above say what the routine does meanwhile. That was hospital try %d of %d.%s" % (head_, n_, _hmax, left_))
+                elif mine_ and out_ == "not entered":
+                    T2("HOSPITAL PAIR: AdvancedMD refused %s with AND without the two lines - the visit is NOT entered (the Import line names the failed visits); the two lines were not the cause. That was hospital try %d of %d.%s" % (head_, n_, _hmax, left_))
+                elif out_ == "held":
+                    _s0 = next((x for x in _hst if _mnum(x.get("visit")) == vn), None) or {}
+                    T2("HOSPITAL PAIR: %s is still held with a line of the pair (%s) - this run's inspector step recorded no new try for it; every run tries again, and a person can take the line off that visit at any time. No further hospital visit carries the pair while that is so." % (head_, str(_s0.get("what") or "the routine could not free it yet")[:140]))
+                elif out_ == "billed" and _hprev.get((vn, str(r_.get("register") or ""))) != "billed":
+                    T2("HOSPITAL PAIR BILLED - the M0004 line of %s was read billed%s: %s has an M0004 line billed for %s. Whether the measure is met shows only in the feedback on the Medicare quality-program site." % (head_, (" on %s" % r_.get("billed")) if r_.get("billed") else "", who_, y_ or "the year"))
+                elif out_ == "left off" and _hprev.get((vn, str(r_.get("register") or ""))) != "left off":
+                    T2("HOSPITAL PAIR: the claim of %s went out WITHOUT its M0004 line (AdvancedMD left the line off the claim) - that hospital try (%d of %d) did not bring M0004.%s%s" % (head_, n_, _hmax, nurse_, left_))
+                elif out_ == "waiting":
+                    _d = _hdays(r_.get("register"))
+                    if isinstance(_d, int) and _d >= 3: T2("HOSPITAL PAIR: %s has carried its two lines for %d days and its M0004 line is not read billed yet - look at that visit in AdvancedMD (not approved yet, or held by something this report does not show). While it waits, that clinician gets no other M0004 line." % (head_, _d))
+                _hsum.setdefault((p_, y_), []).append("%s %s" % (vis_, out_))
+            if _hoff.startswith("this run: switched off (HOSPITAL_PAIR=off)"): L("  - the hospital pair was switched off for this run (HOSPITAL_PAIR=off in front of the import's command) - no hospital visit carried the two lines.")
+            elif "HOSPITAL_PAIR=" in _hoff: T2("the hospital pair is off in this run: %s" % _hoff[:220])
+            if _hg.get("on") is True and (_hrows or _hoff):
+                L("  - Hospital pair (William 12/5/2026, \"hospital go ahead\": ONE inpatient hospital visit of a clinician who has no M0004 line carries 1123F + M0004 - at most %d tries per clinician a year, one a run; both lines or neither, and the routine takes them off if AdvancedMD holds that claim): %s%s." % (
+                    _hmax, "; ".join("%s %s - %d of %d tries used (%s)" % (_WHO.get(k_[0], k_[0] or "?"), k_[1] or "?", len(v_), _hmax, ", ".join(v_[-4:])) for k_, v_ in sorted(_hsum.items())) or "no hospital visit has carried the pair yet",
+                    ("; no hospital try in this run: %s" % _hoff[:160].rstrip(".")) if (_hoff and "HOSPITAL_PAIR=" not in _hoff) else ""))
+        except Exception as _eh:
+            L("  - Hospital pair: these lines could not be built (%s) - read mvp_gate.hospital in the import register and the inspector register's entries that say \"hospital\"." % (type(_eh).__name__ + ": " + str(_eh))[:120])
         for _n in [n_ for n_ in _mnotes if not n_.startswith("NOTHING TO RESTART") and "started again in this run" not in n_][:5]: L("  - %s" % _n[:220])
 except Exception as _e:                                    # never stops the digest
     L("- Option code M0004: this line could not be built (%s) - read mvp_gate in the import register." % (type(_e).__name__ + ": " + str(_e))[:120])

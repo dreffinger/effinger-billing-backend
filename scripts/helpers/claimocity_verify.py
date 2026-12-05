@@ -14,6 +14,10 @@
 #      words name neither or both, or 1123F alone (M0004 never rides without 1123F); without only the M0004 line when they name M0004 alone; each
 #      line is known by its own procedure; one entry per line. A no-charge line whose detail cannot be read in three tries: held, and the hold
 #      says in plain words that the order was NOT set and the claim goes out under the old order unless William changes it.
+#      THE ONE HOSPITAL VISIT (William 12/5/2026, in chat: "hospital go ahead" - claimocity_import.py): A HOSPITAL PAIR KEEPS BOTH NO-CHARGE LINES OR NEITHER. The
+#      one inpatient hospital visit the import entered with the 1123F line and the M0004 line (its register row says "quality_hospital": true) keeps both lines or
+#      neither here too - on a refused echo the second echo leaves out both, whatever the fault's words name, and each removal entry says "hospital": true (the import reads those entries apart from the proof: no refusal, no
+#      probe). The admission date is judged and put back for the visit's own hospital codes only, as for every hospital visit - never for a no-charge code.
 #      11/10/2026 (round 7): the save is skipped only when the visit's insurance-order LIST (what a claim is built from) AND its insorder attribute
 #      already equal the order - a visit entered while its chart had no plan reads "1" over an EMPTY list and never billed (84 visits, $18,802). Every
 #      live charge is echoed, a visit already billed is never saved, the admission date is read before and after and put back. A visit whose order is
@@ -189,7 +193,9 @@ def fast_set_insorder(v, order, removed=None, info=None):
     fault's words name neither or both (names_lines), and also when they name 1123F alone (the 1123F line never leaves the M0004 line behind:
     M0004 rides only with 1123F - that M0004 entry says "with": "1123F"); only the M0004 line when they name M0004 alone. One removal entry per
     line, with its "code". A no-charge line's own detail is read up to three times before it counts as unreadable (one time-out must not keep the
-    visit's own order from being set); still unreadable = held as before, and the message names that line."""
+    visit's own order from being set); still unreadable = held as before, and the message names that line.
+    THE ONE HOSPITAL VISIT (12/5/2026 - the header): a row that says "quality_hospital": true keeps both no-charge lines or neither - the second echo
+    leaves out both whatever the words name; each removal entry says "hospital": true, its M0004 entry "with": "1123F"."""
     import xml.etree.ElementTree as ET
     inf = info if isinstance(info, dict) else {}
     inf.update(sent=False, accepted=False, list_before=None, list_now=None, billed=[], old_row=False, admit_lost={}, dropped=[], added=[])
@@ -273,8 +279,9 @@ def fast_set_insorder(v, order, removed=None, info=None):
         if len(nc) == 2:      # both lines live: the fault's words decide - both when they name neither or both, and when they name 1123F alone (the 1123F
             # line never leaves the M0004 line behind: 8.2, confirm review NH2-1); only the M0004 line when they name M0004 alone
             nq, nm = names_lines(r, nc["1123F"].get("id"), nc["M0004"].get("id"))
-            if nm and not nq: nc = {"M0004": nc["M0004"]}
-            mwith = nq and not nm      # the M0004 line comes off only because the 1123F line does: not M0004's fault
+            hosp = v.get("quality_hospital") is True      # THE ONE HOSPITAL VISIT (12/5/2026): both lines or neither - the pair comes off together, whatever the words name
+            if nm and not nq and not hosp: nc = {"M0004": nc["M0004"]}
+            mwith = (nq and not nm) or hosp      # the M0004 line comes off only because the 1123F line does: not M0004's fault
         out = [nc[k] for k in ("1123F", "M0004") if k in nc]; rest = [c for c in charges if c not in out]
         if not (out and rest and (v.get("quality_codes") or v.get("mvp_codes"))): return False, "resave FAULT " + re.sub(r"\s+", " ", r[:200])
         try: r2 = echo(rest)      # ONCE more, without the no-charge line(s)
@@ -305,7 +312,7 @@ def fast_set_insorder(v, order, removed=None, info=None):
             gone = bool(qv) and qv[0].get("void") == "1"; res.append((code, x, gone))
             if ok and gone and isinstance(removed, list):
                 removed.append(dict({"visit": v.get("visit"), "pid": v.get("pid"), "charge": x, "code": code, "fee": v.get("mvp_fee" if code == "M0004" else "quality_fee"), "why": took, "void_ok": True, "released": True, "at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).replace(tzinfo=None).isoformat()},
-                                    **({"with": "1123F"} if code == "M0004" and mwith else {})))
+                                    **dict({"with": "1123F"} if code == "M0004" and mwith else {}, **({"hospital": True} if v.get("quality_hospital") is True else {}))))      # "hospital" (12/5/2026): THE ONE HOSPITAL VISIT - the import reads this removal apart from the proof
         if [k for k, _x, _g in res] == ["1123F"]: return ok, "insorder %s -> %s (the echo with the quality line %s was refused; sent once more without it: the line is %s)%s" % (vis.get("insorder"), got, res[0][1], "void" if res[0][2] else "still live", tail)
         return ok, "insorder %s -> %s (the echo with the no-charge line(s) was refused; sent once more without %s)%s" % (vis.get("insorder"), got, ", ".join("%s %s: %s" % (k, x, "void" if g else "still live") for k, x, g in res), tail)
     return ok, "insorder %s -> %s%s" % (vis.get("insorder"), got, tail)
