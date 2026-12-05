@@ -3068,7 +3068,7 @@ def main():
         _dtop = list(dict.fromkeys(x for x in (_dtl if isinstance(_dtl, list) else []) if isinstance(x, str) and re.fullmatch(r"TOP OF REPORT: pat[0-9]{1,12}: [^\r\n]{1,300}", x)))
     except Exception: _dtop = []
     if _dtop: reg["death_top"] = _dtop; stats["date of death: chart(s) for the TOP OF THE REPORT (Medicare decided, or could not be asked - entered)"] = len(_dtop)
-    # 12/5/2026 (William, the practice census): the run's ONE census line - counts and days only - into the register (the digest and the practice database read it there),
+    # 12/5/2026 (William, the practice census): the run's ONE census line - counts and days only - into the register (the feed digest reads it there),
     # the DONE line's counts and, below, the import's log. Whatever goes wrong here the register is written as before.
     _cl, _cg = census_line(reg, dry, _cbuilt)
     try:
