@@ -34,7 +34,7 @@ for _p in (os.path.join(os.path.dirname(os.path.dirname(HERE)), "boards"),):
     if os.path.isdir(_p) and _p not in sys.path: sys.path.append(_p)
 from working_denials import triage_line, norm, DISPO_ORDER, CCM_CODES      # the ONE table (TABLE in working_denials.py) through the board's own triage
 
-WORK_QUEUE_VERSION = "2026-12-05.2"
+WORK_QUEUE_VERSION = "2026-12-05.3"
 ALLOWED_WO = ("WOLATE", "WONCS", "WOINS", "WOCLTREQ", "WOCAID2ND", "WOINSBANK")      # the codes the rulebook names (rules.md 9/11, 11/2/2026)
 MEDICAID_FAMILY = {"MCAD", "SUN01", "FLO99", "SIM01", "WEL04", "UHCMA", "HUM07"}      # as aging_refresh.py
 NO_CS_ROUTE = {"FLO02", "RET01", "VACCN", "TRI00", "TRI05", "AAR01"}                # cs_rules.py CS_NO_ROUTE + CS_OFF: claim status cannot be asked
@@ -52,6 +52,12 @@ MA_SECONDARY = {"UHCMA", "HUMMA1", "CIPSC"}
 VA_CODES = {"VACCN", "VET01", "VAP04"}                # the VA and its community care (Optum VA CCN, Veterans Administration, VA PCCC): never a secondary
                                                       # to Medicare. CHAMPVA (CHA03) and TRICARE For Life (TRI05) ARE secondary to Medicare - not here
 CROSSOVER_ONLY = {"BCBS"}                             # Florida Blue takes Medicare's crossover - never a direct secondary claim, on either frequency (William 9/13/2026)
+# William 12/5/2026 (rule 4): Medicaid plans always go LAST in a visit's insurance order - Florida Medicaid, its SMMC plans (Sunshine, FCC,
+# Simply, Staywell, Molina) and Georgia Medicaid. A code whose kind the chart does not show (HUM01, WEL04, WEL07, UHCMA, CAP07, UNI20 can be an
+# Advantage, Medicaid or supplement plan) is not sorted: the look-up reads the plan's kind from its eligibility answer
+MEDICAID_LAST = {"MCAD", "SUN01", "FLO99", "SIM01", "STA03", "MOL10", "GEO05"}
+# the insurance look-up's own rows (RULE C, the run's CASCADE list): a dead secondary (rule 3) and two secondaries (rule 4) - William 12/5/2026
+LOOKUP_RULES = ("LOOKUP-DEAD-SECONDARY-1205", "LOOKUP-TWO-SECONDARIES-1205")
 WAIT_DAYS = 30                                        # never two rebills of one visit inside 30 days (OA-18); an action waits 30 days
 # the ageing rules that come from a DENIAL with nothing sent since (their 'carcs' are the visit's live denial); every other row lists old codes too
 DENIAL_AGING_RULES = ("denied CO-29", "hospice CO-B9", "wrong-payer denial", "CO-18 duplicate", "CO-151", "bundled", "correctable denial",
@@ -94,7 +100,10 @@ RULES = {
  "OWNER-NO-ICN":        ("OWNER", "william", "a correction to a claim the payer adjudicated needs its claim number (ICN) - none on file, never a guess", "rules.md line 8; billing_button.txt step 5(d)"),
  "OWNER-REDATE-1004":   ("OWNER", "william", "a CO-151 re-date did not finish (a new visit was made, then a later step did not) - William checks the chart: never two CCM claims in one month", "rules.md 10/4/2026 and 11/19/2026"),
  "OWNER-HANDOFF-1110":  ("OWNER", "william", "claim status handed off (no usable answer) - ask the payer by portal or phone", "rules.md 11/10/2026 HAND-OFF LIST"),
- "OWNER-TWO-SECONDARIES": ("OWNER", "william", "two live secondaries on the chart - William says which is billed", "rules.md 10/15/2026 aging"),
+ "OWNER-TWO-SECONDARIES": ("OWNER", "william", "two live secondaries on the chart - William says which is billed (since 12/5/2026 the look-up picks first: LOOKUP-TWO-SECONDARIES-1205)", "rules.md 10/15/2026 aging"),
+ "LOOKUP-DEAD-SECONDARY-1205": ("CASCADE", "run", "the secondary said 'no coverage' (CARC 27 / 200 / 31; 26 / 177 too, with no end-date) and its plan is end-dated the day before the first such date of service - the insurance look-up finds the plan in force for the cost-share and bills it (--reroute <visit>=<primary seq>,<that plan's seq>), else William's card; never a cost-share write-off while the secondary's window is open", "William 12/5/2026 (rule 3); rules.md 12/5/2026"),
+ "LOOKUP-TWO-SECONDARIES-1205": ("CASCADE", "run", "two live secondaries behind the primary that paid - the insurance look-up checks which plan was in force on the date of service and bills it, Medicaid plans always last (--reroute <visit>=<primary seq>,<plan seq>[,<Medicaid seq>]), else William's card", "William 12/5/2026 (rule 4); rules.md 12/5/2026"),
+ "OWNER-LOOKUP-NONE-1205": ("OWNER", "william", "the insurance look-up found no plan in force on the date of service for the cost-share (or could not tell which of two) - William gives the member id / face sheet or which plan, or says 'write off'", "William 12/5/2026 (rules 3 and 4)"),
  "OWNER-CROSSOVER-SILENT-0921": ("OWNER", "william", "the secondary has held the claim 61 days or more since it crossed over, with no answer - ask it by portal or phone (the Sunday claim status asks the claim's own carrier, the primary that paid, never the secondary); never a second claim", "rules.md 9/21/2026; 10/15/2026 aging"),
  "OWNER-NO-RULE":       ("OWNER", "william", "no standing rule covers it - William's turn", "William 11/26/2026 decision 1"),
  "LIST-PAID-NO-MATCH":  ("LIST", "william", "paid but never posted, no Treasury deposit matches the check yet - stays on his list", "William 11/26/2026 decision 2"),
@@ -195,6 +204,27 @@ def last_actions(lines):
             s["acted"] = max(d, s["acted"] or d)      # faulted was 'not acted on', and every start made another new visit)
         if e.get("new_visit"): s["new_visit"] = str(e.get("new_visit"))
     return out
+def ended_markers(lines):
+    """William 12/5/2026 (rule 3): chart -> [{'code', 'end', 'first', 'at'}] - the secondaries the actor (or a chat pass) END-DATED after their
+    'no coverage' answers (the act register's ENDDATE lines that went through). The planner sends the visits after such an end date to the
+    insurance look-up while the secondary's window is open, never to a cost-share write-off: with the dead plan gone, the ageing engine reads
+    'primary paid, no secondary on the chart' (WOCLTREQ) before the look-up has looked."""
+    out = {}
+    for e in lines:
+        if e.get("action") != "ENDDATE" or not e.get("ok"): continue
+        pid = _digits(e.get("pid")); end = _date(e.get("enddate"))
+        if not pid or not end or not str(e.get("code") or "").strip(): continue
+        out.setdefault(pid, []).append({"code": str(e["code"]).strip(), "end": end, "first": _date(e.get("first_dos")), "at": _date(e.get("at"))})
+    return out
+def lookup_card_charts(lines):
+    """chart -> the day William's INSURANCE LOOK-UP card (OWNER-LOOKUP-NONE-1205) went into a board file: ONE card stands for every visit of
+    the chart that waits on the look-up (William 12/5/2026) - the chart's look-up rows are held while it is up, no look-up bought again."""
+    out = {}
+    for e in lines:
+        if e.get("action") == "CARD" and e.get("rule") == "OWNER-LOOKUP-NONE-1205" and e.get("ok") and _digits(e.get("pid")):
+            d = _date(e.get("at")); pid = _digits(e.get("pid"))
+            if d: out[pid] = max(d, out.get(pid) or d)
+    return out
 def merge_registers(src, dst):
     """Overlapping runs (the independent review of 11/26/2026, finding 6): right before a live pass, after `git pull --ff-only`, the repository's
     act registers and rebill log are merged INTO this workspace's registers folder - every line of practices/ehpa/registers/work_queue_act_*.jsonl
@@ -236,7 +266,7 @@ def worked_visits(lines):
     as recovered (write-offs close a balance; they recover nothing)."""
     out = {}
     for e in sorted(lines, key=lambda x: str(x.get("at"))):
-        if e.get("action") in ("WRITE_OFF", "WOINSBANK", "HOLD-DEATH") or not e.get("ok"): continue      # a card counts once it went into a board file; a death hold sent nothing
+        if e.get("action") in ("WRITE_OFF", "WOINSBANK", "HOLD-DEATH", "ENDDATE") or not e.get("ok"): continue      # a card counts once it went into a board file; a death hold and an end-date sent nothing
         v = str(e.get("visit") or ""); d = _date(e.get("at"))
         if not v or not d: continue
         w = out.setdefault(v, {"pid": str(e.get("pid") or ""), "at": d.isoformat(), "actions": []})
@@ -430,7 +460,8 @@ def decide(ev, ctx):
         if held: row = held
     # 2. guards on every row: past 12 months, acted on in the last 30 days, a card already on his turn
     # (a secondary is timely from the primary's remit - rules.md 9/7/2026 - so billing the secondary, and a secondary balance, are never held here)
-    if row["step"] in ("FIX_DX", "HOSPICE_GV", "REDATE", "RESEND", "CASCADE") and not is_secondary and age is not None and age > 365:
+    # (the look-up's rows are a SECONDARY's cost-share behind a primary that paid inside 12 months - timely from that remit, never held here)
+    if row["step"] in ("FIX_DX", "HOSPICE_GV", "REDATE", "RESEND", "CASCADE") and row["rule"] not in LOOKUP_RULES and not is_secondary and age is not None and age > 365:
         row = _row(ev, "OWNER-PAST-12M-1120", today, was=row["rule"])
     last = ctx["acted"].get(vid) or {}
     acted = max([d for d in (last.get("acted"), ctx["rebilled"].get(vid)) if d] or [None], key=lambda d: d or datetime.date.min)
@@ -441,6 +472,9 @@ def decide(ev, ctx):
                     why=row.get("why"), was=row["rule"], last_action=acted.isoformat())
     if row["turn"] == "william" and row["rule"] in (last.get("card") or {}):
         return _row(ev, "HOLD-OPEN-CARD", today, was=row["rule"], card_made=last["card"][row["rule"]].isoformat())
+    lc = (last.get("card") or {}).get("OWNER-LOOKUP-NONE-1205") or (ctx.get("lookup_cards") or {}).get(ev.get("pid") or "")
+    if row["rule"] in LOOKUP_RULES and lc:      # the look-up found nothing: his card for the chart is up - no look-up bought again
+        return _row(ev, "HOLD-OPEN-CARD", today, was=row["rule"], card_made=lc.isoformat())
     return row
 
 def _silent_secondary(ev, today, sec, sent, paid, why=None):
@@ -474,6 +508,23 @@ def _secondary_hold(ev, a, sec, medicare, today, kw):
                                      paid.isoformat() if paid else "date not on file"))
     return None
 
+def _ended_lookup(ev, ctx, a, secs, rule_txt, today):
+    """William 12/5/2026 (rule 3) -> the LOOKUP-DEAD-SECONDARY-1205 row, or None. The chart carries an ENDDATE marker (ended_markers) for a
+    secondary whose end date is before this DOS; the primary paid (the ageing rule reads 'primary paid ...') under 12 months ago - the secondary's
+    window is open; and no OTHER live secondary is on the ageing row (once the look-up adds the plan in force, BILL-SECONDARY bills it)."""
+    marks = (ctx.get("ended") or {}).get(ev.get("pid") or "") or []
+    dos = _date(ev.get("dos"))
+    if not marks or not dos or not rule_txt.startswith("primary paid"): return None
+    paid = _date(a.get("paid_on"))
+    if not paid or (today - paid).days > 365: return None         # the secondary's window is closed: the 10/15 rule decides
+    dead = [m for m in marks if m["end"] < dos]
+    if not dead or [x for x in secs if x not in {m["code"] for m in dead}]: return None
+    m = max(dead, key=lambda m: m["end"])
+    return _row(ev, "LOOKUP-DEAD-SECONDARY-1205", today, secondary=m["code"], ended=m["end"].isoformat(), paid_on=paid.isoformat(),
+                why="the secondary %s said 'no coverage' and was end-dated %s - the insurance look-up finds the plan in force on DOS %s for the cost-share "
+                    "(the primary paid %s), and answers --reroute <visit>=<the primary's sequence>,<that plan's sequence> or --no-plan <visit>" % (
+                        m["code"], m["end"].isoformat(), dos.isoformat(), paid.isoformat()))
+
 def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm, cs):
     today = ctx["today"]; codes = set(ev.get("codes") or set()); rarc = set(ev.get("rarc") or set()); a = ev.get("aging") or {}
     ans = str(cs.get("answer") or ""); final = bool(cs.get("final"))
@@ -481,6 +532,10 @@ def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm,
     if ans == "paid" and final:
         pay = ev.get("cs_pay") or {}
         return _row(ev, "WO-PAID-NOT-POSTED-1102", today, code="WOINSBANK", checks=pay.get("checks") or [], paid=pay.get("paid") or None, paid_on=pay.get("paid_on") or "")
+    # William 12/5/2026 (rule 3): a secondary END-DATED after its 'no coverage' answers - the visits after its end date go to the insurance look-up
+    # while the secondary's window is open, BEFORE the cost-share write-offs below (WO-OLD-1102, WO-CROSSOVER, WAIT-COSTSHARE)
+    row = _ended_lookup(ev, ctx, a, secs, rule_txt, today)
+    if row: return row
     # the 11/2 rule: an aging WRITE OFF row past 12 months, by the code of the rule that decided it
     code = code_for(rule_txt)
     if rec == "WRITE OFF" and code and code != "WOINSBANK" and age is not None and age > 365:
@@ -547,7 +602,11 @@ def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm,
             # when every plan is VA / Advantage, the first is (and is held below)
             if medicare and len(secs) > 1:
                 secs = [s for s in secs if s not in VA_CODES and s not in MA_SECONDARY] or secs[:1]
-            if len(secs) > 1: return _row(ev, "OWNER-TWO-SECONDARIES", today, secondary=" ".join(secs), kind="two live secondaries")
+            if len(secs) > 1:      # William 12/5/2026 (rule 4): the insurance look-up checks which plan was in force on the DOS - Medicaid plans last
+                return _row(ev, "LOOKUP-TWO-SECONDARIES-1205", today, secondary=" ".join(secs), paid_on=str(a.get("paid_on") or "")[:10],
+                            why="two live secondaries (%s) behind the primary that paid - the look-up checks which was in force on DOS %s and answers "
+                                "--reroute <visit>=<the primary's sequence>,<that plan's sequence>[,<a Medicaid plan's sequence>] (Medicaid last) or --no-plan <visit>" % (
+                                    " ".join(secs), ev.get("dos") or "?"))
             sent, paid = _date(a.get("sent")), _date(a.get("paid_on")) or _date(a.get("denied"))
             sec = secs[0] if secs else ""
             kw = {"secondary": " ".join(secs), "paid_on": paid.isoformat() if paid else ""}
@@ -667,7 +726,8 @@ def build(inputs, today):
         e["pid"] = e["pid"] or aging_pid.get(vid, "")
         e["tries"] = ((acted.get(vid) or {}).get("tries")) or 0
         r = decide(e, {"today": today, "watch": inputs.get("watch") or set(), "enroll_hold": inputs.get("enroll_hold") or {}, "board": inputs.get("board") or set(), "acted": acted,
-                       "rebilled": inputs.get("rebilled") or {}, "appeals": inputs.get("appeals") or {}})
+                       "rebilled": inputs.get("rebilled") or {}, "appeals": inputs.get("appeals") or {}, "ended": inputs.get("ended") or {},
+                       "lookup_cards": inputs.get("lookup_cards") or {}})
         if r: rows.append(r)
     rows.sort(key=lambda r: ({"claude": 0, "run": 1, "william": 2}.get(r["turn"], 3), r["due"], -r["amount"]))
     counts = collections.Counter(r["rule"] for r in rows); dollars = collections.defaultdict(float)
@@ -707,7 +767,10 @@ def gather(repo, regs, ws, today):
         enroll_hold.update(enrollment_holds(os.path.join(d, "enrollment_holds.json")))
     srcs.update({"era_denials": {"files": len(era_files), "lines": len(era)}, "ledger": {"rows": len((led or {}).get("rows") or {})}, "claimstatus_files": len(cs_files),
                  "act_lines": len(lines), "board_turn": bfile, "watch_visits": len(watch), "appeals_sent": len(appeals)})
-    inputs = {"wd": wd, "era": era, "aging": ag, "ledger": (led or {}).get("rows") or {}, "cs": claimstatus_rows(cs_files), "acted": last_actions(lines),
+    ended = ended_markers(lines)
+    srcs["ended_markers"] = sum(len(x) for x in ended.values())
+    inputs = {"wd": wd, "era": era, "aging": ag, "ledger": (led or {}).get("rows") or {}, "cs": claimstatus_rows(cs_files), "acted": last_actions(lines), "ended": ended,
+              "lookup_cards": lookup_card_charts(lines),
               "rebilled": rebill_dates([os.path.join(d, "rebill_log.jsonl") for d in dirs]), "watch": watch, "enroll_hold": enroll_hold, "board": board, "appeals": appeals}
     return inputs, srcs
 
