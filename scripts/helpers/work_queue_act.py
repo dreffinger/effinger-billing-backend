@@ -54,6 +54,11 @@ ALLOWED_WO = wq.ALLOWED_WO
 REBILL_STEPS = ("FIX_DX", "HOSPICE_GV", "REDATE", "SECONDARY", "RESEND", "REROUTE")
 CCM = wq.CCM_CODES
 COSTSHARE_CODES = ("WOCAID2ND", "WOCLTREQ")          # nothing stays on the patient (rules.md 9/11, 10/13) - a patient-side balance goes back first
+# a payer's COVERAGE answer (CARC, any group): the member had no plan with it on the date - 27 coverage ended, 200 a lapse, 26 not yet begun,
+# 31 not identified as its insured, 177 not eligible. True whenever it was given; a claim carrying Medicare's remit gets it again (12/5/2026)
+COVERAGE_ENDED = ("27", "200")
+COVERAGE_NOT_YET = ("26",)
+COVERAGE_CARCS = COVERAGE_ENDED + COVERAGE_NOT_YET + ("31", "177")
 
 
 class Refused(Exception):
@@ -226,6 +231,7 @@ class Actor:
         self.treasury = wq.treasury_checks([p for p in (a.treasury or "").split(",") if p.strip()])
         self.reg_path = os.path.join(self.regs, "work_queue_act_%s%s.jsonl" % (self.stamp, "" if self.live else "_dry"))
         self.cards = []; self.counts = collections.Counter(); self.skips = collections.Counter(); self.done = set(); self.n_actions = 0
+        self.chart_cache = {}                                          # pid -> page 1 of the chart's history (the secondary's coverage answers)
         self.reroute = dict(x.split("=", 1) for x in (a.reroute or []) if "=" in x)      # each --reroute is ONE visit=order (an order holds commas)
         self.reroute = {_d(k): v.strip() for k, v in self.reroute.items() if _d(k) and re.fullmatch(r"\d+(,\d+)*", v.strip())}
         self.no_plan = {_d(x) for x in (a.no_plan or "").split(",") if _d(x)}
@@ -630,6 +636,9 @@ class Actor:
             return "%s is a Medicare Advantage plan behind Original Medicare, which paid - an Advantage plan is never a secondary to Medicare; the look-up decides" % code
         if code in wq.CROSSOVER_ONLY and medicare:
             return "Florida Blue takes Medicare's crossover (William 9/13/2026) - never a direct secondary claim, on either frequency"
+        if not resend:                                                 # resend() already reads every answer given after the last bill
+            dead = self.coverage_dead(v, code)
+            if dead: return dead
         # 12/5/2026 (the secondary sweep): the secondary's $0 answers it gave BEFORE the primary's latest posting were not answers to a claim
         # carrying the primary's remit (billed early, 'primary EOB needed'); only one posted on/after it decides. Humana paid 9 claims on a
         # chart this test, counting every $0, would have held
@@ -665,6 +674,46 @@ class Actor:
                 ",".join(sorted({k for p in prim for k, _ in p["reasons"]})) or "none on file")
         if bal > owed + 1.0:
             return "the balance $%.2f is more than the primary's cost-share $%.2f (its PR lines) - the contractual write-off is missing (an inflated line); the payment-reasons repair first" % (bal, owed)
+        return ""
+
+    def coverage_dead(self, v, code):
+        """'' unless the secondary `code` has said the member had NO COVERAGE with it on this visit's date. 12/5/2026, chart 44997: UNI20 (its
+        old Advantage plan) answered PR-27 'coverage terminated' on 9/4/2026 for every date from 4/2024, five days before Medicare's remit, and
+        the 12/5 sweep guard passed it as a pre-remit answer (CAP07's PR-200 the same). Such an answer stays true whenever it was given:
+          - on THIS visit: a $0 from it with CARC 26 / 27 / 31 / 177 / 200, unless the visit was billed again after that answer;
+          - on ANOTHER visit of the chart (page 1 of its history: the recent visits): 27 / 200 (coverage ended or lapsed) for a DOS on or before
+            this one, or 26 (not yet begun) for a DOS on or after it - unless the plan PAID a line on the far side of that date (coverage resumed).
+        Never a claim then: the look-up decides (end-date the dead plan, find the plan in force)."""
+        cov = lambda p, codes: [k for k, _ in p["reasons"] if k[2:] in codes]
+        when = lambda p: p["date"] or p["posted"]
+        lb = v.last_billed
+        own = [p for c in v.charges for p in c["zero"] if p["carrier"] == code and cov(p, COVERAGE_CARCS) and (lb is None or when(p) is None or when(p) >= lb)]
+        if own:
+            p = max(own, key=lambda p: when(p) or datetime.date.min)
+            return ("the secondary %s answered that the member had no coverage with it on this date (%s, dated %s) - the same answer whenever it came, "
+                    "Medicare's remit or not; never a claim - the look-up decides (end-date the plan, find the one in force)" % (code, ",".join(cov(p, COVERAGE_CARCS)), when(p)))
+        dos = v.dos
+        if not dos: return ""
+        if v.pid not in self.chart_cache:
+            try: self.chart_cache[v.pid] = self.port.chart_history(v.pid)
+            except Exception as e:
+                return "the chart's history could not be read (%s) - %s's coverage answers on the other visits are unknown; next run" % (cut(str(e)), code)
+        root = self.chart_cache[v.pid]
+        others = []
+        for vid in dict.fromkeys(str(c.get("visit") or c.get("visitid") or "") for c in root.iter("charge")):
+            if vid and vid != v.vid:
+                o = Visit(v.pid, vid, root)
+                if o.dos: others.append(o)
+        paid = [o.dos for o in others if o.paid_by(code)] + ([dos] if v.paid_by(code) else [])
+        for o in sorted(others, key=lambda o: o.dos):
+            for p in (p for c in o.charges for p in c["zero"] if p["carrier"] == code):
+                ended, notyet = cov(p, COVERAGE_ENDED), cov(p, COVERAGE_NOT_YET)
+                if ended and o.dos <= dos and not any(d >= o.dos for d in paid):
+                    return ("the secondary %s answered that the member's coverage had ended (%s on visit %s, DOS %s) and has paid nothing dated since - this "
+                            "DOS %s is later: never a claim - the look-up decides (end-date the plan, find the one in force)" % (code, ",".join(ended), o.vid, o.dos, dos))
+                if notyet and o.dos >= dos and not any(d <= o.dos for d in paid):
+                    return ("the secondary %s answered that the member's coverage had not begun (%s on visit %s, DOS %s) and has paid nothing dated before it - "
+                            "this DOS %s is earlier: never a claim - the look-up decides (the plan's start date)" % (code, ",".join(notyet), o.vid, o.dos, dos))
         return ""
 
     def secondary(self, row, v):

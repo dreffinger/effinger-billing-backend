@@ -489,7 +489,7 @@ rows_s = [sec_case("9821", "UNI20", "car4", begin=D(50)), sec_case("9822", "VACC
 CALLS.clear()
 out = run(rows_s, "--live"); J = "\n".join(out)
 want = {"9821": "its plan is not in force on the DOS", "9822": "VA is never a secondary to Medicare", "9823": "Medicare Advantage plan behind Original Medicare",
-        "9824": "already answered $0", "9826": "over 12 months old", "9827": "reason codes missing or not balancing",
+        "9824": "no coverage with it on this date (PR27", "9826": "over 12 months old", "9827": "reason codes missing or not balancing",
         "9828": "the contractual write-off is missing", "9829": "Florida Blue takes Medicare's crossover"}
 miss = [v for v, w in want.items() if not any(l.startswith("SKIP v%s BILL-SECONDARY-1015:" % v) and w in l for l in out)]
 check("SG2 the actor: no move and no rebill when the secondary's plan does not cover the DOS (start date), VA or an Advantage plan sits behind Medicare, the secondary "
@@ -636,6 +636,36 @@ check("SG5 a secondary's $0 answer older than the primary's remit is no answer t
       "the primary's remit still decides (no claim)",
       CALLS == [("move", "79896", "1,2", False, False), ("freq1", "9896", "2")]
       and any(l.startswith("SKIP v9897 BILL-SECONDARY-1015:") and "already answered $0" in l for l in out), (CALLS, out))
+# SG6 - the actor: a COVERAGE answer from the secondary (PR-27 'coverage terminated') stops the claim even when it came BEFORE the primary's
+#   remit (chart 44997, 12/5/2026: UNI20 said PR-27 on 9/4, Medicare paid 9/9) - unless the visit was billed again after that answer
+OLD27 = {"date": D(120), "amt": 0.0, "carrier": "UNI20", "reasons": [("PR27", 100.0)]}
+rows_6 = [sec_case("9898", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(130)), sec_case("9899", "UNI20", "car4", pays=(OLD27, GOOD), billdate=D(100))]
+CALLS.clear()
+out = run(rows_6, "--live"); J = "\n".join(out)
+check("SG6 a secondary's PR-27 answer older than the primary's remit still stops the secondary claim (the member had no coverage with it on the DOS); once the "
+      "visit was billed again after that answer, the claim goes (ONE move + ONE claim)",
+      CALLS == [("move", "79899", "1,2", False, False), ("freq1", "9899", "2")]
+      and any(l.startswith("SKIP v9898 BILL-SECONDARY-1015:") and "no coverage with it on this date (PR27" in l for l in out), (CALLS, [l[:160] for l in out if "v9899" in l]))
+# SG7 - the actor: the secondary's coverage answer on ANOTHER visit of the chart - PR-27 / PR-200 for an earlier DOS (coverage ended), PR-26
+#   for a later one (not begun) - stops the claim, unless the plan paid a line dated past that answer's DOS (coverage resumed)
+def sec_on(vid, pid, dos, pays=(GOOD,)):
+    charge("7" + vid, pid, vid, dos=dos, billdate=D(90), insbal=20.0, pays=list(pays))
+    PLANS[pid] = [("car1", "1", "", ""), ("car4", "2", "", "")]
+    return qrow(vid, pid, "BILL-SECONDARY-1015", dos=dos, secondary="UNI20")
+def other(vid, pid, dos, reasons, amt=0.0):
+    charge("7" + vid, pid, vid, dos=dos, billdate=D(290), insbal=0.0, pays=[{"date": D(150), "amt": amt, "carrier": "UNI20", "reasons": list(reasons)}])
+other("9901", "9900", D(300), [("PR27", 100.0)]);  rows_7 = [sec_on("9902", "9900", D(200))]                 # ended before this DOS -> held
+other("9904", "9903", D(100), [("PR27", 100.0)]);  rows_7 += [sec_on("9905", "9903", D(200))]                # ended AFTER this DOS -> billed
+other("9907", "9906", D(300), [("PR200", 100.0)]); other("9908", "9906", D(250), [("CO45", 30.0)], amt=70.0)
+rows_7 += [sec_on("9909", "9906", D(200))]                                                                       # lapse, then paid since -> billed
+other("9911", "9910", D(100), [("PR26", 100.0)]);  rows_7 += [sec_on("9912", "9910", D(200))]                # not begun by a later DOS -> held
+CALLS.clear()
+out = run(rows_7, "--live"); J = "\n".join(out)
+check("SG7 the secondary's coverage answer on another visit of the chart stops the claim - coverage ended (PR-27) on an earlier DOS, or not begun (PR-26) on a "
+      "later one; an ending dated after this DOS, or a lapse (PR-200) the plan has paid past, does not",
+      CALLS == [("move", "79905", "1,2", False, False), ("freq1", "9905", "2"), ("move", "79909", "1,2", False, False), ("freq1", "9909", "2")]
+      and any(l.startswith("SKIP v9902 BILL-SECONDARY-1015:") and "coverage had ended (PR27 on visit 9901" in l for l in out)
+      and any(l.startswith("SKIP v9912 BILL-SECONDARY-1015:") and "coverage had not begun (PR26 on visit 9911" in l for l in out), (CALLS, out))
 # TS - the planner: VA and an Advantage plan are not a second live secondary behind Original Medicare; VA / an Advantage plan billed after
 #   Medicare's payment is HELD, never a 'silent crossover' card
 qt = wq.build({"aging": {"asof": TODAY.isoformat(), "rows": [
