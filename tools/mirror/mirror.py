@@ -131,9 +131,12 @@ PROTECTED = {"amd.py": "_REBILLED", "resave.py": "set_insorder never sends a sav
              # 11/25/2026 (.3 - William the same day: inpatient rehab goes out at place of service 61; a feed patient with a wrong birth date goes to the chart he already has): the
              # import enters a rehab stay at HCA REHAB / 61, notes the feed's birth date against the chart's and asks for a message's chart by its own Claimocity id; the report says
              # all three - a copy from before must not come back over either
-             "claimocity_import.py": 'POS_RULE_VERSION = "2026-11-25.5"', "claimocity_report.py": 'POS_REPORT_VERSION = "2026-11-25.5"',
+             # 12/5/2026 (rule version 2026-12-05.1 - William in chat: "hospital go ahead"): THE ONE HOSPITAL VISIT - one inpatient hospital visit of a clinician who has no
+             # M0004 line carries the 1123F line and the M0004 line, both or neither; the inspector step and the insurance check take both off together and the hospital
+             # claim never waits for them - a copy of the import, the report, the drivers, the inspector or the insurance check from before must not come back over them
+             "claimocity_import.py": 'POS_RULE_VERSION = "2026-12-05.1"', "claimocity_report.py": 'POS_REPORT_VERSION = "2026-12-05.1"',
              # the driver carries the guard for the same version line; the retry and inspector helpers each a sentence only their current version has
-             "claimocity_ingest.py": 'POS_RULE_VERSION = "2026-11-25.5"', "claimocity_retry_dx.py": 'POS_RULE_VERSION = "2026-11-25.5"',
+             "claimocity_ingest.py": 'POS_RULE_VERSION = "2026-12-05.1"', "claimocity_retry_dx.py": 'POS_RULE_VERSION = "2026-12-05.1"',
              # 11/10/2026 (quality code 1123F, version 2): the inspector step and the insurance check take the no-charge line off a held visit by
              # themselves (William's decision) - a copy from before that must not come back over them; the marker is a sentence only that version has.
              # Since the option code M0004 (the same day, step 3 of the change) the sentence is one only the version that knows the M0004 line has.
@@ -148,7 +151,9 @@ PROTECTED = {"amd.py": "_REBILLED", "resave.py": "set_insorder never sends a sav
              # building to HCA REHAB at 31 - his word of 10/31: wrong) and never bypasses a place-of-service edit on a visit entered at 61; a copy from before moves visits again - its
              # marker is now a sentence only that version has (it still carries the Pattern 692 rule and the retry pass). The insurance check asks its paid look-up with the CHART's own
              # name and birth date (a feed patient with a wrong birth date): a copy from before asks with Claimocity's - its marker is now that sentence (it still carries the list rule)
-             "claimocity_inspector.py": "A VISIT THE IMPORT ENTERED AT PLACE OF SERVICE 61 IS NEVER MOVED AND ITS PLACE-OF-SERVICE EDITS ARE NEVER BYPASSED BY THIS STEP", "claimocity_verify.py": "THE WHOLE FIRST NAME IS COMPARED AND A LONE V BEHIND THE FIRST NAME IS A MIDDLE INITIAL",
+             # 12/5/2026 (THE ONE HOSPITAL VISIT, above): the inspector's marker is now the sentence only that version has (it still moves no visit and still bypasses
+             # Pattern 692); the insurance check's the sentence only its version of that day has (it still compares the whole first name)
+             "claimocity_inspector.py": "THE HOSPITAL CLAIM NEVER WAITS FOR ITS NO-CHARGE LINES", "claimocity_verify.py": "A HOSPITAL PAIR KEEPS BOTH NO-CHARGE LINES OR NEITHER",
              # the same word for the insurance intake of existing charts, and the three steps of the identity rule with the rule itself (feed_identity.py): they only work together -
              # the resolve step refuses a match file of another version - and a copy of the match or new-chart step from before the rule makes the second charts again
              # 11/26/2026 (identity rule .6): the insurance check and the intake compare the WHOLE first name and read a lone V behind the first name as a middle initial - a copy

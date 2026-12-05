@@ -1,7 +1,7 @@
 {
  "what": "read-only payment monitor of the inpatient-rehab visits at place of service 61 (pos61_monitor.py): chart ids, visit ids, dates of service, codes, carrier codes, reason codes and dollars - no name, no birth date and no member number is ever written here",
  "version": "2026-11-25.4",
- "at": "2026-12-05T00:43:36Z",
+ "at": "2026-12-05T06:53:13Z",
  "today": "12/05/2026",
  "mode": "read only - nothing is ever sent to AdvancedMD; --dry and --live are the same run",
  "baseline_21": {
@@ -47,9 +47,9 @@
   },
   "kept at 21": {
    "entered": 23,
-   "billed": 22,
-   "paid": 0,
-   "paid_dollars": 0,
+   "billed": 23,
+   "paid": 1,
+   "paid_dollars": 109.0,
    "initial_paid": 0,
    "initial_average": null,
    "denied": 0,
@@ -61,7 +61,7 @@
    "paid_after_codes": {},
    "unanswered": 0,
    "open": 22,
-   "not_billed": 1,
+   "not_billed": 0,
    "paid_low": 0,
    "zero_answer": 0,
    "zero_codes": {},
@@ -98,14 +98,27 @@
    "voided": 0
   }
  },
- "by_code": {},
+ "by_code": {
+  "99233": {
+   "at 61": {
+    "paid": 0,
+    "average": null
+   },
+   "at 21": {
+    "paid": 1,
+    "average": 109.0,
+    "from": "the comparison group"
+   }
+  }
+ },
  "reads": 23,
  "ended": "",
- "memory": "12/04/2026",
+ "memory": "12/05/2026",
  "unreadable_registers": [],
  "lines": [
   "REHAB AT 61: no inpatient-rehab visit has been entered at place of service 61 yet (at 21 the average was $138.67 on 95 paid of 121 sent)",
-  "REHAB STAYS KEPT AT 21 (the comparison group): 23 visit(s) entered; 22 billed; 0 paid ($0.00); 0 denied; 0 billed and unanswered for over 30 days; 1 not billed yet"
+  "REHAB STAYS KEPT AT 21 (the comparison group): 23 visit(s) entered; 23 billed; 1 paid ($109.00); 0 denied; 0 billed and unanswered for over 30 days",
+  "REHAB PAID PER CODE - at 61 / at 21: 99233 none yet / $109.00 x1"
  ],
  "top": [],
  "visits": [
@@ -298,18 +311,21 @@
    "batch": "20261127T1239Z",
    "initial": "11/14/2026",
    "sign": "new admission 1-2 days after an acute stay",
-   "state": "open",
-   "days": 8,
+   "state": "paid",
    "read": "12/05/2026",
    "code": "99233",
    "fee": 160.0,
    "carrier": "SUN01",
    "billed": "11/27/2026",
-   "paid": 0.0,
-   "balance": 160.0,
-   "ins_balance": 160.0,
-   "answer": "none",
-   "closed": false
+   "paid": 109.0,
+   "paid_on": "12/04/2026",
+   "pay_codes": [
+    "CO-45"
+   ],
+   "balance": 0.0,
+   "ins_balance": 0.0,
+   "answer": "paid",
+   "closed": true
   },
   {
    "visit": "vst19463004",
@@ -658,10 +674,13 @@
    "batch": "20261204T1239Z",
    "initial": "11/25/2026",
    "sign": "new admission 1-2 days after an acute stay",
-   "state": "not billed",
+   "state": "open",
+   "days": 1,
    "read": "12/05/2026",
    "code": "99233",
    "fee": 160.0,
+   "carrier": "UNI20",
+   "billed": "12/04/2026",
    "paid": 0.0,
    "balance": 160.0,
    "ins_balance": 160.0,
