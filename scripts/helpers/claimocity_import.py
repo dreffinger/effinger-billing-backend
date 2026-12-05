@@ -233,43 +233,61 @@ def first_carrier(ctx):
 # error of any kind - the line is built exactly as before 12/5/2026. build() never reads the census itself: it asks what main() loaded, so a build with no main() (the
 # self-tests) asks nobody. CENSUS_ADVICE=off in front of the command switches the census off for one start.
 # THREE KINDS OF HOSPICE VISIT GO IN WITHOUT GV - exactly as before 12/5/2026 - and the run's CENSUS line counts them:
-#   1. A visit with a CARE-MANAGEMENT code (CENSUS_NO_GV: the codes the denial engine calls care management). William's 10/15/2026 rule writes a care-management claim that
-#      carries GV off at its FIRST denial of any kind (working_denials.triage_line; work queue rule WO-CCM-HOSPICE-1015), where the same claim without GV is re-dated,
-#      re-routed or corrected. GV at entry would put every such claim under that write-off, so these visits get none unless William says otherwise.
+#   1. A visit with a CARE-MANAGEMENT code (CENSUS_NO_GV: the codes the denial engine calls care management; the test is made on the lines the visit ENTERS - a message whose
+#      care-management line is already on the chart enters its other lines as an ordinary visit). William's 10/15/2026 rule writes a care-management claim that carries GV
+#      off at its FIRST denial of almost any kind (working_denials.triage_line; work queue rule WO-CCM-HOSPICE-1015), where the same claim without GV is worked like any other
+#      claim - for every denial but the hospice one: a hospice denial (CO-B9) of a care-management line is written off WITH OR WITHOUT GV (10/4/2026). Both ways cost
+#      something, so which one it is is William's decision (asked 12/5/2026): until he says so these visits get no GV at entry - nothing changes for them.
 #   2. A visit that carries a REPORTING LINE (1123F / M0004), until GV at entry is PROVEN (below): a refusal of such a visit would be read as a refusal of the reporting code.
 #   3. Every visit after GV at entry STOPPED in this run, and every visit while it is PAUSED (below).
-#   A visit that went in without GV is not lost money: a hospice denial is answered by GV + rebill (rules.md, 9/20/2026).
+#   A VISIT line that went in without GV is not lost money: a hospice denial of it is answered by GV + rebill (rules.md, 9/20/2026). Not so a care-management line - see 1.
 # THE FIRST VISIT PROVES THE FORM (census_history, census_shown). Modifier 25 goes in on new lines every day; GV on a NEW line had never been sent before 12/5/2026. So until it
-# is proven, every visit that goes in with GV is read back (one read-only call for the charge's own detail). AdvancedMD shows mcode713 on the charge: GV at entry is PROVEN,
-# this batch's register says so (census.gv_shown) and every later run reads it there. The charge shows no GV: AdvancedMD took the visit and dropped the modifier - GV at
-# entry stops. The detail cannot be read: nothing is concluded, and the next visit with GV is read back.
+# is proven, a visit that goes in with GV is read back (one read-only call for a charge's own detail - made AFTER the visit's row is in the register file). AdvancedMD shows
+# mcode713 on the charge: GV at entry is PROVEN, this batch's register says so (census.gv_shown) and every later run reads it there. Every charge read and none shows GV (a
+# charge whose detail names no modifier at all shows none - gv_rebill.py reads it the same way): AdvancedMD took the visit and dropped the modifier - GV at entry stops. The
+# detail cannot be read: nothing is concluded, the line says that the read-back could not be read, and no further visit is read back in this start (the next start reads again).
 # A VISIT ADVANCEDMD REFUSES WITH GV GOES IN WITHOUT IT (census_refused, called by main()): GV comes off that visit's requests - they are then, byte for byte, the requests of
-# before 12/5/2026 - and the chart is read again (census_chart: six reads in 30 seconds; an answer that is a Fault is NOT a read). The chart shows nothing of the visit: the
-# SAME visit is sent again without GV. Accepted: the visit is in, and no further visit gets GV in this run - GV was the cause, or a passing fault; one refusal does not tell
-# the two apart. Refused too: GV was not the cause, and the visit goes on exactly as a refused visit did before 12/5/2026; after CENSUS_TWICE such visits no further visit
-# gets GV in this run.
-# THE ONE WAY A VISIT IS NOT ENTERED BECAUSE GV WAS ON IT: AdvancedMD refuses it with GV AND the chart then shows part of it or cannot be read in those 30 seconds, or the
-# second send ends in an error. Nobody knows what AdvancedMD kept and a second send could double the visit, so it is NOT sent again: it ends as a refused visit ends (a
-# failed row; the digest names it at the top and a person looks at it in AdvancedMD), the CENSUS line says NOT ENTERED instead of 'nothing is held', and no further visit
-# gets GV in this run. Without the census that visit would have gone in if GV was what AdvancedMD refused. It takes a refusal and an unreadable chart at the same moment.
-# PAUSED (census_history): while GV at entry is not proven, a batch whose GV visit was not taken with it - entered without after a refusal, not entered, or taken without
-# the modifier - pauses GV at entry for CENSUS_PAUSE_DAYS days: the runs do not repeat a form AdvancedMD did not take, and the line says until when.
-# NOTHING OF THE CENSUS IS IN A REGISTER ROW: no row says that a chart is on hospice. The register keeps the run's ONE line and its counts (census); the words about a single
-# visit stand in this run's log only - they start 'GV AT ENTRY', never 'CENSUS', and carry none of AdvancedMD's own words.
+# before 12/5/2026 - and the chart is read again, STRICTLY and WHOLE (census_chart: every page of its history, and the visit's own number; an answer that is a Fault is NOT a
+# read). Up to five reads, the first one two seconds after the refusal, none started later than a minute after it. Only when TWO of them show nothing of the visit is the
+# SAME visit sent again without GV. Accepted: the visit is in, and no further visit gets GV in this run - GV was the cause, or a passing fault; one refusal does not tell the
+# two apart. Refused too: GV was not the cause, and the visit goes on exactly as a refused visit did before 12/5/2026; after CENSUS_TWICE such visits no further visit gets
+# GV in this run.
+# THE TWO WAYS A VISIT THAT CARRIED GV IS NOT ENTERED, OR NOBODY KNOWS WHETHER IT IS. The CENSUS line then says NOT ENTERED instead of 'nothing is held', the digest puts it at
+# the top for William, and no further visit gets GV in this run:
+#   a. AdvancedMD refuses it with GV AND the chart then shows part of it, or cannot be read free of it twice in that minute, or the second send ends in an error. Nobody knows
+#      what AdvancedMD kept and a second send could double the visit, so it is NOT sent again - by NO step: the reporting lines' own steps (M0004, 1123F), which read the
+#      chart their own, lenient way, take the census's finding for theirs (census_kept) and send nothing. It ends as a refused visit ends (a failed row; the digest names it
+#      at the top and a person looks at it in AdvancedMD).
+#   b. The send that carried GV ends in an ERROR (a time-out), or AdvancedMD's answer to it names no charge. main() does with it exactly what it did before 12/5/2026 (a
+#      failed row, or a row without a charge); the census cannot know whether GV had a part in it, so it says so (census_error, census_entered).
+#   Without the census such a visit would have gone in if GV was what AdvancedMD did not take.
+# PAUSED (census_history): GV at entry rests for CENSUS_PAUSE_DAYS days - the runs do not repeat a form AdvancedMD did not take, and the line says until when -
+#   after a batch that left a visit of a. or b., proven or not (so one such visit in CENSUS_PAUSE_DAYS days is the most the census can cost); and,
+#   while GV at entry is not proven, also after a batch whose GV visit was entered without it after a refusal, or taken without the modifier.
+# NOTHING OF THE CENSUS IS IN A REGISTER ROW: no row says that a chart is on hospice. The register keeps the run's ONE line and the batch's counts (census) - kept current
+# while the run works (census_keep), so a start that is cut off still leaves them; the words about a single visit stand in this run's log only - they start 'GV AT ENTRY',
+# never 'CENSUS', and carry none of AdvancedMD's own words. (The registers are public: where a count equals the number of rows it can mean, line and rows together still
+# tell a reader which chart - the smaller the batch, the more so.)
 CENSUS_GV = "mcode713"                     # modifier GV as AdvancedMD stores it (gv_rebill.py)
 CENSUS_HELPER = "census_advice.py"         # read from the repository clone first (main is the record), else from beside this file - no run has to copy it
 CENSUS_REPO = "/home/claude/effinger-billing-backend/scripts/helpers"
 CENSUS_NO_GV = frozenset(("99490", "99491", "99487", "99489", "99439", "99437", "G0506", "G0511", "99424", "99425", "99426", "99427"))      # care management as the denial engine names it (working_denials.CCM_CODES, aging_refresh.CCM): a visit with one of these codes gets no GV at entry
-CENSUS_WAITS = (1.0, 2.0, 4.0, 8.0, 15.0)  # seconds before the second to the sixth read of a chart after a refusal - 30 seconds in all
+CENSUS_WAITS = (2.0, 2.0, 4.0, 8.0, 14.0)  # seconds the import waits before each read of a chart after a refusal: five reads at most, 30 seconds of waiting in all
+CENSUS_FREE = 2                            # reads that must show the chart free of the refused visit before it is sent again (two reads, at least two seconds apart)
+CENSUS_BUDGET = 60.0                       # seconds by the clock after a refusal in which a request of those reads may still START (a slow or very long chart ends on the careful side)
+CENSUS_READ_TIMEOUT = 20                   # seconds one request of those reads waits for AdvancedMD's answer
+CENSUS_PAGE_ROWS = 100                     # charge rows on a full page of a chart's history (resave.py: "gettxhistory is paginated (100 charges/page)", 9/11/2026)
+CENSUS_PAGES = 15                          # pages of one chart's history a read takes at most (the longest history on any chart had 400 charge rows on 11/11/2026); a longer one is not read whole - the careful side
 CENSUS_TWICE = 2                           # visits refused with AND without GV in one run before no further visit gets GV in it
-CENSUS_PAUSE_DAYS = 30                     # days GV at entry rests after a batch whose GV visit AdvancedMD did not take with it, while GV at entry is not proven
+CENSUS_PAUSE_DAYS = 30                     # days GV at entry rests after a batch that left a GV visit un-entered or unknown - and, while GV at entry is not proven, after a batch whose GV visit AdvancedMD did not take with it
 CENSUS_COUNT = "census: visit(s) entered with GV for a chart on hospice (William 12/5/2026)"
 CENSUS_DRY = "dry: visit(s) a live run would enter with GV for a chart on hospice (census)"
 CENSUS_WITHOUT = "census: visit(s) of a chart on hospice entered WITHOUT GV (care management, a reporting line before GV at entry is proven, GV at entry stopped or paused)"
 CENSUS_DRY_WITHOUT = "dry: visit(s) of a chart on hospice a live run would enter WITHOUT GV (census)"
 CENSUS_REFUSED = "CENSUS GV: a visit AdvancedMD refused with GV was entered without it"
 CENSUS_NOT_CAUSE = "census: a visit refused with GV was refused without it as well - GV was not the cause"
-CENSUS_UNSHOWN = "CENSUS GV: a visit AdvancedMD refused with GV was NOT ENTERED - not sent a second time (the chart shows part of it or could not be read, or the second send ended in an error)"
+CENSUS_UNSHOWN = "CENSUS GV: a visit AdvancedMD refused with GV was NOT ENTERED - not sent a second time (the chart shows part of it or could not be read free of it twice, or the second send ended in an error)"
+CENSUS_ERROR = "CENSUS GV: the send of a visit with GV ended in an error, or its answer names no charge - what AdvancedMD kept is not known"
 CENSUS_NOT_KEPT = "CENSUS GV: AdvancedMD took a visit sent with GV but its charge shows no GV"
 CENSUS_WHY = {"care": "care management", "report": "a reporting line before GV at entry is proven", "stop": "GV at entry stopped or paused"}      # why a hospice visit goes in without GV - the words of the line
 CENSUS_NO_HOLD = "nothing is held for the census"      # the words the run's census line ends with - unless a visit of a hospice chart was NOT ENTERED (census_line)
@@ -281,10 +299,13 @@ def _census_new():
       line    the helper's line (or why there is no census)
       off     why no further visit gets GV in this start - "" = GV at entry is on; how = "stopped" (in this run - the line says it at the top of the digest) or "paused" (an earlier batch)
       proven  AdvancedMD has taken a visit with GV at entry and shown GV on its charge (an earlier batch's register says so, or this start saw it)
-      last    what build() decided for the visit it built last: {"codes": the codes that carry GV, "why": why a hospice visit carries none ("" = no such reason)}; census_refused adds "end"
-      n       this start's counts; charts = the charts of the visits entered with GV (in memory only)"""
+      last    what build() decided for the visit it built last: {"codes": the codes that carry GV, "why": why a hospice visit carries none ("" = no such reason)}; the steps
+              behind it add "end" (how a visit that carried GV ended when it was not simply taken: refused | not_cause | unsettled | error) and, with unsettled, "stored"
+              (what the census's own reads of the chart found of it - census_kept)
+      n       this start's counts (error = a send with GV that ended in an error or whose answer names no charge; unread = read-backs that could not be read);
+              charts = the charts of the visits entered with GV (in memory only)"""
     return {"m": None, "line": CENSUS_NOT_READ, "off": "", "how": "", "proven": False, "last": None, "charts": set(),
-            "n": {"gv": 0, "shown": 0, "dry": 0, "without": {}, "refused": 0, "not_cause": 0, "unsettled": 0, "not_kept": 0}}
+            "n": {"gv": 0, "shown": 0, "dry": 0, "without": {}, "refused": 0, "not_cause": 0, "unsettled": 0, "not_kept": 0, "error": 0, "unread": 0}}
 CENSUS = _census_new()
 def census_load(dirs=None):
     """main() calls this ONCE: load census_advice.py and let it read the practice census. CENSUS["m"] = the helper when it has a census, else None; CENSUS["line"] = the
@@ -307,12 +328,13 @@ def _census_stop(why, how="stopped"):
     if not CENSUS["off"]: CENSUS["off"] = why; CENSUS["how"] = how
 def census_history(regs, day=None):
     """main() calls this ONCE, when it has read every earlier batch's register (regs: (file name, register) - the register of this stamp too on a second start): is GV at
-    entry PROVEN, and when it is not, is it PAUSED? Proven: a register's census counts show a visit AdvancedMD took with GV and showed GV on (gv_shown). Paused: not proven,
-    and a batch of the last CENSUS_PAUSE_DAYS days counts a GV visit AdvancedMD did not take with it (gv_refused, gv_unsettled, gv_not_kept). Counts only - no register row
-    is read. Never raises: a register that does not read this way says nothing, which leaves GV at entry not proven and not paused (the careful side - the first GV visit is
-    read back and reporting-line visits wait)."""
+    entry PROVEN, and is it PAUSED? Proven: a register's census counts show a visit AdvancedMD took with GV and showed GV on (gv_shown). Paused, for CENSUS_PAUSE_DAYS days
+    from the batch's day: (1) proven or not, after a batch that left a visit sent with GV un-entered or unknown (gv_unsettled, gv_error) - one such visit in that time is
+    the most the census can cost; (2) while GV at entry is not proven, also after a batch whose GV visit AdvancedMD did not take with it (gv_refused, gv_not_kept). Counts
+    only - no register row is read. Never raises: a register that does not read this way says nothing, which leaves GV at entry not proven and not paused (the careful
+    side - the first GV visit is read back and reporting-line visits wait)."""
     try:
-        day = day or run_day(); last = None
+        day = day or run_day(); last = None; held = None
         for name, r in regs or ():
             c = r.get("census") if isinstance(r, dict) else None
             if not isinstance(c, dict): continue
@@ -320,11 +342,16 @@ def census_history(regs, day=None):
                 try: return max(0, int(c.get(k) or 0))
                 except Exception: return 0
             if _n("gv_shown"): CENSUS["proven"] = True
-            if _n("gv_refused") + _n("gv_unsettled") + _n("gv_not_kept"):
+            _h = _n("gv_unsettled") + _n("gv_error")
+            if _h + _n("gv_refused") + _n("gv_not_kept"):
                 m = re.search(r"feed_import_(\d{4})-?(\d{2})-?(\d{2})T", str(name)); d = _d8_day("".join(m.groups())) if m else None
                 if d and (last is None or d > last): last = d
-        if not CENSUS["proven"] and last and (day - last).days < CENSUS_PAUSE_DAYS:      # also a batch dated AFTER this run's day (an older stamp started by hand): what it saw is known all the same
+                if d and _h and (held is None or d > held): held = d
+        # (also a batch dated AFTER this run's day - an older stamp started by hand: what it saw is known all the same)
+        if not CENSUS["proven"] and last and (day - last).days < CENSUS_PAUSE_DAYS:
             _census_stop("paused until %s (on %s AdvancedMD did not take a visit sent with GV, and GV at entry is not proven yet)" % (_fmt_day(last + datetime.timedelta(days=CENSUS_PAUSE_DAYS)), _fmt_day(last)), "paused")
+        elif held and (day - held).days < CENSUS_PAUSE_DAYS:
+            _census_stop("paused until %s (on %s a visit sent with GV was not entered, or nobody knows whether it was)" % (_fmt_day(held + datetime.timedelta(days=CENSUS_PAUSE_DAYS)), _fmt_day(held)), "paused")
     except Exception: pass
 def census_due(ctx, d):
     """True when this start holds a census and it shows the chart on hospice on the day d (MM/DD/YYYY). False for everything else: no census, a chart it does not list, an
@@ -338,47 +365,101 @@ def census_strip(x):
 def _census_fault(root):
     """True when a parsed AdvancedMD answer is no answer: it holds a Fault element (the test resave._fault_text makes - an ELEMENT, never the letters) or says success="0"."""
     return any((isinstance(e.tag, str) and (e.tag == "Fault" or e.tag.endswith("}Fault"))) or e.get("success") == "0" for e in root.iter())
-def census_chart(pid):
-    """(code, DOS) of every live charge on the chart right now, READ STRICTLY - one read of the chart's history. An answer that is a Fault is NOT a read of the chart: it
-    raises. (chart_lines_now, the read of the reporting lines' own steps, takes such an answer for a chart with no charge - docs/SHARED_LESSONS.md, 11/11/2026. The census
-    never sends a visit a second time on an answer like that.)"""
-    root = txh.fetch(re.sub(r"\D", "", pid))
+def _census_history_page(num, page, visit="0"):
+    """One page of a chart's history, parsed (the request txh.fetch makes for page 1, with the census's own short limit). An answer that is a Fault raises."""
+    root = ET.fromstring(amd.post(amd.msg("gettxhistory", "demographics", {"patientid": num, "filterhistory": "0", "pagenumber": str(page), "typefilter": "0", "sortbypayment": "false", "groupbyvisit": "0",
+                                                                           "sortdescending": "1", "visitid": visit, "profileid": "", "getmemo": "false", "nocookie": "1"}), timeout=CENSUS_READ_TIMEOUT))
     if _census_fault(root): raise RuntimeError("the chart's history answered a Fault")
-    out = set()
-    for c in root.iter("charge"):
-        a = c.attrib
-        if a.get("void") == "1" or (a.get("fee") or "").startswith("-"): continue
-        out.add((a.get("proccode"), a.get("dos")))
-    return out
-def census_refused(r, body, plain, info, pid, visit):
+    return root
+def census_chart(pid, visit="", until=None):
+    """The live charges on the chart right now, READ STRICTLY and WHOLE -> ({(code, DOS)}, {(code, DOS) of those that stand on the visit `visit`}).
+    The history comes in pages of CENSUS_PAGE_ROWS charge rows, newest first: page after page is read until one brings fewer new rows than a full page (resave.py's rule - a
+    visit with an old date of service on a long chart is not on page 1). NOT a read of the chart - it raises: an answer that is a Fault (chart_lines_now, the read of the
+    reporting lines' own steps, takes such an answer for a chart with no charge - docs/SHARED_LESSONS.md, 11/11/2026; the census never sends a visit a second time on an
+    answer like that), a history longer than CENSUS_PAGES pages, a request that would start after `until` (the clock). With a visit number the visit's OWN history is asked
+    too (txh.fetch_visit's request): a live charge it shows on that visit counts as standing on it; whatever else that one answer is - a Fault, an error - says nothing."""
+    num = re.sub(r"\D", "", str(pid)); vnum = re.sub(r"\D", "", str(visit or ""))
+    if not num: raise RuntimeError("no chart number")
+    def _late(): return until is not None and time.monotonic() > until
+    def _live(a): return not (a.get("void") == "1" or (a.get("fee") or "").startswith("-"))
+    def _on(a): return bool(vnum) and re.sub(r"\D", "", a.get("visit") or a.get("visitid") or "") == vnum
+    seen = set(); pairs = set(); own = set(); whole = False
+    for page in range(1, CENSUS_PAGES + 1):
+        if _late(): raise RuntimeError("the chart's history was not read in time")
+        new = 0
+        for c in _census_history_page(num, page).iter("charge"):
+            a = c.attrib; key = a.get("id") or tuple(sorted(a.items()))
+            if key in seen: continue
+            seen.add(key); new += 1
+            if not _live(a): continue
+            pairs.add((a.get("proccode"), a.get("dos")))
+            if _on(a): own.add((a.get("proccode"), a.get("dos")))
+        if new < CENSUS_PAGE_ROWS: whole = True; break
+    if not whole: raise RuntimeError("the chart's history is longer than %d pages" % CENSUS_PAGES)
+    if vnum and not _late():
+        try: own |= {(c.get("proccode"), c.get("dos")) for c in _census_history_page(num, 1, vnum).iter("charge") if _live(c.attrib) and _on(c.attrib)}
+        except Exception: pass
+    return pairs, own
+def census_refused(r, body, plain, info, pid, visit, keep=None):
     """AdvancedMD refused (r) a visit that carried the census's GV. -> (the answer that counts now, body, plain) - both requests WITHOUT GV from here on, so every step behind
     this one works on the requests of before 12/5/2026. How it ended stands in CENSUS["last"]["end"] and in the counts; see the block's header for the ways it ends. An
-    error of the second send is raised - main() handles it exactly as it handles an error of the first - after GV is switched off for the rest of the run."""
+    error of the second send is raised - main() handles it exactly as it handles an error of the first - after GV is switched off for the rest of the run.
+    Until the end of this visit is known it is COUNTED as not entered (keep, when main() hands one over, writes that into the register file at once): a start that is cut
+    off while the chart is being read leaves the count, so the next run rests GV at entry."""
     n = CENSUS["n"]; z = CENSUS["last"] if isinstance(CENSUS.get("last"), dict) else {}
     body, plain = census_strip(body), census_strip(plain)
     mine = set(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))) | ({(QUALITY_CODE, info.get("quality_dos"))} if info.get("quality_codes") else set()) \
         | ({(MVP_CODE, info.get("mvp_dos"))} if info.get("mvp_codes") else set())
-    stored = None      # None = the chart could not be read
-    for _w in (0.0,) + tuple(CENSUS_WAITS):      # six reads in 30 seconds: one failed read must not decide it, and a short outage must not either
-        if _w: time.sleep(_w)
-        try: stored = sorted(census_chart(pid) & mine); break
-        except Exception: stored = None
-    if stored is None or stored:      # the chart cannot be read, or shows part of the visit: NOT sent a second time (a second send could double it) - the steps below treat it as they treat any refused visit
-        z["end"] = "unsettled"; n["unsettled"] += 1; _census_stop("AdvancedMD refused a visit with GV and the chart could not be shown free of it")
-        print("GV AT ENTRY: refused with GV and NOT sent again without it", pid, info["dos"], "- the chart %s; no further visit gets GV in this run" % ("could not be read" if stored is None else "shows part of it")); return r, body, plain
+    z["end"] = "unsettled"; z["stored"] = ["chart not read: not read yet"]; n["unsettled"] += 1
+    try: keep and keep()
+    except Exception: pass
+    free = 0; part = []; why = ""; t0 = time.monotonic()
+    for _w in CENSUS_WAITS:      # up to five reads; TWO must show the chart free of the visit: one failed read must not decide it, a short outage must not either, and a line AdvancedMD kept but does not show at once must not be doubled
+        if time.monotonic() - t0 + _w > CENSUS_BUDGET: break
+        time.sleep(_w)
+        try:
+            pairs, own = census_chart(pid, visit, t0 + CENSUS_BUDGET); part = sorted((pairs & mine) | own)
+            if part: break
+            free += 1
+            if free >= CENSUS_FREE: break
+        except Exception as e: why = re.sub(r"[^A-Za-z]", "", type(e).__name__)[:40]
+    if part or free < CENSUS_FREE:      # the chart shows part of the visit, or was not read free of it twice: NOT sent a second time (a second send could double it) - by no step (census_kept)
+        z["stored"] = part or ["chart not read: %s" % (why or "not read free of the visit twice")]; _census_stop("AdvancedMD refused a visit with GV and the chart could not be shown free of it")
+        print("GV AT ENTRY: refused with GV and NOT sent again without it", pid, info["dos"], "- the chart %s; no further visit gets GV in this run" % ("shows part of it" if part else "could not be read free of it twice")); return r, body, plain
     try: r2 = amd.post(body.replace("%VISIT%", visit), timeout=180)
     except Exception:      # nobody knows what AdvancedMD kept of the second send: no further visit gets GV in this run; the error itself goes to main(), as an error of the first send does
-        z["end"] = "unsettled"; n["unsettled"] += 1; _census_stop("AdvancedMD refused a visit with GV and the second send, without GV, ended in an error")
+        z["stored"] = ["chart not read: the second send ended in an error"]; _census_stop("AdvancedMD refused a visit with GV and the second send, without GV, ended in an error")
         print("GV AT ENTRY: the second send of a refused visit ended in an error", pid, info["dos"], "- no further visit gets GV in this run"); raise
+    n["unsettled"] -= 1; z.pop("stored", None)      # its end is known now
     if "Fault" in r2 or 'success="0"' in r2:      # refused without GV as well: GV is not the cause
         z["end"] = "not_cause"; n["not_cause"] += 1
         if n["not_cause"] >= CENSUS_TWICE: _census_stop("%d visits were refused with and without GV" % CENSUS_TWICE)
         return r2, body, plain
     z["end"] = "refused"; n["refused"] += 1; _census_stop("AdvancedMD refused a visit with GV and took it without (GV, or a passing fault)")
     print("GV AT ENTRY: refused with GV, entered without", pid, info["dos"]); return r2, body, plain
+def census_kept():
+    """What the census's own reads found of the visit main() is handling, when they ended it 'unsettled' (refused with GV and NOT shown free of the visit): the lines the
+    chart shows of it, or ['chart not read: ...'] - the form the reporting lines' steps keep under 'stored'. None for every other visit. The M0004 step and the 1123F step
+    of main() take this for THEIR read of the chart: neither reads the chart again its own, lenient way, and neither sends the visit again. Never raises."""
+    try:
+        z = CENSUS.get("last")
+        if isinstance(z, dict) and z.get("end") == "unsettled": return [x for x in (z.get("stored") or ()) if isinstance(x, (str, tuple))] or ["chart not read: not shown free of the visit"]
+    except Exception: pass
+    return None
+def census_error(pid, dos=""):
+    """main() calls this when the send of a visit's charges ended in an ERROR (a time-out). When that send carried the census's GV, nobody knows what AdvancedMD kept nor
+    whether GV had a part in it: no further visit gets GV in this start, the batch counts it (gv_error - census_history rests GV at entry on it) and the line says it for
+    William instead of 'nothing is held'. main() handles the error itself exactly as before 12/5/2026. Never raises."""
+    try:
+        z = CENSUS.get("last") if isinstance(CENSUS.get("last"), dict) else {}; n = CENSUS["n"]
+        if z.get("codes") and not z.get("end"):
+            z["end"] = "error"; n["error"] += 1; _census_stop("a send that carried GV ended in an error")
+            print("GV AT ENTRY: the send of a visit with GV ended in an error", pid, dos, "- what AdvancedMD kept is not known; no further visit gets GV in this run")
+    except Exception: pass
 def census_shown(cids):
     """Does AdvancedMD show GV on a charge of a visit it just took with GV? True as soon as one charge's own detail shows mcode713; False when every charge was read and
-    none shows it; None when that cannot be said (a detail that could not be read). One read-only call per charge. Never raises."""
+    none shows it (a charge whose detail names no modifier at all shows none - gv_rebill.py reads it the same way); None when that cannot be said (a detail that could not
+    be read; after a read that ended in an error no further charge is asked for). One read-only call per charge. Never raises."""
     try:
         unread = not cids
         for cid in cids or ():
@@ -387,8 +468,8 @@ def census_shown(cids):
                 num = re.sub(r"\D", "", str(cid)); root = ET.fromstring(resave.detail(num)) if num else None
                 if root is not None and not _census_fault(root):
                     for c in root.iter("charge"):
-                        if re.sub(r"\D", "", c.get("id") or "") == num and c.get("modcodes") is not None: got = CENSUS_GV in c.get("modcodes").split(); break
-            except Exception: got = None
+                        if re.sub(r"\D", "", c.get("id") or "") == num: got = CENSUS_GV in (c.get("modcodes") or "").split(); break
+            except Exception: return None
             if got: return True
             if got is None: unread = True
         return None if unread else False
@@ -400,70 +481,94 @@ def census_dry():
         if z.get("codes"): n["dry"] += 1
         elif z.get("why"): n["without"][z["why"]] = n["without"].get(z["why"], 0) + 1
     except Exception: pass
+def census_reads():
+    """True when census_entered() will ask AdvancedMD for a charge's detail for the visit build() built last: it went in with GV, GV at entry is not proven, and no read-back
+    of this start came back unread. main() writes the register file BEFORE such a read: a start that is cut off there still leaves the visit's row. Never raises."""
+    try:
+        z = CENSUS.get("last")
+        return bool(isinstance(z, dict) and z.get("codes") and not z.get("end") and not CENSUS["proven"] and not CENSUS["n"]["unread"])
+    except Exception: return False
 def census_entered(pid, cids, dos=""):
     """main() calls this for every visit AdvancedMD took: the census's own count of it, and - until GV at entry is proven - the read-back of a visit that went in with GV.
     Never raises: the visit is in, whatever happens here."""
     try:
         z = CENSUS.get("last") if isinstance(CENSUS.get("last"), dict) else {}; n = CENSUS["n"]
-        if z.get("end") == "unsettled": n["unsettled"] -= 1; n["refused"] += 1      # a step behind the census's (a reporting line's own) entered it after all: it is in, without GV
-        elif z.get("end"): pass                                                    # refused with GV and entered without: counted where it happened
+        if z.get("end"): pass                                                      # refused with GV and entered without: counted where it happened
+        elif z.get("codes") and not cids:      # AdvancedMD's answer names no charge of this visit: nobody knows what it kept - never counted as entered with GV
+            z["end"] = "error"; n["error"] += 1; _census_stop("AdvancedMD's answer to a visit sent with GV names no charge")
+            print("GV AT ENTRY: AdvancedMD's answer to a visit sent with GV names no charge", pid, dos, "- what it kept is not known; no further visit gets GV in this run")
         elif z.get("codes"):
-            shown = True if CENSUS["proven"] else census_shown(cids)
+            reads = census_reads(); shown = True if CENSUS["proven"] else census_shown(cids) if reads else None
             if shown is False:
                 n["not_kept"] += 1; _census_stop("AdvancedMD took a visit sent with GV but its charge shows no GV")
                 print("GV AT ENTRY NOT KEPT", pid, dos, "- AdvancedMD took the visit, its charge shows no GV; no further visit gets GV in this run")
             else:
                 n["gv"] += 1; CENSUS["charts"].add(pid); print("GV AT ENTRY", pid, dos, z["codes"])
                 if shown and not CENSUS["proven"]: CENSUS["proven"] = True; n["shown"] += 1; print("GV AT ENTRY PROVEN - AdvancedMD shows GV on the charge of a visit entered with it")
+                elif shown is None and reads: n["unread"] += 1; print("GV AT ENTRY: the read-back of a visit entered with GV could not be read - nothing is concluded, and no further visit is read back in this run")
         elif z.get("why"): n["without"][z["why"]] = n["without"].get(z["why"], 0) + 1
     except Exception: pass
+CENSUS_KEYS = (("gv_visits", "gv"), ("gv_shown", "shown"), ("gv_refused", "refused"), ("gv_not_cause", "not_cause"), ("gv_unsettled", "unsettled"), ("gv_not_kept", "not_kept"), ("gv_error", "error"))      # the register's count -> this start's count
+def _census_now():
+    """This start's counts under the names the register keeps - each read on its own, so a count that cannot be read loses no other. Never raises."""
+    out = {}
+    for k, k0 in CENSUS_KEYS:
+        try: out[k] = max(0, int(CENSUS["n"][k0]))
+        except Exception: out[k] = 0
+    try: out["gv_without"] = max(0, int(sum(CENSUS["n"]["without"].values())))
+    except Exception: out["gv_without"] = 0
+    return out
 def census_line(dry, prev=None):
     """-> (the run's ONE census line, the counts its register keeps). The line says what THIS start did; the counts are the batch's (prev = the counts an earlier start of
     the same batch left in the register, added in) - census_history reads them in every later run. Counts and days only. The line is never longer than CENSUS_LINE_MAX: what
     is for William (a visit NOT ENTERED, GV AT ENTRY STOPPED) stands at its end and is kept whole - a line too long loses words in its middle. It ends with the words that
-    nothing is held ONLY when no visit of this batch was left un-entered. Never raises."""
+    nothing is held ONLY when no visit of this batch was left un-entered or unknown. Never raises."""
+    def _p(k):
+        try: return max(0, int(prev.get(k) or 0)) if isinstance(prev, dict) and not isinstance(prev.get(k), bool) else 0
+        except Exception: return 0
+    now = _census_now(); counts = {k: now[k] + _p(k) for k in ("gv_visits", "gv_shown", "gv_without", "gv_refused", "gv_not_cause", "gv_unsettled", "gv_not_kept", "gv_error")}
+    lost = now["gv_unsettled"] + now["gv_error"]; before = _p("gv_unsettled") + _p("gv_error")
     try:
-        n = CENSUS["n"]; m = CENSUS["m"]; wo = dict(n["without"]); now = {"gv_visits": n["gv"], "gv_shown": n["shown"], "gv_without": sum(wo.values()), "gv_refused": n["refused"],
-                                                                         "gv_not_cause": n["not_cause"], "gv_unsettled": n["unsettled"], "gv_not_kept": n["not_kept"]}
-        def _p(k):
-            try: return max(0, int((prev or {}).get(k) or 0)) if isinstance(prev, dict) else 0
-            except Exception: return 0
-        counts = {k: int(v) + _p(k) for k, v in now.items()}
+        n = CENSUS["n"]; m = CENSUS["m"]; wo = dict(n["without"])
         _wo = ("; %d visit(s) of a hospice chart %s without GV (%s)" % (sum(wo.values()), "would go in" if dry else "entered", ", ".join("%s %d" % (CENSUS_WHY.get(k, k), wo[k]) for k in sorted(wo)))) if wo else ""
         if m is None: did = ""
         elif dry: did = "a live run would enter %d visit(s) with GV%s" % (n["dry"], _wo)
         elif CENSUS["how"] == "paused": did = "GV at entry %s%s" % (CENSUS["off"], _wo)
         else:
-            did = "GV at entry in this run: %d visit(s)%s%s" % (n["gv"], " (PROVEN in this run: AdvancedMD shows GV on the charge)" if n["shown"] else "" if CENSUS["proven"] else " (not proven yet: a visit entered with GV is read back)", _wo)
+            did = "GV at entry in this run: %d visit(s)%s%s" % (n["gv"], " (PROVEN in this run: AdvancedMD shows GV on the charge)" if n["shown"] else "" if CENSUS["proven"]
+                else " (not proven yet: the read-back of a visit entered with GV could not be read, the next run reads again)" if n["unread"] else " (not proven yet: a visit entered with GV is read back)", _wo)
         if n["not_cause"]: did += "; %d visit(s) refused with GV and without it as well (GV was not the cause)" % n["not_cause"]
         _before = [k for k in ("gv_visits", "gv_refused", "gv_not_kept") if _p(k)]
         if _before:      # a second start of the same batch: what the first one counted stays said
             _w = {"gv_visits": "%d visit(s) entered with GV", "gv_refused": "%d visit(s) refused with GV and entered without", "gv_not_kept": "%d visit(s) taken without the modifier"}
             did += ("; " if did else "") + "earlier start(s) of this batch: " + ", ".join(_w[k] % _p(k) for k in _before)
-        held = n["unsettled"] > 0 or _p("gv_unsettled") > 0      # a visit an earlier start of this batch left un-entered counts too: the line of this start does not say that nothing is held
+        held = lost > 0 or before > 0      # a visit an earlier start of this batch left un-entered counts too: the line of this start does not say that nothing is held
         stopped = bool(CENSUS["off"]) and CENSUS["how"] == "stopped"
         if m is not None: head = str(m.line(did=did, held=True)); tail = "" if held else " - " + CENSUS_NO_HOLD      # the helper's line WITHOUT its last words: they are said here, behind the counts
         else:      # no census in this start: the line that says why (it ends with the words that nothing is held)
             head = str(CENSUS["line"]); _nh = "; " + CENSUS_NO_HOLD
             if head.endswith(_nh): head = head[:-len(_nh)]
             head += (" - " + did) if did else ""; tail = "" if held else _nh
-        if n["unsettled"]: tail += " - %d VISIT(S) OF A HOSPICE CHART NOT ENTERED: AdvancedMD refused each with GV, what it kept is not known, so none was sent again (see the failed rows of this batch)" % n["unsettled"]
-        if _p("gv_unsettled"): tail += " - %d VISIT(S) OF A HOSPICE CHART NOT ENTERED by an earlier start of this batch (refused with GV and not sent again by that start - see the batch's failed rows; a later start may have entered them)" % _p("gv_unsettled")
-        if stopped: tail += " - GV AT ENTRY STOPPED IN THIS RUN: %s; a hospice denial is answered by GV + rebill (9/20/2026)" % CENSUS["off"]
+        if now["gv_unsettled"]: tail += " - %d VISIT(S) OF A HOSPICE CHART NOT ENTERED: AdvancedMD refused each with GV, what it kept is not known, so none was sent again (see the failed rows of this batch)" % now["gv_unsettled"]
+        if now["gv_error"]: tail += " - %d VISIT(S) OF A HOSPICE CHART MAY BE NOT ENTERED: the send with GV ended in an error or its answer names no charge, so what AdvancedMD kept is not known (see the rows of this batch)" % now["gv_error"]
+        if before: tail += " - %d VISIT(S) OF A HOSPICE CHART NOT ENTERED by an earlier start of this batch (sent with GV and refused or ended in an error, not sent again by that start - see the batch's failed rows; a later start may have entered them)" % before
+        if stopped: tail += " - GV AT ENTRY STOPPED IN THIS RUN: %s; a hospice denial of a visit line is answered by GV + rebill (9/20/2026)" % CENSUS["off"]
         if held or stopped: tail += " - for William"
         room = CENSUS_LINE_MAX - len(tail)
         if len(head) > room: head = head[:max(0, room - 4)].rstrip() + " ..."      # shortened in its middle: the end is what William reads
         return head + tail, counts
-    except Exception:      # the line could not be built: it never says that nothing is held when this batch left a visit un-entered, and the counts an earlier start left stay (the proof and the pause are read from them)
-        _c = {}
-        try:
-            for _k, _v in (prev.items() if isinstance(prev, dict) else ()):
-                if isinstance(_k, str) and _k.startswith("gv_") and isinstance(_v, int) and not isinstance(_v, bool) and _v > 0: _c[_k] = _v
-        except Exception: _c = {}
-        try: _u = max(0, int(CENSUS["n"]["unsettled"]))
-        except Exception: _u = 0
-        if _u: _c["gv_unsettled"] = _c.get("gv_unsettled", 0) + _u
-        return "CENSUS: the line could not be built" + ((" - %d VISIT(S) OF A HOSPICE CHART NOT ENTERED - for William" % _c["gv_unsettled"]) if _c.get("gv_unsettled") else ""), _c
+    except Exception:      # the line could not be built: it never says that nothing is held when this batch left a visit un-entered, and the counts stay (the proof and the pause are read from them)
+        _c = {k: v for k, v in counts.items() if v > 0}
+        return "CENSUS: the line could not be built" + ((" - %d VISIT(S) OF A HOSPICE CHART NOT ENTERED - for William" % (lost + before)) if lost + before else ""), _c
+def census_keep(reg, prev=None, dry=False):
+    """main() calls this whenever the census's counts may have changed: the run's line and the batch's counts AS THEY STAND NOW go into the register (in memory - the write
+    that follows every visit puts them into the file). A start that is cut off leaves them: the next run still reads a pause from them, and the digest never prints an
+    older start's 'nothing is held' beside a visit this start left un-entered. -> the line. Never raises: whatever goes wrong the register stays as it was."""
+    try:
+        line, counts = census_line(dry, prev)
+        entry = dict({"line": str(line)[:900]}, **{k: int(v) for k, v in counts.items()}); json.dumps(entry)
+        reg["census"] = entry; return line
+    except Exception: return None
 def mdy(yyyymmdd):
     return "%s/%s/%s" % (yyyymmdd[4:6], yyyymmdd[6:8], yyyymmdd[0:4])
 # ---- PLACE OF SERVICE IN THE NURSING BUILDINGS (William 11/10/2026, STANDING - practices/ehpa/rules.md) -------------------------------
@@ -3033,11 +3138,14 @@ def main():
             try:
                 r = amd.post(body.replace("%VISIT%", vm.group(1)), timeout=180)
                 # 12/5/2026 (William: "i dont want anything in this to hold up billing codes"): a visit refused WITH the census's GV goes again WITHOUT it, before anything
-                # else is tried (census_refused - the ONE way such a visit is not entered is in the CENSUS block above; an error of its send is handled by the lines below
-                # like an error of the send above)
+                # else is tried (census_refused - the ways such a visit is not entered are in the CENSUS block above; an error of its send is handled by the lines below
+                # like an error of the send above). While the chart is read the visit is counted as not entered, in the register file (_ckeep): a start cut off there leaves it
                 _cz = CENSUS.get("last") if isinstance(CENSUS.get("last"), dict) else {}
-                if ("Fault" in r or 'success="0"' in r) and _cz.get("codes") and not _cz.get("end"): r, body, plain = census_refused(r, body, plain, info, pid, vm.group(1))
+                if ("Fault" in r or 'success="0"' in r) and _cz.get("codes") and not _cz.get("end"):
+                    def _ckeep(): census_keep(reg, _cprev); json.dump(reg, open(REG, "w"), indent=1)
+                    r, body, plain = census_refused(r, body, plain, info, pid, vm.group(1), _ckeep); census_keep(reg, _cprev)
             except Exception as e:
+                census_error(pid, info["dos"]); census_keep(reg, _cprev)      # 12/5/2026: a send that carried GV and ended in an error - no further visit gets GV in this run, and the census says so (the error itself is handled below, as before)
                 if not info.get("quality_codes"): raise
                 _unprov()
                 # The call that carried the quality line ended in an error (a time-out). Nobody knows whether AdvancedMD kept the visit and the line. So nothing
@@ -3061,11 +3169,13 @@ def main():
                 _mwhy = re.sub(r"\s+", " ", r[:200]); _vid = vm.group(1); _wreg = __import__("os").path.basename(REG)
                 _mmine = set(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))) | {(QUALITY_CODE, info.get("quality_dos")), (MVP_CODE, info.get("mvp_dos"))}
                 mvp_undo(info); info["mvp_codes"] = []; info["mvp_tried"] = info.get("mvp_fee") or "0.00"
-                for _try in (1, 2, 3):
+                _ck = census_kept()      # 12/5/2026: the census read this chart STRICTLY after the refusal and could not show it free of the visit - that finding stands; the chart is not read again the lenient way below, and nothing is sent again
+                for _try in (() if _ck is not None else (1, 2, 3)):
                     try: _ms = sorted(chart_lines_now(pid) & _mmine); break
                     except Exception as e:
                         _ms = ["chart not read: %s" % type(e).__name__]
                         if _try < 3: time.sleep(1.0)
+                if _ck is not None: _ms = _ck
                 if _ms:
                     MVP["off"] = MVP["off"] or "this run: a visit with M0004 was refused and the chart could not be shown free of it"
                     mvp_probe_now("AdvancedMD refused a visit that carried M0004 and the chart did not show it free of that visit - William looks (chart %s, visit %s, %s)" % (pid, _vid, _wreg))
@@ -3094,11 +3204,13 @@ def main():
                 _why = re.sub(r"\s+", " ", r[:200]); _fee0 = info.get("quality_fee"); _mine = set(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))) | {(QUALITY_CODE, info.get("quality_dos"))} | ({(MVP_CODE, info.get("mvp_dos"))} if info.get("mvp_tried") else set())
                 _yr = str(info.get("quality_dos") or info["dos"])[-4:]
                 quality_undo(info, pid, fid); info["quality_codes"] = []; info["quality_tried"] = _fee0
-                for _try in (1, 2, 3):
+                _ck = census_kept()      # 12/5/2026: as in the M0004 step above - the census's strict reads could not show the chart free of this visit: not read again the lenient way, and NOT sent again
+                for _try in (() if _ck is not None else (1, 2, 3)):
                     try: _stored = sorted(chart_lines_now(pid) & _mine); break
                     except Exception as e:
                         _stored = ["chart not read: %s" % type(e).__name__]
                         if _try < 3: time.sleep(1.0)
+                if _ck is not None: _stored = _ck
                 if _stored:      # the fault came, but the chart shows the visit (or cannot be read): NOT sent again - William looks at that visit. The code is not off: it probes from the next run (11/12/2026)
                     QUALITY["refused"].add((pid, _yr)); QUALITY["done"].add((pid, _yr))
                     QUALITY["off"] = QUALITY["off"] or "this run: a visit with the code was refused and the chart could not be shown free of it"
@@ -3191,7 +3303,9 @@ def main():
                 _ops = ctx.get("open_plan_seqs")      # 11/10/2026 (round 7): the chart's own order and open plans when this visit was entered (None = not read)
                 info["chart_insorder"] = ctx.get("chart_insorder"); info["open_plans_at_entry"] = len(_ops) if isinstance(_ops, list) else None; info["open_plan_seqs_at_entry"] = _ops
                 _unprov(); reg["created"].append({"feed_id": fid, "pid": pid, "visit": vid.group(1) if vid else "", "charges": cids, "fees": fees, "at": datetime.datetime.utcnow().isoformat(), **info})
+                if census_reads(): json.dump(reg, open(REG, "w"), indent=1)      # 12/5/2026: the visit's row is in the register file BEFORE the census's read-back asks AdvancedMD anything
                 census_entered(pid, [c_ for c_ in cids if c_ not in (info.get("quality_charge"), info.get("mvp_charge"))], info["dos"])      # 12/5/2026 (the practice census): its own count of this visit - and, until GV at entry is proven, the read-back of a visit that went in with GV. Nothing of it goes into the row
+                census_keep(reg, _cprev)      # ... and the line and the counts as they stand now, for the write below
                 if info["open_plans_at_entry"] == 0 or info["chart_insorder"] == "":
                     stats["NO PLAN AT ENTRY"] += 1
                     print("NO PLAN AT ENTRY", pid, vid.group(1) if vid else "?", info["dos"], "- %s: AdvancedMD built no insurance order for this visit; it bills only after a plan is added AND the visit is saved again (the insurance check does that)" % (
@@ -3238,14 +3352,15 @@ def main():
     if _dtop: reg["death_top"] = _dtop; stats["date of death: chart(s) for the TOP OF THE REPORT (Medicare decided, or could not be asked - entered)"] = len(_dtop)
     # 12/5/2026 (William, the practice census): the run's ONE census line - counts and days only - into the register (the feed digest reads it there) with the batch's
     # counts (census_history reads those in every later run), the DONE line's counts and, below, the import's log. Whatever goes wrong here the register is written as before.
+    # (census_keep has kept both current after every visit that changed them - a start that is cut off before this line still leaves them.)
     _cl, _cg = census_line(dry, _cprev)
     try:
-        reg["census"] = dict({"line": str(_cl)[:900]}, **{k: int(v) for k, v in _cg.items()}); json.dumps(reg["census"])
+        _ce = dict({"line": str(_cl)[:900]}, **{k: int(v) for k, v in _cg.items()}); json.dumps(_ce); reg["census"] = _ce
         _cn = CENSUS["n"]
         for _k, _v in ((CENSUS_DRY, _cn["dry"]), (CENSUS_COUNT, _cn["gv"]), (CENSUS_DRY_WITHOUT if dry else CENSUS_WITHOUT, sum(_cn["without"].values())), (CENSUS_REFUSED, _cn["refused"]), (CENSUS_NOT_CAUSE, _cn["not_cause"]),
-                       (CENSUS_UNSHOWN, _cn["unsettled"]), (CENSUS_NOT_KEPT, _cn["not_kept"])):
+                       (CENSUS_UNSHOWN, _cn["unsettled"]), (CENSUS_ERROR, _cn["error"]), (CENSUS_NOT_KEPT, _cn["not_kept"])):
             if _v: stats[_k] = int(_v)
-    except Exception: reg.pop("census", None)
+    except Exception: pass      # what census_keep left in the register stays (it was written as json before)
     if not dry: json.dump(reg, open(REG, "w"), indent=1)
     print(str(_cl)[:900])      # 12/5/2026: the practice census's ONE line (it starts 'CENSUS: ') - ABOVE the two QUALITY lines, so the lines a run and the ingest read from the end of this log stand where they stood; a run reads it by its start (grep '^CENSUS: ' in the import's log - no other line of this log starts that way)
     try: print(quality_log(_qn, dry))
