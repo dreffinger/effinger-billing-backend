@@ -12,7 +12,7 @@
 #   > 12 months from DOS = WOINS untimely; a secondary is timely from the primary's remit; a visit whose last-billed carrier already
 #   PAID it is a settled primary (leftover = cost-share to the chart's live secondary if the remit is < 12 months old, else WOCLTREQ /
 #   WOCAID2ND, plus any unwritten contractual = WOINS); wrong-payer denials (PR27/26/200/22/204/24/31/109) -> insurance cascade;
-#   CCM to straight Medicaid, and CCM DENIED on a hospice patient (GV / CO-B9), -> WONCS; CO-29 -> WOLATE; DOS after a Medicare
+#   CCM to straight Medicaid, and CCM DENIED for hospice (CO-B9 - 12/5/2026: only that denial; any other is worked, with GV or not), -> WONCS; CO-29 -> WOLATE; DOS after a Medicare
 #   date of death -> void. Recommendations are for William's word - this script writes nothing in AMD.
 #   A no-charge reporting line (1123F / 1124F / M0004, 11/10/2026) never makes a visit read as denied; reason 246 is informational.
 # Never touches: AMD writes, balances, claims.
@@ -171,8 +171,8 @@ def decide(r, charges, plans, dod):
         rec_, rule, why = "WRITE OFF", "DOS after the Medicare date of death -> void, never bill", ["date of service is AFTER the date of death on Medicare's record (%s) - void/write off, never bill" % dod.isoformat()]
     elif is_ccm and carrier == "MCAD":
         rec_, rule, why = "WRITE OFF", "CCM to straight Medicaid is never paid -> WONCS (10/13 rule)", ["CCM to straight Medicaid is never paid (10/13 rule) -> WONCS"]
-    elif is_ccm and not real_pays and ("B9" in denial_codes or (has_gv and denial_codes and last_denial and (not last_sent or last_sent <= last_denial))):
-        rec_, rule, why = "WRITE OFF", "CCM denied on a hospice patient (GV / CO-B9) -> WONCS, no appeal (10/15 rule)", ["CCM denied on a hospice patient (%s%s) -> WONCS, no appeal (10/15 rule)" % ("GV, " if has_gv else "", ",".join(denial_codes) or "B9")]
+    elif is_ccm and not real_pays and "B9" in denial_codes:      # 12/5/2026 (William, GV at entry on care management too): only the hospice denial - a CCM claim denied for any other reason, with GV or not, is worked like any denial (below)
+        rec_, rule, why = "WRITE OFF", "CCM denied on a hospice patient (CO-B9) -> WONCS, no appeal (10/4 and 10/15 rule, CO-B9 only since 12/5)", ["CCM denied on a hospice patient (%s%s) -> WONCS, no appeal (10/4 and 10/15 rule, CO-B9 only since 12/5)" % ("GV, " if has_gv else "", ",".join(denial_codes) or "B9")]
     elif settled_primary:
         prim_age = (TODAY - first_real).days if first_real else ((TODAY - last_denial).days if last_denial else None)
         contractual_left = round(max(0.0, bal - pr_left), 2) if real_pays else 0.0

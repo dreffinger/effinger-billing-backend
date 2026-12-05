@@ -217,7 +217,14 @@ PROTECTED_ALSO = {"claimocity_helpers_current.py": "SINCE 11/25/2026 THE PARSER 
                   # markers above (the place-of-service versions) also stand in the copies from before that day - each carries a second one. The census helper itself
                   # is named here because it has no entry above: its marker is its own version line.
                   "claimocity_import.py": 'CENSUS_HELPER = "census_advice.py"', "claimocity_report.py": "GV AT ENTRY STOPPED IN THIS RUN",
-                  "census_advice.py": 'CENSUS_ADVICE_VERSION = "2026-12-05.4"'}
+                  "census_advice.py": 'CENSUS_ADVICE_VERSION = "2026-12-05.5"',
+                  # 12/5/2026 (William's answer the same day: GV at entry on care management too, and the 10/15/2026 write-off narrowed to the hospice denial): the
+                  # denial table and the ageing page write a care-management line off for CO-B9 only. A copy from before writes off the first denial of almost any
+                  # kind of a care-management claim that carries GV - their markers above stand in those copies too, so each carries a second one: the narrowed rule's line.
+                  "working_denials.py": 'if c in CCM_CODES and code == "B9":', "aging_refresh.py": 'elif is_ccm and not real_pays and "B9" in denial_codes:',
+                  # ... and the work queue: its planner and its actor have no marker above - a copy from before plans and posts that write-off for an ageing row an older
+                  # engine wrote for GV alone
+                  "work_queue.py": 'ccm_hospice = rule_txt.startswith("CCM denied on a hospice patient")', "work_queue_act.py": 'CCM_HOSPICE_RULE = "CCM denied on a hospice patient"'}
 def sync_helpers():
     dst_dir = os.path.join(ROOT, "scripts", "helpers")
     os.makedirs(dst_dir, exist_ok=True)

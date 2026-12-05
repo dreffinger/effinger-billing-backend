@@ -21,8 +21,9 @@
 #       chart no longer on hospice still gets GV for a visit inside the period the census gives, once that period has ended; a
 #       placeholder day (1900) is no day;
 #     - the feed import puts mcode713 on the visit lines of such a visit and never on the quality lines; a visit with a
-#       care-management code gets none (William's decision, asked 12/5/2026 - until he says so, none), a visit with a reporting
-#       line gets it only once GV at entry is PROVEN; the first visit entered with GV is read back, and AdvancedMD showing GV on its
+#       care-management code gets it too (William's answer of 12/5/2026, given with the narrowing of the 10/15/2026 write-off to the
+#       hospice denial, CO-B9 - the denial engine is checked here as well), a visit with a reporting line gets it only once GV at
+#       entry is PROVEN; the first visit entered with GV is read back, and AdvancedMD showing GV on its
 #       charge is the proof the later runs read from the register's counts; the run prints ONE line that starts 'CENSUS: ' with counts
 #       and days only, keeps it in its register with the batch's counts, and the feed digest prints it. NO register row names the census;
 #   NOTHING IS HELD FOR IT
@@ -621,19 +622,23 @@ check("7b the import loads the helper from the repository clone and holds a cens
 B1, I1 = build([VIS]); LB1 = last(); C1, IC1 = build(CCM, fid="h2"); LC1 = last()
 check("7c a visit of a chart on hospice: GV (mcode713) on its line - and its ROW is the row of a build with no census: nothing in a register row says that a chart is on hospice",
       lambda: [m for m, _p in MODS(B1[1])] == ["mcode713"] and B1[1] == B1[2] and I1 == I0 and NOCENSUS(I1) and LB1 == {"codes": ["99309"], "why": ""}, lambda: (MODS(B1[1]), LB1, sorted(set(I1) ^ set(I0))))
-_acp = [c_ for c_ in ("99497",) if c_ in ci.PCODE and c_ not in ci.CENSUS_NO_GV]
+_acp = [c_ for c_ in ("99497",) if c_ in ci.PCODE]
 B1b, I1b = build([VIS, (_acp[0], VIS[1])]) if _acp else (None, {}); LB1b = last(); census_off(); B0b, I0b = build([VIS, (_acp[0], VIS[1])]) if _acp else (None, {}); census_on()
 check("7c2 a line that carries a modifier of its own (the add-on's 25): GV goes BEHIND it, on that line too - every visit line of the visit carries GV, and with GV taken out again the requests are the no-census requests",
       lambda: bool(_acp) and [m for m, _p in MODS(B0b[1])] == ["", "mcode7"] and [m for m, _p in MODS(B1b[1])] == ["mcode713", "mcode7 mcode713"] and LB1b == {"codes": ["99309", _acp[0]], "why": ""}
       and (ci.census_strip(B1b[1]), ci.census_strip(B1b[2])) == (B0b[1], B0b[2]) and I1b == I0b, lambda: (_acp, B1b and MODS(B1b[1]), B0b and MODS(B0b[1]), LB1b))
-check("7d a visit with a CARE-MANAGEMENT code gets NO GV at entry - its requests and its row are, byte for byte, those of a build with no census (which way such a claim goes is William's decision, asked 12/5/2026: until he says so, nothing changes for it) - and the import notes why, for its count",
-      lambda: C1 == C0 and IC1 == IC0 and "mcode713" not in "".join(C1) and [m for m, _p in MODS(C1[1])] == ["", "mcode7"] and LC1 == {"codes": [], "why": "care"}, lambda: (MODS(C1[1]), LC1))
-_cm = sorted(c_ for c_ in ci.CENSUS_NO_GV if c_ in ci.PCODE); _cmb = []
+check("7d a visit with a CARE-MANAGEMENT code gets GV at entry like any visit (William's answer of 12/5/2026, given with the narrowing of the 10/15/2026 write-off to the hospice denial - 11k2): GV on each of its lines, behind the add-on's own 25 - with GV taken out again its requests are, byte for byte, those of a build with no census, and its row is the same row",
+      lambda: [m for m, _p in MODS(C1[1])] == ["mcode713", "mcode7 mcode713"] and (ci.census_strip(C1[1]), ci.census_strip(C1[2]), C1[0]) == (C0[1], C0[2], C0[0]) and IC1 == IC0 and NOCENSUS(IC1) and LC1 == {"codes": ["99487", "99489"], "why": ""},
+      lambda: (MODS(C1[1]), LC1))
+CCM12 = sorted(next(ast.literal_eval(n_.value) for n_ in ast.parse(_read("scripts/helpers/working_denials.py")).body if isinstance(n_, ast.Assign) and any(isinstance(t_, ast.Name) and t_.id == "CCM_CODES" for t_ in n_.targets)))      # care management as the denial engine names it (11k)
+_cm = [c_ for c_ in CCM12 if c_ in ci.PCODE]; _cmb = []
 for c_ in _cm:
-    try: _b, _i = build([VIS, (c_, "20261130")], fid="h2"); _cmb.append((c_, _b is None or "mcode713" not in "".join(_b), None if _b is None else last()))
-    except Exception as e: _cmb.append((c_, True, type(e).__name__))
-check("7d2 ... for EVERY care-management code the import can enter, also beside a visit line in the same message: no line of such a visit gets GV",
-      lambda: len(_cm) >= 2 and all(ok for _c, ok, _l in _cmb) and all(l == {"codes": [], "why": "care"} for _c, _ok, l in _cmb if isinstance(l, dict)) and any(isinstance(l, dict) for _c, _ok, l in _cmb), lambda: _cmb)
+    try:
+        _b, _i = build([VIS, (c_, "20261130")], fid="h2"); _l = None if _b is None else last(); census_off(); _b0, _i0 = build([VIS, (c_, "20261130")], fid="h2"); census_on()
+        _cmb.append((c_, _b is None and _b0 is None or (_b is not None and len(MODS(_b[1])) == 2 and all("mcode713" in m.split() for m, _p in MODS(_b[1])) and (ci.census_strip(_b[1]), ci.census_strip(_b[2]), _b[0]) == (_b0[1], _b0[2], _b0[0]) and _i == _i0), _l))
+    except Exception as e: _cmb.append((c_, False, type(e).__name__))
+check("7d2 ... for EVERY care-management code the import can enter, also beside a visit line in the same message: every line of such a visit gets GV, and with GV taken out its requests are the no-census requests",
+      lambda: len(_cm) >= 2 and all(ok for _c, ok, _l in _cmb) and all(sorted(l["codes"]) == sorted([VIS[0], c]) and l["why"] == "" for c, _ok, l in _cmb if isinstance(l, dict)) and sum(isinstance(l, dict) for _c, _ok, l in _cmb) >= 2, lambda: _cmb)
 check("7e GV is the ONLY difference: with it taken out again the requests are, byte for byte, the requests built with no census - and taking GV out touches no other modifier",
       lambda: (ci.census_strip(B1[1]), ci.census_strip(B1[2]), B1[0]) == (B0[1], B0[2], B0[0]) and ci.census_strip(B0[1]) == B0[1] and ci.census_strip(C0[1]) == C0[1]
       and ci.census_strip('a modcodes="mcode7 mcode713" b modcodes="mcode713" c modcodes="" d modcodes="mcode713 mcode7" e modcodes="mcode7130"') == 'a modcodes="mcode7" b modcodes="" c modcodes="" d modcodes="mcode7" e modcodes="mcode7130"')
@@ -902,7 +907,7 @@ NM = lambda k: "zz census " + k; DOBK = "1900" + "0101"; DOBQ = "1940" + "0215"
 def P_(fid, k, lines, dob=DOBK): return {"pid": fid, "name": NM(k), "dob": dob, "file": "f", "FT1": [{"cpt": c_, "dos": d_, "dx": "I10", "units": "1"} for c_, d_ in lines]}
 for k, pid in (("h1", "pat5001"), ("h2", "pat5002"), ("p1", "pat5003"), ("h3", "pat5004")): ci.MATCH[NM(k).upper().strip() + "|" + DOBK] = {"resolved": pid}
 ci.MATCH[NM("q1").upper().strip() + "|" + DOBQ] = {"resolved": "pat5001"}      # the same hospice chart in a message with a real date of birth: its visit can carry the reporting line 1123F
-BATCH = [P_("h1", "h1", [VIS]), P_("p1", "p1", [VIS]), P_("h2", "h2", CCM), P_("h3", "h3", [VIS])]      # two hospice charts with a visit, one with care management, one chart not on hospice
+BATCH = [P_("h1", "h1", [VIS]), P_("p1", "p1", [VIS]), P_("h2", "h2", CCM), P_("h3", "h3", [VIS])]      # two hospice charts with a visit, one with care management (GV at entry too since 12/5/2026), one chart not on hospice
 REGDIR = os.path.join(FEED, "registers"); REG0 = ci.REG; DATED = "feed_import_20261120T0900Z.json"
 def run(parsed=BATCH, argv=("--all",), census=HOSPICE, text=None, env=None, keep_copy=False, keep_reg=False, keep_chart=False, prior=None, reg=None, files=None, cut=None, cost=0.0, confirm=False, **echo):
     """one start of the import's main(): the census this start will read, the stand-in AdvancedMD's mood, the registers of earlier batches (prior: file name -> register), other files of the registers folder for this
@@ -943,7 +948,7 @@ NOKEYS = lambda x: {k: v for k, v in x.items() if k not in ("at", "visit", "char
 ZERO = {"gv_visits": 0, "gv_shown": 0, "gv_without": 0, "gv_refused": 0, "gv_not_cause": 0, "gv_unsettled": 0, "gv_not_kept": 0, "gv_error": 0}
 HEAD = "CENSUS: 5 chart(s) on the practice census, 4 on hospice (the practice database, census as of 2026-12-04)"; NOH = " - nothing is held for the census"; FORW = " - for William"
 NOTYET = " (not proven yet: a visit entered with GV is read back)"; UNREAD = " (not proven yet: the read-back of a visit entered with GV could not be read, the next run reads again)"; PROVED = " (PROVEN in this run: AdvancedMD shows GV on the charge)"
-CARE1 = "; 1 visit(s) of a hospice chart entered without GV (care management 1)"; STOP2 = "; 2 visit(s) of a hospice chart entered without GV (GV at entry stopped or paused 2)"; STOP3 = STOP2.replace("2", "3")
+STOP2 = "; 2 visit(s) of a hospice chart entered without GV (GV at entry stopped or paused 2)"; STOP3 = STOP2.replace("2", "3")
 STOPPED = " - GV AT ENTRY STOPPED IN THIS RUN: %s; a hospice denial of a visit line is answered by GV + rebill (9/20/2026)"
 NOT_ENTERED = " - 1 VISIT(S) OF A HOSPICE CHART NOT ENTERED: AdvancedMD refused each with GV, what it kept is not known, so none was sent again (see the failed rows of this batch)"
 MAYBE = " - 1 VISIT(S) OF A HOSPICE CHART MAY BE NOT ENTERED: the send with GV ended in an error or its answer names no charge, so what AdvancedMD kept is not known (see the rows of this batch)"
@@ -954,20 +959,20 @@ check("9a (the ground) the run with the census switched off: four visits entered
       lambda: R0["err"] == "" and sorted(rows_of(R0)) == sorted(KEYS) and R0["reg"]["failed"] == [] and len(R0["charges"]) == 4 and "mcode713" not in "".join(R0["posts"]) and cline(R0) == ["CENSUS: switched off for this run (CENSUS_ADVICE=off)" + NONE_]
       and R0["reg"]["census"]["line"] == cline(R0)[0] and counts(R0) and R0["back"] == [] and R0["whole"] == [], lambda: (R0["err"], sorted(rows_of(R0)), cline(R0), R0["out"][-600:]))
 R1 = run()
-check("9b with the census, the FIRST run: the same four visits entered, none failed, still ONE request per visit - the two visits of charts on hospice carry GV, the care-management visit and the chart not on hospice go in exactly as before",
-      lambda: R1["err"] == "" and sorted(rows_of(R1)) == sorted(KEYS) and R1["reg"]["failed"] == [] and len(R1["charges"]) == 4 and [[m for m, _p in MODS(b)] for b in R1["charges"]] == [["mcode713"], [""], ["", "mcode7"], ["mcode713"]],
+check("9b with the census, the FIRST run: the same four visits entered, none failed, still ONE request per visit - the three visits of charts on hospice carry GV on every line, the care-management visit too (behind the add-on's 25 - William 12/5/2026), the chart not on hospice goes in exactly as before",
+      lambda: R1["err"] == "" and sorted(rows_of(R1)) == sorted(KEYS) and R1["reg"]["failed"] == [] and len(R1["charges"]) == 4 and [[m for m, _p in MODS(b)] for b in R1["charges"]] == [["mcode713"], [""], ["mcode713", "mcode7 mcode713"], ["mcode713"]],
       lambda: (R1["err"], [[m for m, _p in MODS(b)] for b in R1["charges"]], R1["out"][-500:]))
 check("9c GV is the only difference to the run without the census: every other request is the same byte for byte, the hospice requests are the same once GV is taken out - and every register ROW is the same row: no row says that a chart is on hospice",
       lambda: norm([ci.census_strip(b) for b in R1["charges"]]) == norm(R0["charges"]) and norm([b for b in R1["posts"] if "updvisitwithnewcharges" not in b]) == norm([b for b in R0["posts"] if "updvisitwithnewcharges" not in b])
-      and norm(R1["charges"][1:3]) == norm(R0["charges"][1:3]) and [NOKEYS(rows_of(R1)[k]) for k in KEYS] == [NOKEYS(rows_of(R0)[k]) for k in KEYS] and all(NOCENSUS(x) for x in rows_of(R1).values()))
+      and norm(R1["charges"][1:2]) == norm(R0["charges"][1:2]) and [NOKEYS(rows_of(R1)[k]) for k in KEYS] == [NOKEYS(rows_of(R0)[k]) for k in KEYS] and all(NOCENSUS(x) for x in rows_of(R1).values()))
 L1 = cline(R1)
 check("9d THE FIRST VISIT PROVES THE FORM: the first visit that went in with GV is read back (its charge's own detail, read-only) - AdvancedMD shows GV on it, so the second is not read back; the line says PROVEN and the register's counts keep it for every later run",
-      lambda: len(R1["back"]) == 1 and R1["proven"] is True and "GV AT ENTRY PROVEN" in R1["out"] and L1 == [HEAD + " - GV at entry in this run: 2 visit(s)" + PROVED + CARE1 + NOH] and R1["reg"]["census"]["line"] == L1[0]
-      and counts(R1, gv_visits=2, gv_shown=1, gv_without=1), lambda: (R1["back"], L1, R1["reg"].get("census")))
-check("9d2 the run prints ONE line that starts 'CENSUS: ' - counts only - above the two QUALITY lines; the DONE line counts the visits with GV and the hospice visit without",
-      lambda: (lambda o: o.index(L1[0]) + 1 == next(i for i, l in enumerate(o) if l.startswith("QUALITY 1123F")) and o[-1].startswith("DONE ") and ("'%s': 2" % ci.CENSUS_COUNT) in o[-1] and ("'%s': 1" % ci.CENSUS_WITHOUT) in o[-1])(R1["out"].strip().splitlines())
-      and not re.search(r"500\d", L1[0]) and [l for l in R1["out"].splitlines() if l.startswith("GV AT ENTRY")] == ["GV AT ENTRY pat5001 12/02/2026 ['99309']", "GV AT ENTRY PROVEN - AdvancedMD shows GV on the charge of a visit entered with it", "GV AT ENTRY pat5004 12/02/2026 ['99309']"],
-      lambda: (L1, R1["out"].strip().splitlines()[-6:]))
+      lambda: len(R1["back"]) == 1 and R1["proven"] is True and "GV AT ENTRY PROVEN" in R1["out"] and L1 == [HEAD + " - GV at entry in this run: 3 visit(s)" + PROVED + NOH] and R1["reg"]["census"]["line"] == L1[0]
+      and counts(R1, gv_visits=3, gv_shown=1), lambda: (R1["back"], L1, R1["reg"].get("census")))
+check("9d2 the run prints ONE line that starts 'CENSUS: ' - counts only - above the two QUALITY lines; the DONE line counts the visits with GV and no hospice visit without (none went in without GV)",
+      lambda: (lambda o: o.index(L1[0]) + 1 == next(i for i, l in enumerate(o) if l.startswith("QUALITY 1123F")) and o[-1].startswith("DONE ") and ("'%s': 3" % ci.CENSUS_COUNT) in o[-1] and ci.CENSUS_WITHOUT not in o[-1])(R1["out"].strip().splitlines())
+      and not re.search(r"500\d", L1[0]) and [l for l in R1["out"].splitlines() if l.startswith("GV AT ENTRY")] == ["GV AT ENTRY pat5001 12/02/2026 ['99309']", "GV AT ENTRY PROVEN - AdvancedMD shows GV on the charge of a visit entered with it", "GV AT ENTRY pat5002 11/30/2026 ['99487', '99489']", "GV AT ENTRY pat5004 12/02/2026 ['99309']"],
+      lambda: (L1, [l for l in R1["out"].splitlines() if l.startswith("GV AT ENTRY")], R1["out"].strip().splitlines()[-6:]))
 check("9e the saved copy of that read is in the workspace's patient_db/ - and NOTHING of the census is in the import's register but the line and the counts: no key in any row, no modifier, no hospice day",
       lambda: os.path.exists(SNAP) and sorted(json.load(open(SNAP))["charts"]) == ["5001", "5002", "5004", "9"] and "hospice_since" not in json.dumps(R1["reg"]) and "2026-11-01" not in json.dumps(R1["reg"]) and "mcode713" not in json.dumps(R1["reg"])
       and sorted(R1["reg"]["census"]) == sorted(list(ZERO) + ["line"]) and [k for k in R1["reg"] if "census" in k.lower()] == ["census"])
@@ -985,9 +990,9 @@ check("9h ... and the line says it, for William: no visit with GV, two hospice v
 check("9h2 a refusal AdvancedMD words success=0, without the word Fault, is a refusal all the same: the run is the run of 9f - the visit goes again without GV and is entered",
       lambda: R2s["err"] == "" and sorted(rows_of(R2s)) == sorted(KEYS) and R2s["reg"]["failed"] == [] and GVS(R2s) == GVS(R2) and cline(R2s) == L2 and R2s["whole"] == ["5001", "5001"] and counts(R2s, gv_without=2, gv_refused=1), lambda: (R2s["err"], GVS(R2s), cline(R2s), R2s["reg"]["failed"]))
 R3 = run(refuse_all=True); R3o = run(refuse_all=True, env="off"); R3s = run(refuse_all=True, s0=True)
-check("9i AdvancedMD refuses EVERY request (GV is not the cause): each visit ends exactly as it ends with no census - the same failed rows with the same words, nothing entered - after ONE more try without GV for each of the two visits that carried it",
+check("9i AdvancedMD refuses EVERY request (GV is not the cause): each visit ends exactly as it ends with no census - the same failed rows with the same words, nothing entered - after ONE more try without GV for the two visits that carried it before GV at entry stopped (the second refusal stops it: the care-management visit after them goes in without GV)",
       lambda: R3["err"] == "" and R3["reg"]["created"] == [] and sorted(rows_of(R3, "failed")) == sorted(rows_of(R3o, "failed")) == sorted(KEYS) and [rows_of(R3, "failed")[k]["err"] for k in KEYS] == [rows_of(R3o, "failed")[k]["err"] for k in KEYS]
-      and GVS(R3) == [True, False, False, False, True, False] and len(R3o["charges"]) == 4 and norm([b for b in R3["charges"] if "mcode713" not in b]) == norm(R3o["charges"]) and all(NOCENSUS(x) and NOCENSUS(x["info"]) for x in rows_of(R3, "failed").values()),
+      and GVS(R3) == [True, False, False, True, False, False] and len(R3o["charges"]) == 4 and norm([b for b in R3["charges"] if "mcode713" not in b]) == norm(R3o["charges"]) and all(NOCENSUS(x) and NOCENSUS(x["info"]) for x in rows_of(R3, "failed").values()),
       lambda: (R3["err"], sorted(rows_of(R3, "failed")), GVS(R3), len(R3o["charges"])))
 check("9j ... the line says GV was not the cause; after TWO such visits no further visit gets GV in the run (the reason stands in the line, for William); nothing is held, and such a batch pauses nothing - also when each refusal is worded success=0",
       lambda: cline(R3) == [HEAD + " - GV at entry in this run: 0 visit(s)" + NOTYET + "; 2 visit(s) refused with GV and without it as well (GV was not the cause)" + NOH + STOPPED % WHY_TWICE + FORW]
@@ -1031,8 +1036,8 @@ check("9q AdvancedMD TAKES the visit but keeps no GV on its charge (the read-bac
       and cline(RK) == [HEAD + " - GV at entry in this run: 0 visit(s)" + NOTYET + STOP2 + NOH + STOPPED % WHY_KEPT + FORW] and counts(RK, gv_without=2, gv_not_kept=1) and ("'%s': 1" % ci.CENSUS_NOT_KEPT) in done(RK)
       and "GV AT ENTRY NOT KEPT pat5001 12/02/2026" in RK["out"], lambda: (RK["err"], GVS(RK), RK["back"], cline(RK)))
 RU = run(detail="fault"); RU2 = run(detail="none"); RU3 = run(detail="raise")
-check("9r the read-back cannot be read (a Fault, an answer without the charge, an error): nothing is concluded - both visits go in with GV and are counted, GV at entry stays unproven, the line says that the read-back could not be read - and no second read-back is asked for in this start (the next start reads again)",
-      lambda: all(r["err"] == "" and GVS(r) == [True, False, False, True] and len(r["back"]) == 1 and r["proven"] is False and cline(r) == [HEAD + " - GV at entry in this run: 2 visit(s)" + UNREAD + CARE1 + NOH] and counts(r, gv_visits=2, gv_without=1)
+check("9r the read-back cannot be read (a Fault, an answer without the charge, an error): nothing is concluded - the three hospice visits go in with GV and are counted, GV at entry stays unproven, the line says that the read-back could not be read - and no second read-back is asked for in this start (the next start reads again)",
+      lambda: all(r["err"] == "" and GVS(r) == [True, False, True, True] and len(r["back"]) == 1 and r["proven"] is False and cline(r) == [HEAD + " - GV at entry in this run: 3 visit(s)" + UNREAD + NOH] and counts(r, gv_visits=3)
                   and "GV AT ENTRY: the read-back of a visit entered with GV could not be read" in r["out"] for r in (RU, RU2, RU3)), lambda: [(r["err"], GVS(r), r["back"], cline(r)) for r in (RU, RU2, RU3)])
 _PR = lambda day, **c_: {"feed_import_%sT1200Z.json" % day: {"created": [], "skipped": [], "failed": [], "census": dict({"line": "CENSUS: x"}, **c_)}}
 PRIOR_REFUSED = _PR("20261110", gv_refused=1); PRIOR_SHOWN = _PR("20261101", gv_visits=3, gv_shown=1); PRIOR_OLD = _PR("20261015", gv_unsettled=1); PRIOR_HELD = _PR("20261110", gv_unsettled=1); PRIOR_ERROR = _PR("20261110", gv_error=1)
@@ -1042,17 +1047,17 @@ check("9s PAUSED: ten days after a batch in which AdvancedMD did not take a visi
       and cline(R9) == [HEAD + " - GV at entry " + PAUSED % ("12/10/2026", "11/10/2026") + STOP3 + NOH] and counts(R9, gv_without=3), lambda: (R9["err"], cline(R9)))
 R10 = run(prior=PRIOR_SHOWN); R11 = run(prior=dict(PRIOR_SHOWN, **PRIOR_REFUSED)); R12 = run(prior=PRIOR_OLD)
 check("9t PROVEN by an earlier batch's register: GV goes in and nothing is read back - also when a later batch counted a refusal (proven comes first); and a pause is over after 30 days: the form is tried again, and read back",
-      lambda: all(r["err"] == "" and GVS(r) == [True, False, False, True] and r["back"] == [] and cline(r) == [HEAD + " - GV at entry in this run: 2 visit(s)" + CARE1 + NOH] and counts(r, gv_visits=2, gv_without=1) for r in (R10, R11))
-      and GVS(R12) == [True, False, False, True] and len(R12["back"]) == 1 and cline(R12) == L1, lambda: [(r["err"], GVS(r), r["back"], cline(r)) for r in (R10, R11, R12)])
+      lambda: all(r["err"] == "" and GVS(r) == [True, False, True, True] and r["back"] == [] and cline(r) == [HEAD + " - GV at entry in this run: 3 visit(s)" + NOH] and counts(r, gv_visits=3) for r in (R10, R11))
+      and GVS(R12) == [True, False, True, True] and len(R12["back"]) == 1 and cline(R12) == L1, lambda: [(r["err"], GVS(r), r["back"], cline(r)) for r in (R10, R11, R12)])
 R13 = run(prior=dict(PRIOR_SHOWN, **PRIOR_HELD)); R13b = run(prior=dict(PRIOR_SHOWN, **PRIOR_ERROR))
 check("9t2 ... but a batch that left a visit NOT ENTERED, or of which nobody knows, rests GV at entry for 30 days ALSO when it is proven: the run is the run without the census, byte for byte, and the line says until when and why",
       lambda: all(r["err"] == "" and norm(r["posts"]) == norm(R0["posts"]) and sorted(rows_of(r)) == sorted(KEYS) and (r["how"], r["proven"]) == ("paused", True) and r["back"] == []
                   and cline(r) == [HEAD + " - GV at entry " + PAUSED2 % ("12/10/2026", "11/10/2026") + STOP3 + NOH] and counts(r, gv_without=3) for r in (R13, R13b)), lambda: [(r["err"], r["how"], cline(r)) for r in (R13, R13b)])
 S1 = run(argv=("--limit", "1"), reg=DATED); S2 = run(keep_reg=True, keep_copy=True, reg=DATED)
 check("9u a SECOND START of the same batch adds to the batch's counts and says what the first start did: the first entered one visit with GV (proven), the second the rest - with GV, not read back again",
-      lambda: S1["err"] == S2["err"] == "" and sorted(rows_of(S1)) == [KEYS[0]] and sorted(rows_of(S2)) == sorted(KEYS) and GVS(S1) == [True] and GVS(S2) == [False, False, True] and len(S1["back"]) == 1 and S2["back"] == []
+      lambda: S1["err"] == S2["err"] == "" and sorted(rows_of(S1)) == [KEYS[0]] and sorted(rows_of(S2)) == sorted(KEYS) and GVS(S1) == [True] and GVS(S2) == [False, True, True] and len(S1["back"]) == 1 and S2["back"] == []
       and cline(S1) == [HEAD + " - GV at entry in this run: 1 visit(s)" + PROVED + NOH] and counts(S1, gv_visits=1, gv_shown=1)
-      and cline(S2) == [HEAD + " - GV at entry in this run: 1 visit(s)" + CARE1 + "; earlier start(s) of this batch: 1 visit(s) entered with GV" + NOH] and counts(S2, gv_visits=2, gv_shown=1, gv_without=1), lambda: (S1["err"], S2["err"], cline(S1), cline(S2), S2["reg"].get("census")))
+      and cline(S2) == [HEAD + " - GV at entry in this run: 2 visit(s)" + "; earlier start(s) of this batch: 1 visit(s) entered with GV" + NOH] and counts(S2, gv_visits=3, gv_shown=1), lambda: (S1["err"], S2["err"], cline(S1), cline(S2), S2["reg"].get("census")))
 U1 = run(refuse_gv=True, argv=("--limit", "1"), reg=DATED); U2 = run(keep_reg=True, reg=DATED)
 check("9u2 ... a second start after a start whose GV visit was refused and entered without: GV at entry is paused by this batch's own counts, the rest goes in without GV, and the line still says what the first start saw",
       lambda: U1["err"] == U2["err"] == "" and GVS(U1) == [True, False] and GVS(U2) == [False, False, False] and sorted(rows_of(U2)) == sorted(KEYS) and U2["how"] == "paused"
@@ -1068,8 +1073,8 @@ check("9v2 ... also a later start that has NO census at all (switched off, or th
       lambda: (T3["err"], T4["err"], cline(T3), cline(T4), T4["reg"].get("census")))
 C1 = run(cut=("detail", 1), reg=DATED); C2 = run(keep_reg=True, reg=DATED)
 check("9v3 A START THAT IS CUT OFF during the read-back of the first visit entered with GV: the visit's row is ALREADY in the register file (written before the read-back asks AdvancedMD anything) - so the next start does not enter that visit a second time, enters the rest, and proves the form",
-      lambda: C1["err"].startswith("KeyboardInterrupt") and sorted(rows_of(C1)) == [KEYS[0]] and len(C1["charges"]) == 1 and C2["err"] == "" and sorted(rows_of(C2)) == sorted(KEYS) and GVS(C2) == [False, False, True] and len(C2["back"]) == 1
-      and cline(C2) == [HEAD + " - GV at entry in this run: 1 visit(s)" + PROVED + CARE1 + NOH], lambda: (C1["err"], sorted(rows_of(C1)), C2["err"], GVS(C2), cline(C2)))
+      lambda: C1["err"].startswith("KeyboardInterrupt") and sorted(rows_of(C1)) == [KEYS[0]] and len(C1["charges"]) == 1 and C2["err"] == "" and sorted(rows_of(C2)) == sorted(KEYS) and GVS(C2) == [False, True, True] and len(C2["back"]) == 1
+      and cline(C2) == [HEAD + " - GV at entry in this run: 2 visit(s)" + PROVED + NOH], lambda: (C1["err"], sorted(rows_of(C1)), C2["err"], GVS(C2), cline(C2)))
 C3 = run(refuse_gv=True, cut=("gettxhistory", 1), reg=DATED); C4 = run(keep_reg=True, reg=DATED)
 check("9v4 ... cut off WHILE THE CHART IS READ after a refusal: the register file already counts that visit as not entered and its line says NOT ENTERED, for William (never an older 'nothing is held') - so the next start rests GV at entry, enters every visit without it, and its line still names the visit the first start left",
       lambda: C3["err"].startswith("KeyboardInterrupt") and C3["reg"]["created"] == [] and C3["reg"]["census"] == dict(ZERO, gv_unsettled=1, line=HEAD + " - GV at entry in this run: 0 visit(s)" + NOTYET + NOT_ENTERED + FORW)
@@ -1083,7 +1088,7 @@ check("9v5 ... cut off at the NEXT visit: what the census knows of the visit bef
 C7 = run(cut=("addvisit", 2), reg=DATED); C8 = run(keep_reg=True, reg=DATED)
 check("9v6 ... cut off at the NEXT visit after a visit that went in WITH GV and was read back showing it: that visit's row, its count and the PROOF are in the register file with the line as it stood - so the next start knows that GV at entry is proven: it reads nothing back and its line says what the first start did",
       lambda: C7["err"].startswith("KeyboardInterrupt") and sorted(rows_of(C7)) == [KEYS[0]] and C7["reg"]["census"] == dict(ZERO, gv_visits=1, gv_shown=1, line=HEAD + " - GV at entry in this run: 1 visit(s)" + PROVED + NOH)
-      and C8["err"] == "" and sorted(rows_of(C8)) == sorted(KEYS) and GVS(C8) == [False, False, True] and C8["proven"] is True and C8["back"] == [] and cline(C8) == cline(S2) and counts(C8, gv_visits=2, gv_shown=1, gv_without=1),
+      and C8["err"] == "" and sorted(rows_of(C8)) == sorted(KEYS) and GVS(C8) == [False, True, True] and C8["proven"] is True and C8["back"] == [] and cline(C8) == cline(S2) and counts(C8, gv_visits=3, gv_shown=1),
       lambda: (C7["err"], C7["reg"] and C7["reg"].get("census"), C8["err"], GVS(C8), C8["back"], cline(C8)))
 _AS = "2026-12-04"; _MOST = [dict(x) for x in HOSPICE] + [{"chart_id": "pat%d" % (6000 + i), "hospice": True, "hospice_since": "2026-11-01", "as_of": _AS} for i in range(20)]
 for _label, _kw, _want in (("the practice database cannot be reached and there is no saved copy", {"census": {"why": DOWN}}, NOT_READ % DOWN), ("the census view is empty", {"census": []}, NOT_READ % "the census view is empty"),
@@ -1100,12 +1105,17 @@ for _label, _kw, _want in (("the practice database cannot be reached and there i
           and cline(_r) == [_want] and counts(_r) and _r["back"] == [], lambda: (_r["err"], cline(_r), len(_r["posts"]), len(R0["posts"])))
 R6 = run(); R7 = run(census={"why": DOWN}, keep_copy=True)
 check("9x the practice database down in the NEXT start, the copy of the last read in the workspace: the visits of the hospice charts still go in with GV (their dates of service are not after the copy's day), and the line names the copy",
-      lambda: R7["err"] == "" and GVS(R7) == [True, False, False, True] and cline(R7) == ["CENSUS: 5 chart(s) on the practice census, 4 on hospice (the saved copy of 2026-12-05, census as of 2026-12-04) [the copy answers for dates of service up to its own day] [%s] - GV at entry in this run: 2 visit(s)" % DOWN + PROVED + CARE1 + NOH], lambda: (R7["err"], cline(R7)))
+      lambda: R7["err"] == "" and GVS(R7) == [True, False, True, True] and cline(R7) == ["CENSUS: 5 chart(s) on the practice census, 4 on hospice (the saved copy of 2026-12-05, census as of 2026-12-04) [the copy answers for dates of service up to its own day] [%s] - GV at entry in this run: 3 visit(s)" % DOWN + PROVED + NOH], lambda: (R7["err"], cline(R7)))
 R8 = run(argv=("--dry",))
-check("9y a dry run sends no visit, reads nothing back and writes no register - and its line says what a live run WOULD do: two visits with GV, one hospice visit without; the DONE line counts them as a dry run's",
+check("9y a dry run sends no visit, reads nothing back and writes no register - and its line says what a live run WOULD do: three visits with GV (the care-management visit too), none without; the DONE line counts them as a dry run's",
       lambda: R8["err"] == "" and R8["reg"] is None and not any("addvisit" in b or "updvisitwithnewcharges" in b for b in R8["posts"]) and R8["out"].count("\nDRY ") + R8["out"].startswith("DRY ") == 4 and R8["back"] == []
-      and cline(R8) == [HEAD + " - a live run would enter 2 visit(s) with GV; 1 visit(s) of a hospice chart would go in without GV (care management 1)" + NOH]
-      and ("'%s': 2" % ci.CENSUS_DRY) in done(R8) and ("'%s': 1" % ci.CENSUS_DRY_WITHOUT) in done(R8) and ci.CENSUS_COUNT not in done(R8) and ci.CENSUS_WITHOUT not in done(R8), lambda: (R8["err"], cline(R8), done(R8)[:400]))
+      and cline(R8) == [HEAD + " - a live run would enter 3 visit(s) with GV" + NOH]
+      and ("'%s': 3" % ci.CENSUS_DRY) in done(R8) and ci.CENSUS_DRY_WITHOUT not in done(R8) and ci.CENSUS_COUNT not in done(R8) and ci.CENSUS_WITHOUT not in done(R8), lambda: (R8["err"], cline(R8), done(R8)[:400]))
+R8b = run(argv=("--dry",), prior=PRIOR_REFUSED)
+check("9y1 ... a dry run while GV at entry rests (an earlier batch's refusal, ten days ago): it sends and writes nothing, and its line says that a live run would enter every hospice visit WITHOUT GV and why; the DONE line counts them as a dry run's",
+      lambda: R8b["err"] == "" and R8b["reg"] is None and not any("addvisit" in b or "updvisitwithnewcharges" in b for b in R8b["posts"]) and R8b["out"].count("\nDRY ") + R8b["out"].startswith("DRY ") == 4 and R8b["back"] == []
+      and cline(R8b) == [HEAD + " - a live run would enter 0 visit(s) with GV; 3 visit(s) of a hospice chart would go in without GV (GV at entry stopped or paused 3)" + NOH]
+      and ("'%s': 3" % ci.CENSUS_DRY_WITHOUT) in done(R8b) and ci.CENSUS_DRY not in done(R8b) and ci.CENSUS_COUNT not in done(R8b) and ci.CENSUS_WITHOUT not in done(R8b), lambda: (R8b["err"], cline(R8b), done(R8b)[:400]))
 # A VISIT THAT CARRIES THE REPORTING LINE 1123F, in whole runs: the chart's insurance check of an earlier batch released it with Medicare leading, the message brings a real date of birth
 QBATCH = [P_("h1", "q1", [VIS], dob=DOBQ)]; VERIFY = {"feed_verify_20261101T1200Z.json": {"pat5001": {"decision": "RELEASE", "lead": {"code": "FLO02"}}}}; QKEY = ("pat5001", ("99309",))
 QMODS = lambda r: [MODS(b) for b in r["charges"]]; PV = ci.PCODE["99309"]; PQ = ci.QUALITY_PCODE
@@ -1140,14 +1150,14 @@ check("9y6 ... a visit that carries 1123F AND the option code M0004 (the reporti
       lambda: [(QM[k]["err"], QMODS(QM[k]), QM[k]["after"], QM[k]["reg"] and QM[k]["reg"]["failed"], cline(QM[k])) for k in QM])
 RB = run(census=[dict(HOSPICE[0]), dict(HOSPICE[1], hospice_until="11/20/26"), dict(HOSPICE[2]), dict(HOSPICE[3]), dict(HOSPICE[4], hospice_until="Nov 20, 2026")])
 BADHEAD = "CENSUS: 5 chart(s) on the practice census, 2 on hospice (the practice database, census as of 2026-12-04) [2 row(s) on hospice with an end day that does not read as a day: no GV for them]"
-check("9y7 a whole run with a census whose hospice rows for two charts write the END day in a form the helper does not read (11/20/26, Nov 20, 2026): their visits go in WITHOUT GV, exactly as before 12/5/2026 - never as if their stays had no end - nothing is held, and the line says how many such rows there were",
-      lambda: RB["err"] == "" and sorted(rows_of(RB)) == sorted(KEYS) and RB["reg"]["failed"] == [] and len(RB["charges"]) == 4 and "mcode713" not in "".join(RB["posts"]) and RB["back"] == []
-      and cline(RB) == [BADHEAD + " - GV at entry in this run: 0 visit(s)" + NOTYET + CARE1 + NOH] and counts(RB, gv_without=1),
+check("9y7 a whole run with a census whose hospice rows for two charts write the END day in a form the helper does not read (11/20/26, Nov 20, 2026): their visits go in WITHOUT GV, exactly as before 12/5/2026 - never as if their stays had no end - nothing is held, and the line says how many such rows there were; the third hospice chart's care-management visit carries GV and proves the form",
+      lambda: RB["err"] == "" and sorted(rows_of(RB)) == sorted(KEYS) and RB["reg"]["failed"] == [] and len(RB["charges"]) == 4 and [[m for m, _p in MODS(b)] for b in RB["charges"]] == [[""], [""], ["mcode713", "mcode7 mcode713"], [""]] and len(RB["back"]) == 1
+      and cline(RB) == [BADHEAD + " - GV at entry in this run: 1 visit(s)" + PROVED + NOH] and counts(RB, gv_visits=1, gv_shown=1),
       lambda: (RB["err"], cline(RB), RB["reg"] and RB["reg"].get("census"), [[m for m, _p in MODS(b)] for b in RB["charges"]]))
-ALL9 = [R0, R1, R2, R2s, R3, R3o, R3s, R4, R4v, R4b, R4c, R4e, R4d, R5, R5b, R5bo, R5c, RK, RU, RU2, RU3, R9, R10, R11, R12, R13, R13b, S1, S2, U1, U2, T1, T2, T3, T4, C2, C4, R6, R7, R8, RB] + [Q9[k] for k in sorted(Q9)]      # forty-eight starts that ended by themselves
+ALL9 = [R0, R1, R2, R2s, R3, R3o, R3s, R4, R4v, R4b, R4c, R4e, R4d, R5, R5b, R5bo, R5c, RK, RU, RU2, RU3, R9, R10, R11, R12, R13, R13b, S1, S2, U1, U2, T1, T2, T3, T4, C2, C4, R6, R7, R8, R8b, RB] + [Q9[k] for k in sorted(Q9)]      # forty-nine starts that ended by themselves
 HELD9 = [R4, R4v, R4b, R4c, R4e, R5, R5b, R5c, T1, T2, T3, T4, C4, Q9["part"], Q9["unread"]]                           # ... fifteen of them with a visit that was not entered, or of which nobody knows
 check("9z1 in every one of these starts the import ended by itself (no start raised) and printed exactly ONE line that starts 'CENSUS' - no word about a single visit starts that way",
-      lambda: len(ALL9) == 48 and all(r["err"] == "" and len(cline(r)) == 1 and len([l for l in r["out"].splitlines() if l.startswith("CENSUS")]) == 1 for r in ALL9), lambda: [(i, r["err"], cline(r)) for i, r in enumerate(ALL9) if r["err"] or len(cline(r)) != 1][:3])
+      lambda: len(ALL9) == 49 and all(r["err"] == "" and len(cline(r)) == 1 and len([l for l in r["out"].splitlines() if l.startswith("CENSUS")]) == 1 for r in ALL9), lambda: [(i, r["err"], cline(r)) for i, r in enumerate(ALL9) if r["err"] or len(cline(r)) != 1][:3])
 check("9z2 the line says that nothing is held in every start but the fifteen that left a visit un-entered or unknown - there it says NOT ENTERED instead, never both; and a line that is for William ends with those words",
       lambda: all(("nothing is held for the census" in cline(r)[0]) != ("NOT ENTERED" in cline(r)[0]) for r in ALL9) and [r for r in ALL9 if "NOT ENTERED" in cline(r)[0]] == [r for r in ALL9 if any(r is h for h in HELD9)] and len(HELD9) == 15
       and all(cline(r)[0].endswith("nothing is held for the census") or cline(r)[0].endswith(FORW) for r in ALL9) and all(cline(r)[0].endswith(FORW) for r in HELD9), lambda: [cline(r)[0][-200:] for r in ALL9 if ("nothing is held for the census" in cline(r)[0]) == ("NOT ENTERED" in cline(r)[0])][:3])
@@ -1246,7 +1256,8 @@ LIVE = list(T.values()) + [STEP, LIVE_README]
 def para(text, start="PRACTICE CENSUS - READ, NEVER WAITED FOR"): return next((l for l in text.split("\n") if l.startswith(start)), "")
 PARA = para(T["columns"]); FLAGS = T["feed_daily"].rstrip("\n").split("\n")[-1]
 _CR = [l for l in RULES.split("\n") if "THE PRACTICE CENSUS IS READ, NEVER WAITED FOR: " in l]; CENSUS_RULE = _CR[0] if len(_CR) == 1 else ""      # the census rule by its own words, wherever it stands: the next rule William states is written below it
-NO_CCM = "a care-management claim gets no GV at entry and none after a denial - a care-management line denied for hospice (CO-B9) is written off, with or without GV (rules.md 10/4/2026 and 10/15/2026)"
+YES_CCM = ("a care-management line denied for hospice (CO-B9) is written off, with or without GV (rules.md 10/4/2026), and denied for any other reason, with or without GV, "
+           "it is worked like every other denial (William's answer of 12/5/2026)")      # William's answer of 12/5/2026 in the same words in every text a run reads
 TWICE_FREE = "once two reads of the whole chart have shown it free of that visit"
 WAYS = ("(a) AdvancedMD refused %s with GV and the chart showed part of it or could not be read free of it twice within a minute (or the second send ended in an error); "
         "(b) the send that carried GV itself ended in an error, or AdvancedMD's answer to it names no charge")
@@ -1254,9 +1265,9 @@ check("11a the six-hourly run and the Billing Button carry the SAME paragraph, a
       lambda: PARA != "" and PARA == para(T["billing_button"]) and all(T[k].count("PRACTICE CENSUS - READ, NEVER WAITED FOR") == 1 and ("\n\n" + para(T[k]) + "\n\nWORK EVERY RUN, in order - ") in T[k] for k in ("columns", "billing_button"))
       and WORDS in PARA and CMD in PARA and "Its ONE line (it starts 'CENSUS:') goes into the report and the digest word for word - counts and days only, never a chart id or a name." in PARA
       and "the copy of the last good read (patient_db/census_snapshot.json in the workspace) answers for up to 14 days and the line names the copy's day" in PARA and CA.SNAP == os.path.join("patient_db", "census_snapshot.json"))
-check("11a2 ... and it says what the import really does with the census: GV on the visit lines of a hospice chart's visit - NOT on a visit with a care-management code (and what becomes of such a claim, with and without GV), NOT on a visit with a reporting line until GV at entry is proven, on none after GV at entry stopped or while it is paused",
-      lambda: all(s in PARA for s in ("ENTERS a visit of a chart the census shows on hospice on the date of service with modifier GV on its visit lines", "NOT a visit with a care-management code (" + NO_CCM + "; whether such a claim should carry GV at entry is William's decision, asked 12/5/2026)",
-              "NOT a visit with a reporting line (1123F / M0004) until GV at entry is proven (the first visit entered with GV is read back)", "and none after GV at entry stopped or while it is paused: those visits go in exactly as before 12/5/2026, and the import's line counts them")))
+check("11a2 ... and it says what the import really does with the census: GV on the visit lines of a hospice chart's visit - a care-management visit too (and what becomes of such a claim when it is denied: written off only for hospice), NOT on a visit with a reporting line until GV at entry is proven, on none after GV at entry stopped or while it is paused - and the five texts a run reads say the care-management sentence in the same words",
+      lambda: all(YES_CCM in x for x in (T["columns"], T["billing_button"], T["cascade"], T["feed_daily"], STEP)) and all(s in PARA for s in ("ENTERS a visit of a chart the census shows on hospice on the date of service with modifier GV on its visit lines", "- a care-management visit too: " + YES_CCM + " - but NOT a visit with a reporting line (1123F / M0004) until GV at entry is proven (the first visit entered with GV is read back)",
+              "and none after GV at entry stopped or while it is paused: those visits go in exactly as before 12/5/2026, and the import's line counts them")))
 check("11b ... that nothing is held: no charge held, skipped, delayed, voided, kept in Charge Review or put on a card; no waiting for a GV/GW decision; a refused GV = the same visit again without it once the chart is shown free of it; what follows a denial, for a visit line and for a care-management line; a helper that fails is one report line",
       lambda: all(s in PARA for s in ("WHAT IT NEVER DOES: no charge is held, skipped, delayed, voided, kept in Charge Review or put on a card because of the census, and nobody waits for a GV/GW decision",
               "every charge goes exactly as it would without the census (when the census could not be read, the line says so)", "AdvancedMD refuses a visit with GV = the import sends the same visit again without GV in the same run, " + TWICE_FREE,
@@ -1266,17 +1277,17 @@ check("11b2 ... and, in plain words, THE TWO WAYS in which a visit does not go i
               "No step of the import sends such a visit a second time; it stands among the visits whose entry did NOT FINISH at the top of the feed digest (a visit whose answer named no charge: a row without a charge in the import register), for William to look at in AdvancedMD",
               "no further visit gets GV in that run, and GV at entry then rests for 30 days.", "'NOT ENTERED' and 'GV AT ENTRY STOPPED IN THIS RUN' in the import's line go to the TOP OF THE REPORT."))
       and not any(re.search(r"(?i)the one case", t) for t in LIVE + [RULES, _read(REL_IMPORT), RSRC, SRC]))
-check("11c the nightly cascade carries its own paragraph before STEP 1 - the same words of William, the same command, 'It NEVER holds' - and says what is true of a care-management claim: no GV at entry, none after a denial, written off when denied for hospice",
+check("11c the nightly cascade carries its own paragraph before STEP 1 - the same words of William, the same command, 'It NEVER holds' - and says what is true of a care-management claim: GV at entry too, written off only when denied for hospice (CO-B9), any other denial worked like every other",
       lambda: T["cascade"].count("PRACTICE CENSUS - READ, NEVER WAITED FOR") == 1 and ("\n\n" + para(T["cascade"]) + "\n\nSTEP 1 - Pre-claim check:") in T["cascade"] and WORDS in para(T["cascade"]) and CMD in para(T["cascade"])
       and "It NEVER holds: no claim is held, skipped, delayed, voided or put on a card because of the census, and nobody waits for a GV/GW decision" in para(T["cascade"]) and "= one report line and go on." in para(T["cascade"])
-      and ("never on a visit with a care-management code: " + NO_CCM + "; this routine enters no charge") in para(T["cascade"]) and "goes into the report word for word - counts and days only, never a chart id or a name" in para(T["cascade"])
-      and "a hospice denial of a visit line is GV + rebill (rules.md 9/20/2026) and a care-management line denied for hospice (CO-B9) or denied with GV is written off (10/15/2026), exactly as before (the two ways a visit the feed import sent with GV does not go in are in rules.md 12/5/2026 and at the top of the feed digest)" in para(T["cascade"]))
-check("11c2 no text says any more that a care-management claim gets GV after a hospice denial, that the same claim without GV is corrected and sent again, or that a hospice denial as such is answered by GV + rebill - each of the three was wrong for a care-management claim",
-      lambda: not any(re.search(r"gets GV only the way it did before 12/5/2026|is corrected and sent again, so GV at entry|a hospice denial is (then )?answered by GV \+ rebill|a hospice denial is GV \+ rebill|so GV is not put on one at entry", t) for t in LIVE + [RULES, _read(REL_IMPORT), RSRC, SRC]))
-check("11d the feed's daily text says it in STANDING FLAGS (its last line): what goes in with GV and what does not, that nothing is held, how the run finds the import's ONE line and under which stamp - and the two ways, which go to the top",
+      and ("The feed import puts modifier GV on the visit lines of a visit it enters for a chart the census shows on hospice - a care-management visit too: " + YES_CCM + "; this routine enters no charge, so here the census changes nothing by itself.") in para(T["cascade"]) and "goes into the report word for word - counts and days only, never a chart id or a name" in para(T["cascade"])
+      and "a hospice denial of a visit line is GV + rebill (rules.md 9/20/2026) and a care-management line denied for hospice (CO-B9) is written off (10/4/2026), any other denial of it is worked like every other denial, with or without GV (12/5/2026); the two ways a visit the feed import sent with GV does not go in are in rules.md 12/5/2026 and at the top of the feed digest" in para(T["cascade"]))
+check("11c2 no text says any more that a care-management claim gets GV after a hospice denial, that the same claim without GV is corrected and sent again, or that a hospice denial as such is answered by GV + rebill - each of the three was wrong for a care-management claim - nor (since William's answer of 12/5/2026) that a care-management visit gets no GV at entry or that a care-management line is written off for being denied with GV",
+      lambda: not any(re.search(r"gets GV only the way it did before 12/5/2026|is corrected and sent again, so GV at entry|a hospice denial is (then )?answered by GV \+ rebill|a hospice denial is GV \+ rebill|so GV is not put on one at entry"
+                                r"|gets no GV at entry|never gets GV at entry|NOT a visit with a care-management code|never on a visit with a care-management code|never on a care-management charge|or denied with GV is written off|until he says so these visits get no GV", t) for t in LIVE + [RULES, _read(REL_IMPORT), RSRC, SRC]))
+check("11d the feed's daily text says it in STANDING FLAGS (its last line): what goes in with GV (a care-management visit too) and what does not, that nothing is held, how the run finds the import's ONE line and under which stamp - and the two ways, which go to the top",
       lambda: FLAGS.startswith("STANDING FLAGS: ") and ("THE PRACTICE CENSUS IS READ, NEVER WAITED FOR (William 12/5/2026: " + WORDS + ")") in FLAGS and "Nothing is held, skipped, delayed or voided because of the census" in FLAGS
-      and all(s in FLAGS for s in ("NOT a visit with a care-management code (a care-management claim gets no GV at entry and none after a denial: denied for hospice (CO-B9) it is written off, with or without GV - rules.md 10/4/2026 and 10/15/2026)",
-              "NOT a visit with a reporting line (1123F / M0004) until GV at entry is proven", "AdvancedMD refuses a visit with GV = the import sends the same visit again without GV in the same run, " + TWICE_FREE + ".",
+      and all(s in FLAGS for s in ("ENTERS a visit of a chart the census shows on hospice on the date of service with modifier GV on its visit lines - a care-management visit too (" + YES_CCM + "), NOT a visit with a reporting line (1123F / M0004) until GV at entry is proven", "AdvancedMD refuses a visit with GV = the import sends the same visit again without GV in the same run, " + TWICE_FREE + ".",
               "The import's ONE line that starts 'CENSUS: ' (" + GREP + "; the feed digest carries it too)",
               "'GV AT ENTRY STOPPED IN THIS RUN' in it goes to the top, and so does 'NOT ENTERED' - the TWO ways a visit does not go in, or nobody knows whether it did, because GV was on it: " + WAYS % "it" + " (the line then says 'MAY BE NOT ENTERED').",
               "No step of the import sends such a visit a second time; the line then does not say that nothing is held",
@@ -1288,7 +1299,7 @@ check("11d2 ... and what it says about the stamp is what the ingest does: it str
       lambda: 'stamp = re.sub(r"[^0-9TZ]", "", stamp)' in INGEST and 'log = "logs/claimocity_%s_%s.log" % (stamp, name)' in INGEST and 'print("stamp %s | %d new file(s) of %d in %s | mode %s" % (stamp, ' in INGEST)
 check("11e the feed runbook says the same in its charge-entry sentence and in its report step - the census sentence stands before the DEATH CHECK sentence, and the sentences behind it are whole",
       lambda: ("modifier GV on the visit lines of a visit whose chart the practice census shows on hospice on the date of service (William 12/5/2026: " + WORDS) in STEP
-      and ("a visit AdvancedMD refuses with GV is sent again without it " + TWICE_FREE + "; a visit with a care-management code never gets GV at entry (denied for hospice it is written off with or without GV - rules.md 10/4/2026 and 10/15/2026), "
+      and ("a visit AdvancedMD refuses with GV is sent again without it " + TWICE_FREE + "; a visit with a care-management code gets GV at entry too (" + YES_CCM + "), "
            "a visit with a reporting line only once GV at entry is proven; no register row names the census - the run's line and counts stand under census in the import register; the two ways a visit that carried GV is not entered, or nobody knows whether it is, are in (f))") in STEP
       and ("H holds (facesheets), D already in AMD'. A line that starts 'CENSUS: ' in the import's log (12/5/2026, the practice census - " + GREP + "; the feed digest carries it too) goes into the report word for word") in STEP
       and "- counts and days only (<stamp> in that grep as for the 'POS ' grep below: exactly as the ingest prints it, not the dashed run stamp - 'No such file' is NOT 'no line'). The census asks for no hold; " in STEP
@@ -1296,25 +1307,25 @@ check("11e the feed runbook says the same in its charge-entry sentence and in it
       and ("No step of the import sent it a second time and the line does not say that nothing is held; that visit is one of the visits whose entry did NOT FINISH (below; a visit whose answer named no charge is a row without a charge in the import register), "
            "and GV at entry then rests for 30 days. A line 'DEATH CHECK: ") in STEP
       and STEP.count("has the line below). A line 'DEATH DAY UNKNOWN: ...'") == 1 and STEP.count("A line that starts 'CENSUS: '") == 1 and STEP.count("as for the 'POS ' grep below") == 1 and STEP.index("as for the 'POS ' grep below") < STEP.index("`grep -h 'POS ' logs/claimocity_<stamp>_*.log` - <stamp> exactly as the ingest prints it on its first line"))
-FLAG = ("STANDING FLAGS: a patient on hospice is never held for a GV/GW decision; modifier GV goes on only where the PRACTICE CENSUS paragraph says - the feed import at entry, the work queue after a hospice denial of a visit line - "
-        "never on a care-management charge, and a charge already in AdvancedMD goes out as it is (rules.md 9/20/2026, 10/15/2026 and 12/5/2026; the one-patient hospice hold that stood here is superseded); never send hospitalizationto;")
-check("11f the one-patient hospice hold that stood in the standing flags of two prompts is gone - no live text tells a run to hold a hospice patient for a GV/GW direction any more - and the flag in its place does not say more than the code does: GV only where the census paragraph says, never on a care-management charge",
+FLAG = ("STANDING FLAGS: a patient on hospice is never held for a GV/GW decision; modifier GV goes on only where the PRACTICE CENSUS paragraph says - the feed import at entry (a care-management visit too, 12/5/2026), "
+        "the work queue after a hospice denial of a visit line (never after a care-management line's: denied for hospice it is written off) - and a charge already in AdvancedMD goes out as it is "
+        "(rules.md 9/20/2026, 10/15/2026 and 12/5/2026; the one-patient hospice hold that stood here is superseded); never send hospitalizationto;")
+check("11f the one-patient hospice hold that stood in the standing flags of two prompts is gone - no live text tells a run to hold a hospice patient for a GV/GW direction any more - and the flag in its place does not say more than the code does: GV only where the census paragraph says - at entry (a care-management visit too) and after a hospice denial of a visit line, never after a care-management line's",
       lambda: not any(re.search(r"do not bill without William's GV/GW direction|is on hospice - do not bill|a patient on hospice is billed with modifier GV and", t) for t in LIVE) and all(FLAG in T[k] for k in ("columns", "billing_button")))
 check("11g no live text names a verdict of the gate that was not merged (a HOLD for the census, 'never release or create'), and none names a register key the import does not write (census_gv, gv_charts) or greps the log for less than the line's own start",
       lambda: not any(re.search(r"HOLD_CCM|HOLD_HOSPICE|HOLD_REMOVED|NO_CCM_HOSPICE|census_gate|census_gv|gv_charts|grep -h '\^CENSUS'", t) for t in LIVE + [RULES, _read(REL_IMPORT), RSRC, SRC]))
-check("11h the standing rule stands ONCE in rules.md (found by its own words - the next rule is written below it): William's words, GV at entry and the days it covers, what the view must give, the three kinds of hospice visit that go in without it, never a hold, what follows a denial",
+check("11h the standing rule stands ONCE in rules.md (found by its own words - the next rule is written below it): William's words, GV at entry and the days it covers, what the view must give, the care-management visit that gets it like any visit, the two kinds of hospice visit that go in without it, never a hold, what follows a denial",
       lambda: CENSUS_RULE.startswith("- (12/5/2026, William in chat, STANDING for every billing task, the charge feed and all billing operations) THE PRACTICE CENSUS IS READ, NEVER WAITED FOR: " + WORDS + ".")
       and all(s in CENSUS_RULE for s in ("goes in with modifier GV (mcode713) on its visit lines", "never for a day after the day the census was read and - when the census was last brought up to date more than 14 days before it is read - never for a day after the day it was last brought up to date",
               "WHAT THE VIEW MUST GIVE, one row per chart, under exactly these five names: chart_id = AdvancedMD's patient id written as AdvancedMD writes it (pat12345) - never the front desk's chart number", "a view with no row written that way is not read",
               "as_of = the day the census was last brought up to date - a view that names no such day is not read", "A view that shows more than half of its charts on hospice (from 20 charts on) is not believed.",
               "the copy of the last good read (the workspace's patient_db/census_snapshot.json, never in git) answers for up to 14 days, for dates of service up to its own day",
-              "THREE KINDS OF HOSPICE VISIT GO IN WITHOUT GV, exactly as before 12/5/2026, and the run's line counts them", "(1) a visit with a CARE-MANAGEMENT code",
-              "with GV on it the 10/15/2026 rule writes such a claim off at its first denial of almost any kind; without GV it is worked like any other claim for every denial but the hospice one, and denied for hospice (CO-B9) it is written off with or without GV (10/4/2026 and 10/15/2026)",
-              "Neither way is free - of the 29 care-management visits billed with GV that the 10/15/2026 rule looked at, Medicare paid 17 - so which way it goes is William's decision (asked 12/5/2026); until he says so these visits get no GV at entry",
-              "(2) a visit with a reporting line (1123F / M0004) until GV at entry is PROVEN", "(3) every visit after GV at entry stopped in a run, and every visit while it is paused (below)",
+              "A CARE-MANAGEMENT VISIT GETS GV AT ENTRY LIKE ANY VISIT (William's answer the same day - the care-management line below).",
+              "TWO KINDS OF HOSPICE VISIT GO IN WITHOUT GV, exactly as before 12/5/2026, and the run's line counts them: (1) a visit with a reporting line (1123F / M0004) until GV at entry is PROVEN",
+              "(2) every visit after GV at entry stopped in a run, and every visit while it is paused (below)",
               "The census NEVER holds, skips, delays or voids a charge and never asks William for a GV/GW decision", "(when the census could not be read, the run's line that starts 'CENSUS: ' says so)",
               "a visit AdvancedMD refuses with GV is sent again without it in the same run, " + TWICE_FREE,
-              "a hospice denial of a visit line is then answered by GV + rebill (9/20/2026), and a care-management line denied for hospice (CO-B9) or denied with GV is written off (10/4/2026 and 10/15/2026), as before",
+              "a hospice denial of a visit line is then answered by GV + rebill (9/20/2026), and a care-management line denied for hospice (CO-B9) is written off, with or without GV (10/4/2026); denied for any other reason, with or without GV, it is worked like every other denial (12/5/2026, the care-management line below)",
               "scripts/helpers/census_advice.py", "tools/selftest/test_census_advice.py"))
       and "17 of the 29 CCM-GV visits on the unpaid list were paid in Oct 2026" in RULES)
 check("11h2 ... the two ways a visit that carried GV is not entered, said plainly, with the 30 days GV at entry then rests - and what a reader of the public register can still work out from the line beside the rows",
@@ -1323,7 +1334,17 @@ check("11h2 ... the two ways a visit that carried GV is not entered, said plainl
               "so NO step of the import sends it again", "the run's line says NOT ENTERED (for (b): MAY BE NOT ENTERED) instead of 'nothing is held', no further visit gets GV in that run, and GV at entry then rests for 30 days, proven or not - so one such visit in 30 days is the most the census can cost",
               "While GV at entry is not proven it rests for 30 days as well after a batch whose GV visit AdvancedMD took only without it (refused with GV and entered without, or the modifier not kept).",
               "No register row says that a chart is on hospice: the import register keeps the run's one line and its counts only. The line beside the rows can still let a reader of the public register work out a chart id: when a count in the line equals the number of the batch's rows of the kind it names "
-              "(the batch's only visit, its only care-management row, its only row with a reporting line, its only failed row), that row's chart is on hospice - a chart id only, never a name, a birth date, a member number or a hospice date.")))
+              "(the batch's only visit, its only row with a reporting line, its only failed row), that row's chart is on hospice - a chart id only, never a name, a birth date, a member number or a hospice date.")))
+_CM = [l for l in RULES.split("\n") if "CARE MANAGEMENT OF A HOSPICE PATIENT GETS GV AT ENTRY; ONLY A HOSPICE DENIAL WRITES IT OFF: " in l]
+check("11h3 William's answer of 12/5/2026 stands ONCE in rules.md, below the census rule, with the words he chose ('GV + hospice-only write-off'): GV at entry on a care-management visit of a hospice chart, the 10/15/2026 write-off narrowed to the hospice denial (CO-B9), every other denial worked, the twelve codes, why the two went in together - and the 10/15/2026 rule itself says that it was narrowed",
+      lambda: len(_CM) == 1 and RULES.split("\n").index(_CM[0]) > RULES.split("\n").index(CENSUS_RULE)
+      and _CM[0].startswith("- (12/5/2026, William in chat, choosing the recommendation \"GV + hospice-only write-off\" when asked which way a hospice patient's care-management claim should go) ")
+      and all(s in _CM[0] for s in ("goes in with modifier GV like any other visit (the census rule above)", "a care-management line is written off WONCS - no appeal, no rebill - only when it is denied for hospice (CO-B9), with or without GV (10/4/2026)",
+              "a care-management line denied for any other reason, with or without GV, is worked like every other denial", "WO-CCM-HOSPICE-1015, which also refuses an ageing row whose denial is not CO-B9 - and so do its 11/2 rule past 12 months and its actor, which writes a care-management line off only when the planned row's denial codes hold B9",
+              "of the 29 care-management visits billed with GV that the 10/15/2026 rule looked at, Medicare paid 17", "PCM 99424-99427", "tools/selftest/test_census_advice.py", "tools/selftest/test_work_queue.py"))
+      and all(c_ in _CM[0] for c_ in CCM12 if not c_.startswith("9942")) and len(CCM12) == 12
+      and RULES.count("NARROWED 12/5/2026 (William's answer, the care-management line of that day below): only the hospice denial (CO-B9) writes a CCM line off; a CCM line denied for any other reason, with or without GV, is worked like every other denial.") == 1,
+      lambda: (len(_CM), [s for s in ("goes in with modifier GV like any other visit", "WO-CCM-HOSPICE-1015", "PCM 99424-99427") if s not in (_CM[0] if _CM else "")]))
 check("11i every text names the command the same way, the helper it names is in scripts/helpers, and the texts name no option the helper does not have",
       lambda: all(CMD in T[k] for k in ("columns", "billing_button", "cascade")) and os.path.isfile(HELPER) and not re.search(r"census_advice\.py[^`\n]{0,40}--", "".join(T.values()) + STEP))
 MIR = _read("tools/mirror/mirror.py")
@@ -1336,16 +1357,21 @@ def codes_of(rel, name):
     for node in ast.parse(_read(rel)).body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets): return set(ast.literal_eval(node.value))
     return None
-check("11k 'care management' is ONE list: the codes that get no GV at entry are exactly the codes the denial engine writes off with GV (working_denials.CCM_CODES) and the aging pages call care management (aging_refresh.CCM, both copies) - a code added in one place and not the other fails here",
-      lambda: set(ci.CENSUS_NO_GV) == codes_of("scripts/helpers/working_denials.py", "CCM_CODES") == codes_of("scripts/helpers/aging_refresh.py", "CCM") == codes_of("tools/button/aging_refresh.py", "CCM") and len(ci.CENSUS_NO_GV) == 12 and set(ci.CCM) <= set(ci.CENSUS_NO_GV),
-      lambda: (sorted(ci.CENSUS_NO_GV), codes_of("scripts/helpers/working_denials.py", "CCM_CODES"), codes_of("scripts/helpers/aging_refresh.py", "CCM"), codes_of("tools/button/aging_refresh.py", "CCM")))
+check("11k 'care management' is ONE list, and the import keeps no list of its own (12/5/2026: no code is kept from GV at entry for being care management - its only reasons for a hospice visit without GV are the reporting line and a stop or pause): the denial engine (working_denials.CCM_CODES, both copies) and the aging pages (aging_refresh.CCM, both copies) name the same twelve codes, and every care-management code the import knows is among them - a code added in one place and not the others fails here",
+      lambda: not hasattr(ci, "CENSUS_NO_GV") and set(ci.CENSUS_WHY) == {"report", "stop"}
+      and codes_of("scripts/helpers/working_denials.py", "CCM_CODES") == codes_of("boards/working_denials.py", "CCM_CODES") == codes_of("scripts/helpers/aging_refresh.py", "CCM") == codes_of("tools/button/aging_refresh.py", "CCM") == set(CCM12)
+      and len(CCM12) == 12 and set(ci.CCM) <= set(CCM12),
+      lambda: (getattr(ci, "CENSUS_NO_GV", None), sorted(ci.CENSUS_WHY), CCM12, codes_of("boards/working_denials.py", "CCM_CODES"), codes_of("scripts/helpers/aging_refresh.py", "CCM"), codes_of("tools/button/aging_refresh.py", "CCM")))
 WD = types.ModuleType("working_denials_under_test"); exec(compile(_read("scripts/helpers/working_denials.py"), "working_denials.py", "exec"), WD.__dict__)      # the denial engine's rules only: tables and pure functions, nothing is read or sent
 _tl = lambda carc, cpt, mods="": WD.triage_line(carc, cpt, mods)[0]
-check("11k2 WHAT THE TEXTS SAY ABOUT A DENIAL IS WHAT THE DENIAL ENGINE DOES: a visit line denied for hospice is fixed and sent again (GV + rebill); a care-management line denied for hospice is written off WITH OR WITHOUT GV; with GV on it almost any denial of a "
-      "care-management line is a write-off, where the same line without GV is worked like any other - for each of the twelve codes",
+_OTHER = sorted(k_ for k_ in WD.DENIAL_RULES if WD.norm(k_) != "B9") + ["CO16", "PR204", "CO97", "ZZ9"]      # every reason code of the denial table but the hospice one, a few written with their group, and one with no rule
+check("11k2 WHAT THE TEXTS SAY ABOUT A DENIAL IS WHAT THE DENIAL ENGINE DOES (William's answer of 12/5/2026): a visit line denied for hospice is fixed and sent again (GV + rebill); a care-management line denied for hospice (CO-B9 or PR-B9) is written off WITH OR WITHOUT GV; "
+      "a care-management line denied for ANY other reason is worked exactly like a visit line denied for it - GV on it changes nothing - for each of the twelve codes and every code of the denial table",
       lambda: _tl("COB9", "99309") == _tl("COB9", "99309", "GV") == "FIX" and "rebill Medicare with GV" in WD.triage_line("COB9", "99309")[1]
-      and all(_tl("COB9", c) == _tl("COB9", c, "GV") == _tl("PRB9", c) == "WRITEOFF" and _tl("CO16", c, "GV") == "WRITEOFF" and _tl("CO16", c) == _tl("CO16", "99309") == "FIX" and _tl("CO45", c, "GV") == _tl("CO45", c) for c in ci.CENSUS_NO_GV),
-      lambda: [(c, _tl("COB9", c), _tl("COB9", c, "GV"), _tl("CO16", c, "GV"), _tl("CO16", c)) for c in sorted(ci.CENSUS_NO_GV)][:3])
+      and all(_tl("COB9", c) == _tl("COB9", c, "GV") == _tl("PRB9", c) == "WRITEOFF" for c in CCM12) and len(_OTHER) > 20
+      and all(WD.triage_line(k, c, "GV") == WD.triage_line(k, c) == WD.triage_line(k, "99309") for c in CCM12 for k in _OTHER)
+      and _tl("CO16", "99487", "GV") == _tl("CO16", "99309") == "FIX" and _tl("ZZ9", "99490", "GV") == "UNCLASSIFIED",
+      lambda: [(c, k, WD.triage_line(k, c, "GV")[0], WD.triage_line(k, "99309")[0]) for c in CCM12 for k in _OTHER if WD.triage_line(k, c, "GV") != WD.triage_line(k, "99309")][:4])
 check("11l the numbers the texts name are the numbers of the code: the helper's 30 seconds by the clock (20 for its one read), the 14 days of a saved copy and of a census nobody brought up to date, the 20 charts from which a share is judged; after a refusal up to five reads of the whole chart, "
       "the first two seconds after it, none started later than a minute after it, two that must show it free; the 30 days GV at entry rests; two visits refused both ways; the 890 characters of the line",
       lambda: (CA.HARD_LIMIT, CA.TIMEOUT, CA.KEEP_DAYS, CA.SHARE_FROM) == (30, 20, 14, 20) and ci.CENSUS_WAITS == (2.0, 2.0, 4.0, 8.0, 14.0) and (ci.CENSUS_FREE, ci.CENSUS_BUDGET, ci.CENSUS_READ_TIMEOUT, ci.CENSUS_PAGES, ci.CENSUS_PAGE_ROWS) == (2, 60.0, 20, 15, 100)

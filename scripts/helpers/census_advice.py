@@ -13,22 +13,24 @@
 #   "void". Its only two answers are "GV" and "as it is". When the census cannot be read (no connection string here, the view not made
 #   yet, a time-out, an answer it cannot read), when it does not list the chart, when it does not know the day: the line goes as it is
 #   - exactly what the runs did before 12/5/2026 - and the ONE line this helper prints says so. What follows a hospice denial is what
-#   followed it before: a VISIT line gets GV and is sent again (the 9/20/2026 rule); a care-management line denied for hospice is
-#   written off, with or without GV (10/4/2026 and 10/15/2026). Every function here answers and never raises; every command ends
-#   with exit code 0, whatever happened - also when its line cannot be written; the read of the practice database is never waited
-#   for longer than 30 seconds by the clock (one read per start; a read that has not answered by then is left behind and the run
-#   goes on without the census).
+#   followed it before: a VISIT line gets GV and is sent again (the 9/20/2026 rule); a care-management line denied for hospice (CO-B9)
+#   is written off, with or without GV (10/4/2026), and since William's answer of 12/5/2026 a care-management line denied for any
+#   other reason, with or without GV, is worked like every other denial. Every function here answers and never raises; every command
+#   ends with exit code 0, whatever happened - also when its line cannot be written; the read of the practice database is never waited
+#   for longer than 30 seconds by the clock (one read per start; a read that has not answered by then is left behind and the run goes
+#   on without the census).
 # Who uses it:
 #   - the charge feed (claimocity_import.py) asks gv_due() for every line it builds and puts GV on the lines of a visit it ENTERS for
 #     such a chart. WHICH visits get GV, what happens when AdvancedMD refuses a visit that carries GV, and the two ways such a visit is
-#     not entered are the import's own rules - its block THE PRACTICE CENSUS says them (no GV on a visit with a care-management code;
-#     none on a visit with a reporting line until GV at entry is proven). The import's log carries this helper's line (it starts
-#     "CENSUS: ") with the import's own counts in it. The import loads the repository's copy of this file itself, so no run has to
-#     copy it anywhere.
+#     not entered are the import's own rules - its block THE PRACTICE CENSUS says them (a visit with a care-management code gets GV
+#     too, William's answer of 12/5/2026; none on a visit with a reporting line until GV at entry is proven). The import's log
+#     carries this helper's line (it starts "CENSUS: ") with the import's own counts in it. The import loads the repository's
+#     copy of this file itself, so no run has to copy it anywhere.
 #   - every billing run: `refresh` prints the same line for its digest.
 #   A charge that reaches AdvancedMD another way (typed in by hand) is not changed by this helper: it goes out as it is, and a hospice
-#   denial of it is worked as before 12/5/2026 (a visit line: GV and sent again, 9/20/2026; a care-management line: written off,
-#   10/4/2026 and 10/15/2026). This helper never talks to AdvancedMD.
+#   denial of it is worked as before 12/5/2026 (a visit line: GV and sent again, 9/20/2026; a care-management line: written off when
+#   denied for hospice, CO-B9, 10/4/2026 - any other denial of it is worked like every other denial, 12/5/2026). This helper never
+#   talks to AdvancedMD.
 # What the census view must give (the contract with whoever builds it), one row per chart, under exactly these five names:
 #   chart_id      = ADVANCEDMD'S PATIENT ID, written as AdvancedMD writes it: "pat12345". NEVER the chart number the front desk uses: a
 #                   chart number that happens to equal another patient's id would put GV on that other patient's visit. So a chart_id
@@ -71,7 +73,7 @@
 #   Both print their answer and exit 0.
 import os, re, sys, json, time, datetime, threading, urllib.request, urllib.parse, urllib.error
 
-CENSUS_ADVICE_VERSION = "2026-12-05.4"            # change this line with every revision - tools/mirror/mirror.py PROTECTED names it
+CENSUS_ADVICE_VERSION = "2026-12-05.5"            # change this line with every revision - tools/mirror/mirror.py PROTECTED names it
 GV = "mcode713"                                   # modifier GV as AdvancedMD stores it (gv_rebill.py; rules.md 9/20/2026)
 VIEW = "census.billing_status"                    # the practice census's billing view: one row per chart on the census
 QUERY = "select to_jsonb(v) from %s v" % VIEW     # ONE read-only statement; every column travels, the ones not named above are ignored

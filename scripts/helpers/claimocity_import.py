@@ -10,8 +10,8 @@
 #   visit is created with is a stand-in, not its first plan). The standing CCM gate's helper (mod25_addon.py) reads the same rule from this file. See NO_MOD25 below.
 # The practice census and hospice (William 12/5/2026: "all billing runs should check in with this current practice census database when billing for example to know if they are
 #   on hospice they will need a gv modifier added, i dont want anything in this to hold up billing codes though"): a line entered for a chart the practice census shows ON
-#   HOSPICE on the line's date of service goes in with modifier GV (mcode713) behind any modifier it already has - except on a visit with a care-management code and, until
-#   GV at entry is proven, on a visit with a reporting line (1123F / M0004). THE PRACTICE CENSUS IS READ ONCE A RUN AND ASKS FOR NO HOLD: with no census - the helper census_advice.py is
+#   HOSPICE on the line's date of service goes in with modifier GV (mcode713) behind any modifier it already has - a care-management visit too (William 12/5/2026) - except,
+#   until GV at entry is proven, on a visit with a reporting line (1123F / M0004). THE PRACTICE CENSUS IS READ ONCE A RUN AND ASKS FOR NO HOLD: with no census - the helper census_advice.py is
 #   not there, the practice database cannot be reached, the chart is not listed, any error - every line is built exactly as before that day; a visit AdvancedMD refuses
 #   with GV is sent again without it. See CENSUS below - also for the one way a refused visit is not sent again.
 # Whose chart (11/25/2026, William: a feed patient goes to the chart that patient already has): the match file names a chart for EACH Claimocity id of an entry (by_id - the driver
@@ -233,15 +233,15 @@ def first_carrier(ctx):
 # NOTHING ELSE CHANGES: no census (the helper is in neither place, the practice database cannot be reached, the view is not made yet), a chart the census does not list, an
 # error of any kind - the line is built exactly as before 12/5/2026. build() never reads the census itself: it asks what main() loaded, so a build with no main() (the
 # self-tests) asks nobody. CENSUS_ADVICE=off in front of the command switches the census off for one start.
-# THREE KINDS OF HOSPICE VISIT GO IN WITHOUT GV - exactly as before 12/5/2026 - and the run's CENSUS line counts them:
-#   1. A visit with a CARE-MANAGEMENT code (CENSUS_NO_GV: the codes the denial engine calls care management; the test is made on the lines the visit ENTERS - a message whose
-#      care-management line is already on the chart enters its other lines as an ordinary visit). William's 10/15/2026 rule writes a care-management claim that carries GV
-#      off at its FIRST denial of almost any kind (working_denials.triage_line; work queue rule WO-CCM-HOSPICE-1015), where the same claim without GV is worked like any other
-#      claim - for every denial but the hospice one: a hospice denial (CO-B9) of a care-management line is written off WITH OR WITHOUT GV (10/4/2026). Both ways cost
-#      something, so which one it is is William's decision (asked 12/5/2026): until he says so these visits get no GV at entry - nothing changes for them.
-#   2. A visit that carries a REPORTING LINE (1123F / M0004), until GV at entry is PROVEN (below): a refusal of such a visit would be read as a refusal of the reporting code.
-#   3. Every visit after GV at entry STOPPED in this run, and every visit while it is PAUSED (below).
-#   A VISIT line that went in without GV is not lost money: a hospice denial of it is answered by GV + rebill (rules.md, 9/20/2026). Not so a care-management line - see 1.
+# A CARE-MANAGEMENT VISIT OF A HOSPICE CHART GETS GV AT ENTRY LIKE ANY VISIT (William 12/5/2026, asked that day: "GV + hospice-only write-off"). Until that answer it got none:
+#   William's 10/15/2026 rule wrote a care-management claim that carried GV off at its FIRST denial of almost any kind. The same answer narrowed that rule, in the same change:
+#   a care-management line is written off only when it is denied for HOSPICE (CO-B9), with or without GV (10/4/2026); denied for any other reason, with or without GV, it is
+#   worked like every other denial (working_denials.triage_line, aging_refresh.py, the work queue's WO-CCM-HOSPICE-1015).
+# TWO KINDS OF HOSPICE VISIT GO IN WITHOUT GV - exactly as before 12/5/2026 - and the run's CENSUS line counts them:
+#   1. A visit that carries a REPORTING LINE (1123F / M0004), until GV at entry is PROVEN (below): a refusal of such a visit would be read as a refusal of the reporting code.
+#   2. Every visit after GV at entry STOPPED in this run, and every visit while it is PAUSED (below).
+#   A VISIT line that went in without GV is not lost money: a hospice denial of it is answered by GV + rebill (rules.md, 9/20/2026). Not so a care-management line: denied for
+#   hospice (CO-B9) it is written off, with or without GV (10/4/2026).
 # THE FIRST VISIT PROVES THE FORM (census_history, census_shown). Modifier 25 goes in on new lines every day; GV on a NEW line had never been sent before 12/5/2026. So until it
 # is proven, a visit that goes in with GV is read back (one read-only call for a charge's own detail - made AFTER the visit's row is in the register file). AdvancedMD shows
 # mcode713 on the charge: GV at entry is PROVEN, this batch's register says so (census.gv_shown) and every later run reads it there. Every charge read and none shows GV (a
@@ -272,7 +272,6 @@ def first_carrier(ctx):
 CENSUS_GV = "mcode713"                     # modifier GV as AdvancedMD stores it (gv_rebill.py)
 CENSUS_HELPER = "census_advice.py"         # read from the repository clone first (main is the record), else from beside this file - no run has to copy it
 CENSUS_REPO = "/home/claude/effinger-billing-backend/scripts/helpers"
-CENSUS_NO_GV = frozenset(("99490", "99491", "99487", "99489", "99439", "99437", "G0506", "G0511", "99424", "99425", "99426", "99427"))      # care management as the denial engine names it (working_denials.CCM_CODES, aging_refresh.CCM): a visit with one of these codes gets no GV at entry
 CENSUS_WAITS = (2.0, 2.0, 4.0, 8.0, 14.0)  # seconds the import waits before each read of a chart after a refusal: five reads at most, 30 seconds of waiting in all
 CENSUS_FREE = 2                            # reads that must show the chart free of the refused visit before it is sent again (two reads, at least two seconds apart)
 CENSUS_BUDGET = 60.0                       # seconds by the clock after a refusal in which a request of those reads may still START (a slow or very long chart ends on the careful side)
@@ -283,14 +282,14 @@ CENSUS_TWICE = 2                           # visits refused with AND without GV 
 CENSUS_PAUSE_DAYS = 30                     # days GV at entry rests after a batch that left a GV visit un-entered or unknown - and, while GV at entry is not proven, after a batch whose GV visit AdvancedMD did not take with it
 CENSUS_COUNT = "census: visit(s) entered with GV for a chart on hospice (William 12/5/2026)"
 CENSUS_DRY = "dry: visit(s) a live run would enter with GV for a chart on hospice (census)"
-CENSUS_WITHOUT = "census: visit(s) of a chart on hospice entered WITHOUT GV (care management, a reporting line before GV at entry is proven, GV at entry stopped or paused)"
+CENSUS_WITHOUT = "census: visit(s) of a chart on hospice entered WITHOUT GV (a reporting line before GV at entry is proven, GV at entry stopped or paused)"
 CENSUS_DRY_WITHOUT = "dry: visit(s) of a chart on hospice a live run would enter WITHOUT GV (census)"
 CENSUS_REFUSED = "CENSUS GV: a visit AdvancedMD refused with GV was entered without it"
 CENSUS_NOT_CAUSE = "census: a visit refused with GV was refused without it as well - GV was not the cause"
 CENSUS_UNSHOWN = "CENSUS GV: a visit AdvancedMD refused with GV was NOT ENTERED - not sent a second time (the chart shows part of it or could not be read free of it twice, or the second send ended in an error)"
 CENSUS_ERROR = "CENSUS GV: the send of a visit with GV ended in an error, or its answer names no charge - what AdvancedMD kept is not known"
 CENSUS_NOT_KEPT = "CENSUS GV: AdvancedMD took a visit sent with GV but its charge shows no GV"
-CENSUS_WHY = {"care": "care management", "report": "a reporting line before GV at entry is proven", "stop": "GV at entry stopped or paused"}      # why a hospice visit goes in without GV - the words of the line
+CENSUS_WHY = {"report": "a reporting line before GV at entry is proven", "stop": "GV at entry stopped or paused"}      # why a hospice visit goes in without GV - the words of the line
 CENSUS_NO_HOLD = "nothing is held for the census"      # the words the run's census line ends with - unless a visit of a hospice chart was NOT ENTERED (census_line)
 CENSUS_LINE_MAX = 890                      # characters of the run's ONE census line: the feed digest prints a line of up to 890 behind its 'CENSUS: ' (claimocity_report.py). A longer line is shortened in its MIDDLE - what is for William stands at its end and is never cut
 CENSUS_NOT_READ = "CENSUS: not read (this run did not load the census) - every charge goes exactly as without the census; " + CENSUS_NO_HOLD
@@ -2978,7 +2977,6 @@ def build(msg, ctx):
     _instead = DX.get(DX_INSTEAD); dx_replaced = False
     _first_car = first_carrier(ctx); no_mod25 = []      # 11/25/2026 (William, Humana): the add-on line of a Humana chart goes in without modifier 25 - NO_MOD25 above
     census_codes = []; census_why = ""                  # 12/5/2026 (William, the practice census): the codes of this visit that go in with GV because the census shows the chart on hospice that day; why a hospice visit's lines carry none (a key of CENSUS_WHY) - CENSUS above
-    _census_cm = bool(set(cpts) & CENSUS_NO_GV)         # a care-management code on the visit: no line of it gets GV at entry (the 10/15/2026 write-off rule would take the claim at its first denial of any kind)
     for _k, (c, cpos) in enumerate(zip(lines, lpos)):
         dcodes = []; _rep = False
         for code in c["dx"].split("^"):
@@ -2995,7 +2993,6 @@ def build(msg, ctx):
         fee = FEE[c["cpt"]]; d = mdy(c["dos"][:8])
         if census_due(ctx, d):      # 12/5/2026 (William): the practice census shows this chart on hospice on this line's day - GV behind any modifier it has; without a census the line is exactly as before
             if CENSUS["off"]: census_why = "stop"
-            elif _census_cm: census_why = "care"
             else: mod = (mod + " " + CENSUS_GV).strip(); census_codes.append(c["cpt"])
         dcodes = dcodes[:12]
         chg += ('<charge id="" respparty="%s" begindate="%s" enddate="%s" diagcodes="%s" modcodes="%s" aging="%s" billins="1" proccode="%s" cobcode="" pos="%s" tos="01" '

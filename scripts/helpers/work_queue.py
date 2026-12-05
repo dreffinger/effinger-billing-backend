@@ -11,7 +11,7 @@
 #   date or a member number (the repository is public; the chart NUMBER some remits carry is not copied either).
 # Rules it uses (the RULES table below cites each one): a write-off only with a code the rulebook names (WOLATE, WONCS, WOINS, WOCLTREQ,
 #   WOCAID2ND, WOINSBANK) and only where a rule says so - the 11/2 rule (aging WRITE OFF rows past 12 months, by the rule that decided
-#   them), CCM to straight Medicaid and CCM denied on hospice (WONCS), a Medicaid-family plan's $0 secondary answer (WOCAID2ND), paid
+#   them), CCM to straight Medicaid and CCM denied for hospice - CO-B9 only since 12/5/2026 (WONCS), a Medicaid-family plan's $0 secondary answer (WOCAID2ND), paid
 #   but never posted (WOINSBANK, only after a Treasury deposit matches the check - the actor checks); a primary claim past 12 months is
 #   never sent again (rules.md 11/20/2026: listed for William); a rebill only on a denial, a final answer, 'not on file' or a claim
 #   silent past the aging limits of a payer that has no claim-status route; nothing on FLO99 balances, the timely-filing watch, a chart
@@ -61,7 +61,7 @@ COUNTING = ("RESEND", "SECONDARY", "REROUTE", "FIX_DX", "HOSPICE_GV", "REDATE", 
 # rule id -> (step, turn, what it means, where the rule is written). The step is what the actor does; the turn whose move it is.
 RULES = {
  "WO-OLD-1102":         ("WRITE_OFF", "claude", "aging WRITE OFF past 12 months from the DOS - written off by the code of the rule that decided it", "rules.md 11/2/2026 OLD CLAIMS OVER A YEAR"),
- "WO-CCM-HOSPICE-1015": ("WRITE_OFF", "claude", "CCM denied on a hospice patient (GV / CO-B9) - WONCS, no appeal, no rebill", "rules.md 10/4 and 10/15/2026"),
+ "WO-CCM-HOSPICE-1015": ("WRITE_OFF", "claude", "CCM denied on a hospice patient (CO-B9) - WONCS, no appeal, no rebill", "rules.md 10/4 and 10/15/2026; CO-B9 only since 12/5/2026"),
  "WO-CCM-MEDICAID-0911":("WRITE_OFF", "claude", "CCM billed to straight Medicaid is never paid - WONCS", "rules.md 9/11/2026; aging 10/13 rule"),
  "WO-CROSSOVER-0911":   ("WRITE_OFF", "claude", "a Medicaid-family plan answered the cost-share $0 as secondary - WOCAID2ND (contractual, never the patient)", "rules.md lines 6 and 9/11/2026, 10/4/2026"),
  "WO-PAID-NOT-POSTED-1102": ("WOINSBANK", "claude", "the payer says paid, never posted - WOINSBANK once the check matches a Treasury deposit; no match = his list", "rules.md 11/2/2026; William 11/26/2026 decision 2"),
@@ -481,13 +481,16 @@ def _decide_step(ev, ctx, age, payer, secs, rule_txt, rec, is_secondary, is_ccm,
     if ans == "paid" and final:
         pay = ev.get("cs_pay") or {}
         return _row(ev, "WO-PAID-NOT-POSTED-1102", today, code="WOINSBANK", checks=pay.get("checks") or [], paid=pay.get("paid") or None, paid_on=pay.get("paid_on") or "")
-    # the 11/2 rule: an aging WRITE OFF row past 12 months, by the code of the rule that decided it
+    # the 11/2 rule: an aging WRITE OFF row past 12 months, by the code of the rule that decided it - never an ageing row that an older engine wrote off
+    # for a care-management claim's GV alone (12/5/2026, William's answer "GV + hospice-only write-off": CO-B9 only - that row is worked as a denial below)
     code = code_for(rule_txt)
-    if rec == "WRITE OFF" and code and code != "WOINSBANK" and age is not None and age > 365:
+    ccm_hospice = rule_txt.startswith("CCM denied on a hospice patient"); ccm_b9 = "B9" in str(a.get("carcs") or "").replace(",", " ").split()
+    if rec == "WRITE OFF" and code and code != "WOINSBANK" and age is not None and age > 365 and not (ccm_hospice and not ccm_b9):
         return _row(ev, "WO-OLD-1102", today, code=code, aging_rule=rule_txt)      # the actor ties the code to this rule text (code_for)
     # standing write-offs at any age (the aging engine's own rules)
     if rec == "WRITE OFF" and rule_txt.startswith("CCM to straight Medicaid"): return _row(ev, "WO-CCM-MEDICAID-0911", today, code="WONCS")
-    if rec == "WRITE OFF" and rule_txt.startswith("CCM denied on a hospice patient"): return _row(ev, "WO-CCM-HOSPICE-1015", today, code="WONCS")
+    if rec == "WRITE OFF" and ccm_hospice and ccm_b9:      # 12/5/2026: CO-B9 only - an ageing row an older engine wrote off for GV alone is worked as a denial (below)
+        return _row(ev, "WO-CCM-HOSPICE-1015", today, code="WONCS")
     if rec == "WRITE OFF" and rule_txt.startswith("primary paid, no secondary") and code == "WOCAID2ND": return _row(ev, "WO-CROSSOVER-0911", today, code="WOCAID2ND")
     # a Medicaid-family plan's $0 answer as SECONDARY with only informational / cost-share reasons (OA-23): contractual
     for l in ev.get("era") or []:

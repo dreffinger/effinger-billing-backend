@@ -95,6 +95,24 @@ for vid, rule in expect.items():
 check("P2 the 11/2 rule names its code (WOINS) and the CCM hospice rule WONCS", R["12"].get("code") == "WOINS" and R["4"].get("code") == "WONCS")
 check("P4 (12/5/2026) a hospice denial from a plan that is not Original Medicare is planned as a wrong-payer row (CASCADE), never the GV fix",
       R["24"]["step"] == "CASCADE" and "not Original Medicare" in R["24"].get("why", "") and R["3"]["step"] == "HOSPICE_GV", (R["24"], R["3"]))
+# 12/5/2026 (William's answer "GV + hospice-only write-off"): a care-management visit of a hospice chart goes in with GV, and ONLY a hospice denial (CO-B9) writes a
+# care-management line off - a queue of its own, so the counts and the actor checks below see the inputs above unchanged
+_ccm = lambda vid, pid, rule, carcs: dict(ag(vid, pid, "WRITE OFF", rule, carcs=carcs), cpts="99487 99489", mods="GV")
+q8 = wq.build({"wd": {"asof": TODAY.isoformat(), "visits": [ev_wd("41", "51", "16", cpt="99487", codes=["CO/CO16"]), ev_wd("42", "52", "B9", cpt="99490", carrier="FLO02", codes=["CO/COB9"])]},
+               "aging": {"asof": TODAY.isoformat(), "rows": [_ccm("43", "53", "CCM denied on a hospice patient (GV, 16) -> WONCS, no appeal (10/15 rule)", "16"),
+                                                             _ccm("44", "54", "CCM denied on a hospice patient (CO-B9) -> WONCS, no appeal (10/4 and 10/15 rule, CO-B9 only since 12/5)", "B9"),
+                                                             dict(_ccm("45", "55", "CCM denied on a hospice patient (GV, 16) -> WONCS, no appeal (10/15 rule)", "16"), dos=D(400)),
+                                                             dict(_ccm("46", "56", "CCM denied on a hospice patient (CO-B9) -> WONCS, no appeal (10/4 and 10/15 rule, CO-B9 only since 12/5)", "B9"), dos=D(400)),
+                                                             dict(_ccm("47", "57", "CCM denied on a hospice patient (GV, 16) -> WONCS, no appeal (10/15 rule)", ""), dos=D(400))]}}, TODAY)
+R8 = {r["visitid"]: r for r in q8["rows"]}
+check("P10 (12/5/2026) only a hospice denial writes a care-management line off: CCM denied CO-16 is corrected like any denial - also an ageing row that an older engine wrote off "
+      "for GV alone; CCM denied CO-B9, with GV or without, is WONCS",
+      R8["41"]["rule"] == R8["43"]["rule"] == "OWNER-CORRECT" and R8["42"]["rule"] == R8["44"]["rule"] == "WO-CCM-HOSPICE-1015" and R8["42"].get("code") == R8["44"].get("code") == "WONCS"
+      and "CO-B9 only since 12/5/2026" in wq.RULES["WO-CCM-HOSPICE-1015"][3], {k: (R8[k].get("rule"), R8[k].get("code")) for k in sorted(R8)})
+check("P11 (12/5/2026) past 12 months the 11/2 rule writes off only the hospice denial: an ageing row an older engine wrote off for GV alone (CO-16) is corrected "
+      "like any denial, one with no denial code is not written off at all, and CO-B9 is WONCS by the 11/2 rule",
+      R8["45"]["rule"] == "OWNER-CORRECT" and not R8["47"]["rule"].startswith("WO-") and R8["47"]["step"] != "WRITE_OFF"
+      and R8["46"]["rule"] == "WO-OLD-1102" and R8["46"].get("code") == "WONCS" and R8["46"].get("codes") == ["B9"], {k: (R8[k].get("rule"), R8[k].get("code")) for k in ("45", "46", "47")})
 check("P3 the re-date goes to the last day of the DOS month", R["9"].get("redate_to") == wq.last_day_of_month(datetime.date.fromisoformat(D(40))).isoformat())
 check("P4 the paid-not-posted row carries the check number and ICN from the claim-status run file", R["21"].get("checks") == ["CHK777"] and R["21"].get("icn") == "ICN21")
 check("P5 every row has a rule id, a step, a turn and a due date", all(r.get("rule") in wq.RULES and r.get("step") and r.get("turn") and r.get("due") for r in q["rows"]))
@@ -270,6 +288,21 @@ out = run([qrow("821", "121", "WO-PAID-NOT-POSTED-1102", payer="BCBS", code="WOI
            qrow("822", "122", "WO-PAID-NOT-POSTED-1102", payer="BCBS", code="WOINSBANK", checks=["CHK999"], paid_on=D(20))], "--live", "--treasury", "deposits_ledger.csv")
 check("W5 the check matches a Treasury deposit -> WOINSBANK with that check number", len(POSTS) == 1 and 'code="WOINSBANK"' in POSTS[0] and 'checknumber="CHK777"' in POSTS[0] and "charge70121" in POSTS[0], POSTS)
 check("W6 no match -> a LIST line, nothing written", "LIST v822" in "\n".join(out) and not any("charge70122" in p for p in POSTS))
+# W8 (12/5/2026, William's answer "GV + hospice-only write-off"): the actor writes a care-management line off only on a hospice denial (CO-B9), whatever
+# the plan says - a plan written before 12/5/2026 included (its CCM rows carry the codes they were planned on)
+CCM_OLD = "CCM denied on a hospice patient (GV, 16) -> WONCS, no appeal (10/15 rule)"
+CCM_NEW = "CCM denied on a hospice patient (CO-B9) -> WONCS, no appeal (10/4 and 10/15 rule, CO-B9 only since 12/5)"
+for _n in ("8841", "8842", "8843", "8844"): charge("7" + _n, _n, _n, cpt="99487")
+POSTS.clear(); CALLS.clear()
+out = run([qrow("8841", "8841", "WO-CCM-HOSPICE-1015", code="WONCS", codes=["CO16"]), qrow("8842", "8842", "WO-OLD-1102", code="WONCS", aging_rule=CCM_OLD, codes=["16"]),
+           qrow("8843", "8843", "WO-CCM-HOSPICE-1015", code="WONCS", codes=["COB9"]), qrow("8844", "8844", "WO-OLD-1102", code="WONCS", aging_rule=CCM_NEW, codes=["B9"])], "--live")
+J8 = "\n".join(out)
+check("W8 (12/5/2026) the actor writes a care-management line off only on a hospice denial (CO-B9), a plan from an older planner included: CO-16 is refused (the CCM "
+      "rule, and the 11/2 rule over an ageing row written off for GV alone) with nothing posted; CO-B9 posts WONCS; other 11/2 write-offs are unchanged",
+      "REFUSED v8841" in J8 and "REFUSED v8842" in J8 and J8.count("only on a hospice denial") >= 2 and len(POSTS) == 2 and all('code="WONCS"' in p for p in POSTS)
+      and any("charge78843" in p for p in POSTS) and any("charge78844" in p for p in POSTS) and not any("charge78841" in p or "charge78842" in p for p in POSTS)
+      and refused("WONCS", "WO-CCM-HOSPICE-1015", "FLO02", codes=[]) and not refused("WONCS", "WO-CCM-HOSPICE-1015", "FLO02", codes=["PRB9"])
+      and not refused("WOINS", "WO-OLD-1102", "FLO02", aging_rule=AGING_TXT["WOINS"], codes=["CO16"]), (out, POSTS))
 check("W7 Treasury ledger: check numbers compare without leading zeros or punctuation", wq.norm_check("0CHK-777") == wq.norm_check("CHK777"))
 
 # ------------------------------------------------------------------ F. the independent review of 11/26/2026: ONE named check per finding
