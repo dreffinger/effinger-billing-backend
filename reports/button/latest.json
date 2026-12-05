@@ -1,32 +1,32 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-05T1239Z",
+ "stamp": "2026-12-05T1839Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns 0/1/2/4 -> 0/0/2/4; ERA 0 checks $0.00 -> 0 checks $0.00; recovered this week $542.28 on 14 claims",
- "note": "six-hourly backend billing run 7:39 AM ET",
+ "headline": "Columns 0/0/2/6 -> 0/0/2/6; ERA 1 checks $0.00 -> 0 checks $0.00; recovered this week $542.28 on 14 claims",
+ "note": "six-hourly backend billing run",
  "run_url": "",
- "started": "2026-12-05T12:43:39Z",
- "ended": "2026-12-05T12:52:34Z",
+ "started": "2026-12-05T18:43:58Z",
+ "ended": "2026-12-05T18:52:50Z",
  "summary": {
   "columns": {
    "before": {
     "charge_review": 0,
-    "claim_inspector": 1,
+    "claim_inspector": 0,
     "unbilled": 2,
-    "exclusions": 4
+    "exclusions": 6
    },
    "after": {
     "charge_review": 0,
     "claim_inspector": 0,
     "unbilled": 2,
-    "exclusions": 4
+    "exclusions": 6
    }
   },
   "era": {
    "before": {
-    "checks": 0,
-    "unposted": 0
+    "checks": 1,
+    "unposted": 0.0
    },
    "after": {
     "checks": 0,
@@ -65,7 +65,7 @@
    "visits": 7891,
    "actionable": 97,
    "actionable_amt": 17856.32,
-   "asof": "2026-12-05 12:52 UTC",
+   "asof": "2026-12-05 18:52 UTC",
    "recovered": {
     "week": "2026-11-30..2026-12-06",
     "recovered": 542.28,
@@ -85,31 +85,31 @@
    "name": "bootstrap",
    "title": "Workspace from the repository",
    "status": "ok",
-   "summary": "1566 helpers into /home/claude/unbilled",
+   "summary": "1575 helpers into /home/claude/unbilled",
    "counts": {
-    "helpers copied": 1566,
-    "registers": 2212,
+    "helpers copied": 1575,
+    "registers": 2213,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-05T12:43:39Z",
-   "ended": "2026-12-05T12:43:40Z"
+   "started": "2026-12-05T18:43:58Z",
+   "ended": "2026-12-05T18:43:59Z"
   },
   {
    "name": "columns",
    "title": "Claims Center columns",
    "status": "ok",
-   "summary": "CR 0->0, CI 1->0, Unbilled 2->2, Exclusions 4->4",
+   "summary": "CR 0->0, CI 0->0, Unbilled 2->2, Exclusions 6->6",
    "counts": {
     "charge review": 0,
-    "claim inspector": 1,
+    "claim inspector": 0,
     "unbilled": 2,
-    "exclusions": 4,
-    "inspector advisories to bypass": 1,
+    "exclusions": 6,
+    "inspector advisories to bypass": 0,
     "inspector held (not advisory)": 0,
-    "inspector bypasses sent": 1,
+    "inspector bypasses sent": 0,
     "unbilled reason-code rows": 0,
     "unbilled prior-payor rows": 0,
     "unbilled rows left alone": 2,
@@ -119,16 +119,12 @@
     "exclusions dup run 1700415": 0,
     "exclusions crossover run 1700415": "see log",
     "exclusions dup run 1700435": 0,
-    "exclusions crossover run 1700435": "nothing to complete"
+    "exclusions crossover run 1700435": "nothing to complete",
+    "exclusions dup run 1700443": 0,
+    "exclusions crossover run 1700443": "see log"
    },
    "dollars": {},
    "lines": [
-    {
-     "column": "claim inspector",
-     "kind": "advisory",
-     "visits": 1,
-     "ids": "v19388474"
-    },
     {
      "column": "unbilled",
      "kind": "One or more charges within this visit have errors. Charges with errors",
@@ -164,34 +160,49 @@
      "kind": "BCBS CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM",
      "visits": 1,
      "ids": "v19462421"
+    },
+    {
+     "column": "exclusions run 1700443",
+     "kind": "UNI20 PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
+     "visits": 2,
+     "ids": "v19460173 v19460203"
     }
    ],
    "errors": [],
-   "started": "2026-12-05T12:43:40Z",
-   "ended": "2026-12-05T12:46:55Z"
+   "started": "2026-12-05T18:43:59Z",
+   "ended": "2026-12-05T18:47:13Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "0 checks / $0.00 -> 0 checks / $0.00",
+   "summary": "1 checks / $0.00 -> 0 checks / $0.00",
    "counts": {
     "era_post lines": 0,
     "checks the Post button posted or was offered": 0,
     "fallback posted": 0,
-    "checks dismissed": 0,
+    "checks dismissed": 1,
     "checks held": 0,
-    "denial lines recorded": 0
+    "denial lines recorded": 3
    },
    "dollars": {
-    "unposted before": 0,
+    "unposted before": 0.0,
     "unposted after": 0,
     "posted this run": 0.0
    },
-   "lines": [],
+   "lines": [
+    {
+     "check": 1053770,
+     "payer": "WELLCARE",
+     "checknumber": "1003600011",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    }
+   ],
    "errors": [],
-   "started": "2026-12-05T12:46:55Z",
-   "ended": "2026-12-05T12:46:58Z"
+   "started": "2026-12-05T18:47:13Z",
+   "ended": "2026-12-05T18:47:21Z"
   },
   {
    "name": "packages",
@@ -202,8 +213,8 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-05T12:46:58Z",
-   "ended": "2026-12-05T12:46:58Z"
+   "started": "2026-12-05T18:47:21Z",
+   "ended": "2026-12-05T18:47:21Z"
   },
   {
    "name": "outstanding",
@@ -306,22 +317,22 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-05T12:46:58Z",
-   "ended": "2026-12-05T12:47:00Z"
+   "started": "2026-12-05T18:47:21Z",
+   "ended": "2026-12-05T18:47:22Z"
   },
   {
    "name": "denials",
    "title": "Working Denials refresh",
    "status": "ok",
-   "summary": "7891 denied visits on 889 charts; 97 actionable $17856.32 (92 inside 12 months $16860.32); RESOLVED 4626, WRITTEN-OFF 2999, RESUBMITTED 154, OPEN 112; Recovered this week (11/30 - 12/06): $542.28 on 14 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $4665.51; written off $218.14 by code (WOCLTREQ $12.14, WOINS $206.00)",
+   "summary": "7891 denied visits on 889 charts; 97 actionable $17856.32 (92 inside 12 months $16860.32); WRITTEN-OFF 2999, RESOLVED 4626, RESUBMITTED 154, OPEN 112; Recovered this week (11/30 - 12/06): $542.28 on 14 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $4665.51; written off $218.14 by code (WOCLTREQ $12.14, WOINS $206.00)",
    "counts": {
     "charts read": 889,
     "denial lines": 13279,
     "visits": 7891,
     "actionable": 97,
     "inside 12 months": 92,
-    "status RESOLVED": 4626,
     "status WRITTEN-OFF": 2999,
+    "status RESOLVED": 4626,
     "status RESUBMITTED": 154,
     "status OPEN": 112,
     "recovered claims": 14
@@ -402,8 +413,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-05T12:47:00Z",
-   "ended": "2026-12-05T12:52:34Z"
+   "started": "2026-12-05T18:47:23Z",
+   "ended": "2026-12-05T18:52:50Z"
   }
  ],
  "packages": [],
