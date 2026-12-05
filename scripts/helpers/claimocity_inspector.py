@@ -77,7 +77,7 @@ STAMP = _os.environ.get("FEED_STAMP", "1028")            # batch stamp: every fe
 HL7_DIR = _os.environ.get("FEED_HL7_DIR", "/tmp/claude-0/-home-claude/b8abe0d4-8133-5488-ad3a-bd2fb16f50f8/scratchpad/hl7/claimocity_oct")
 DXCACHE = _os.environ.get("FEED_DX_CACHE", "dx_cache_feed.json")   # ICD-10 -> dcode map shared by every run (null = not in AMD's table)
 CHART_PREFIX = _os.environ.get("FEED_CHART_PREFIX", "F" + STAMP)   # chart-number series for charts this run creates
-import amd, resave, txh, dx_primary_fix, void_tx, re, json, sys, time, datetime, collections
+import amd, resave, txh, dx_primary_fix, void_tx, deceased_guard, re, json, sys, time, datetime, collections
 import xml.etree.ElementTree as ET
 REG = json.load(open(("registers/feed_import_%s.json" % STAMP)))
 MINE = {c["visit"].replace("vst", ""): c for c in REG["created"]}
@@ -242,6 +242,10 @@ def advisories(vid, c, adv):
             OUT["laterality"].append({"visit": vid, "pid": c["pid"], "text": e["text"]})
             open("laterality_flag_log.md", "a").write("- %s vst%s %s: %s (bypassed, Claimocity import 10/28)\n" % (datetime.date.today(), vid, c["pid"], e["text"]))
     if not adv: return []
+    dead = deceased_guard.release_hold(c.get("pid"), vid, txh.fetch) if c.get("pid") else ""       # 12/5/2026: a bypass sends the claim with no rebill call - the date-of-death guard first
+    if dead:
+        OUT.setdefault("deceased_held", []).append({"visit": vid, "pid": c.get("pid"), "why": dead[:200]})
+        return ["NOT bypassed - deceased guard: %s" % dead[:160]]
     ok = bypass(vid, [e["id"] for e in adv]); OUT["bypassed"].append(dict({"visit": vid, "patterns": sorted({pattern(e) for e in adv})}, **({} if ok else {"ok": False})))      # "ok": false = AdvancedMD did not accept the bypass (11/25/2026: the report says so)
     return ["bypassed %d advisories%s" % (len(adv), "" if ok else " FAILED")]
 def take_line_off(vid, c, own, words, named, which=None, mnamed=False):

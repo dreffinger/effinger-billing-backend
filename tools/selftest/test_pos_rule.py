@@ -4778,7 +4778,8 @@ def _is_void(pid, cid):      # void_ok False: every void fails; void_fails = one
     IS["void"].add(re.sub(r"\D", "", str(cid))); return True, "ok"
 IS_STAND = {"amd": {"login_cached": lambda *a: None, "msg": lambda action, cls, attrs=None, children="": '<ppmdmsg action="%s">%s</ppmdmsg>' % (action, children), "post": _is_post},
             "resave": {"detail": _is_detail, "visit_charges": _is_vc, "CHG_FIELDS": ["fee", "pos"], "_extins_xml": lambda vis, h: ""}, "txh": {"fetch": lambda pid: ET.Element("r")},
-            "dx_primary_fix": {"plan": lambda codes, pc: ("ok", codes), "save_visit_dx": lambda cid, d: ("ok", None), "I10_DCODE": "dcode1"}, "void_tx": {"void_charge": _is_void}}
+            "dx_primary_fix": {"plan": lambda codes, pc: ("ok", codes), "save_visit_dx": lambda cid, d: ("ok", None), "I10_DCODE": "dcode1"}, "void_tx": {"void_charge": _is_void},
+            "deceased_guard": {"release_hold": lambda pid, vid, fetch: ""}}      # 12/5/2026: the step's bypass asks the date-of-death guard first (test_release_guard.py)
 E_DATA = {"id": "e1", "number": "77002", "text": "Pattern 77002: Claim line requires review before submission"}; E_NAME = {"id": "e2", "number": "88001", "text": "Pattern 88001: Charge amount is zero for procedure 1123F"}
 E_ADVQ = {"id": "e3", "number": "35790", "text": "Pattern 35790: procedure 1123F line has a zero charge amount"}; E_ADV = {"id": "e4", "number": "35790", "text": "Pattern 35790: add-on code reminder"}
 E_ZERO = {"id": "e5", "number": "35790", "text": "Pattern 35790: Charge amount is zero on a line"}
@@ -4853,7 +4854,8 @@ import glob as _g692
 _abd = tempfile.mkdtemp(prefix="posrule_adv_"); _abs = os.path.join(_abd, "summary_t.json"); _AB = {"posts": []}
 json.dump({"inspector": {"1": [{"vid": "201", "pid": "1", "errs": [["e1", E_692["text"]]]}, {"vid": "202", "pid": "2", "errs": [["e2", E_692["text"]], ["e3", "Pattern 24078 the procedure is a component of another procedure billed the same day"]]},
                                {"vid": "203", "pid": "3", "errs": [["e4", E_692["text"]], ["e5", "Pattern 20657 the date of service is more than 12 months old"]]}]}}, open(_abs, "w"))
-_ab_stand = {"amd": {"login_cached": lambda *a: None, "msg": lambda action, cls, attrs=None, children="": '<ppmdmsg action="%s">%s</ppmdmsg>' % (action, children), "post": lambda body, **kw: (_AB["posts"].append(body) or "<r/>")}}
+_ab_stand = {"amd": {"login_cached": lambda *a: None, "msg": lambda action, cls, attrs=None, children="": '<ppmdmsg action="%s">%s</ppmdmsg>' % (action, children), "post": lambda body, **kw: (_AB["posts"].append(body) or "<r/>")},
+             "deceased_guard": {"release_hold": lambda pid, vid, fetch: ""}, "txh": {"fetch": lambda pid: None}}      # 12/5/2026: a live bypass asks the date-of-death guard first
 _abo, _abe = run_inside(os.path.join(ROOT, "scripts", "helpers", "insp_bypass_advisories.py"), _ab_stand, _abd, argv=(_abs,))
 _abr = [json.load(open(p_)) for p_ in _g692.glob(os.path.join(_abd, "registers", "insp_bypass_*_dry.json"))]
 check("new admission: the general advisory sweep (insp_bypass_advisories.py) plans a visit whose only edit is Pattern 692, and one that carries 692 beside another advisory; a visit with 692 beside a real data edit is left whole (the sweep touches a visit only when EVERY edit on it is an advisory) - and a dry run sends nothing",
@@ -6222,7 +6224,8 @@ def _rt_hist(pid):      # fix round 1 (K11): the chart's history as gettxhistory
     return r_
 RT_STAND = {"amd": {"login_cached": lambda *a: None, "msg": lambda action, cls, attrs=None, children="": '<ppmdmsg action="%s">%s</ppmdmsg>' % (action, children), "post": _rt_post},
             "resave": {"detail": _rt_detail, "visit_charges": _rt_vc, "CHG_FIELDS": ["fee", "pos"], "_extins_xml": lambda vis, h: ""}, "txh": {"fetch": _rt_hist},
-            "dx_primary_fix": {"plan": lambda codes, pc: ("ok", codes), "save_visit_dx": lambda cid, d: ("ok", None), "I10_DCODE": "dcode1"}, "void_tx": {"void_charge": _rt_void}}
+            "dx_primary_fix": {"plan": lambda codes, pc: ("ok", codes), "save_visit_dx": lambda cid, d: ("ok", None), "I10_DCODE": "dcode1"}, "void_tx": {"void_charge": _rt_void},
+            "deceased_guard": {"release_hold": lambda pid, vid, fetch: ""}}      # 12/5/2026: the step's bypass asks the date-of-death guard first (test_release_guard.py)
 def rt_run(created=(), qgate=None, mgate=None, listed=None, after=None, prev=None, **kw):
     RT.clear(); RT.update(listed={k_: list(v_) for k_, v_ in (listed or {}).items()}, after=dict(after or {}), voided=[], resaved=[], bypassed=[], lists=0, proc=dict(kw.get("proc") or {}), vc=dict(kw.get("vc") or {}), hist=list(kw.get("hist") or []),
                           bypass_fault=bool(kw.get("bypass_fault")), **{k_: set(kw.get(k_) or ()) for k_ in ("void", "billed", "unread", "void_fails", "void_fail_once", "void_raises", "resave_fault", "list_fault", "void_cuts")})
