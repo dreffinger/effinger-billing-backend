@@ -77,6 +77,7 @@ def _no_network(*a, **k): raise RuntimeError("the self-test must not use the net
 _socket.socket.connect = _no_network; _socket.socket.connect_ex = _no_network; _socket.create_connection = _no_network
 for _k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"): os.environ[_k] = "http://127.0.0.1:9"
 os.environ.update(NO_PROXY="", no_proxy="")
+os.environ["CENSUS_ADVICE"] = "off"      # 12/5/2026: the import reads the practice census at every start (a billing workspace's saved copy too) - this self-test runs it switched off, so its result never depends on the machine; tools/selftest/test_census_advice.py is the census's own test
 AMD_MODULES = ("amd", "resave", "txh", "void_tx", "deceased_guard", "freq1_visit", "move_to_ins", "ins_update")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HELPER = os.path.join(ROOT, "scripts", "helpers", "claimocity_import.py")

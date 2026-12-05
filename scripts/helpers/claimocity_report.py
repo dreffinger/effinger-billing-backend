@@ -126,16 +126,26 @@ try:
 except Exception: L("  - TOP OF THE REPORT - the lines the deceased guard named for the top of the report could not be built - read death_top in the import register.")
 # 12/5/2026 (William, the practice census: "all billing runs should check in with this current practice census database when billing for example to know if they are on
 # hospice they will need a gv modifier added, i dont want anything in this to hold up billing codes though"): the import's ONE census line, as its register keeps it
-# (census.line) - counts and days only; a line of another shape is not printed, and a register from before 12/5/2026 has none. The census holds nothing: it can put GV on
-# the lines of a chart on hospice and nothing else. Only when GV AT ENTRY STOPPED IN THIS RUN (AdvancedMD refused a visit that carried GV - the visit went in without)
-# does the line also stand at the top, for William.
+# (census.line) - counts and days only; a register from before 12/5/2026 has none. The census asks for no hold: it can put GV on the lines of a visit entered for a chart
+# on hospice and nothing else. What is for William ALSO stands at the top: GV AT ENTRY STOPPED IN THIS RUN (AdvancedMD did not take a visit with GV - the visit went in
+# without it), and the one case in which a visit was NOT ENTERED (AdvancedMD refused it with GV and nobody knows what it kept - the import's block THE PRACTICE CENSUS; the
+# visit itself is named above, among the visits whose entry did not finish). A line of another shape is not printed: a fixed line says so, and the register's counts
+# still put what is for William at the top.
 try:
-    _cx = reg.get("census") if isinstance(reg.get("census"), dict) else {}
-    _cx = _cx.get("line") if isinstance(_cx.get("line"), str) else ""
+    _cx0 = reg.get("census") if isinstance(reg.get("census"), dict) else {}
+    _cx = _cx0.get("line") if isinstance(_cx0.get("line"), str) else ""
     if re.fullmatch(r"CENSUS: [A-Za-z0-9 _,.;:()\[\]'+=/-]{1,890}", _cx):
         L("- " + _cx)
-        if "GV AT ENTRY STOPPED IN THIS RUN" in _cx: _T("The practice census - " + _cx[_cx.index("GV AT ENTRY STOPPED IN THIS RUN"):])
-except Exception: L("- CENSUS: the practice census's line could not be built - read census in the import register; nothing is held for the census.")
+        _cs = _cx.split(" - "); _ci = next((_i for _i, _x in enumerate(_cs) if "NOT ENTERED" in _x or _x.startswith("GV AT ENTRY STOPPED IN THIS RUN")), None)
+        if _ci is not None: _T("The practice census - " + " - ".join(_cs[_ci:]))
+    elif "census" in reg:
+        def _cn(_k):
+            try: return max(0, int(_cx0.get(_k) or 0))
+            except Exception: return 0
+        L("- CENSUS: the import's census line is not of a shape this digest prints - read census in the import register.")
+        if _cn("gv_unsettled") or _cn("gv_refused") or _cn("gv_not_kept"):
+            _T("The practice census - the register of this batch counts %d visit(s) of a hospice chart NOT ENTERED after AdvancedMD refused them with GV, %d entered without GV after such a refusal and %d taken without the modifier; its line could not be printed - read census in the import register - for William" % (_cn("gv_unsettled"), _cn("gv_refused"), _cn("gv_not_kept")))
+except Exception: L("- CENSUS: the practice census's line could not be built - read census in the import register.")
 # place of service in the nursing buildings (William 11/10/2026, rules.md): what the import's per-line rule did in this batch
 _ps = collections.Counter(); _NFV = {"99304", "99305", "99306", "99307", "99308", "99309", "99310", "99315", "99316"}; _CCM = {"99487", "99489"}
 _NURSING_FAC = {"fac34", "fac32", "fac33", "fac58", "fac1350"}                       # Brynwood, Aspire, Centre Pointe, Westminster Oaks-Bertrand, Oakes Southwood
