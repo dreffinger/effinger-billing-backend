@@ -1,0 +1,3 @@
+{"at": "2026-12-06T05:45:55Z", "stamp": "2026-12-06T0535Z", "visit": "19415416", "pid": "17471204", "action": "SECONDARY", "rule": "BILL-SECONDARY-NOTFOUND-1205", "dollars": 15.21, "result": "freq1 + rebill seq 2 - 204 (AET07)", "ok": true, "live": true}
+{"at": "2026-12-06T05:46:10Z", "stamp": "2026-12-06T0535Z", "visit": "19454241", "pid": "17472518", "action": "WRITE_OFF", "rule": "WO-OLD-1102", "dollars": 141.0, "result": "c23365283 WOINS $141.00 ok", "ok": true, "live": true, "code": "WOINS"}
+{"at": "2026-12-06T05:46:12Z", "stamp": "2026-12-06T0535Z", "visit": "19455324", "pid": "48207", "action": "WRITE_OFF", "rule": "WO-OLD-1102", "dollars": 141.0, "result": "c23366570 WOINS $141.00 ok", "ok": true, "live": true, "code": "WOINS"}
