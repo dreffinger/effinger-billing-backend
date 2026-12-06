@@ -1,0 +1,131 @@
+{
+ "stamp": "20261206T1239Z",
+ "at": "2026-12-06T12:49:08.389911Z",
+ "identity_rule": "2026-11-26.6",
+ "counts": {
+  "known from the patient map": 37,
+  "looked up": 7,
+  "new charts": 6,
+  "for William": 0,
+  "no chart": 0
+ },
+ "repointed": [],
+ "patients": [
+  {
+   "feed_ids": [
+    "6b0a16f1fd44915d11dd54b5"
+   ],
+   "chart": "pat17478596",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b13066e4058007610fb7733"
+   ],
+   "chart": "pat17478597",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b130b1c4058007610fb7d7c"
+   ],
+   "chart": "pat17478598",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b13180323c44c8697f58708"
+   ],
+   "chart": "pat17478599",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b131a593b402a7bd7f5b348"
+   ],
+   "chart": "pat17478600",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b135041060214d4cbf65e4a"
+   ],
+   "chart": "pat17478601",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b13cc157f4ba7f5e956b5f3"
+   ],
+   "chart": "pat17473200",
+   "status": "FOUND",
+   "new_chart": false,
+   "rule": 2,
+   "why": "matched by name and the same birth date",
+   "flags": [],
+   "candidates": [
+    "pat17473200"
+   ],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  }
+ ],
+ "notes": [],
+ "not_registered": [],
+ "not_registered_unreadable": [],
+ "not_registered_refused": [],
+ "registered_anyway": [],
+ "registered_anyway_unreadable": [],
+ "registered_anyway_refused": [],
+ "not_registered_noread": [],
+ "registered_anyway_noread": []
+}

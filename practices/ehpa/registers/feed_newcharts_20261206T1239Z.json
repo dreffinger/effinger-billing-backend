@@ -1,0 +1,101 @@
+{
+ "created": [
+  {
+   "pid": "pat17478596",
+   "chart": "F261206-01",
+   "feed_ids": [
+    "6b0a16f1fd44915d11dd54b5"
+   ],
+   "plans": [
+    {
+     "code": "FLO02",
+     "ins": "ins9521497",
+     "seq": "1"
+    }
+   ],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480151",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478597",
+   "chart": "F261206-02",
+   "feed_ids": [
+    "6b13066e4058007610fb7733"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480152",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478598",
+   "chart": "F261206-03",
+   "feed_ids": [
+    "6b130b1c4058007610fb7d7c"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480153",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478599",
+   "chart": "F261206-04",
+   "feed_ids": [
+    "6b13180323c44c8697f58708"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480154",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478600",
+   "chart": "F261206-05",
+   "feed_ids": [
+    "6b131a593b402a7bd7f5b348"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480155",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478601",
+   "chart": "F261206-06",
+   "feed_ids": [
+    "6b135041060214d4cbf65e4a"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480156",
+   "respparty_named": true
+  }
+ ],
+ "failed": []
+}
