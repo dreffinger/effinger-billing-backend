@@ -1,13 +1,13 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-06T0046Z",
+ "stamp": "2026-12-06T0535Z",
  "mode": "live",
  "status": "ok",
- "headline": "ERA 1 checks $75.92 -> 0 checks $0.00",
+ "headline": "ERA 0 checks $0.00 -> 0 checks $0.00",
  "note": "",
  "run_url": "",
- "started": "2026-12-06T00:46:19Z",
- "ended": "2026-12-06T00:46:39Z",
+ "started": "2026-12-06T06:02:08Z",
+ "ended": "2026-12-06T06:02:11Z",
  "summary": {
   "columns": {
    "before": {},
@@ -15,8 +15,8 @@
   },
   "era": {
    "before": {
-    "checks": 1,
-    "unposted": 75.92
+    "checks": 0,
+    "unposted": 0
    },
    "after": {
     "checks": 0,
@@ -24,7 +24,7 @@
    }
   },
   "posted": {
-   "pay": 75.92,
+   "pay": 0.0,
    "woins": 0.0,
    "wocaid2nd": 0.0,
    "wolate": 0.0
@@ -48,58 +48,44 @@
    "name": "bootstrap",
    "title": "Workspace from the repository",
    "status": "ok",
-   "summary": "1578 helpers into /home/claude/unbilled",
+   "summary": "1579 helpers into /home/claude/unbilled",
    "counts": {
-    "helpers copied": 1578,
-    "registers": 2217,
+    "helpers copied": 1579,
+    "registers": 6,
     "python": "/usr/local/bin/python3",
     "stedi key": "from the network proxy"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-06T00:46:19Z",
-   "ended": "2026-12-06T00:46:20Z"
+   "started": "2026-12-06T06:02:08Z",
+   "ended": "2026-12-06T06:02:08Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "1 checks / $75.92 -> 0 checks / $0.00",
+   "summary": "0 checks / $0.00 -> 0 checks / $0.00",
    "counts": {
-    "era_post lines": 1,
-    "checks the Post button posted or was offered": 1,
-    "co45 lines corrected": 0,
-    "co45 lines for review": 1,
-    "fallback posted": 1,
-    "checks dismissed": 1,
+    "era_post lines": 0,
+    "checks the Post button posted or was offered": 0,
+    "fallback posted": 0,
+    "checks dismissed": 0,
     "checks held": 0,
-    "denial lines recorded": 1
+    "denial lines recorded": 0
    },
    "dollars": {
-    "fallback posted": 75.92,
-    "unposted before": 75.92,
+    "unposted before": 0,
     "unposted after": 0,
-    "posted this run": 75.92
+    "posted this run": 0.0
    },
-   "lines": [
-    {
-     "check": 1053772,
-     "payer": "HUMANA",
-     "checknumber": "208732505261205",
-     "amount": 0.0,
-     "unposted": 75.92,
-     "stage": "before"
-    }
-   ],
+   "lines": [],
    "errors": [],
-   "started": "2026-12-06T00:46:20Z",
-   "ended": "2026-12-06T00:46:39Z"
+   "started": "2026-12-06T06:02:08Z",
+   "ended": "2026-12-06T06:02:11Z"
   }
  ],
  "packages": [],
- "waiting": [
-  "ERA CO-45 pass after the Post button: 1 line(s) left for review (registers/era_co45_relink_*)"
- ],
+ "waiting": [],
  "errors": []
 }

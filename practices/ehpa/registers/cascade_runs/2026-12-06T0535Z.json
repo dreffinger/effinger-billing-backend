@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-06T06:12:44Z",
+ "at": "2026-12-06T05:35:00Z",
+ "changed": 9,
+ "checked": 21,
+ "commit": "80b9f50",
+ "date": "2026-12-06",
+ "dollars": 351,
+ "done": "Chart 17469446: 6 cost-share balances billed to Humana Medicaid behind Medicare + 2 visits re-sent to Medicare (336 dollars); 1 AET07 secondary re-sent (15 dollars, chart 17471204); WOINS past 12 months 282 dollars (charts 17472518, 48207)",
+ "era_posted": 0.0,
+ "finished": "2026-12-06T06:12:44Z",
+ "flagged": 1,
+ "kind": "nightly cascade",
+ "lookups": 2,
+ "note": "21 visit-and-plan pairs checked (0 new precheck lookups), 1 flagged (known Anthem MA card); 83 claim-status checks; 2 Florida Medicaid 271s",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-06T0535Z.json",
+ "stamp": "2026-12-06T0535Z",
+ "stedi_cost": 25.5,
+ "writeoffs": 282.0
+}
