@@ -1,19 +1,19 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-06T0639Z",
+ "stamp": "2026-12-06T1239Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns 0/0/21/4 -> 0/0/2/4; ERA 0 checks $0.00 -> 0 checks $0.00; recovered this week $542.28 on 14 claims",
- "note": "six-hourly columns run 1:39 AM ET",
+ "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 3 checks $109.00 -> 0 checks $0.00; recovered this week $542.28 on 14 claims",
+ "note": "backend columns run 12/6 7:39 AM ET",
  "run_url": "",
- "started": "2026-12-06T06:44:24Z",
- "ended": "2026-12-06T06:53:44Z",
+ "started": "2026-12-06T13:04:41Z",
+ "ended": "2026-12-06T13:13:34Z",
  "summary": {
   "columns": {
    "before": {
     "charge_review": 0,
     "claim_inspector": 0,
-    "unbilled": 21,
+    "unbilled": 2,
     "exclusions": 4
    },
    "after": {
@@ -25,8 +25,8 @@
   },
   "era": {
    "before": {
-    "checks": 0,
-    "unposted": 0
+    "checks": 3,
+    "unposted": 109.0
    },
    "after": {
     "checks": 0,
@@ -34,7 +34,7 @@
    }
   },
   "posted": {
-   "pay": 0.0,
+   "pay": 109.0,
    "woins": 0.0,
    "wocaid2nd": 0.0,
    "wolate": 0.0
@@ -53,8 +53,8 @@
    "skipped": 0
   },
   "outstanding": {
-   "total": 351409.63,
-   "visits": 2759,
+   "total": 351249.63,
+   "visits": 2758,
    "charts": 508,
    "over_365": {
     "n": 519,
@@ -65,7 +65,7 @@
    "visits": 7891,
    "actionable": 81,
    "actionable_amt": 14730.0,
-   "asof": "2026-12-06 06:53 UTC",
+   "asof": "2026-12-06 13:13 UTC",
    "recovered": {
     "week": "2026-11-30..2026-12-06",
     "recovered": 542.28,
@@ -88,32 +88,32 @@
    "summary": "1579 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1579,
-    "registers": 2221,
+    "registers": 2224,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-06T06:44:24Z",
-   "ended": "2026-12-06T06:44:25Z"
+   "started": "2026-12-06T13:04:41Z",
+   "ended": "2026-12-06T13:04:42Z"
   },
   {
    "name": "columns",
    "title": "Claims Center columns",
    "status": "ok",
-   "summary": "CR 0->0, CI 0->0, Unbilled 21->2, Exclusions 4->4",
+   "summary": "CR 0->0, CI 0->0, Unbilled 2->2, Exclusions 4->4",
    "counts": {
     "charge review": 0,
     "claim inspector": 0,
-    "unbilled": 21,
+    "unbilled": 2,
     "exclusions": 4,
     "inspector advisories to bypass": 0,
     "inspector held (not advisory)": 0,
     "inspector bypasses sent": 0,
-    "unbilled reason-code rows": 1,
-    "unbilled prior-payor rows": 16,
+    "unbilled reason-code rows": 0,
+    "unbilled prior-payor rows": 0,
     "unbilled rows left alone": 2,
-    "unbilled released": 17,
+    "unbilled released": 0,
     "exclusions dup run 1700294": 0,
     "exclusions crossover run 1700294": "see log",
     "exclusions dup run 1700415": 0,
@@ -125,27 +125,9 @@
    "lines": [
     {
      "column": "unbilled",
-     "kind": "A payment from the prior payor is required before another claim can be",
-     "visits": 16,
-     "ids": "v19389211 v19392347 v19452223 v19453682 v19455351 v19455362 v19455872 v19455895 v19455907 v19455935 v19455951 v19461773 v19461774 v19461781 v19461782 v19462776"
-    },
-    {
-     "column": "unbilled",
-     "kind": "?",
-     "visits": 2,
-     "ids": "v19392347 v19452223"
-    },
-    {
-     "column": "unbilled",
      "kind": "One or more charges within this visit have errors. Charges with errors",
      "visits": 1,
      "ids": "v19448810"
-    },
-    {
-     "column": "unbilled",
-     "kind": "Payment reason codes are missing or do not balance.",
-     "visits": 1,
-     "ids": "v19455295"
     },
     {
      "column": "unbilled",
@@ -179,31 +161,58 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-06T06:44:25Z",
-   "ended": "2026-12-06T06:48:09Z"
+   "started": "2026-12-06T13:04:42Z",
+   "ended": "2026-12-06T13:07:44Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "0 checks / $0.00 -> 0 checks / $0.00",
+   "summary": "3 checks / $109.00 -> 0 checks / $0.00",
    "counts": {
-    "era_post lines": 0,
-    "checks the Post button posted or was offered": 0,
+    "era_post lines": 1,
+    "checks the Post button posted or was offered": 1,
+    "co45 lines corrected": 0,
+    "co45 lines for review": 0,
     "fallback posted": 0,
-    "checks dismissed": 0,
+    "checks dismissed": 2,
     "checks held": 0,
-    "denial lines recorded": 0
+    "denial lines recorded": 7
    },
    "dollars": {
-    "unposted before": 0,
+    "unposted before": 109.0,
     "unposted after": 0,
-    "posted this run": 0.0
+    "posted this run": 109.0
    },
-   "lines": [],
+   "lines": [
+    {
+     "check": 1053776,
+     "payer": "SUNSHINE STATE HEALTH PLAN",
+     "checknumber": "X320123751",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    },
+    {
+     "check": 1053777,
+     "payer": "SUNSHINE STATE HEALTH PLAN",
+     "checknumber": "0936002673",
+     "amount": 0.0,
+     "unposted": 109.0,
+     "stage": "before"
+    },
+    {
+     "check": 1053778,
+     "payer": "WELLCARE",
+     "checknumber": "1003600537",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    }
+   ],
    "errors": [],
-   "started": "2026-12-06T06:48:09Z",
-   "ended": "2026-12-06T06:48:12Z"
+   "started": "2026-12-06T13:07:44Z",
+   "ended": "2026-12-06T13:08:02Z"
   },
   {
    "name": "packages",
@@ -214,21 +223,21 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-06T06:48:12Z",
-   "ended": "2026-12-06T06:48:12Z"
+   "started": "2026-12-06T13:08:02Z",
+   "ended": "2026-12-06T13:08:02Z"
   },
   {
    "name": "outstanding",
    "title": "Outstanding claims summary",
    "status": "ok",
-   "summary": "2759 visits on 508 charts, $351409.63 open; 519 over a year ($24871.99)",
+   "summary": "2758 visits on 508 charts, $351249.63 open; 519 over a year ($24871.99)",
    "counts": {
-    "visits": 2759,
+    "visits": 2758,
     "charts": 508,
     "over 365 days": 519
    },
    "dollars": {
-    "open insurance balance": 351409.63,
+    "open insurance balance": 351249.63,
     "over 365 days": 24871.99
    },
    "lines": [
@@ -298,8 +307,8 @@
     {
      "carrier": "SUN01",
      "name": "[name]",
-     "visits": 39,
-     "dollars": 4329.53,
+     "visits": 38,
+     "dollars": 4169.53,
      "oldest_days": 94
     },
     {
@@ -318,8 +327,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-06T06:48:12Z",
-   "ended": "2026-12-06T06:48:14Z"
+   "started": "2026-12-06T13:08:02Z",
+   "ended": "2026-12-06T13:08:05Z"
   },
   {
    "name": "denials",
@@ -328,7 +337,7 @@
    "summary": "7891 denied visits on 890 charts; 81 actionable $14730.00 (76 inside 12 months $13734.00); WRITTEN-OFF 3007, RESOLVED 4626, RESUBMITTED 162, OPEN 96; Recovered this week (11/30 - 12/06): $542.28 on 14 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $5174.32; written off $500.14 by code (WOCLTREQ $12.14, WOINS $488.00)",
    "counts": {
     "charts read": 890,
-    "denial lines": 13279,
+    "denial lines": 13273,
     "visits": 7891,
     "actionable": 81,
     "inside 12 months": 76,
@@ -414,8 +423,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-06T06:48:14Z",
-   "ended": "2026-12-06T06:53:44Z"
+   "started": "2026-12-06T13:08:05Z",
+   "ended": "2026-12-06T13:13:34Z"
   }
  ],
  "packages": [],
