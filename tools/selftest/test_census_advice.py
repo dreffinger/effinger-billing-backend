@@ -493,8 +493,8 @@ json.dump([], open("feed_parsed_SELFTEST.json", "w")); json.dump({}, open("feed_
 # THE STAND-IN ADVANCEDMD. POSTS: every request; TIMEOUTS: (the request's action, the seconds the import gave it); REFUSED / REFUSED_PAT: the visits and the charts of the
 # charge requests it refused in this start; CHART: chart -> its charge rows (code, DOS[, void[, amount[, visit[, "only"]]]]) - a row with a visit number stands on that
 # visit ("visitid:vst9": the row names it under visitid; "only": the chart's own pages do not show the row, the visit's own history does); STORED: charge number -> the
-# modifiers it keeps on a charge it took; DETAILS: every read of a charge's own detail; READS: every LENIENT read of a chart's history (txh.fetch, the read the reporting
-# lines' own steps make: chart, whether that chart had a request refused before); STRICT: every request of the census's own STRICT read (chart, page, visit - "0" = the
+# modifiers it keeps on a charge it took; DETAILS: every read of a charge's own detail; READS: every read of a chart's history the import makes ITSELF (the read the reporting
+# lines' own steps make - until 12/5/2026 txh.fetch, the lenient one; since then chart_history, strict - see _history_page below: chart, whether that chart had a request refused before); STRICT: every request of the census's own STRICT read (chart, page, visit - "0" = the
 # chart's own pages) and STARTED: the clock at which each of them started; SLEPT: every wait the import asked for. None is waited: the stand-in clock NOW moves instead -
 # by every wait, and by COST seconds for every request of a strict read. CUT = (kind of request, n): the stand-in ENDS THE START - an interrupt, as when the run's
 # process is stopped - when it gets the n-th request of that kind (an action of AdvancedMD's, or "detail" for the read-back of a charge this start entered).
@@ -573,7 +573,8 @@ def _detail(cid):
 resave.detail = _detail
 txh = types.ModuleType("txh")
 def _fetch(num):
-    """the LENIENT read (txh.fetch): page 1 of the chart's history - an answer that is a Fault comes back parsed, as the real one does (the reporting lines' own steps take it for a chart with no charge)"""
+    """the import's OWN read of a chart (until 12/5/2026 txh.fetch, the lenient read; since then page 1 of chart_history - see below): the chart's history - an answer that is a Fault
+    comes back parsed, as the real one does (until 12/5/2026 the reporting lines' own steps took it for a chart with no charge; now it is no read of the chart)"""
     num = str(num); after = num in REFUSED_PAT; READS.append((num, after))
     if after and ECHO["chart"] == "raise": raise TimeoutError("read timed out")
     if after and ECHO["chart"] in ("fault", "flaky", "once"): return ET.fromstring(FAULT_ANSWER)
@@ -581,6 +582,11 @@ def _fetch(num):
 txh.fetch = _fetch
 sys.modules.update({"amd": amd, "resave": resave, "txh": txh})
 ci = load("claimocity_import_census_selftest", IMPORT)
+# 12/6/2026 (pull request 55: the import reads a chart STRICTLY AND WHOLE - chart_history, for chart_ctx before a send and for the reporting lines' own steps): its own reads
+# go out through its own page request, _history_page. The stand-in answers that request as it answered txh.fetch - page 1 is the whole chart (READS keeps one entry a read),
+# a later page is empty - so the census's own STRICT reads stay the only gettxhistory requests that reach the stand-in AdvancedMD (POSTS, TIMEOUTS, STRICT, STARTED and CUT
+# count them alone, as before). What the import does with the answer is its own: a Fault is no read of the chart.
+ci._history_page = lambda num, page: _fetch(num) if page == 1 else ET.fromstring(GOOD_ANSWER % "")
 ci.run_day = lambda: datetime.date(2026, 11, 20)
 class _Clock:      # the import's own 'time': every wait it asks for is kept and none is waited, and its clock is the stand-in's NOW - the clock of this process stays what it is
     def __getattr__(self, k): return getattr(time, k)
@@ -1133,13 +1139,15 @@ check("9y3 ... once GV at entry is PROVEN (an earlier batch's register): GV on t
       and NOQ(rows_of(Q9["refused"])[QKEY]) == NOQ(rows_of(Q9["ground"])[QKEY]) and all(str(rows_of(Q9[k])[QKEY].get("quality_charge")).startswith("charge") for k in ("ground", "proven", "refused"))
       and Q9["refused"]["reg"]["failed"] == [] and Q9["refused"]["after"] == []
       and cline(Q9["refused"]) == [HEAD + " - GV at entry in this run: 0 visit(s)" + NOH + STOPPED % WHY_TOOK + FORW], lambda: (Q9["proven"]["err"], QMODS(Q9["proven"]), cline(Q9["proven"]), Q9["refused"]["err"], QMODS(Q9["refused"]), cline(Q9["refused"])))
-check("9y4 ... refused with GV and the chart CANNOT BE READ (every answer a Fault), or shows part of the visit: NO step of the import sends that visit again - ONE charge request in the whole run. The reporting line's own step, which reads the chart its own lenient way and would take a Fault for an empty chart, does not read and does not send: it takes the census's finding, and the failed row carries it",
+check("9y4 ... refused with GV and the chart CANNOT BE READ (every answer a Fault), or shows part of the visit: NO step of the import sends that visit again - ONE charge request in the whole run. The reporting line's own step does not read the chart again and does not send: it takes the census's finding, and the failed row carries it",
       lambda: all(Q9[k]["err"] == "" and len(Q9[k]["charges"]) == 1 and Q9[k]["after"] == [] and Q9[k]["reg"]["created"] == [] and [x["pid"] for x in Q9[k]["reg"]["failed"]] == ["pat5001"] and str(Q9[k]["reg"]["failed"][0].get("empty_visit") or "").startswith("vst")
                   and cline(Q9[k]) == [HEAD + " - GV at entry in this run: 0 visit(s)" + NOT_ENTERED + STOPPED % WHY_CHART + FORW] and counts(Q9[k], gv_unsettled=1) and NOCENSUS(Q9[k]["reg"]["failed"][0]) for k in ("unread", "part"))
       and Q9["unread"]["reg"]["failed"][0].get("stored") == ["chart not read: RuntimeError"] and Q9["unread"]["whole"] == ["5001"] * 5 and Q9["part"]["reg"]["failed"][0].get("stored") == [["99309", "12/02/2026"]] and Q9["part"]["whole"] == ["5001"],
       lambda: [(Q9[k]["err"], len(Q9[k]["charges"]), Q9[k]["after"], Q9[k]["reg"]["failed"], cline(Q9[k])) for k in ("unread", "part")])
-check("9y5 (why that matters) the same refusal with NO census: the reporting line's own step reads the chart the lenient way - it takes the Fault for a chart with no charge and sends the visit a second time. That older weakness is outside the census; with the census on, a visit that carried GV never goes that way",
-      lambda: Q9["unread_ground"]["err"] == "" and len(Q9["unread_ground"]["charges"]) == 2 and Q9["unread_ground"]["after"] == ["5001"] and Q9["unread_ground"]["whole"] == [], lambda: (Q9["unread_ground"]["err"], len(Q9["unread_ground"]["charges"]), Q9["unread_ground"]["after"]))
+check("9y5 the same refusal with NO census: the reporting line's own step reads the chart itself - STRICTLY since 12/5/2026 (pull request 55; until then it took the Fault for a chart with no charge and sent the visit a second time): a Fault is no read of the chart: the step tries its read three times (every answer a Fault), then the visit is NOT sent a second time - ONE charge request, and a failed row names the visit AdvancedMD made: 'chart not read: HistoryFault'",
+      lambda: Q9["unread_ground"]["err"] == "" and len(Q9["unread_ground"]["charges"]) == 1 and Q9["unread_ground"]["after"] == ["5001"] * 3 and Q9["unread_ground"]["whole"] == []
+      and [x["pid"] for x in Q9["unread_ground"]["reg"]["failed"]] == ["pat5001"] and str(Q9["unread_ground"]["reg"]["failed"][0].get("empty_visit") or "").startswith("vst")
+      and Q9["unread_ground"]["reg"]["failed"][0].get("stored") == ["chart not read: HistoryFault"], lambda: (Q9["unread_ground"]["err"], len(Q9["unread_ground"]["charges"]), Q9["unread_ground"]["after"], Q9["unread_ground"]["reg"]["failed"]))
 QM = {"taken": run(parsed=QBATCH, files=VERIFY, prior=PRIOR_SHOWN, confirm=True), "part": run(parsed=QBATCH, files=VERIFY, prior=PRIOR_SHOWN, refuse_gv=True, partial=True, confirm=True),
       "unread": run(parsed=QBATCH, files=VERIFY, prior=PRIOR_SHOWN, refuse_gv=True, chart="fault", confirm=True)}; PM = ci.MVP_PCODE
 check("9y6 ... a visit that carries 1123F AND the option code M0004 (the reporting lines' pilot taken as proven for these starts - the census, not that pilot, is checked here) goes in as one request with GV on its visit line only. Refused with GV while the chart cannot be read, or shows part of it: the M0004 step and the 1123F step BOTH take what the census's strict reads found - neither reads the chart its own way, neither sends the visit again: ONE charge request in the whole run, a failed row, NOT ENTERED, for William",

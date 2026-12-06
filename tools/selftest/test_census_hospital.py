@@ -72,7 +72,7 @@ class Practice:
       partial       when it refuses a call it KEEPS the visit's first line all the same (the chart then shows part of the visit)
       partial_after the same, but only when it refuses a SECOND call for the same visit (the first refusal keeps nothing)
       strict        "" = the strict read (gettxhistory) answers the chart as it is | "fault" = every strict read of a chart it refused a call of is a Fault
-      lenient_fault the lenient read (txh.fetch) of a chart it refused a call of answers a parsed Fault (the real txh does that)
+      lenient_fault the import's OWN read of a chart it refused a call of (until 12/5/2026 txh.fetch, the lenient read; now chart_history) answers a parsed Fault
       timeout_gv    a charge call that carries GV ends in a time-out (nothing stored)
       timeout_again a charge call for a visit it refused before ends in a time-out"""
     def __init__(self, **opts):
@@ -135,7 +135,8 @@ class Practice:
             k, self.charges[k]["pcode"], self.charges[k]["mod"], self.charges[k]["fee"], "1" if self.charges[k]["void"] else "0", self.charts.get(self.charges[k]["pid"], {}).get("resp", "")) for k in v["charges"])
         return '<r><patient id="%s"/><visit id="%s" episode="eps1" refplan="" insorder="1"/><chargelist>%s</chargelist></r>' % (digits(c["pid"]), c["vid"], rows)
     def fetch(self, num):
-        """the LENIENT read (txh.fetch): the chart's history - after a refusal, with lenient_fault, a parsed Fault (as the real one answers)"""
+        """the import's OWN read of a chart (until 12/5/2026 txh.fetch, the lenient read; since pull request 55 page 1 of chart_history, which the run hook below points here):
+        the chart's history - after a refusal, with lenient_fault, a parsed Fault (as the real one answers)"""
         num = digits(num); pid = "pat" + num; after = pid in self.refused_pat; self.lenient.append((num, after))
         if after and self.o["lenient_fault"]: return ET.fromstring(FAULT_ANSWER)
         root = ET.Element("r")
@@ -200,6 +201,9 @@ class Night:
             if not all(getattr(sys.modules.get(k), "STAND_IN", False) is True for k in ("amd", "resave", "txh")): raise RuntimeError("the stand-in modules are not in place")
             spec = importlib.util.spec_from_file_location("claimocity_import_hc_%s_%d" % (os.path.basename(self.dir), self.n), HELPER); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
             if not (m.amd is mods["amd"] and m.resave is mods["resave"] and m.txh is mods["txh"]): raise RuntimeError("the import did not load the stand-in modules")
+            # 12/6/2026 (pull request 55): the import's own reads of a chart go out through its own page request; answered as txh.fetch was (page 1 = the whole chart, later pages
+            # empty), so the census's strict reads stay the only gettxhistory requests post() sees
+            m._history_page = lambda num, page: mods["txh"].fetch(num) if page == 1 else ET.fromstring(GOOD_ANSWER % "")
             if hook: hook(m)
             sys.argv = ["claimocity_import.py", "--all"]
             with contextlib.redirect_stdout(buf): m.main()
