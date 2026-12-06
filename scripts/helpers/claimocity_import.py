@@ -257,7 +257,7 @@ def first_carrier(ctx):
 # the top for William, and no further visit gets GV in this run:
 #   a. AdvancedMD refuses it with GV AND the chart then shows part of it, or cannot be read free of it twice in that minute, or the second send ends in an error. Nobody knows
 #      what AdvancedMD kept and a second send could double the visit, so it is NOT sent again - by NO step: the reporting lines' own steps (M0004, 1123F), which read the
-#      chart their own, lenient way, take the census's finding for theirs (census_kept) and send nothing. It ends as a refused visit ends (a failed row; the digest names it
+#      chart their own way, take the census's finding for theirs (census_kept) and send nothing. It ends as a refused visit ends (a failed row; the digest names it
 #      at the top and a person looks at it in AdvancedMD).
 #   b. The send that carried GV ends in an ERROR (a time-out), or AdvancedMD's answer to it names no charge. main() does with it exactly what it did before 12/5/2026 (a
 #      failed row, or a row without a charge); the census cannot know whether GV had a part in it, so it says so (census_error, census_entered).
@@ -440,7 +440,7 @@ def census_refused(r, body, plain, info, pid, visit, keep=None):
 def census_kept():
     """What the census's own reads found of the visit main() is handling, when they ended it 'unsettled' (refused with GV and NOT shown free of the visit): the lines the
     chart shows of it, or ['chart not read: ...'] - the form the reporting lines' steps keep under 'stored'. None for every other visit. The M0004 step and the 1123F step
-    of main() take this for THEIR read of the chart: neither reads the chart again its own, lenient way, and neither sends the visit again. Never raises."""
+    of main() take this for THEIR read of the chart: neither reads the chart again its own way, and neither sends the visit again. Never raises."""
     try:
         z = CENSUS.get("last")
         if isinstance(z, dict) and z.get("end") == "unsettled": return [x for x in (z.get("stored") or ()) if isinstance(x, (str, tuple))] or ["chart not read: not shown free of the visit"]
@@ -3426,7 +3426,7 @@ def main():
                 _mwhy = re.sub(r"\s+", " ", r[:200]); _vid = vm.group(1); _wreg = __import__("os").path.basename(REG)
                 _mmine = set(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))) | {(QUALITY_CODE, info.get("quality_dos")), (MVP_CODE, info.get("mvp_dos"))}
                 mvp_undo(info); info["mvp_codes"] = []; info["mvp_tried"] = info.get("mvp_fee") or "0.00"
-                _ck = census_kept()      # 12/5/2026: the census read this chart STRICTLY after the refusal and could not show it free of the visit - that finding stands; the chart is not read again the lenient way below, and nothing is sent again
+                _ck = census_kept()      # 12/5/2026: the census read this chart STRICTLY after the refusal and could not show it free of the visit - that finding stands; the chart is not read again its own way below, and nothing is sent again
                 for _try in (() if _ck is not None else (1, 2, 3)):
                     try: _ms = sorted(chart_lines_now(pid) & _mmine); break
                     except Exception as e:
@@ -3465,7 +3465,7 @@ def main():
                 _why = re.sub(r"\s+", " ", r[:200]); _fee0 = info.get("quality_fee"); _mine = set(zip(info["cpts"], info.get("dos_lines") or [info["dos"]] * len(info["cpts"]))) | {(QUALITY_CODE, info.get("quality_dos"))} | ({(MVP_CODE, info.get("mvp_dos"))} if info.get("mvp_tried") else set())
                 _yr = str(info.get("quality_dos") or info["dos"])[-4:]
                 quality_undo(info, pid, fid); info["quality_codes"] = []; info["quality_tried"] = _fee0
-                _ck = census_kept()      # 12/5/2026: as in the M0004 step above - the census's strict reads could not show the chart free of this visit: not read again the lenient way, and NOT sent again
+                _ck = census_kept()      # 12/5/2026: as in the M0004 step above - the census's strict reads could not show the chart free of this visit: not read again its own way, and NOT sent again
                 for _try in (() if _ck is not None else (1, 2, 3)):
                     try: _stored = sorted(chart_lines_now(pid) & _mine); break
                     except Exception as e:
