@@ -2,46 +2,59 @@
 // PLAIN ENGLISH (self-test of the ehpa Main Dashboard page, 12/7/2026)
 // Decides: nothing. Opens tools/db/main_dashboard_page.html in a headless browser with a stand-in database (no network, no patient
 //   data, no practice figure: every number, title and link below is invented for this test, the day series by a small formula) and
-//   proves what the page is relied on for - and what three independent reviews of 12/7/2026 found missing:
+//   proves what the page is relied on for - and what three independent reviews and two rechecks of 12/7/2026 found missing:
 //     0. the page is ONE self-contained document: no outside address but its one font stylesheet, and none of the calls a page of
 //        this kind must not make (fetch, XMLHttpRequest, WebSocket, dialogs, window.open, print, frames, markup written from text);
 //     1. it loads with no script or console error and reads nothing but its own database: the NEWEST document of five collections
 //        (status, series, lists, amd, cred), each by collection(name).orderBy('at','desc').limit(1).onSnapshot(next, error), once;
+//        words are set in Quicksand and numbers in JetBrains Mono;
 //     2. the nine squares stand in William's order, three rows of three, in each of the five layouts (A to E) at 1280 x 720 and at
-//        1440 x 900 - one page: no vertical scroll, nothing off the side, every part inside the window, the stand-in marks showing;
+//        1440 x 900 - one page: no vertical scroll, nothing off the side, every part inside the window, the stand-in marks showing,
+//        no text under 10 px; square 1 always says the day its count belongs to and square 5 how many of its days have a record;
 //        and on a day with more to say than the left console of layout E has room for, the console is tightened instead of
 //        scrolling inside itself (each line that is cut keeps its full text as its title), and let out again when there is room;
 //     3. each of the eight colour schemes applies - Light and Lapis light a light ground, the other six a dark one - differs from the
 //        other seven, keeps the text that is read at 4.5:1 or better against what is behind it, shows the graph-paper grid on the
-//        ground and on the panels, and is remembered;
+//        ground and on the panels, and is remembered; in each the amber "not entered" stack can be told from the bar under it
+//        (3:1, or 60 degrees of hue), the zero dash and the no-record tick stand 3:1 against the panel, the cut-off lines stay faint;
 //     4. there are no status colours: a day on which every run is late or failed, every column over its limit and the task overdue
 //        is drawn in exactly the colours of a day on which all is well, in every layout and every scheme - late and failed are a
-//        hollow ring and a bold word;
-//     5. an empty database, a database with one collection only, an error, no database, no runtime at all and a database that does
-//        not answer each draw their own plain notice - the last one after 10 seconds, and the page keeps listening;
-//     6. text from the database never becomes markup, and a link is only made when it starts with https://;
-//     7. NO RECORD and ZERO never look the same: a null day is a dotted tick, a recorded zero the dash of the original graph; a null
-//        cell is a dash and a 0 is a 0; the words null, NaN and undefined never reach the page;
+//        hollow ring and a bold word; a run is late once it is older than its cadence plus a short allowance (the smaller of half
+//        the cadence and 2 hours: a daily job 31 hours old is late), or than late_after_h where the report gives one;
+//     5. an empty database, a database with one collection only, an error, a report in a newer format, no database, no runtime at
+//        all and a database that does not answer each draw their own plain notice - the last one after 10 seconds, and the page
+//        keeps listening;
+//     6. text from the database never becomes markup - in the fields a reader would think of, and then in EVERY value of the five
+//        documents, all at once and one value at a time - and a link is only made when it starts with https://;
+//     7. NO RECORD and ZERO never look the same: a null day is a dotted tick, a recorded zero the dash of the original graph, and
+//        pointing at either says which, in every graph; a day the series does not carry is a day without a record; a null cell or
+//        count is a dash and a 0 is a 0; a total that is missing is the sum of its days; the words null, NaN and undefined never
+//        reach the page;
 //     8. a section made from our own records instead of AdvancedMD (source "ours") is MARKED "our records", and its note - like the
 //        notes of the report ("1 note") - can be read by a click and from the keyboard, not only by hovering;
-//     9. the credentialing task shows why it matters, what comes after it and how many payers are not paying; a document that says
-//        nothing is waiting is believed; a document of the older shape still reads;
+//     9. the credentialing task shows why it matters, what comes after it and - first in its count line, after the overdue count -
+//        how many payers are not paying; neither count leaves the page in any layout, also when the document is days old (its age
+//        comes last); a long title takes the ellipsis and leaves the dollars and the due day whole; a document that says nothing is
+//        waiting is believed; a document of the older shape still reads;
 //    10. Refresh subscribes again exactly once per collection and closes the five old subscriptions; while it reads, Refresh is busy
 //        yet keeps the keyboard focus, and what was read stays on the page; a new document arriving through an open subscription is
 //        drawn without subscribing again, and neither the focus nor an open note is lost; the page never tries to change a document
 //        the database handed over;
 //    11. the 7 d / 30 d / All switch changes the days drawn, in All no two bars touch, and the window, the layout and the colour
-//        scheme are remembered - or the page simply carries on where the browser refuses to remember anything;
+//        scheme are remembered - or the page simply carries on where the browser refuses to remember anything; nothing but Refresh
+//        subscribes again: not a switch, not the tab coming back, not the minute's re-draw;
 //    12. every time is Eastern whatever zone the viewer is in; a time written without a zone is read as UTC; an old document says
-//        its year and its age;
+//        its year and its age - the age in bold - and its longer words push no heading out of a square in the narrowest desktop
+//        shapes; a quiet feed says in bold how many days back its last pull and its latest date of service are;
 //    13. under 1000 px the page stacks and never overflows sideways, down to 320 px.
 // Never touches: AdvancedMD, Neon, Drive, the dashboard's real database, the network (every request is answered here or refused).
 // Playwright: loaded with require('playwright') - this repository's node_modules or NODE_PATH first, then the machine's global npm
 //   folder. Where it is not installed, or has no Chromium to start, the test prints ONE line that begins with SKIP and ends with exit
 //   code 0: nothing was tested, and the line says so. Exit 1: a check failed (a part of the test that the page would not let finish
-//   counts as a failed check, by name). Exit 2: the test itself broke.
+//   counts as a failed check, by name). Exit 2: the test itself broke, or the page to test is not where it should be (one line that
+//   begins with ERROR).
 // The page under test can be another copy: DASHBOARD_PAGE=/path/to/copy.html node tools/selftest/test_main_dashboard_page.js
-// Run: node tools/selftest/test_main_dashboard_page.js      (129 checks, about half a minute)
+// Run: node tools/selftest/test_main_dashboard_page.js      (151 checks, about half a minute)
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -120,6 +133,14 @@ const HOSTILE = () => DOCS(d => { const s = d.status[0], l = d.lists[0], a = d.a
   [l.insurance, l.denials, l.questions].forEach(q => { q.url = 'javascript:window.__pwned=1'; q.top = [{ label: X, n: 1, usd: 1 }]; });
   a.submissions.note = X; a.efficiency.note = X; a.financial.note = X; a.financial.prev_label = X; a.financial.cur_label = X; a.financial.rows.forEach(r => { r.label = X; });
   a.efficiency.months.forEach(m => { m.label = X; }); c.next.title = X; c.next.why = X; c.next.next_step = X; c.next.url = 'javascript:window.__pwned=1'; c.then.forEach(t => { t.title = X; }); });
+// the same idea with a mark the test can look for, for the walk over EVERY value of the five documents: "<zz9>" comes first and is short
+// enough to survive the page's shortening of long text, so an element named zz9 or of class zz9 on the page was made from document text
+const MARK = '<zz9><img class="zz9" src=x onerror="window.__pwned=1">"\'&<script class="zz9">window.__pwned=1</script><a class="zz9" href="javascript:window.__pwned=1">zz9</a></zz9>';
+// where every value (text, number, null) of a document is; with sample, five places only of a list longer than 14 (the hundred days)
+const leaves = (o, sample, at, out) => { at = at || []; out = out || [];
+  if (o !== null && typeof o === 'object') { const ks = Array.isArray(o) ? (sample && o.length > 14 ? [0, o.length >> 1, o.length - 3, o.length - 2, o.length - 1] : o.map((_, i) => i)) : Object.keys(o); ks.forEach(k => leaves(o[k], sample, at.concat([k]), out)); }
+  else out.push(at); return out; };
+const setAt = (o, at, v) => { const c = JSON.parse(JSON.stringify(o)); let x = c; at.slice(0, -1).forEach(k => { x = x[k]; }); x[at[at.length - 1]] = v; return c; };
 // a day with more to say than the left console of layout E holds at 1280 x 720: seven processes, three of them failed; two full groups of
 // links; a task whose every line is long
 const LONGDAY = () => DOCS(d => { const s = d.status[0], c = d.cred[0].next; s.by = 'an invented run that was started by hand';
@@ -175,6 +196,8 @@ const MOCK = `(() => {
       return only({ limit(n) { rec.calls.push('limit(' + n + ')'); if (n !== 1) refuse('limit ' + n); return query(name); } }, 'query'); } }, 'collection'); } }, 'store');
   // a new document arriving while the page is open
   window.__push = (name, doc) => { data[name] = (data[name] || []).concat([JSON.parse(JSON.stringify(doc))]); listeners.forEach(L => { if (L.name === name && L.open) L.next(snap(name)); }); };
+  // ... or put in the place of every document its collection holds (whatever its "at" says)
+  window.__put = (name, doc) => { data[name] = [JSON.parse(JSON.stringify(doc))]; listeners.forEach(L => { if (L.name === name && L.open) L.next(snap(name)); }); };
   window.claude = Object.freeze({ use(what) { rec.use.push(what); rec.since = 0; if (what !== 'db') { rec.refused.push('use ' + what); return Promise.resolve(null); }
     return cfg.mode === 'nodb' ? Promise.resolve(null) : cfg.mode === 'never' ? new Promise(() => {}) : Promise.resolve(store); } });
 })();`;
@@ -188,7 +211,8 @@ async function part(n, fn) {
 }
 const check = (name, ok, detail) => { N++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok || detail === undefined ? '' : '  -> ' + JSON.stringify(detail))); if (!ok) FAILS.push(name); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const HTML = fs.readFileSync(PAGE, 'utf8');
+// the page under test is read before anything else: a wrong path is one plain line and exit code 2, not a stack trace
+let HTML; try { HTML = fs.readFileSync(PAGE, 'utf8'); } catch (e) { console.error('ERROR ' + path.basename(__filename) + ': the page to test cannot be read (' + ((e && e.code) || e) + '): ' + PAGE + ' - nothing was tested'); process.exit(2); }
 const ONE_QUERY = COLL.flatMap(n => ['collection("' + n + '")', 'orderBy("at","desc")', 'limit(1)', 'onSnapshot(function,function)']);
 
 let browser;
@@ -234,6 +258,8 @@ async function open(cfg) {
       const all = s => { const b = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(box); return b.length ? [Math.min(...b.map(x => x[0])), Math.min(...b.map(x => x[1])), Math.max(...b.map(x => x[2])), Math.max(...b.map(x => x[3]))] : null; };
       return { vw: de.clientWidth, vh: de.clientHeight, sw: de.scrollWidth, sh: de.scrollHeight, layout: de.getAttribute('data-layout'), fit: de.getAttribute('data-fit'), ids: sq.map(e => e.id), sq: sq.map(box),
         wide: sq.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.id),
+        // text set under 10 px (the day labels inside the graphs, which are drawings, are not counted)
+        small: [...document.querySelectorAll('body *')].filter(e => !(e instanceof SVGElement) && e.getClientRects().length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 10).map(e => (e.id || e.className || e.tagName) + ' at ' + getComputedStyle(e).fontSize),
         scrolls: [...document.querySelectorAll('#cock, #cock *')].filter(e => { const c = getComputedStyle(e); return (/auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 1) || (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 1); }).map(e => e.id || e.className),
         parts: { bar: one('#bar'), fin: one('#fin'), cred: one('#cred'), runs: one('#runs'), links: all('#links a.lk'), title: one('#bar h1'), fresh: one('#fresh'), refresh: one('#refresh') },
         marks: { notes: one('#notes'), sub: one('#sq-sub .src'), eff: one('#sq-eff .src'), fin: one('#fin-src .src') },
@@ -242,6 +268,13 @@ async function open(cfg) {
     bars: sel => page.evaluate(s => [...document.querySelectorAll(s + ' svg rect:not(.hit), ' + s + ' svg line.b-norec')].map(e => { const b = e.getBBox(); return [e.getAttribute('class'), Math.round(b.x * 10) / 10, Math.round(b.width * 10) / 10]; }).sort((p, q) => p[1] - q[1]), sel),
     marks: (sel, cls) => page.evaluate(([s, c]) => document.querySelectorAll(s + ' svg .' + c).length, [sel, cls]),
     pop: () => page.evaluate(() => { const p = document.querySelector('#pop'); return p.hidden ? null : [...p.querySelectorAll('p')].map(x => x.textContent); }),
+    // the parts of a line: [what it says - only what is displayed of it -, whether it is on the page WHOLE: not wrapped out of its line, not cut by
+    // an ellipsis, not clipped by a box around it]
+    frags: sel => page.evaluate(s => { const vis = e => [...e.childNodes].map(n => (n.nodeType === 3 ? n.textContent : n.nodeType === 1 && n.getClientRects().length ? vis(n) : '')).join('');
+      const whole = e => { const b = e.getBoundingClientRect(); if (!(b.width > 0 && b.height > 0)) return false; if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') return false;
+        for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
+          const r = a.getBoundingClientRect(), my = (b.top + b.bottom) / 2; if (b.left < r.left - 1 || b.right > r.right + 1 || my < r.top || my > r.bottom) return false; } return true; };
+      return [...document.querySelectorAll(s)].map(e => [vis(e).replace(/\s+/g, ' ').trim(), whole(e)]); }, sel),
     // every colour in use on the page: text, grounds, borders, and the fills and strokes of the graphs
     colours: () => page.evaluate(() => { const out = new Set(), clear = /^(rgba\(0, 0, 0, 0\)|transparent|none)$/;
       const box = (c, text) => { if (text) out.add(c.color); if (!clear.test(c.backgroundColor)) out.add(c.backgroundColor); if (c.backgroundImage !== 'none') out.add(c.backgroundImage);
@@ -289,11 +322,20 @@ async function open(cfg) {
         && same(await t.texts('#fin-cells .fc .d'), ['2%', '1.5%', '–', '0%', '4%', '5%', '3%', '']), [await t.texts('#fin-cells .fc .v'), await t.texts('#fin-cells .fc .d')]);
       check('1. the four Claim Center counts, each with its trend line, and the reason lines with their visit counts', same(await t.texts('#sq-columns .col .v'), ['0', '3', '12', '25']) && (await t.count('#sq-columns .spark svg')) === 4
         && same(await t.texts('#sq-columns .ln .lc'), ['(7)', '(25)']), [await t.texts('#sq-columns .col .v'), await t.texts('#sq-columns .ln .lc')]);
-      check('1. claims submitted: the total, the claim count, the days, about half expected, posted', (await t.attr('#sq-sub [data-big]', 'title')) === '$13,950 submitted in 93 claims, Nov 24 to Dec 7'
+      check('1. claims submitted: the total, the claim count, the days, about half expected, posted', (await t.attr('#sq-sub [data-big]', 'title')) === '$13,950 submitted in 93 claims, Nov 24 to Dec 7 · 12 of the 14 days have a record'
         && /^about half expected: \$6,975 · posted in the same days: \$6,410/.test(await t.attr('#sq-sub [data-cap]', 'title')), [await t.attr('#sq-sub [data-big]', 'title'), await t.attr('#sq-sub [data-cap]', 'title')]);
       check('1. claims efficiency says its unit', /in days/.test(await t.text('#h-eff')), await t.text('#h-eff'));
-      check('1. the three lists: count, dollars pending, breakdown, "as of", new', (await t.attr('#sq-insurance .bigrow', 'title')) === 'Insurance to add: 12 · $3,400 pending' && /^as of 6:58 AM ET 2 new$/.test(await t.attr('#sq-insurance [data-foot]', 'title'))
+      check('1. the three lists: count, dollars pending, breakdown, "as of", new', (await t.attr('#sq-insurance .bigrow', 'title')) === 'Insurance to add: 12 · $3,400 pending' && (await t.attr('#sq-insurance [data-foot]', 'title')) === 'as of 6:58 AM ET · 2 new'
         && (await t.attr('#sq-denials .bigrow', 'title')) === 'Denials: 40 · $8,800 pending', [await t.attr('#sq-insurance .bigrow', 'title'), await t.attr('#sq-insurance [data-foot]', 'title'), await t.attr('#sq-denials .bigrow', 'title')]);
+      const faces = await t.page.evaluate(() => { const fam = e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim(), all = s => [...document.querySelectorAll(s)], off = (s, want) => all(s).filter(e => fam(e) !== want).map(e => s + ' is set in ' + fam(e));
+        const WORDS = ['body', '#bar h1', '#fresh', '#refresh', '#win button', 'article.sq h2', '.cap', '.foot', '#links .lt', '#runs-in .rn', '#cred-body .ct', '#cred-body .cw', '#fin-cells .k', '.top .l'],
+          NUMS = ['.num', '.col .v', '.bigrow b', '.top .n', '.top .u', '.eff b', '.eff small', '.fc .v', '.fc .d', 'svg text.ax', 'svg text.vl', 'svg text.gdt'];
+        return { found: WORDS.concat(NUMS).filter(s => !all(s).length), off: [...new Set([].concat(...WORDS.map(s => off(s, 'Quicksand')), ...NUMS.map(s => off(s, 'JetBrains Mono'))))] }; });
+      check('1. words are set in Quicksand, numbers in JetBrains Mono', faces.off.length === 0 && faces.found.length === 0, faces);
+      // a list whose count is larger than its lines add up to says so; one of whose lines has no count claims nothing
+      await t.push('lists', Object.assign(lists(), { stamp: 'li2', at: ago(0.1), as_of: ago(0.1), denials: Object.assign(lists().denials, { n: 50 }) }));
+      check('1. a list whose lines add up to less than its count says how many are in other groups', (await t.attr('#sq-denials [data-foot]', 'title')) === 'as of 7:34 AM ET · +10 in other groups' && (await t.attr('#sq-insurance [data-foot]', 'title')) === 'as of 7:34 AM ET · 2 new',
+        [await t.attr('#sq-denials [data-foot]', 'title'), await t.attr('#sq-insurance [data-foot]', 'title')]);
       await t.close();
     });
 
@@ -322,7 +364,12 @@ async function open(cfg) {
           if (g.scrolls.length) bad.push('scrolls inside the page: ' + g.scrolls.join(','));
           if (g.fit !== null) bad.push('the console is tightened (step ' + g.fit + ') although everything fits');
           if (g.fin !== 8 || g.runs !== 5 || g.links !== 3) bad.push('financial cells ' + g.fin + ', back-end rows ' + g.runs + ', links ' + g.links);
-          check('2. layout ' + lay.toUpperCase() + ' at ' + w + ' x ' + h + ': nine squares in order, 3 x 3, one page, every part and mark inside the window', bad.length === 0, [...new Set(bad)]);
+          // what a narrow square may never drop: the day the count of square 1 belongs to, and how many of the 14 days of square 5 have a record
+          const day = await t.frags('#sq-pulled [data-cap] .pd'), rec = (await t.frags('#sq-sub [data-big] > *, #sq-sub [data-cap] > *')).filter(f => f[1] && /^12 of 14 days/.test(f[0]));
+          if (!(day.length === 1 && day[0][1] && /^52 entered (Mon )?Dec 7$/.test(day[0][0]))) bad.push('square 1 does not say the day its count belongs to: ' + JSON.stringify(day));
+          if (!rec.length) bad.push('claims submitted does not say how many of its 14 days have a record');
+          if (g.small.length) bad.push('text under 10 px: ' + g.small.join(', '));
+          check('2. layout ' + lay.toUpperCase() + ' at ' + w + ' x ' + h + ': nine squares in order, 3 x 3, one page, every part and mark inside the window; square 1 says its day, square 5 its recorded days; no text under 10 px', bad.length === 0, [...new Set(bad)]);
         }
       }
       check('2. no script error in any layout', t.errors.length === 0, t.errors);
@@ -349,6 +396,22 @@ async function open(cfg) {
     // ---------- 3 + 4: the eight colour schemes; no status colours in any of them
     await part('3 + 4', async () => {
       const good = await open({ docs: GOOD(), width: 1440, height: 900 }), bad = await open({ docs: BAD(), width: 1440, height: 900 });
+      // a week with a not-entered day in BOTH graphs (the plain fixture has one in the first graph only): how the marks of the graphs stand against each other and against their panel
+      const tint = await open({ docs: DOCS(d => { d.series[0].days.dos_not[95] = 2; }), width: 1440, height: 900 });
+      const marksOf = () => tint.page.evaluate(() => { const rgb = c => (c.match(/[\d.]+/g) || []).map(Number), one = s => document.querySelector(s), cs = e => getComputedStyle(e);
+        const lum = c => { const m = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+        const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
+        // the hue of a colour in degrees (none for a grey), and how many degrees two colours are apart
+        const hue = c => { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); if (d < 0.1) return null; const h = 60 * (mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4); return h < 0 ? h + 360 : h; };
+        const apart = (a, b) => { const x = hue(a), y = hue(b); if (x === null || y === null) return 0; const d = Math.abs(x - y); return Math.round(Math.min(d, 360 - d)); };
+        const panel = rgb(cs(one('#sq-pulled')).backgroundColor).slice(0, 3);
+        // a mark as it is seen: its colour through its own opacity and that of everything around it, over the panel
+        const seen = (e, k) => { const col = rgb(cs(e)[k]); let a = (col.length > 3 ? col[3] : 1) * parseFloat(cs(e)[k + 'Opacity']); for (let x = e; x && x.tagName !== 'ARTICLE'; x = x.parentElement) a *= parseFloat(cs(x).opacity); return panel.map((v, i) => col[i] * a + v * (1 - a)); };
+        const pair = (sq, bar) => { const n = one(sq + ' svg .b-notin'), b = one(sq + ' svg .' + bar); return n && b ? [ratio(seen(n, 'fill'), seen(b, 'fill')), apart(seen(n, 'fill'), seen(b, 'fill'))] : null; };
+        const sw = one('#sq-dos [data-foot] .s-notin'), stack = one('#sq-dos svg .b-notin'), zero = one('#sq-pulled svg .b-zero'), norec = one('#sq-pulled svg .b-norec');
+        return { stack: [pair('#sq-pulled', 'b-pulled'), pair('#sq-dos', 'b-dos')], swatch: !!sw && !!stack && cs(sw).backgroundColor === cs(stack).fill, zero: zero ? ratio(seen(zero, 'fill'), panel) : 0, norec: norec ? ratio(seen(norec, 'stroke'), panel) : 0,
+          guide: [...document.querySelectorAll('#sq-dos svg .gh')].map(e => ratio(seen(e, 'stroke'), panel)) }; });
+      const amber = {}, faint = {};
       // the text that is read - on the ground (the bar, the links) and on a panel - against the colour that is really behind it
       const READ = ['#bar h1', '#fresh', '#win button[aria-pressed="true"]', '#win button[aria-pressed="false"]', '#refresh', '#links .lt', '#h-pulled', '#sq-pulled [data-cap]', '#sq-pulled [data-hx]', '#sq-columns .col .k', '#sq-columns .col .v', '#sq-columns .ln',
         '#sq-sub [data-big]', '#sq-eff .c b', '#sq-insurance .bigrow', '#sq-insurance .top .l', '#sq-insurance [data-foot]', '#fin-cells .k', '#fin-cells .v', '#fin-cells .d', '#cred-body .ct', '#cred-body .cw', '#cred-sub', '#runs-in .rn', '#runs-in .ra'];
@@ -361,7 +424,9 @@ async function open(cfg) {
           read: READ.filter(s => document.querySelector(s)).length, low: READ.map(s => { const e = document.querySelector(s); return [s, e ? ratio(e) : 0]; }).filter(q => q[1] < 4.5) }; }, READ);
       const seen = [], differ = {}; let pairs = 0, fewest = 99;
       for (const s of SCHEMES) {
-        await Promise.all([good.press('pal', 'pal', s), bad.press('pal', 'pal', s)]); const k = await look(); seen.push(k);
+        await Promise.all([good.press('pal', 'pal', s), bad.press('pal', 'pal', s), tint.press('pal', 'pal', s)]); const k = await look(), m = await marksOf(); seen.push(k);
+        if (!(m.stack.every(q => q && (q[0] >= 3 || q[1] >= 60)) && m.swatch)) amber[s] = m;
+        if (!(m.zero >= 3 && m.norec >= 3 && m.guide.length === 2 && m.guide.every(g => g >= 1.2 && g <= 1.7))) faint[s] = m;
         // Light and Lapis light are light grounds with dark ink; the other six are dark grounds with light ink
         const dark = !/^(light|lapislight)$/.test(s), kind = dark ? k.lum[0] < 0.2 && k.lum[1] < 0.25 && k.lum[2] > 0.6 : k.lum[0] > 0.6 && k.lum[1] > 0.6 && k.lum[2] < 0.2;
         check('3. colour scheme ' + s + ' applies: the page, its button, a ' + (dark ? 'dark' : 'light') + ' ground, the text that is read at 4.5:1 or better against what is behind it, the grid on the ground and on the panels',
@@ -374,6 +439,9 @@ async function open(cfg) {
       }
       check('3. the eight schemes are eight different looks (ground, panel and ink)', new Set(seen.map(k => k.ground + '|' + k.panel + '|' + k.ink)).size === 8, seen.map(k => [k.scheme, k.ground, k.panel, k.ink]));
       check('4. a bad day and a good day are drawn in exactly the same colours, in all five layouts of all eight schemes (no green-to-red)', Object.keys(differ).length === 0 && pairs === 40 && fewest >= 8, { pairs, fewest, differ });
+      check('3. in all eight schemes the amber "not entered" stack can be told from the bar under it in both graphs (3:1, or 60 degrees of hue apart), and its legend swatch is that amber', Object.keys(amber).length === 0 && seen.length === 8, amber);
+      check('3. in all eight schemes the zero dash and the no-record tick stand at 3:1 or better against their panel, and the two cut-off lines stay faint (1.2:1 to 1.7:1)', Object.keys(faint).length === 0 && seen.length === 8, faint);
+      check('3. the legend names the amber stack where a day in the window has one', /^amber = not entered/.test(await tint.text('#sq-dos [data-foot]')) && /^amber = not entered/.test(await tint.text('#sq-pulled [data-foot]')), [await tint.text('#sq-dos [data-foot]'), await tint.text('#sq-pulled [data-foot]')]);
       check('3. the chosen scheme is saved under ehpa-dash-palette', (await good.saved('ehpa-dash-palette')) === 'plum', await good.saved('ehpa-dash-palette'));
       await good.page.reload(); await good.settle();
       check('3. ... and is back after a reload', (await good.attr('html', 'data-ehpa')) === 'plum' && (await good.attr('#pal button[data-pal="plum"]', 'aria-pressed')) === 'true', await good.attr('html', 'data-ehpa'));
@@ -389,8 +457,15 @@ async function open(cfg) {
         && (await t.attr('#runs-sub', 'title')) === '1 failed, 1 late, 1 on time, 1 on demand, 1 not run yet' && !by('Process on demand').hollow && by('Process on demand').word === '' && /no run yet/.test(by('Process never run').age),
       [await t.text('#runs-sub'), await t.attr('#runs-sub', 'title'), by('Process never run').age]);
       check('4. back end: the reason a run failed is on its row', /the invented reason it failed/.test(by('Process failed').title) && (await t.text('#runs-in .run.fail .rhl')) === 'the invented reason it failed', by('Process failed').title);
-      check('3 + 4. no script error', good.errors.length + bad.errors.length + t.errors.length === 0, good.errors.concat(bad.errors, t.errors));
-      await good.close(); await bad.close(); await t.close();
+      // the morning after: a nightly job that did not run is LATE. Late = older than the cadence plus a short allowance (the smaller of half the cadence and
+      // 2 hours), or older than late_after_h where the report gives one (0 or no number: the rule)
+      const RULE = [[24, 31, null, 'late'], [24, 25.5, null, 'on time'], [6, 8.5, null, 'late'], [6, 7.5, null, 'on time'], [2, 3.5, null, 'late'], [2, 2.5, null, 'on time'], [24, 31, 36, 'on time'], [24, 31, 0, 'late'], [168, 171, null, 'late']];
+      await t.push('status', Object.assign(status(), { stamp: 'st-late', at: ago(0.1), processes: RULE.map((q, i) => Object.assign({ key: 'r' + i, label: 'Run ' + i, cadence: 'invented', expect_every_h: q[0], last_at: ago(q[1]), last_ok: true }, q[2] === null ? {} : { late_after_h: q[2] })) }));
+      const got = await t.page.evaluate(() => [...document.querySelectorAll('#runs-in .run')].map(r => (r.classList.contains('fail') ? 'failed' : r.classList.contains('late') ? 'late' : 'on time') + (r.querySelector('.rw') ? ' "' + r.querySelector('.rw').textContent + '"' : '')));
+      check('4. back end: a daily job 31 hours old shows late - late is older than the cadence plus the smaller of half of it and 2 hours (26 h for a daily job, 8 h six-hourly, 3 h two-hourly, 170 h weekly), or than late_after_h where the report gives one',
+        same(got, RULE.map(q => (q[3] === 'late' ? 'late "late"' : 'on time'))) && (await t.text('#runs-sub')) === '5 late' && (await t.attr('#runs-sub', 'title')) === '5 late, 4 on time', [got, await t.text('#runs-sub')]);
+      check('3 + 4. no script error', good.errors.length + bad.errors.length + tint.errors.length + t.errors.length === 0, good.errors.concat(bad.errors, tint.errors, t.errors));
+      await good.close(); await bad.close(); await tint.close(); await t.close();
     });
 
     // ---------- 5: the states of the database, each with its own plain notice
@@ -407,12 +482,16 @@ async function open(cfg) {
       [await t.notice(), await nones(t), t.errors]);
       await t.close();
       t = await open({ mode: 'error' });
-      check('5. an error after the first answer: the notice names it, and what was read stays on the page', (await t.notice()) === 'Database error on status: unavailable - The database could not be reached. What is shown may be out of date; Refresh tries again.'
-        && same(await t.texts('#sq-columns .col .v'), ['0', '3', '12', '25']) && t.errors.length === 0, [await t.notice(), t.errors]);
+      check('5. an error after the first answer: the notice says so in plain words (where and what went wrong is its title), and what was read stays on the page', (await t.notice()) === 'The page could not read its database just now. What is shown may be out of date; Refresh tries again.'
+        && (await t.attr('#notice', 'title')) === 'Database error on status: unavailable - The database could not be reached' && same(await t.texts('#sq-columns .col .v'), ['0', '3', '12', '25']) && t.errors.length === 0, [await t.notice(), await t.attr('#notice', 'title'), t.errors]);
       await t.close();
       t = await open({ mode: 'errorfirst' });
-      check('5. an error before any answer: the notice says nothing could be read, the parts say "Could not be read"', (await t.notice()) === 'Database error on status: permission_denied - This page has no database grant. Nothing could be read; Refresh tries again.'
-        && same(Object.keys(await nones(t)), ['Could not be read']) && t.errors.length === 0, [await t.notice(), await nones(t), t.errors]);
+      check('5. an error before any answer: the notice says nothing could be read, the parts say "Could not be read"', (await t.notice()) === 'The page could not read its database just now. Nothing could be read; Refresh tries again.'
+        && (await t.attr('#notice', 'title')) === 'Database error on status: permission_denied - This page has no database grant' && same(Object.keys(await nones(t)), ['Could not be read']) && t.errors.length === 0, [await t.notice(), await t.attr('#notice', 'title'), await nones(t), t.errors]);
+      await t.close();
+      t = await open({ docs: DOCS(d => { d.status[0].schema = 'ehpa-dashboard-status/9'; d.amd[0].schema = 'ehpa-dashboard-amd/2'; }) });
+      check('5. a report in a newer format than the page knows: a plain notice (which reports: its title), and what can be read is drawn', (await t.notice()) === 'Part of the latest report is in a newer format than this page knows; some figures may be missing.'
+        && (await t.attr('#notice', 'title')) === 'Newer format: status, amd' && (await t.text('#fresh')) === 'Updated 7:10 AM ET, 30 min ago, by test run' && t.errors.length === 0, [await t.notice(), await t.attr('#notice', 'title'), await t.text('#fresh'), t.errors]);
       await t.close();
       t = await open({ mode: 'nodb' });
       check('5. a view with no database: the notice says so, the parts say "No database here"', (await t.notice()) === 'The database is not available in this view. Open the page inside claude.ai while signed in.'
@@ -446,6 +525,28 @@ async function open(cfg) {
       }
       check('6. no script error with hostile text', t.errors.length === 0, t.errors);
       await t.close();
+      // EVERY value of the five documents as markup text (the fields named above are a choice; a field nobody thought of is where markup gets through) -
+      // all at once, to see it shown as text; then one at a time through the open subscriptions, each on an otherwise ordinary page
+      const base = DOCS(), every = {}; let n = 0;
+      for (const c of COLL) { let d = base[c][0]; leaves(d, false).forEach(at => { if (at.join('.') !== 'schema') { d = setAt(d, at, MARK); n++; } }); every[c] = [d]; }
+      const w = await open({ docs: every, width: 1440, height: 900 }); await w.page.click('#notes');
+      const all = await w.page.evaluate(() => ({ made: document.querySelectorAll('zz9, .zz9').length, pwned: window.__pwned, links: [...document.querySelectorAll('a')].map(a => a.getAttribute('href')), squares: document.querySelectorAll('#sqs > article.sq').length,
+        notShown: ['#pop', '#cred-body .ct', '#cred-body .cn', '#runs-in .rn', '#sq-insurance .top .l', '#fin-cells .k'].filter(s => { const e = document.querySelector(s); return !e || !e.textContent.includes('<zz9>'); }) }));
+      check('6. every value of the five documents replaced by markup text at once (' + n + ' values): it is shown as text (the note, the task, the back-end rows, the list lines, the financial labels) - no element comes of it, no link, nine squares, no script error',
+        n > 1000 && all.made === 0 && all.pwned === undefined && all.links.length === 0 && all.squares === 9 && all.notShown.length === 0 && w.errors.length === 0, [n, all, w.errors.slice(0, 4)]);
+      await w.close();
+      const v = await open({ width: 1440, height: 900 }), jobs = []; for (const c of COLL) leaves(base[c][0], true).forEach(at => jobs.push([c, at]));
+      const one = await v.page.evaluate(async ([jobs, base, MARK]) => { const bad = []; let last = null, shown = 0;
+        const setAt = (o, at, x) => { const c = JSON.parse(JSON.stringify(o)); let q = c; at.slice(0, -1).forEach(k => { q = q[k]; }); q[at[at.length - 1]] = x; return c; };
+        for (const [c, at] of jobs) { if (last && last !== c) window.__put(last, base[last][0]); last = c; window.__put(c, setAt(base[c][0], at, MARK));
+          const made = document.querySelectorAll('zz9, .zz9').length, links = [...document.querySelectorAll('a')].filter(a => !/^https:\/\//.test(a.getAttribute('href') || '')).length, squares = document.querySelectorAll('#sqs > article.sq').length;
+          if (document.body.textContent.includes('<zz9>') || [...document.querySelectorAll('[title]')].some(e => e.title.includes('<zz9>'))) shown++;     // the value is one the page shows, as text or in a title
+          if (made || links || squares !== 9) bad.push(c + '.' + at.join('.') + ': ' + made + ' element(s), ' + links + ' link(s) that are not https, ' + squares + ' squares'); }
+        window.__put(last, base[last][0]); await new Promise(r => setTimeout(r, 50)); return { bad, shown, pwned: window.__pwned, back: document.querySelector('#fresh').textContent }; }, [jobs, base, MARK]);
+      await v.frames(3);
+      check('6. ... and one value at a time, each through the open subscription (' + jobs.length + ' values: all but the middle of the hundred-day lists): never an element, never a link that is not https, the nine squares throughout, the mark never ran, no script error',
+        jobs.length >= 300 && one.bad.length === 0 && one.shown >= 40 && one.pwned === undefined && v.errors.length === 0 && one.back === 'Updated 7:10 AM ET, 30 min ago, by test run', [jobs.length, one.bad.slice(0, 8), one.shown, one.pwned, v.errors.slice(0, 4), one.back]);
+      await v.close();
       const u = await open({});
       const links = await u.page.evaluate(() => [...document.querySelectorAll('a')].map(a => [a.textContent.trim().slice(0, 24), a.getAttribute('href'), a.target, a.rel]));
       check('6. the plain page: six https links (three quick links, the task, two lists), each in a new tab without an opener; the list whose address is http has no link',
@@ -466,8 +567,14 @@ async function open(cfg) {
       const zero = await t.page.evaluate(() => { const g = s => { const e = document.querySelector('#sq-pulled svg .' + s), c = getComputedStyle(e); return { tag: e.tagName, dash: c.strokeDasharray, h: Math.round(e.getBBox().height * 10) / 10 }; }; return [g('b-zero'), g('b-norec')]; });
       check('7. the two forms differ in shape: the zero a solid dash, no record a dotted line', zero[0].tag === 'rect' && zero[0].h === 2 && zero[1].tag === 'line' && zero[1].dash !== 'none', zero);
       check('7. the legend says what the dotted tick is, and counts the days among those recorded', /dotted = no record/.test(await t.attr('#sq-pulled [data-foot]', 'title')) && /4 of 6 recorded days had visits pulled into AdvancedMD/.test(await t.attr('#sq-pulled [data-foot]', 'title')), await t.attr('#sq-pulled [data-foot]', 'title'));
+      check('7. ... and names the amber stack only where a day in the window has one (the first graph here, not the second)', /^amber = not entered · dotted = no record/.test(await t.attr('#sq-pulled [data-foot]', 'title')) && /^dotted = no record · dashed = 15–20 hospital/.test(await t.attr('#sq-dos [data-foot]', 'title')),
+        [await t.attr('#sq-pulled [data-foot]', 'title'), await t.attr('#sq-dos [data-foot]', 'title')]);
       const tip = async i => { await t.page.hover('#sq-pulled .hit[data-i="' + i + '"]'); return t.texts('#sq-pulled .tip > div'); };
       check('7. pointing at the day with no record says so; pointing at the recorded zero says 0', same(await tip(3), ['Fri, Dec 4', 'Nothing is recorded for this day.']) && same(await tip(4), ['Sat, Dec 5', '0 pulled in']), [await tip(3), await tip(4)]);
+      const tipOf = async (sq, i) => { await t.page.hover(sq + ' .hit[data-i="' + i + '"]'); return t.texts(sq + ' .tip > div'); };
+      const tips = [await tipOf('#sq-dos', 4), await tipOf('#sq-sub', 2), await tipOf('#sq-cascade', 3), await tipOf('#sq-sub', 3), await tipOf('#sq-cascade', 1)];
+      check('7. ... and so in the other graphs: a day with no record in date of service and in claims submitted, a night with no run - each says so, never "0 entered" or "$0 submitted"; a recorded zero says its zeros',
+        same(tips, [['Sat, Dec 5', 'Nothing is recorded for this day.'], ['Thu, Nov 26', 'Nothing is recorded for this day.'], ['Fri, Dec 4', 'No run recorded here for this night.'], ['Fri, Nov 27', '$0 submitted · 0 claims'], ['Wed, Dec 2', '0 checked · 0 changed']]), tips);
       check('7. efficiency grid: a null cell is a dash, a 0 is a 0', same(await t.texts('#sq-eff .c b'), ['1', '2.5', '–', '1.5', '0']), await t.texts('#sq-eff .c b'));
       check('7. list breakdown: a null cell is a dash, a 0 is a 0', same(await t.texts('#sq-insurance .top .n'), ['7', '–', '0']) && same(await t.texts('#sq-insurance .top .u'), ['$2,100', '$900', '–']), [await t.texts('#sq-insurance .top .n'), await t.texts('#sq-insurance .top .u')]);
       const words = await t.page.evaluate(() => (document.body.innerText + ' ' + [...document.querySelectorAll('[title],[aria-label]')].map(e => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' ')).match(/\b(null|NaN|undefined|Infinity)\b|\[object/g));
@@ -479,12 +586,25 @@ async function open(cfg) {
       check('7. a graph whose days are all without a record says "Nothing is recorded for these days" - and draws no bar, no cut-off words', same(await none.texts('#sq-pulled .none, #sq-dos .none, #sq-sub .none'), Array(3).fill('Nothing is recorded for these days'))
         && (await none.count('#sq-pulled svg, #sq-dos svg, #sq-sub svg')) === 0 && !/dashed/.test((await none.page.evaluate(() => document.querySelector('#sq-dos').innerText))), [await none.texts('#sq-pulled .none, #sq-dos .none, #sq-sub .none'), await none.text('#sq-dos [data-cap]')]);
       check('7. last night\'s run with no changed count says "changed: not recorded", never "0 changed"', /14 checked last night · changed: not recorded/.test(await none.text('#sq-cascade [data-cap]')), await none.text('#sq-cascade [data-cap]'));
-      check('7. a credentialing count that is missing is a dash, a count of 0 is a 0', /^– overdue · 2 due in 14 days · 0 open/.test(await none.attr('#cred-sub', 'title')), await none.attr('#cred-sub', 'title'));
+      check('7. a credentialing count that is missing is a dash, a count of 0 is a 0', (await none.attr('#cred-sub', 'title')) === '– overdue · 1 not paying, $4,300 · 2 due in 14 days · 0 open', await none.attr('#cred-sub', 'title'));
       await none.close();
       const zeros = await open({ docs: DOCS(d => { const s = d.series[0].days; ['pulled', 'pulled_not', 'dos', 'dos_hosp', 'dos_not'].forEach(k => { s[k] = s[k].map(() => 0); }); }) });
       const kz = await zeros.bars('#sq-pulled');
       check('7. ... while seven recorded zeros draw seven dashes, not that sentence', kz.length === 7 && kz.every(b => /^b-zero/.test(b[0])) && (await zeros.count('#sq-pulled .none')) === 0, kz);
       await zeros.close();
+      // what is not there is never a zero: a series that stops three days before today, a Claim Center count and a list count that are not recorded, a total
+      // that is missing while its days are on hand, this month's efficiency cell empty beside last month's number
+      const gaps = await open({ width: 1440, height: 900, docs: DOCS(d => { const sd = d.series[0].days; Object.keys(sd).forEach(k => { sd[k] = sd[k].slice(0, 97); }); sd.pulled[96] = 9;
+        d.status[0].columns.unbilled = null; d.lists[0].denials.n = null; const a = d.amd[0].submissions; a.dollars = null; a.claims = null; a.days.usd[0] = 1810; a.days.n[0] = 13; d.amd[0].efficiency.months[1].service_received = null; }) });
+      const kg = await gaps.bars('#sq-pulled'), ng = {}; kg.forEach(b => { const k = b[0].split(' ')[0]; ng[k] = (ng[k] || 0) + 1; });
+      check('7. a series whose last day is three days before today: three dotted ticks at the end (not three zero dashes), and the legend counts the days that have a record', same(ng, { 'b-pulled': 4, 'b-notin': 1, 'b-norec': 3 }) && kg.slice(-3).every(b => /^b-norec/.test(b[0]))
+        && /4 of 4 recorded days had visits pulled into AdvancedMD/.test(await gaps.attr('#sq-pulled [data-foot]', 'title')), [kg, await gaps.attr('#sq-pulled [data-foot]', 'title')]);
+      check('7. a Claim Center count and a list count that are not recorded are a dash, never a 0', same(await gaps.texts('#sq-columns .col .v'), ['0', '3', '–', '25']) && (await gaps.attr('#sq-columns .col:nth-child(3) .v', 'title')) === 'Unbilled: not recorded'
+        && (await gaps.text('#sq-denials .bigrow b')) === '–' && (await gaps.attr('#sq-denials .bigrow', 'title')) === 'Denials: no count · $8,800 pending', [await gaps.texts('#sq-columns .col .v'), await gaps.attr('#sq-columns .col:nth-child(3) .v', 'title'), await gaps.attr('#sq-denials .bigrow', 'title')]);
+      check('7. a total that is missing while its days are on hand is the sum of those days, never $0', (await gaps.attr('#sq-sub [data-big]', 'title')) === '$13,960 submitted in 94 claims, Nov 24 to Dec 7 · 12 of the 14 days have a record', await gaps.attr('#sq-sub [data-big]', 'title'));
+      const cell = await gaps.page.evaluate(() => { const c = document.querySelector('#sq-eff .c'), b = c.querySelector('b'), sm = c.querySelector('small'); return [b.textContent, sm ? sm.textContent : null, !!sm && b.getBoundingClientRect().bottom <= sm.getBoundingClientRect().top + 1, c.title]; });
+      check('7. efficiency: a cell that is empty this month beside last month\'s number stacks the dash over the number - never "– 1.5" on one line, which reads as a negative number', same(cell, ['–', '1.5', true, 'Service to Received: not recorded, 1.5 in Nov']) && gaps.errors.length === 0, [cell, gaps.errors]);
+      await gaps.close();
     });
 
     // ---------- 8: stand-ins are marked; notes and marks can be read by a click and from the keyboard
@@ -528,11 +648,23 @@ async function open(cfg) {
       check('9. the why line is shown, not only a hover title', await t.page.evaluate(() => { const e = document.querySelector('#cred-body .cw'); return !!e && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 8; }));
       check('9. one faint "then" line names the two tasks after it (layout A at 1440 x 900 has the room)', (await t.text('#cred-body .cth')) === 'then: Renew the invented license · Return the invented form'
         && (await t.page.evaluate(() => document.querySelector('#cred-body .cth').getClientRects().length > 0)), await t.text('#cred-body .cth'));
-      check('9. the counts: overdue, due in 14 days, open, and how many payers are not paying with their dollars', (await t.attr('#cred-sub', 'title')) === '0 overdue · 2 due in 14 days · 6 open · 1 not paying, $4,300' && /^0 overdue/.test(await t.text('#cred-sub')), [await t.attr('#cred-sub', 'title'), await t.text('#cred-sub')]);
-      for (const lay of LAYOUTS) { await t.press('lay', 'lay', lay); for (const [w, h] of [[1280, 720], [1440, 900]]) { await t.size(w, h);
-        const seen = await t.page.evaluate(() => { const s = document.querySelector('#cred-sub'), b = s.getBoundingClientRect(), f = s.firstElementChild, q = f && f.getBoundingClientRect(); return !!q && q.height > 0 && q.top < b.bottom - 2 && q.bottom > b.top + 2 && q.right <= b.right + 1 ? f.textContent : null; });
-        if (seen !== '0 overdue') check('9. layout ' + lay.toUpperCase() + ' at ' + w + ' x ' + h + ': the overdue count is on the page', false, seen); } }
-      check('9. the overdue count stays on the page in all five layouts at both screens', true);
+      check('9. the counts, the ones that cost money first: overdue, how many payers are not paying with their dollars, due in 14 days, open', (await t.attr('#cred-sub', 'title')) === '0 overdue · 1 not paying, $4,300 · 2 due in 14 days · 6 open'
+        && same((await t.frags('#cred-sub > *')).map(f => f[0]), ['0 overdue', '1 not paying, $4,300', '2 due in 14 days', '6 open']), [await t.attr('#cred-sub', 'title'), await t.frags('#cred-sub > *')]);
+      const lost = [];
+      for (const lay of LAYOUTS) { await t.press('lay', 'lay', lay); for (const [w, h] of [[1280, 720], [1440, 900]]) { await t.size(w, h); const f = (await t.frags('#cred-sub > *')).filter(q => q[1]).map(q => q[0]);
+        if (!(f[0] === '0 overdue' && f[1] === '1 not paying, $4,300')) lost.push(lay.toUpperCase() + ' at ' + w + ' x ' + h + ' shows ' + JSON.stringify(f)); } }
+      check('9. the overdue count and the payers not paying stay on the page, whole, in all five layouts at both screens', lost.length === 0, lost);
+      await t.close();
+      // a document three days old says its age - at the END of the count line, where it is the first to give way (it took the counts off the page when it came first)
+      t = await open({ docs: DOCS(d => { d.cred[0].at = ago(75); d.cred[0].cutoffs_as_of = ago(75); d.cred[0].source.cards_as_of = ago(75); }) });
+      const aged = {}; for (const lay of LAYOUTS) { await t.press('lay', 'lay', lay); aged[lay] = (await t.frags('#cred-sub > *')).filter(q => q[1]).map(q => q[0]); }
+      check('9. a credentialing document three days old says so at the end of the count line, and at 1280 x 720 its age takes no count off the page: layout D still shows the overdue count, B and E (and A, C, D) the payers not paying',
+        (await t.attr('#cred-sub', 'title')) === '0 overdue · 1 not paying, $4,300 · 2 due in 14 days · 6 open · as of Dec 4 (3 days ago)' && LAYOUTS.every(l => aged[l][0] === '0 overdue' && aged[l][1] === '1 not paying, $4,300') && t.errors.length === 0, [await t.attr('#cred-sub', 'title'), aged]);
+      await t.close();
+      t = await open({ docs: LONGDAY(), saved: { 'ehpa-dash-layout': 'a' } });
+      const long = await t.page.evaluate(() => ['.ct', '.cf'].map(q => { const e = document.querySelector('#cred-body ' + q); return [e.scrollWidth > e.clientWidth + 1, e.title]; }));
+      check('9. layout A: a long task title takes the ellipsis (its title holds all of it) and leaves the dollars and the due day whole', (await t.attr('html', 'data-layout')) === 'a' && same(long, [[true, 'Send the invented form together with the two invented attestations'], [false, '$4,300 blocked · due Wed, Dec 16 (in 9 days)']])
+        && same(await t.frags('#cred-body .cf'), [['$4,300 blocked · due Wed, Dec 16 (in 9 days)', true]]), [long, await t.frags('#cred-body .cf')]);
       await t.close();
       t = await open({ docs: DOCS(d => { d.cred[0] = { schema: 'ehpa-dashboard-cred/1', stamp: 'old', at: ago(3), next: credNext(), counts: { overdue: 0, due_14: 2, open: 6 } }; }) });
       check('9. a document of the older shape (no tier, then, cutoffs or source; three counts) reads as before', (await t.text('#cred-body .ct')) === 'Send the invented form' && (await t.count('#cred-body .cth')) === 0 && (await t.attr('#cred-sub', 'title')) === '0 overdue · 2 due in 14 days · 6 open' && t.errors.length === 0,
@@ -602,6 +734,17 @@ async function open(cfg) {
       check('11. ... and are back after a reload', same(await hits(), [100, 100, 100]) && (await t.attr('html', 'data-layout')) === 'e' && (await t.attr('#win button[data-win="all"]', 'aria-pressed')) === 'true', [await hits(), await t.attr('html', 'data-layout')]);
       check('11. through the three windows and the five layouts: no script error, and no document changed', t.errors.length === 0 && (await t.rec()).changed.length === 0, [t.errors, (await t.rec()).changed.slice(0, 6)]);
       await t.close();
+      // nothing but Refresh subscribes again: not the window switch, not a layout, not a colour scheme, not the tab coming back, not the minute's re-draw
+      const q = await open({});
+      await q.press('win', 'win', 'month'); await q.press('win', 'win', 'all'); await q.press('win', 'win', 'week'); await q.press('lay', 'lay', 'b'); await q.press('pal', 'pal', 'navy');
+      await q.page.evaluate(() => { const set = h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); };
+        set(true); set(false); for (const k of ['focus', 'pageshow', 'online']) window.dispatchEvent(new Event(k)); });
+      await q.page.clock.fastForward(61000); await q.frames(3);
+      const rq = await q.rec();
+      check('11. after three window switches, a layout switch, a scheme switch, the tab hidden and shown again and 61 seconds: still exactly five subscribe calls and five live, none closed, the database asked for once - and the minute has moved the age on',
+        rq.total === 5 && COLL.every(c => rq.subs[c] === 1) && Object.keys(rq.unsubs).length === 0 && same(rq.use, ['db']) && same(rq.calls, ONE_QUERY) && (await q.text('#fresh')) === 'Updated 7:10 AM ET, 31 min ago, by test run' && q.errors.length === 0,
+        { total: rq.total, subs: rq.subs, unsubs: rq.unsubs, use: rq.use, fresh: await q.text('#fresh'), errors: q.errors });
+      await q.close();
       const u = await open({ noStorage: true });
       await u.press('lay', 'lay', 'c'); await u.press('pal', 'pal', 'navy'); await u.press('win', 'win', 'month');
       check('11. a browser that refuses to remember anything: the page still works, and the switches still switch', u.errors.length === 0 && (await u.attr('html', 'data-layout')) === 'c' && (await u.attr('html', 'data-ehpa')) === 'navy' && (await u.count('#sq-pulled svg .hit')) === 30 && (await u.saved('ehpa-dash-win')) === 'refused',
@@ -612,18 +755,38 @@ async function open(cfg) {
     // ---------- 12: times
     await part('12', async () => {
       const zoneless = () => DOCS(d => { d.status[0].at = ago(0.5).replace('Z', ''); d.amd[0].submissions.as_of = dayN(1); });
-      const read = async tz => { const t = await open({ tz, docs: zoneless() }); const v = [await t.text('#fresh'), await t.text('#sq-columns [data-hx]'), await t.text('#sq-sub [data-hx]'), await t.attr('#sq-sub [data-hx]', 'title'), await t.text('#sq-pulled [data-cap]'), t.errors.length]; await t.close(); return v; };
+      const read = async tz => { const t = await open({ tz, docs: zoneless() }); const v = [await t.text('#fresh'), await t.text('#sq-columns [data-hx]'), await t.text('#sq-sub [data-hx]'), await t.attr('#sq-sub [data-hx]', 'title'), (await t.frags('#sq-pulled [data-cap]'))[0][0], t.errors.length, await t.attr('#sq-pulled [data-cap]', 'title')]; await t.close(); return v; };
       const tokyo = await read('Asia/Tokyo'), west = await read('America/Los_Angeles');
       check('12. every time is Eastern, whatever zone the viewer is in', same(tokyo, west) && tokyo[0] === 'Updated 7:10 AM ET, 30 min ago, by test run' && tokyo[1] === 'as of 6:40 AM ET', [tokyo, west]);
       check('12. a time written without a zone is read as UTC, not in the viewer\'s zone', tokyo[0] === 'Updated 7:10 AM ET, 30 min ago, by test run', tokyo[0]);
       check('12. an "as of" that is a bare day is shown as that day - no invented clock time, not the day before', tokyo[2] === 'our records as of Dec 6' && tokyo[3] === 'as of Dec 6', [tokyo[2], tokyo[3]]);
-      check('12. the feed check carries its zone', /feed checked 5:40 AM ET: nothing new/.test(tokyo[4]), tokyo[4]);
+      check('12. the feed check carries its zone and says its result in plain words', tokyo[4] === '52 entered Mon Dec 7 · feed check: nothing new, 5:40 AM ET' && tokyo[6] === '52 entered Mon Dec 7 · feed checked 5:40 AM ET: nothing new', [tokyo[4], tokyo[6]]);
       const old = await open({ docs: DOCS(d => { const back = s => new Date(Date.parse(s) - 400 * 864e5).toISOString().replace('.000Z', 'Z'); [d.status[0], d.series[0], d.lists[0], d.amd[0], d.cred[0]].forEach(o => { o.at = back(o.at); });
         d.lists[0].as_of = back(d.lists[0].as_of); d.status[0].columns.at = back(d.status[0].columns.at); ['submissions', 'efficiency'].forEach(k => { d.amd[0][k].as_of = back(d.amd[0][k].as_of); }); }) });
-      check('12. a document more than a year old says its year and its age, in the bar and in the squares', /^Updated Nov 2, 2025, 7:10 AM ET, 400 days ago/.test(await old.text('#fresh')) && (await old.text('#sq-columns [data-hx]')) === 'as of Nov 2, 2025, 400 days ago'
-        && /^as of Nov 2, 2025, 6:58 AM ET \(400 days ago\)/.test(await old.attr('#sq-insurance [data-foot]', 'title')) && /^as of Nov 2, 2025, 400 days ago/.test(await old.text('#cred-sub')) && old.errors.length === 0,
-      [await old.text('#fresh'), await old.text('#sq-columns [data-hx]'), await old.attr('#sq-insurance [data-foot]', 'title'), await old.text('#cred-sub')]);
+      const oldBold = await old.page.evaluate(() => [...document.querySelectorAll('#fresh b')].map(b => [b.textContent, Number(getComputedStyle(b).fontWeight) >= 600]));
+      check('12. a document more than a year old says its year and its age - the age in bold in the bar, the clock time in the titles - in the bar and in the squares', (await old.text('#fresh')) === 'Updated Nov 2, 2025, 400 days ago, by test run'
+        && /^Updated Nov 2, 2025, 7:10 AM ET, 400 days ago, by test run/.test(await old.attr('#fresh', 'title')) && same(oldBold, [['400 days ago', true]]) && same((await old.frags('#sq-columns [data-hx] > *')).map(f => f[0]), ['as of Nov 2, 2025', '(400 days ago)'])
+        && (await old.attr('#sq-columns [data-hx]', 'title')) === 'as of Nov 2, 2025, 6:40 AM ET (400 days ago)' && (await old.attr('#sq-insurance [data-foot]', 'title')) === 'as of Nov 2, 2025 (400 days ago) · 2 new'
+        && (await old.attr('#sq-insurance [data-foot] span', 'title')) === 'as of Nov 2, 2025, 6:58 AM ET (400 days ago)' && / · as of Nov 2, 2025 \(400 days ago\)$/.test(await old.attr('#cred-sub', 'title')) && old.errors.length === 0,
+      [await old.text('#fresh'), oldBold, await old.frags('#sq-columns [data-hx] > *'), await old.attr('#sq-columns [data-hx]', 'title'), await old.attr('#sq-insurance [data-foot]', 'title'), await old.attr('#cred-sub', 'title')]);
+      // the same year-old documents in the two narrowest desktop shapes, where the longer "as of" words once pushed the headings out of their squares
+      // and cut the titles of the graphs down to "Pull…"
+      for (const [lay, w, h] of [['c', 1024, 768], ['e', 1000, 900]]) { await old.press('lay', 'lay', lay); await old.size(w, h); const g = await old.geo();
+        const heads = await old.page.evaluate(() => [...document.querySelectorAll('#sqs > article.sq')].map(sq => { const c = getComputedStyle(sq), edge = sq.getBoundingClientRect().right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth), h2 = sq.querySelector('h2');
+          return { id: sq.id, out: [...sq.querySelectorAll('header, header *')].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > edge + 1).map(e => e.className || e.tagName), title: Math.round(h2.getBoundingClientRect().width), cut: h2.scrollWidth > h2.clientWidth + 1 }; }));
+        const wrong = heads.filter(x => x.out.length || (x.cut && x.title < 100));
+        check('12. ... in layout ' + lay.toUpperCase() + ' at ' + w + ' x ' + h + ': one page, no heading sticks out of its square, and a title that is cut keeps at least 100 px', g.layout === lay && g.sh <= g.vh && g.sw <= g.vw && g.wide.length === 0 && same(g.ids, SQUARES) && heads.length === 9 && wrong.length === 0 && old.errors.length === 0,
+          { doc: [g.sw, g.sh, g.vw, g.vh], wide: g.wide, wrong, errors: old.errors }); }
       await old.close();
+      // a quiet feed is told in bold: the last pull four days back, the latest date of service five days back, a feed check that failed
+      const quiet = await open({ width: 1440, height: 900, docs: DOCS(d => { const f = d.status[0].feed; f.last_ingest_at = ago(100); f.newest_dos = dayN(5); f.last_check_result = 'failed'; }) });
+      const bolds = sel => quiet.page.evaluate(q => [...document.querySelectorAll(q + ' b')].filter(b => b.getClientRects().length && Number(getComputedStyle(b).fontWeight) >= 600).map(b => b.textContent), sel);
+      check('12. a quiet feed is told in bold: the last pull and the latest date of service say how many days back they are, a feed check that failed says so', (await quiet.attr('#sq-pulled [data-cap]', 'title')) === '52 entered Thu Dec 3, 4 days ago · feed checked 5:40 AM ET: failed'
+        && same(await bolds('#sq-pulled [data-cap]'), ['4 days ago', 'failed']) && (await quiet.attr('#sq-dos [data-cap]', 'title')) === 'latest date of service Wed Dec 2, 5 days ago · hospital 18' && same(await bolds('#sq-dos [data-cap]'), ['5 days ago']),
+        [await quiet.attr('#sq-pulled [data-cap]', 'title'), await bolds('#sq-pulled [data-cap]'), await quiet.attr('#sq-dos [data-cap]', 'title'), await bolds('#sq-dos [data-cap]')]);
+      const narrow = {}; await quiet.size(1280, 720); for (const lay of ['b', 'c', 'e']) { await quiet.press('lay', 'lay', lay); narrow[lay] = (await quiet.frags('#sq-pulled [data-cap] > *')).filter(f => f[1]).map(f => f[0]); }
+      check('12. ... and in the narrow squares of layouts B, C and E at 1280 x 720 the day, its age and the failed check stay on the page; the clock time of the check is what gives way', ['b', 'c', 'e'].every(l => same(narrow[l], ['52 entered Dec 3, 4 days ago', '· check failed'])) && quiet.errors.length === 0, [narrow, quiet.errors]);
+      await quiet.close();
     });
 
     // ---------- 13: the stacked page

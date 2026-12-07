@@ -265,7 +265,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 .fc .d{grid-area:d;font:500 10px/1.25 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fc .d .ic{margin-right:2px} .fc .v small{font:500 10px/1 var(--font);color:var(--muted)}
 @container fin (max-width:1079px){ .fc{grid-template-columns:minmax(0,1fr);grid-template-areas:"k" "v" "d"} }
-@container fin (max-width:859px){ .fin-in{flex-direction:column;align-items:stretch} .fin .sh{flex-direction:row;align-items:baseline;gap:8px;max-width:none} .fcs{flex:none} .fc{padding-left:9px} .fc:first-child{border-left:0;padding-left:0} }
+@container fin (max-width:859px){ .fin-in{flex-direction:column;align-items:stretch} .fin .sh{flex-direction:row;align-items:baseline;gap:8px;max-width:none} .fin .shl{flex:none} .fcs{flex:none} .fc{padding-left:9px} .fc:first-child{border-left:0;padding-left:0} }
 @container fin (max-width:639px){ .fcs{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px} .fc:nth-child(4n+1){border-left:0;padding-left:0} }
 @container fin (max-width:399px){ .fin .sh{flex-direction:column;align-items:flex-start;gap:0} .fcs{display:flex;flex-direction:column;gap:0}
   .fc{grid-template-columns:minmax(0,1fr) auto 58px;grid-template-areas:"k v d";align-items:center;column-gap:6px;border-left:0;padding:1px 0;min-height:17px}
@@ -996,8 +996,7 @@ function sqDos(v){ var sq=$('#sq-dos'), box=$('[data-chart]',sq), foot=$('[data-
   function words(gl){ var band=gl.map(fmt).join('–'), what=gl.length>1?'dashed lines':'dashed line';
     parts(cap,day?['latest date',{mid:' of service'},{mid:' '+dayFmt(day,{weekday:'short'})},' '+fdate(day),back>=3?', ':'',back>=3?{b:plural(back,'day')+' ago'}:null,hosp!=null?' · hospital '+fmt(hosp):'',
       gl.length&&back<3?{long:hosp!=null?' ('+what+': '+band+')':' · '+what+': hospital '+band}:null]:[feed||M?'no date of service recorded yet':'']);
-    if(days) dayLegend(foot,days,'carry feed encounters',gl.length?frag([sw('s-gh'),rich('dashed = '+band+' hospital')]):null);
-    sq.classList.toggle('gdn',!gl.length); }
+    if(days) dayLegend(foot,days,'carry feed encounters',gl.length?frag([sw('s-gh'),rich('dashed = '+band+' hospital')]):null); }
   asOf(sq,M?v.seAt:(feed?v.stAt:null),v.now);
   if(!M||!M.has('dos')){ box._gl=null; words([]); noChart(box,['series']); clear(foot); return; }
   days=span(v.R.lo,v.R.hi).map(function(d){ var x=dayOf(M,d,'dos','dos_not'); x.hosp=M.get('dos_hosp',d); return x; });
