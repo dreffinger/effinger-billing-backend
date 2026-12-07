@@ -54,11 +54,28 @@
   --accent:#70d6f8;--on-accent:#082f35;--accent-soft:#2a4f68;--accent-2:#f841e0;--warn:#ffc409;--pulled:#86c3a4;--grid:rgba(255,255,255,.07);color-scheme:dark}
 :root[data-ehpa="plum"]{--bg:#181924;--bg-deep:#1d122e;--surface:#2c2933;--line:#3c3941;--line-strong:#626468;--ink:#ffffff;--ink-2:#d1d2d3;--muted:#adaeaf;--dim:#77787a;
   --accent:#9be8e2;--on-accent:#19171d;--accent-soft:#243a3f;--accent-2:#f841e0;--warn:#ffd442;--pulled:#8ccaa8;--grid:rgba(255,255,255,.07);color-scheme:dark}
-/* the four dark palettes: this page's tokens (cascade purples as on the Practice Database page; the mark sits on a deep tile) */
-:root[data-ehpa="lapis"],:root[data-ehpa="midnight"],:root[data-ehpa="navy"],:root[data-ehpa="plum"]{
-  --cascade:#d9ccfa;--cascade-2:#b9a2f2;--cascade-edge:transparent;--ground:var(--bg);--ground-grid:var(--grid);--card-line:var(--line);--rule:rgba(255,255,255,.13);
+/* this page's own three (William 12/7/2026), each with the grid in the back.
+   Lapis light: Light and Lapis mixed - a pale lapis ground under a lapis-blue grid; lapis blue and pastel purple lead, the green
+   and the pastel purples of the graphs are the originals, and the claims-submitted series is a pastel blue */
+:root[data-ehpa="lapislight"]{--bg:#f6f8ff;--bg-deep:#e4ebfb;--surface:#fbfcff;--line:#cbd6f2;--line-strong:#a6b7e3;--ink:#0b1f4d;--ink-2:#1c3066;--muted:#4b5c8c;--dim:#62719d;
+  --accent:#0054e9;--on-accent:#ffffff;--accent-soft:#e1e9ff;--accent-2:#7a5cd3;--warn:#917005;--pulled:#4e8f6e;--grid:rgba(31,79,191,.15);color-scheme:light;
+  --cascade:#ddd2f8;--cascade-2:#b49cee;--cascade-edge:#9a80e0;
+  --ground:#e7eeff;--ground-grid:var(--grid);--panel-grid:rgba(31,79,191,.07);--card-line:#bccbf0;--rule:#dde5f7;--sub:#8fb2ff;--sub-edge:#4f7fe0;--tile:#e6edff;
+  --mark-bg:linear-gradient(135deg,#ffffff 0%,#d3defb 100%);--mark-line:#b3c4ee;--mark-ring:#b49cee;--mark-cross:#ddd2f8;--mark-edge:#9a80e0}
+/* Matte black: a matte black ground under a solid black grid; Charcoal: the same on a very dark charcoal. Blue and pastel purple lead */
+:root[data-ehpa="black"]{--bg:#161616;--bg-deep:#0c0c0d;--surface:#1d1d1f;--line:#313135;--line-strong:#4c4c53;--ink:#f1f3f9;--ink-2:#dadde7;--muted:#b3b7c5;--dim:#8f94a5;
+  --accent:#79a6ff;--on-accent:#0a1020;--accent-soft:rgba(121,166,255,.16);--accent-2:#b9a2f2;--warn:#f5b84d;--pulled:#8fc7a6;--grid:#000000;color-scheme:dark}
+:root[data-ehpa="charcoal"]{--bg:#1f2226;--bg-deep:#17191c;--surface:#272a2f;--line:#3a3e45;--line-strong:#565b64;--ink:#f2f4f8;--ink-2:#dcdfe6;--muted:#b7bbc5;--dim:#959ba7;
+  --accent:#79a6ff;--on-accent:#0a1020;--accent-soft:rgba(121,166,255,.16);--accent-2:#b9a2f2;--warn:#f5b84d;--pulled:#8fc7a6;--grid:#141618;color-scheme:dark}
+/* the six dark palettes: this page's tokens (cascade purples as on the Practice Database page; the mark sits on a deep tile; the
+   panels carry the faint white lines of the Practice Database page's grid) */
+:root:is([data-ehpa="lapis"],[data-ehpa="black"],[data-ehpa="charcoal"],[data-ehpa="midnight"],[data-ehpa="navy"],[data-ehpa="plum"]){
+  --cascade:#d9ccfa;--cascade-2:#b9a2f2;--cascade-edge:transparent;--ground:var(--bg);--ground-grid:var(--grid);--panel-grid:rgba(255,255,255,.05);--card-line:var(--line);--rule:rgba(255,255,255,.13);
   --sub:#70d6f8;--sub-edge:transparent;--tile:var(--accent-soft);--mark-bg:var(--bg-deep);--mark-line:var(--line-strong);--mark-ring:#b9a2f2;--mark-cross:#d9ccfa;--mark-edge:transparent}
 :root[data-ehpa="midnight"]{--sub:#9db9ff} :root[data-ehpa="navy"]{--sub:#a9c1ff}   /* the sky series must not be the accent of these two */
+/* the two blacks: a pastel blue claims-submitted series, their own card line, and black lines on the matte panels */
+:root:is([data-ehpa="black"],[data-ehpa="charcoal"]){--sub:#9db9ff}
+:root[data-ehpa="black"]{--card-line:#2c2c30;--panel-grid:rgba(0,0,0,.5)} :root[data-ehpa="charcoal"]{--card-line:#34383e;--panel-grid:rgba(0,0,0,.3)}
 
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -74,7 +91,7 @@ a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
 /* ---- the cockpit: one grid. Under 1000 px a plain stacked page; from 1000 px the root's data-layout arranges the same parts */
 .cock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 .sqs,.aux,.side,.low{display:contents}
-.sq,.fin,.cred,.runs,.links{background:var(--surface);border:1px solid var(--card-line);border-radius:12px;min-width:0}
+.sq,.fin,.cred,.runs,.links{background:var(--panel);border:1px solid var(--card-line);border-radius:12px;min-width:0}
 
 /* ---- BAR */
 .bar{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;min-width:0}
@@ -89,9 +106,11 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 .seg button,.pal button{border:0;background:transparent;color:var(--muted);font:600 11px/1 var(--font);height:20px;min-width:22px;padding:0 7px;border-radius:var(--pill);cursor:pointer;display:inline-grid;place-items:center;white-space:nowrap}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.pal button{padding:0;width:20px}
+/* the palette switch: eight swatches (the ground inside a ring of the accent) on 18 px keys, so that it sits beside Refresh in the
+   narrowest console; the pick wears a second ring */
+.pal button{padding:0;width:18px;min-width:0}
 .pal i{width:12px;height:12px;border-radius:50%;border:2px solid;display:block}
-.pal button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pal button[aria-pressed="true"] i{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--accent)}
 .btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:600 11px/1 var(--font);height:26px;padding:0 10px;border-radius:var(--pill);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .btn:hover{border-color:var(--accent)} .btn[disabled]{opacity:.6;cursor:progress} .btn svg{width:12px;height:12px}
 .spin svg{animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
@@ -248,6 +267,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
    The two rows of graphs and grids take a little more of the height than the row of lists */
 @media (min-width:1000px){
   html,body{height:100%}
+  :root{--pg-at:fixed;--pg-xy:0 0} body{background-attachment:fixed}       /* one sheet of graph paper under the ground and the panels */
   .cock{height:100%;min-height:min-content;--sq:minmax(150px,1fr);--sq3:minmax(150px,.78fr);--nt: }
   .cock.noted{--nt:auto}                                                 /* the notice, when there is one, gets a row of its own */
   .bar{grid-column:1/-1;grid-row:1/span 1}
@@ -319,7 +339,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   /* B - Side rails */
   :root[data-layout="b"] .cock{grid-template-columns:[lr] 164px [c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4] 234px [rr];grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [r3] var(--sq3) [bot]}
   :root[data-layout="b"] .links{grid-column:lr/c1;grid-row:r1/bot;contain:size;overflow:hidden auto;padding:8px 7px;gap:8px;flex-wrap:nowrap}
-  :root[data-layout="b"] .side{display:flex;flex-direction:column;grid-column:c4/rr;grid-row:r1/bot;contain:size;overflow:hidden auto;padding:1px 12px;background:var(--surface);border:1px solid var(--card-line);border-radius:12px;min-width:0}
+  :root[data-layout="b"] .side{display:flex;flex-direction:column;grid-column:c4/rr;grid-row:r1/bot;contain:size;overflow:hidden auto;padding:1px 12px;background:var(--panel);border:1px solid var(--card-line);border-radius:12px;min-width:0}
 
   /* C - Link rails */
   :root[data-layout="c"] .cock{grid-template-columns:[lr] 150px [c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4] 150px [rr];
@@ -327,7 +347,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root[data-layout="c"] .fin{grid-column:c1/c4;grid-row:fin/span 1}
   :root[data-layout="c"] .low{grid-column:c1/c4;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   :root[data-layout="c"] .links{display:contents}
-  :root[data-layout="c"] .lg{grid-row:r1/bot;contain:size;overflow:hidden auto;padding:8px 7px;background:var(--surface);border:1px solid var(--card-line);border-radius:12px}
+  :root[data-layout="c"] .lg{grid-row:r1/bot;contain:size;overflow:hidden auto;padding:8px 7px;background:var(--panel);border:1px solid var(--card-line);border-radius:12px}
   :root[data-layout="c"] #lg-1{grid-column:lr/c1} :root[data-layout="c"] #lg-2{grid-column:c4/rr;display:flex}
 
   /* rails of links (B: one rail, C: two, E: in the console): a column of keys that share the height */
@@ -346,7 +366,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
      columns as wide as their titles; the task's title and next step may take two lines each */
   :root[data-layout="d"] .cock{grid-template-columns:[c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4];grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [r3] var(--sq3) [dock] auto}
   :root[data-layout="d"] .aux{display:grid;grid-column:1/-1;grid-row:dock/span 1;grid-template-columns:minmax(0,23fr) minmax(0,37fr) minmax(0,40fr);grid-template-areas:"fin fin fin" "cred runs links";
-    padding:5px 12px 6px;background:var(--surface);border:1px solid var(--card-line);border-radius:12px;min-width:0}
+    padding:5px 12px 6px;background:var(--panel);border:1px solid var(--card-line);border-radius:12px;min-width:0}
   :root[data-layout="d"] :is(.fin,.cred,.runs,.links){border:0;border-radius:0;background:none}
   :root[data-layout="d"] .fin{grid-area:fin;padding:0 0 5px;border-bottom:1px solid var(--rule)}
   :root[data-layout="d"] .cred{grid-area:cred;padding:5px 12px 0 0}
@@ -363,11 +383,11 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 
   /* E - Left console */
   :root[data-layout="e"] .cock{grid-template-columns:clamp(280px,23.5vw,300px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:0}
-  :root[data-layout="e"] .bar{grid-area:1/1/2/2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:10px 12px 9px;background:var(--surface);border:1px solid var(--card-line);border-bottom:0;border-radius:12px 12px 0 0}
+  :root[data-layout="e"] .bar{grid-area:1/1/2/2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:10px 12px 9px;background:var(--panel);border:1px solid var(--card-line);border-bottom:0;border-radius:12px 12px 0 0}
   :root[data-layout="e"] .fresh{flex:none;white-space:normal}
   :root[data-layout="e"] .notice{grid-row:1/span 1}
   :root[data-layout="e"] .seg button{padding:0 6px}
-  :root[data-layout="e"] .aux{display:flex;flex-direction:column;grid-area:2/1/3/2;min-height:0;contain:size;overflow:hidden auto;padding:0 12px 4px;background:var(--surface);border:1px solid var(--card-line);border-top:0;border-radius:0 0 12px 12px}
+  :root[data-layout="e"] .aux{display:flex;flex-direction:column;grid-area:2/1/3/2;min-height:0;contain:size;overflow:hidden auto;padding:0 12px 4px;background:var(--panel);border:1px solid var(--card-line);border-top:0;border-radius:0 0 12px 12px}
   :root[data-layout="e"] .fin{border-top:1px solid var(--rule)}
   :root[data-layout="e"] .links{flex:var(--n,14) var(--n,14) auto;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;padding:8px 0 4px;gap:6px;flex-wrap:nowrap}
   :root[data-layout="e"] .lk{padding:1px 0;gap:6px;max-height:34px;flex-basis:16px}
@@ -444,11 +464,14 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
         <button type="button" data-lay="e" aria-pressed="false" title="Layout E - Left console" aria-label="Layout E, left console">E</button>
       </div>
       <div class="pal" role="group" aria-label="Color scheme" id="pal">
+        <button type="button" data-pal="light" aria-pressed="true" title="Light" aria-label="Light"><i style="background:#ffffff;border-color:#0054e9"></i></button>
+        <button type="button" data-pal="lapislight" aria-pressed="false" title="Lapis light" aria-label="Lapis light"><i style="background:#e7eeff;border-color:#7a5cd3"></i></button>
         <button type="button" data-pal="lapis" aria-pressed="false" title="Lapis" aria-label="Lapis"><i style="background:#0b1f4d;border-color:#cf9544"></i></button>
+        <button type="button" data-pal="black" aria-pressed="false" title="Matte black" aria-label="Matte black"><i style="background:#161616;border-color:#79a6ff"></i></button>
+        <button type="button" data-pal="charcoal" aria-pressed="false" title="Charcoal" aria-label="Charcoal"><i style="background:#3a3e45;border-color:#b9a2f2"></i></button>
         <button type="button" data-pal="midnight" aria-pressed="false" title="Midnight" aria-label="Midnight"><i style="background:#082f35;border-color:#70d6f8"></i></button>
         <button type="button" data-pal="navy" aria-pressed="false" title="Navy" aria-label="Navy"><i style="background:#253e59;border-color:#70d6f8"></i></button>
         <button type="button" data-pal="plum" aria-pressed="false" title="Plum" aria-label="Plum"><i style="background:#181924;border-color:#9be8e2"></i></button>
-        <button type="button" data-pal="light" aria-pressed="true" title="Light" aria-label="Light"><i style="background:#ffffff;border-color:#0054e9"></i></button>
       </div>
       <button class="btn" type="button" id="refresh" title="Read the database again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
     </div>
@@ -923,7 +946,7 @@ function press(sel,attr,cur){ Array.prototype.forEach.call(document.querySelecto
 var root=document.documentElement;
 function paint(){ press('#pal','data-pal',root.getAttribute('data-ehpa')||'light'); press('#lay','data-lay',root.getAttribute('data-layout')||'a'); press('#win','data-win',S.win); }
 function pick(sel,attr,fn){ Array.prototype.forEach.call(document.querySelectorAll(sel+' button'),function(b){ b.addEventListener('click',function(){ fn(b.getAttribute(attr)); paint(); }); }); }
-pick('#pal','data-pal',function(p){ root.setAttribute('data-ehpa',p); ls.set('ehpa-feed-palette',p); });
+pick('#pal','data-pal',function(p){ root.setAttribute('data-ehpa',p); ls.set('ehpa-dash-palette',p); });
 pick('#lay','data-lay',function(l){ if(own(LAYS,l)){ root.setAttribute('data-layout',l); ls.set('ehpa-dash-layout',l); } });
 pick('#win','data-win',function(w){ if(own(WINS,w)){ S.win=w; ls.set('ehpa-dash-win',w); renderAll(); } });
 $('#refresh').addEventListener('click',function(){ connect(); });
