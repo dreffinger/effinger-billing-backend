@@ -17,9 +17,11 @@
 //     7. the "$ waiting" tile adds up even when a card's amount was typed as text ("$315.00") - one such card made the tile read $0.
 //   12/7/2026 (William: "the board is cluttered with more than just the insurances that i need to add"): ONE board, THREE lists as
 //   tabs - Insurance / Denials / Billing Questions, then All. Cases 10 to 19 prove what the page SHOWS, and that nothing else moved:
-//    10. which list a card is filed under, rule by rule, read from boards/templates/irb_categories.json itself: the card's own cat
-//        field, a work-queue denial card id, EVERY label of by_label, EVERY ask of by_ask, the default list - and an ask or a need
-//        that is not text answers no rule and cannot stop the page drawing;
+//    10. which list a card is filed under, rule by rule, read from boards/templates/irb_categories.json itself (LIST-RULE 2,
+//        12/7/2026): the card's own cat field; then the face-sheet test - a card the evening e-mail counts as a face sheet is under
+//        Insurance, and this test's reading of that test is checked against the e-mail's own helper, card by card; then EVERY ask
+//        of by_ask, EVERY label of by_label, a denial card id (denial-<chart>-<visit>, or one that ends -denials), the default
+//        list - and an ask or a need that is not text answers no rule and cannot stop the page drawing;
 //    11. the number on each tab is the cards on William's turn in that list with their dollars; the chips work inside the chosen
 //        tab; the four tiles count the whole board whatever tab is open (the evening e-mail quotes the same Your turn figures);
 //    12. the links #insurance / #denials / #questions / #all choose the tab when the page opens and while it is open, any other
@@ -31,7 +33,9 @@
 //    14. an empty list says so plainly and names the other lists that do hold cards, as links to their tabs;
 //    15. a card typed into "Add a patient" is filed under Insurance (it says cat 'insurance' itself), every other field as before;
 //    16. the copy of the category file inside the page equals the file: `python3 boards/embed_categories.py --check` is run here,
-//        and is shown to fail on a difference, to repair it, and to refuse a file the page - or the dashboard - could not use;
+//        and is shown to fail on a difference, to repair it, and to refuse a file the page - or the dashboard - could not use
+//        (a rule_order that is not the four steps, a face_sheet part that is missing or that its readers would not read alike);
+//        a copy with no rule_order at all is asked in the page's built-in order, the one the dashboard falls back to as well;
 //    17. what William is typing survives the tabs: an unsent note, the caret in it and an opened Details fold are still there after
 //        a store change, a tab click, a link, a chip and the arrow keys; and inside a tab Post / Post -> Claude / Mark done /
 //        Reopen each write what they wrote before the tabs - one update of the card: notes, status, updated;
@@ -304,10 +308,26 @@ async function open(cfg) {
     // copy of it (case 16 proves the copy IS the file), so what a card should be filed under is read from the file, not written twice.
     const cats = JSON.parse(fs.readFileSync(CAT_FILE, 'utf8'));
     const LISTS = cats.order, TABS = LISTS.concat(['all']), DEFAULT = cats['default'], TITLE = cats.titles;
-    const STEPS = ['denial_id', 'by_label', 'by_ask'];
+    const STEPS = ['face_sheet', 'by_ask', 'by_label', 'denial_id'];
     const RULE = Array.isArray(cats.rule_order) && cats.rule_order.length === STEPS.length && STEPS.every(s => cats.rule_order.includes(s)) ? cats.rule_order : STEPS;
-    // the answer of the first rule, in the file's rule_order, that has one - the default list when none has
-    const firstOf = ans => { for (const s of RULE) if (ans[s]) return ans[s]; return DEFAULT; };
+    // The face-sheet test as THIS TEST reads it out of the file's face_sheet data - the evening e-mail's kind_of() and headline()
+    // (scripts/helpers/facesheets_needed.py) written out once more: the ask in small letters says yes or no; any other ask leaves
+    // it to the first sentence of the need (its status prefix dropped, a long one cut as the e-mail cuts it), which must not open
+    // like a decision and must name a face sheet, a card, a number or an authorization. Texts are measured in whole characters,
+    // as Python measures them. Case 10 asks the e-mail's helper itself whether this reading is right.
+    const FS = cats.face_sheet, HD = FS.headline, rxOf = p => new RegExp(p.pattern, (p.flags === 'i' ? 'i' : '') + 'u');
+    const isFace = c => {
+      const k = typeof c.ask === 'string' ? c.ask.toLowerCase() : '';
+      if (FS.ask_yes.includes(k)) return true;
+      if (FS.ask_no.includes(k)) return false;
+      const s = (typeof c.need === 'string' ? c.need : '').replace(rxOf(HD.prefix), '').trim(); if (!s) return false;
+      const m = rxOf(HD.first_sentence).exec(s); let h = Array.from(m ? m[1] : s);
+      if (h.length > HD.max_len) { const cut = h.lastIndexOf(' ', HD.cut_at - 1); h = h.slice(0, cut > HD.cut_min ? cut : HD.cut_at).concat(['…']); }
+      return !rxOf(FS.words_no).test(h.join('')) && rxOf(FS.words_yes).test(h.join(''));
+    };
+    // the answer of the first rule that has one, in an order of the four steps (the file's own unless a case names another) - the
+    // default list when none has. The face-sheet answer is worked out for the card itself; the other three are the case's own
+    const firstOf = (c, ans, order) => { const a = Object.assign({ face_sheet: isFace(c) ? FS.list : '' }, ans); for (const s of order || RULE) if (a[s]) return a[s]; return DEFAULT; };
     const LAB = Object.entries(cats.by_label), ASK = Object.entries(cats.by_ask);
     // an invented card filed under a list by the file's own rule (the list's first label) - or, if the list has none, by saying so itself
     const into = (list, o) => { const l = (LAB.find(([, v]) => v === list) || [])[0]; return card(Object.assign(l ? { need: l + ': invented for this test' } : { need: 'invented for this test', cat: list }, o || {})); };
@@ -321,53 +341,116 @@ async function open(cfg) {
     // ---------- 10: which list a card is filed under - rule by rule, against the category file itself
     {
       const docs = { 'meta/drive_sync': REG0 }, want = {}, groups = {};
-      const add = (group, id, o, list) => { docs['items/' + id] = card(o); want[id] = list; (groups[group] = groups[group] || []).push(id); };
+      // a case either names the list outright (a text) or gives the answers of the three plain rules - in which order they are asked,
+      // and whether the card is a face sheet, is then firstOf's to say
+      const add = (group, id, o, ans) => { const c = docs['items/' + id] = card(o); want[id] = typeof ans === 'string' ? ans : firstOf(c, ans); (groups[group] = groups[group] || []).push(id); };
       const UNKNOWN = 'ZZZ NO SUCH LABEL';                                                    // capitals the file does not list
       const labelNotIn = list => (LAB.find(([, v]) => v !== list) || [])[0], askNotIn = list => (ASK.find(([, v]) => v !== list) || [])[0];
-      // a work-queue denial card id - and ids that only look like one
-      add('denial id', 'denial-1001-2002', { need: 'no label here' }, firstOf({ denial_id: 'denials' }));
-      add('denial id', 'denial-12x4-77', { need: 'no label here' }, firstOf({ denial_id: 'denials' }));
-      for (const id of ['denial-1001', 'denial-1001-2002-b', 'xdenial-1001-2002', 'denial-abc-1', 'DENIAL-1001-2002', 'denial-1001-20y2', 'some-card-denials']) add('near id', id, { need: 'no label here' }, DEFAULT);
+      const YES = FS.ask_yes[0], NO = FS.ask_no[0], lden = (LAB.find(([, v]) => v === 'denials') || [UNKNOWN])[0];
+      const SAYS_YES = [], SAYS_NO = [];                                                      // the cards a case was written to be a face sheet, or not to be
+      // THE FACE-SHEET TEST. The ask that means yes, in any capitals (the e-mail reads it in small letters) - alone, with no need at
+      // all, and on a work-queue card whose label and id both say Denials
+      [YES, YES.toUpperCase(), YES[0].toUpperCase() + YES.slice(1)].forEach((a, i) => {
+        add('face ask', 'face-ask-' + i, { ask: a, need: 'no label here' }, {});
+        add('face ask', 'denial-7001-' + (8001 + i), { ask: a, need: lden + ' ($120, v1, DOS 2026-11-28): invented' }, { by_label: cats.by_label[lden], denial_id: 'denials' });
+        SAYS_YES.push('face-ask-' + i, 'denial-7001-' + (8001 + i));
+      });
+      add('face ask', 'face-ask-empty', { ask: YES, need: '' }, {}); SAYS_YES.push('face-ask-empty');
+      // ... but with blanks round it the ask is not that ask - the e-mail does not trim it - and the other rules file the card
+      add('face ask', 'face-ask-blanks', { ask: ' ' + YES + ' ', need: 'no label here' }, { by_ask: cats.by_ask[YES] });
+      add('face ask', 'denial-7001-8009', { ask: ' ' + YES + ' ', need: 'no label here' }, { by_ask: cats.by_ask[YES], denial_id: 'denials' });
+      SAYS_NO.push('face-ask-blanks', 'denial-7001-8009');
+      // any other ask leaves it to the words of the need - [the need, is it a face sheet?]: every word of the e-mail's vocabulary and
+      // its near misses, the opening words of a decision, the status prefix, the first sentence, the cut of a long text
+      const WIDE = String.fromCodePoint(0x1F600).repeat(3);                                 // three characters, six halves
+      const WORDS = [
+        ['Face sheet needed for the 11/20 visit.', true], ['face  sheet needed', false], ['New facesheet please', true], ['The insurance card is needed.', true], ['Two cards are needed.', false],
+        ['Please discard the old claim.', false], ['Member ID needed', true], ['member number is wrong.', true], ['Member # missing', true], ['The Medicare number is missing!', true],
+        ['MBI needed?', true], ['The mbis differ.', false], ['Authorization needed for the stay.', true], ['authorisation on file?', true], ['Auth needed.', true], ['The author is unknown.', false],
+        ['The name does not match Medicare.', true], ['Number needed', true], ['Policy ID needed.', true], ['Paid needed.', false], ['Nothing of the kind here.', false],
+        ['Your call: is the member id right?', false], ['confirm or void the card', false], ['Add the carrier, then the card.', false], ['  which plan has the member id', false], ['Two visits past the card date.', false],
+        ['WILLIAM: Face sheet needed. Then something else.', true], ['william flag : member id needed', true], ['CLAUDE: Your call: the card?', false], ['DONE 11/20: card needed', true],
+        ['Rebilled 12/1 : auth needed', true], ['NOTE: card needed', true], ['WILLIAM: nothing of the kind', false],
+        ['A first sentence that says nothing at all. The card is needed.', false], ['Short one. The card is needed.', true], ['Is the first sentence a question? The card is needed.', false],
+        ['x'.repeat(100) + ' card ' + 'y '.repeat(70), true], ['x'.repeat(10) + ' ' + 'y '.repeat(110) + 'card', false], ['z'.repeat(240) + ' card', false], ['z'.repeat(60) + ' ' + 'w'.repeat(170) + ' card', false],
+        ['q'.repeat(225) + ' card', true], ['q'.repeat(226) + ' card', false],
+        // the edges, to the character: a blank at place 214 is the last a long text is cut at (215 is not), place 81 the first; a first sentence has 15 characters
+        // before its end mark - and the same behind characters a browser stores in two halves: the e-mail counts each as one, so the page must too
+        ['x'.repeat(100) + ' ' + 'y'.repeat(108) + ' card ' + 'z'.repeat(60), true], ['x'.repeat(100) + ' ' + 'y'.repeat(109) + ' card ' + 'z'.repeat(60), false],
+        ['x'.repeat(80) + ' ' + 'z'.repeat(50) + '-card-' + 'z'.repeat(200), true], ['x'.repeat(81) + ' ' + 'z'.repeat(50) + '-card-' + 'z'.repeat(200), false],
+        ['x'.repeat(14) + '. The card is needed.', true], ['x'.repeat(15) + '. The card is needed.', false],
+        [WIDE + 'x'.repeat(97) + ' ' + 'y'.repeat(108) + ' card ' + 'z'.repeat(60), true], [WIDE + 'x'.repeat(97) + ' ' + 'y'.repeat(109) + ' card ' + 'z'.repeat(60), false],
+        [WIDE + 'q'.repeat(222) + ' card', true], [WIDE + 'q'.repeat(223) + ' card', false]];
+      WORDS.forEach(([need], i) => add('face words', 'face-w-' + i, { need }, {}));
+      add('face words', 'face-other-ask', { ask: 'no-such-ask', need: 'Face sheet needed.' }, {}); SAYS_YES.push('face-other-ask');
+      add('face words', 'denial-7003-8001', { need: 'The insurance card is needed.' }, { denial_id: 'denials' }); SAYS_YES.push('denial-7003-8001');   // the words come before a denial id, too
+      // the ask that means no: the words are not read, the other rules file the card
+      add('face no', 'face-no-0', { ask: NO, need: 'Face sheet needed.' }, { by_ask: cats.by_ask[NO] });
+      add('face no', 'face-no-1', { ask: NO.toUpperCase(), need: 'Member ID needed' }, { by_ask: cats.by_ask[NO] });
+      add('face no', 'denial-7002-8001', { ask: NO, need: 'The insurance card is needed.' }, { by_ask: cats.by_ask[NO], denial_id: 'denials' });
+      SAYS_NO.push('face-no-0', 'face-no-1', 'denial-7002-8001');
+      // the nine cases LIST-RULE 2 was written with (12/7/2026): the list each must be under is written out here, not worked out
+      const NINE = [
+        ['denial-9001-0001', { ask: 'facesheet', need: 'DENIAL ($120, v1, DOS 2026-11-28): invented' }, 'insurance'],          // an ask for a face sheet beats a DENIAL label and a denial id
+        ['nine-2', { need: 'Face sheet needed for the 11/20 visit.' }, 'insurance'],                                             // no ask: the words say it
+        ['nine-3', { need: 'Your call: write off or appeal?' }, 'questions'],                                                   // a decision by its opening words
+        ['denial-9001-0004', { ask: 'decision', need: 'AUTHORIZATION ($80.5, v1, DOS 2026-11-29): paste the authorization' }, 'insurance'],   // the work queue's card: it asks for a decision, its label files it
+        ['denial-9001-0005', { ask: 'decision', need: 'WHICH SECONDARY ($80.5, v1): invented' }, 'questions'],
+        ['denial-9001-0006', { ask: 'decision', need: 'SOME NEW LABEL ($80.5, v1): invented' }, 'denials'],                      // a label the file does not know: the id files it
+        ['some-card-denials', { need: '' }, 'denials'],                                                                         // an id that ends -denials
+        ['nine-8', { ask: 'decision', need: '' }, 'questions'],                                                                 // no id, no label, a decision: the default list
+        ['denial-9001-0009', { ask: 'facesheet', need: 'Face sheet needed.', cat: 'questions' }, 'questions']];                 // the card's own list wins
+      NINE.forEach(([id, o, list]) => add('nine', id, o, list));
+      // a denial card id - the work queue's denial-<chart>-<visit>, or one that ends -denials - and ids that only look like one
+      for (const id of ['denial-1001-2002', 'denial-12x4-77', 'x-denials', 'work-queue-denials']) add('denial id', id, { need: 'no label here' }, { denial_id: 'denials' });
+      for (const id of ['denial-1001', 'denial-1001-2002-b', 'xdenial-1001-2002', 'denial-abc-1', 'DENIAL-1001-2002', 'denial-1001-20y2', '-denials', 'some-card-denials-2', 'some-card-Denials', 'some-card-denial'])
+        add('near id', id, { need: 'no label here' }, {});
       // EVERY label of by_label: before a colon, before a bracket, through untidy spacing - and against an ask that says another list
       LAB.forEach(([l, list], i) => {
-        add('label', 'lab-' + i + '-colon', { need: l + ': invented' }, firstOf({ by_label: list }));
-        add('label', 'lab-' + i + '-bracket', { need: l + ' (invented) and more words' }, firstOf({ by_label: list }));
-        add('spacing', 'lab-' + i + '-spaced', { need: ' \t' + l.replace(/ /g, '   ') + '  : invented' }, firstOf({ by_label: list }));
+        add('label', 'lab-' + i + '-colon', { need: l + ': invented' }, { by_label: list });
+        add('label', 'lab-' + i + '-bracket', { need: l + ' (invented) and more words' }, { by_label: list });
+        add('spacing', 'lab-' + i + '-spaced', { need: ' \t' + l.replace(/ /g, '   ') + '  : invented' }, { by_label: list });
         const a = askNotIn(list);
-        if (a) add('two rules', 'lab-' + i + '-ask', { need: l + ': invented', ask: a }, firstOf({ by_label: list, by_ask: cats.by_ask[a] }));
+        if (a) add('two rules', 'lab-' + i + '-ask', { need: l + ': invented', ask: a }, { by_label: list, by_ask: cats.by_ask[a] });
+        // the work queue's own cards: a denial card id, a label, the ask that means no - the label files them, not the id
+        add('two rules', 'denial-3004-' + (5001 + i), { need: l + ' ($80.5, v1, DOS 2026-11-29): invented', ask: NO }, { by_label: list, by_ask: cats.by_ask[NO], denial_id: 'denials' });
       });
       // EVERY ask of by_ask: alone, in capitals with spaces round it, and under capitals the file does not list
       ASK.forEach(([a, list], i) => {
-        add('ask', 'ask-' + i, { ask: a, need: 'no label here' }, firstOf({ by_ask: list }));
-        add('ask', 'ask-' + i + '-case', { ask: '  ' + a.toUpperCase() + ' ', need: 'no label here' }, firstOf({ by_ask: list }));
-        add('ask', 'ask-' + i + '-odd-label', { ask: a, need: UNKNOWN + ': invented' }, firstOf({ by_ask: list }));
+        add('ask', 'ask-' + i, { ask: a, need: 'no label here' }, { by_ask: list });
+        add('ask', 'ask-' + i + '-case', { ask: '  ' + a.toUpperCase() + ' ', need: 'no label here' }, { by_ask: list });
+        add('ask', 'ask-' + i + '-odd-label', { ask: a, need: UNKNOWN + ': invented' }, { by_ask: list });
       });
-      // a denial card id whose label and ask both say another list
+      // a denial card id whose label and ask both say another list - and one whose label the file does not know
       const l1 = labelNotIn('denials'), a1 = askNotIn('denials');
-      add('two rules', 'denial-3003-4004', Object.assign({ need: (l1 || UNKNOWN) + ': invented' }, a1 ? { ask: a1 } : {}), firstOf({ denial_id: 'denials', by_label: l1 && cats.by_label[l1], by_ask: a1 && cats.by_ask[a1] }));
+      add('two rules', 'denial-3003-4004', Object.assign({ need: (l1 || UNKNOWN) + ': invented' }, a1 ? { ask: a1 } : {}), { denial_id: 'denials', by_label: l1 && cats.by_label[l1], by_ask: a1 && cats.by_ask[a1] });
+      add('two rules', 'denial-3003-4005', { need: UNKNOWN + ' ($80.5, v1): invented', ask: NO }, { denial_id: 'denials', by_ask: cats.by_ask[NO] });
       // nothing answers: the default list
       const lx = labelNotIn(DEFAULT) || (LAB[0] || [UNKNOWN])[0];                             // a label of another list than the default
-      add('default', 'plain-1', { need: 'no label and no ask' }, DEFAULT);
-      add('default', 'plain-2', { need: '' }, DEFAULT);
-      add('default', 'plain-3', { need: UNKNOWN + ': capitals the file does not list' }, DEFAULT);
-      add('default', 'plain-4', { need: 'no label here', ask: 'no-such-ask' }, DEFAULT);
-      add('default', 'plain-5', { need: lx.toLowerCase() + ': small letters are not a label' }, DEFAULT);
-      add('default', 'plain-6', { need: lx + ' with neither a colon nor a bracket after it' }, DEFAULT);
-      add('default', 'plain-7', { need: 'see ' + lx + ': the label is not at the start' }, DEFAULT);
-      // the card's own cat field, against an id, a label and an ask that all say another list
+      add('default', 'plain-1', { need: 'no label and no ask' }, {});
+      add('default', 'plain-2', { need: '' }, {});
+      add('default', 'plain-3', { need: UNKNOWN + ': capitals the file does not list' }, {});
+      add('default', 'plain-4', { need: 'no label here', ask: 'no-such-ask' }, {});
+      add('default', 'plain-5', { need: lx.toLowerCase() + ': small letters are not a label' }, {});
+      add('default', 'plain-6', { need: lx + ' with neither a colon nor a bracket after it' }, {});
+      add('default', 'plain-7', { need: 'see ' + lx + ': the label is not at the start' }, {});
+      // the card's own cat field, against a face-sheet ask, an id, a label and an ask that all say another list
       LISTS.forEach((c, i) => {
         const l = labelNotIn(c), a = askNotIn(c), other = Object.assign({ need: (l || UNKNOWN) + ': invented' }, a ? { ask: a } : {});
         add('cat', 'denial-5005-' + (6001 + i), Object.assign({ cat: c }, other), c);
         add('cat', 'cat-' + i + '-case', Object.assign({ cat: '  ' + c.toUpperCase() + ' ' }, other), c);
         add('cat', 'cat-' + i + '-alone', { cat: c, need: 'no label here' }, c);
+        add('cat', 'cat-' + i + '-face', { cat: c, ask: YES, need: 'Face sheet needed.' }, c);
       });
       [['all'], ['no-such-list'], [''], [7], [null], [true], [{ insurance: 1 }], [['insurance']]].forEach(([v], i) =>
-        add('bad cat', 'badcat-' + i, { cat: v, need: lx + ': invented' }, firstOf({ by_label: cats.by_label[lx] })));
+        add('bad cat', 'badcat-' + i, { cat: v, need: lx + ': invented' }, { by_label: cats.by_label[lx] }));
       // an ask or a need that is not text - a list, an object, a number - answers no rule (the dashboard reads it the same way), so
       // the card goes where the other rules send it. An object stored in `ask` once stopped the whole list from drawing.
       const ax = askNotIn(DEFAULT) || 'no-such-ask';                                          // an ask of another list than the default
-      [[ax], { toString: 'x' }, { ask: ax }, 7, true].forEach((v, i) => add('not text', 'oddask-' + i, { ask: v, need: 'no label here' }, DEFAULT));
-      [[lx + ': invented'], 7].forEach((v, i) => add('not text', 'oddneed-' + i, { need: v }, DEFAULT));
+      [[ax], { toString: 'x' }, { ask: ax }, 7, true, [YES]].forEach((v, i) => { add('not text', 'oddask-' + i, { ask: v, need: 'no label here' }, {}); SAYS_NO.push('oddask-' + i); });
+      [[lx + ': invented'], 7, ['Face sheet needed.']].forEach((v, i) => { add('not text', 'oddneed-' + i, { need: v }, {}); SAYS_NO.push('oddneed-' + i); });
+      add('not text', 'oddask-words', { ask: { a: 1 }, need: 'Face sheet needed.' }, {}); SAYS_YES.push('oddask-words');     // an ask that is not text is no ask: the words decide
+      add('not text', 'oddneed-ask', { ask: YES, need: 7 }, {}); SAYS_YES.push('oddneed-ask');                              // the ask is text and means yes, whatever the need is
 
       const t = await open({ docs, files: [], pageSize: 5 });
       await t.ready(Object.keys(want).length);
@@ -378,19 +461,37 @@ async function open(cfg) {
       const filed = (name, g) => { const w = (groups[g] || []).filter(id => !same(where[id], [want[id]])).map(id => ({ card: id, want: want[id], shown: where[id] || [] })); check(name, w.length === 0, w.slice(0, 8)); };
       check('10. the category file names the three lists the dashboard links to (#insurance, #denials, #questions), and its default is one of its lists',
         ['insurance', 'denials', 'questions'].every(c => LISTS.includes(c)) && LISTS.includes(DEFAULT) && !LISTS.includes('all'), { order: LISTS, default: DEFAULT });
-      filed('10. the card\'s own cat field wins over its id, its label and its ask - for each list, in any case', 'cat');
+      filed('10. the card\'s own cat field wins over the face-sheet test, its id, its label and its ask - for each list, in any case', 'cat');
       filed('10. a cat that names no list is ignored: the other rules file the card', 'bad cat');
-      filed('10. a work-queue denial card id (denial-<chart>-<visit>) files the card under Denials', 'denial id');
+      // the face-sheet test. First the test's own reading of it: of the cases as they are written, and against the e-mail's helper itself
+      const faceOf = id => isFace(docs['items/' + id]);
+      const asWritten = WORDS.filter(([, yes], i) => faceOf('face-w-' + i) !== yes).map(([need]) => need.slice(0, 60)).concat(SAYS_YES.filter(id => !faceOf(id)), SAYS_NO.filter(faceOf));
+      check('10. the face-sheet test as this test reads it out of the file says of every case what the case was written to be: ' + WORDS.length + ' invented needs (each word of the vocabulary and its near misses, '
+        + 'the opening words of a decision, the status prefix dropped, only the first sentence, a long text cut) and ' + (SAYS_YES.length + SAYS_NO.length) + ' cards by their ask',
+        asWritten.length === 0 && LISTS.includes(FS.list) && WORDS.filter(([, yes]) => yes).length >= 20 && WORDS.filter(([, yes]) => !yes).length >= 20 && SAYS_YES.length >= 10 && SAYS_NO.length >= 10, asWritten);
+      const textNeed = ids.filter(id => typeof docs['items/' + id].need === 'string');
+      const hp = spawnSync('python3', ['-B', '-c', 'import json, sys\nsys.path.insert(0, sys.argv[1])\nimport facesheets_needed as fn\nprint(json.dumps([fn.kind_of(c) == "facesheet" for c in json.load(sys.stdin)]))',
+        path.join(ROOT, 'scripts', 'helpers')], { input: JSON.stringify(textNeed.map(id => docs['items/' + id])), encoding: 'utf8' });
+      let helper = null; try { helper = JSON.parse(hp.stdout); } catch (e) { helper = null; }
+      const apart = Array.isArray(helper) && helper.length === textNeed.length ? textNeed.filter((id, i) => helper[i] !== faceOf(id)) : ['the helper did not answer: ' + String(hp.error || hp.stderr || '').slice(0, 300)];
+      check('10. ... and that reading is the evening e-mail\'s own: scripts/helpers/facesheets_needed.py, asked about every card here whose need is a text (' + textNeed.length + ' cards), counts as a face sheet exactly the cards this test does',
+        apart.length === 0 && textNeed.length >= 200 && helper.filter(Boolean).length >= 35 && helper.filter(v => !v).length >= 150, { apart: apart.slice(0, 8), cards: textNeed.length });
+      filed('10. a card that asks for a face sheet (ask "' + YES + '", in any capitals) is under ' + TITLE[FS.list] + ' whatever its label and its id say - with blanks round it the ask is not that ask (the e-mail does not trim it) and the other rules file the card', 'face ask');
+      filed('10. any other ask leaves it to the words of the need\'s first sentence, read as the e-mail reads them - on a card with a denial id as well', 'face words');
+      filed('10. the ask "' + NO + '" means no: the words are not read, and the other rules file the card', 'face no');
+      filed('10. the nine cases LIST-RULE 2 was written with are each under the list written next to them (' + NINE.map(([, , l]) => l).join(', ') + ')', 'nine');
+      filed('10. a denial card id - denial-<chart>-<visit>, or an id that ends -denials - files the card under Denials when nothing else places it', 'denial id');
       filed('10. an id that only looks like one does not', 'near id');
       filed('10. EVERY label of by_label files its card under the list the file names - before a colon and before a bracket (' + LAB.length + ' labels)', 'label');
       filed('10. a label is read through untidy spacing', 'spacing');
-      filed('10. EVERY ask of by_ask files its card under the list the file names, in any case (' + ASK.length + ' asks)', 'ask');
-      filed('10. where two rules answer, the one earlier in the file\'s rule_order wins (' + RULE.join(', then ') + ')', 'two rules');
+      filed('10. EVERY ask of by_ask files its card under the list the file names, in any case (' + ASK.length + (ASK.length === 1 ? ' ask)' : ' asks)'), 'ask');
+      filed('10. where two rules answer, the one earlier in the file\'s rule_order wins (' + RULE.join(', then ') + ') - so a work-queue card, which always carries a denial id and asks for a decision, goes where its label says', 'two rules');
       filed('10. a card none of the rules answers goes to the default list (' + DEFAULT + ')', 'default');
       filed('10. an ask or a need that is not text (a list, an object, a number) answers no rule - the card is filed by the others, and the page still draws', 'not text');
       check('10. every card is under exactly one list, and the All tab shows every card', ids.every(id => (where[id] || []).length === 1) && same(all, ids.slice().sort()), { cards: ids.length, all: all.length });
-      const unread = await t.page.evaluate(ps => ps.map(p => { try { new RegExp(p); return ''; } catch (e) { return String(e); } }).filter(Boolean), [cats.denial_id, cats.label_pattern]);
-      check('10. the file\'s two patterns are ones a browser reads too (the dashboard reads the same file in Python)', unread.length === 0, unread);
+      const unread = await t.page.evaluate(ps => ps.map(([p, f]) => { try { new RegExp(p, f); return ''; } catch (e) { return String(e); } }).filter(Boolean),
+        [[cats.denial_id, ''], [cats.label_pattern, ''], [FS.words_yes.pattern, 'iu'], [FS.words_no.pattern, 'iu'], [HD.prefix.pattern, 'giu'], ['^(?:' + HD.first_sentence.pattern + ')', 'u']]);
+      check('10. the file\'s six patterns are ones a browser reads too - the four of the face-sheet test also when it counts whole characters (the dashboard reads the same file in Python, its database question in PostgreSQL)', unread.length === 0, unread);
       check('no script error on the page (the lists)', t.errors.length === 0, t.errors);
       await t.close();
     }
@@ -666,39 +767,89 @@ async function open(cfg) {
       const b3 = py('--page', page2, '--map', map2);
       check('16. a category file the page could not use is refused in one line (ends 2) and the page is left as it is', [b1, b2, b3].every(r => r.ends === 2 && oneLine(r)) && fs.readFileSync(page2, 'utf8') === tpl, [b1, b2, b3]);
       // the ORDER the rules are asked in is the copy's too (the file as shipped names the page's built-in order, so only another
-      // order shows that the page reads it): the same card - a denial card id with an ask of another list - under two orders
+      // order shows that the page reads it): the same two cards - a denial card id with an ask of another list, and a denial card
+      // id that asks for a face sheet - under three orders of the four steps
       const askX = (ASK.find(([, v]) => v !== 'denials') || [])[0];
       if (askX) {
-        const under = {};
-        for (const ro of [['by_ask', 'denial_id', 'by_label'], ['denial_id', 'by_ask', 'by_label']]) {
+        const two = { 'denial-1001-2002': card({ ask: askX, need: 'no label here' }), 'denial-1001-2003': card({ ask: FS.ask_yes[0], need: 'no label here' }) };
+        const under = {}, wanted = {};
+        for (const ro of [['by_ask', 'denial_id', 'face_sheet', 'by_label'], ['denial_id', 'by_ask', 'face_sheet', 'by_label'], ['face_sheet', 'denial_id', 'by_label', 'by_ask']]) {
           const j = JSON.parse(fileText); j.rule_order = ro; fs.writeFileSync(map2, JSON.stringify(j, null, 2) + '\n'); fs.writeFileSync(page2, tpl);
           const w = py('--page', page2, '--map', map2);
           fs.writeFileSync(wrapped2, '<!doctype html><html><head><meta charset=utf8></head><body>' + fs.readFileSync(page2, 'utf8') + '</body></html>');
-          const v = await open({ docs: { 'meta/drive_sync': REG0, 'items/denial-1001-2002': card({ ask: askX, need: 'no label here' }) }, files: [], pageSize: 5, wrapped: wrapped2 }); await v.ready(1);
-          await v.chip('all'); const at = []; for (const c of LISTS) { await v.tab(c); if ((await v.shown()).length) at.push(c); }
-          under[ro[0] + ' first'] = [w.ends, at.join('+'), v.errors.length]; await v.close();
+          const v = await open({ docs: { 'meta/drive_sync': REG0, 'items/denial-1001-2002': two['denial-1001-2002'], 'items/denial-1001-2003': two['denial-1001-2003'] }, files: [], pageSize: 5, wrapped: wrapped2 }); await v.ready(2);
+          await v.chip('all'); const at = {}; for (const c of LISTS) { await v.tab(c); for (const id of await v.shown()) at[id] = (at[id] ? at[id] + '+' : '') + c; }
+          under[ro.join(' > ')] = [w.ends, at['denial-1001-2002'] || '', at['denial-1001-2003'] || '', v.errors.length]; await v.close();
+          wanted[ro.join(' > ')] = [0, firstOf(two['denial-1001-2002'], { by_ask: cats.by_ask[askX], denial_id: 'denials' }, ro), firstOf(two['denial-1001-2003'], { by_ask: cats.by_ask[FS.ask_yes[0]], denial_id: 'denials' }, ro), 0];
         }
-        check('16. the order the rules are asked in is the copy\'s too: a denial card id with the ask "' + askX + '" is under ' + TITLE[cats.by_ask[askX]] + ' when the ask is asked first, under ' + TITLE.denials + ' when the id is',
-          same(under, { 'by_ask first': [0, cats.by_ask[askX], 0], 'denial_id first': [0, 'denials', 0] }), under);
+        check('16. the order the rules are asked in is the copy\'s too: a denial card id with the ask "' + askX + '", and one that asks for a face sheet, are each under the list of the rule the copy asks first - three orders of the four steps, three different answers',
+          same(under, wanted) && new Set(Object.values(wanted).map(v => v[1] + '/' + v[2])).size === 3, { shown: under, wanted });
         fs.writeFileSync(page2, tpl);
       }
-      // a rule_order or a set of lists the DASHBOARD refuses (tools/db/main_dashboard.py wants exactly the three steps, and a list named
+      // a rule_order or a set of lists the DASHBOARD refuses (tools/db/main_dashboard.py wants exactly the four steps, and a list named
       // denials): the page would fall back to its built-in order without a word while the dashboard showed no lists at all - so the
       // tool refuses such a file, in both modes, and the page stays as it is
       const withFile = (change, modes) => { const j = JSON.parse(fileText); change(j); fs.writeFileSync(map2, JSON.stringify(j, null, 2) + '\n'); return modes.map(m => py(...m, '--page', page2, '--map', map2)); };
-      const BOTH = [['--check'], []], refusedOrder = [['denial_id', 'by_label'], ['denial_id', 'by_label', 'by_asks'], 'denial_id', ['denial_id', 'denial_id', 'by_label', 'by_ask'], []].map(v => withFile(j => { j.rule_order = v; }, BOTH));
-      check('16. a rule_order that is not exactly the three steps, each once - two steps, a misspelt step, a text, a step twice, none - is refused in one line that names it (ends 2), the page left as it is',
+      const BOTH = [['--check'], []], refusedOrder = [['denial_id', 'by_label'], ['by_label', 'denial_id', 'by_ask'], ['face_sheet', 'denial_id', 'by_label', 'by_asks'], 'denial_id', ['denial_id', 'denial_id', 'by_label', 'by_ask'],
+        ['face_sheet', 'by_ask', 'by_label', 'denial_id', 'by_ask'], []].map(v => withFile(j => { j.rule_order = v; }, BOTH));
+      check('16. a rule_order that is not exactly the four steps, each once - two steps, the three steps of the rule before 12/7/2026, a misspelt step, a text, a step twice, five steps, none - is refused in one line that names it (ends 2), the page left as it is',
         refusedOrder.every(rs => rs.every(r => r.ends === 2 && oneLine(r) && /rule_order/.test(r.says))) && fs.readFileSync(page2, 'utf8') === tpl, refusedOrder);
       const noDenials = withFile(j => { j.order = j.order.filter(c => c !== 'denials'); const to = j.order[0]; for (const k of ['by_label', 'by_ask']) for (const a of Object.keys(j[k])) if (j[k][a] === 'denials') j[k][a] = to; if (j['default'] === 'denials') j['default'] = to; }, BOTH);
       check('16. a category file with no list named denials is refused the same way (the denial card id rule files its cards there)', noDenials.every(r => r.ends === 2 && oneLine(r) && /denials/.test(r.says)) && fs.readFileSync(page2, 'utf8') === tpl, noDenials);
-      // every order of the three steps, and no rule_order at all, is a file like any other: the check answers whether the page carries
+      // a face_sheet part the page would skip without a word (it then files no card by the face-sheet test) while the dashboard refused
+      // the whole file - or one whose patterns the three readers (Python, a browser, PostgreSQL) would not read alike: refused the same way
+      const badFace = [j => { delete j.face_sheet; }, j => { j.face_sheet = 'insurance'; }, j => { j.face_sheet.list = 'no-such-list'; }, j => { j.face_sheet.label = ''; }, j => { delete j.face_sheet.label; },
+        j => { j.face_sheet.ask_yes = 'facesheet'; }, j => { j.face_sheet.ask_yes = ['Face Sheet']; }, j => { j.face_sheet.ask_no = j.face_sheet.ask_yes.slice(); },
+        j => { delete j.face_sheet.words_yes; }, j => { j.face_sheet.words_yes.flags = 'g'; }, j => { j.face_sheet.words_no.pattern = ''; },
+        j => { j.face_sheet.words_yes.pattern = '(?<!no )card'; }, j => { j.face_sheet.words_yes.pattern = 'card\\d'; }, j => { j.face_sheet.words_yes.pattern = "it's a card"; }, j => { j.face_sheet.words_no.pattern = '(your call'; },
+        j => { delete j.face_sheet.headline; }, j => { j.face_sheet.headline.first_sentence.pattern = '^[\\s\\S]{15,230}?[.!?]'; }, j => { j.face_sheet.headline.prefix.pattern = '^\\w+:'; },
+        j => { j.face_sheet.headline.cut_at = 300; }, j => { j.face_sheet.headline.cut_min = 215; }, j => { j.face_sheet.headline.max_len = '230'; }, j => { j.face_sheet.headline.cut_min = 2.5; }].map(f => withFile(f, BOTH));
+      check('16. a face_sheet part that is missing, incomplete or not readable alike by all its readers (' + badFace.length + ' such files: no part at all, no list, no label, asks that are not plain words or that mean both yes and no, '
+        + 'a missing pattern, flags other than "" and "i", a pattern with a look-behind, a \\d, a quote or an open bracket, a first sentence with no group, numbers out of order or not whole) is refused in one line that names face_sheet (ends 2), the page left as it is',
+        badFace.length === 22 && badFace.every(rs => rs.every(r => r.ends === 2 && oneLine(r) && /face_sheet/.test(r.says))) && fs.readFileSync(page2, 'utf8') === tpl, badFace.map(rs => rs.map(r => [r.ends, r.says.slice(0, 170)])));
+      // ... and should a copy without that part reach a page all the same (it cannot through the tool), the page skips that one step
+      // and nothing else: a card that asks for a face sheet is then filed by its label, and the board still draws
+      {
+        const j = JSON.parse(fileText); delete j.face_sheet;
+        const lost = tpl.split(S)[0] + S + '\nconst IRB_CATEGORIES=' + JSON.stringify(j, null, 2) + ';\n  ' + E + tpl.split(E)[1], lab = (LAB.find(([, v]) => v !== FS.list) || [])[0];
+        fs.writeFileSync(wrapped2, '<!doctype html><html><head><meta charset=utf8></head><body>' + lost + '</body></html>');
+        const v = await open({ docs: { 'meta/drive_sync': REG0, 'items/f1': card({ ask: FS.ask_yes[0], need: (lab || 'ZZZ NO SUCH LABEL') + ': invented' }), 'items/f2': card({ need: 'Face sheet needed.' }) }, files: [], pageSize: 5, wrapped: wrapped2 }); await v.ready(2);
+        await v.chip('all'); const at = {}; for (const c of LISTS) { await v.tab(c); for (const id of await v.shown()) at[id] = (at[id] ? at[id] + '+' : '') + c; }
+        check('16. a copy with no face_sheet part at all makes the page skip that one step and nothing else: the card that asks for a face sheet is filed by its label, the one that only says so in words by the default, and the board draws',
+          at.f1 === (lab ? cats.by_label[lab] : DEFAULT) && at.f2 === DEFAULT && v.errors.length === 0, { at, errors: v.errors });
+        await v.close();
+      }
+      // ... and a copy with no rule_order at all (the tool lets such a file through) is asked in the page's built-in order - face sheet, ask,
+      // label, id: the order tools/db/main_dashboard.py falls back to as well. Five cards, each answered by two rules that name different lists
+      {
+        const j = JSON.parse(fileText); delete j.rule_order;
+        const noOrder = tpl.split(S)[0] + S + '\nconst IRB_CATEGORIES=' + JSON.stringify(j, null, 2) + ';\n  ' + E + tpl.split(E)[1];
+        const lden = (LAB.find(([, v]) => v === 'denials') || [])[0], lq = (LAB.find(([, v]) => v !== 'denials' && v !== FS.list) || [])[0], ax = (ASK.find(([, v]) => v !== 'denials') || [])[0];
+        const five = {
+          'order-1': [card({ ask: FS.ask_yes[0], need: lden + ': invented' }), { by_label: 'denials' }],                              // the face-sheet test before the label
+          'denial-1001-3002': [card({ ask: FS.ask_yes[0], need: 'no label here' }), { denial_id: 'denials' }],                         // ... and before the id
+          'order-3': [card({ ask: ax, need: lden + ': invented' }), { by_ask: cats.by_ask[ax], by_label: 'denials' }],                // the ask before the label
+          'denial-1001-3004': [card({ ask: ax, need: 'no label here' }), { by_ask: cats.by_ask[ax], denial_id: 'denials' }],          // ... and before the id
+          'denial-1001-3005': [card({ need: lq + ': invented' }), { by_label: cats.by_label[lq], denial_id: 'denials' }] };           // the label before the id
+        fs.writeFileSync(wrapped2, '<!doctype html><html><head><meta charset=utf8></head><body>' + noOrder + '</body></html>');
+        const docs5 = { 'meta/drive_sync': REG0 }; for (const id of Object.keys(five)) docs5['items/' + id] = five[id][0];
+        const v = await open({ docs: docs5, files: [], pageSize: 5, wrapped: wrapped2 }); await v.ready(5);
+        await v.chip('all'); const at = {}; for (const c of LISTS) { await v.tab(c); for (const id of await v.shown()) at[id] = (at[id] ? at[id] + '+' : '') + c; }
+        const wanted5 = {}; for (const id of Object.keys(five)) wanted5[id] = firstOf(five[id][0], five[id][1], STEPS);
+        check('16. a copy with no rule_order at all is asked in the page\'s built-in order - ' + STEPS.join(', then ') + ', the order the dashboard falls back to as well: of five cards that two rules '
+          + 'answer differently, each is under the list of the earlier rule (none under ' + TITLE.denials + ', which the later rule names every time)',
+          !!(lden && lq && ax) && !/"rule_order"/.test(noOrder) && Object.keys(five).every(id => at[id] === wanted5[id]) && Object.keys(at).length === 5 && Object.values(wanted5).every(l => l !== 'denials') && v.errors.length === 0, { at, wanted5, errors: v.errors });
+        await v.close();
+      }
+      // every order of the four steps, and no rule_order at all, is a file like any other: the check answers whether the page carries
       // it (it does not - or it does, where the order is the file's own), and never refuses it. It starts from the page as it is, so
-      // a tool that failed the two refusals above (and wrote into the throwaway page) fails those two checks and not this one too.
+      // a tool that failed the refusals above (and wrote into the throwaway page) fails those checks and not this one too.
       fs.writeFileSync(page2, tpl);
-      const orders =STEPS.flatMap(x => STEPS.filter(y => y !== x).map(y => [x, y, STEPS.find(z => z !== x && z !== y)]));
+      const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, k) => k !== i)).map(p => [x].concat(p)));
+      const orders = perms(STEPS);
       const fineOrder = orders.map(ro => j => { j.rule_order = ro; }).concat([j => { delete j.rule_order; }]).map(f => withFile(f, [['--check']])[0]);
-      check('16. ... while the three steps in any of their ' + orders.length + ' orders, or no rule_order at all, make a file like any other - it is never refused',
-        orders.length === 6 && fineOrder.every(r => oneLine(r) && ((r.ends === 1 && /does NOT carry/.test(r.says)) || (r.ends === 0 && /carries/.test(r.says)))) && fineOrder.some(r => r.ends === 1) && fs.readFileSync(page2, 'utf8') === tpl, fineOrder);
+      check('16. ... while the four steps in any of their ' + orders.length + ' orders, or no rule_order at all, make a file like any other - it is never refused',
+        orders.length === 24 && new Set(orders.map(o => o.join())).size === 24 && fineOrder.every(r => oneLine(r) && ((r.ends === 1 && /does NOT carry/.test(r.says)) || (r.ends === 0 && /carries/.test(r.says)))) && fineOrder.some(r => r.ends === 1) && fs.readFileSync(page2, 'utf8') === tpl, fineOrder);
       const bare = tpl.replace(S, ''); fs.writeFileSync(page2, bare);
       const g1 = py('--check', '--page', page2), g2 = py('--page', page2);
       check('16. a page that lost a marker fails the check and is not written to', g1.ends === 1 && g2.ends === 2 && oneLine(g1) && oneLine(g2) && fs.readFileSync(page2, 'utf8') === bare, [g1, g2]);

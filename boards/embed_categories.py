@@ -13,10 +13,17 @@
 #   (they are the tab links - #insurance, #denials, #questions - and "all" is the page's own fourth tab); `titles` names every list
 #   in `order`; `by_label`, `by_ask` and `default` send cards only to lists in `order`; `denial_id` and `label_pattern` are regular
 #   expressions (`label_pattern` with one group, the label). The text may not hold the characters that end a page's script early.
-#   Two more, because the page and the dashboard would otherwise part ways without a word (the page falls back to its built-in
-#   order or drops the denial rule, the dashboard's load_categories() refuses the whole file and shows no lists): `order` must
-#   name the list "denials" (the denial card id rule files its cards there), and `rule_order`, when the file has one, must be
-#   exactly denial_id, by_label and by_ask, each once, in the order they are asked.
+#   Three more, because the page and the dashboard would otherwise part ways without a word (the page falls back to its built-in
+#   order or skips the step it cannot read, the dashboard's load_categories() refuses the whole file and shows no lists): `order`
+#   must name the list "denials" (the denial card id rule files its cards there); `rule_order`, when the file has one, must be
+#   exactly face_sheet, by_ask, by_label and denial_id, each once, in the order they are asked; and `face_sheet` - the evening
+#   e-mail's own test for a face-sheet card, as data (12/7/2026: William wants the e-mail and the Insurance list to show the same
+#   cards) - must be complete: a list in `order`, a sub-group label, the asks that mean yes and no (plain small-letter words, none
+#   in both), four patterns each with its flags ("" or "i"), and three whole numbers for the cut. Each of the four patterns must
+#   be PORTABLE: made only of what Python, a browser and PostgreSQL read the same way (letters, digits, blanks, #, \s, \b, [\s\S],
+#   a plain [...] class, groups, (?= ), | ^ $ and the repeats ? * + {m,n}), because the page, the dashboard and the dashboard's
+#   database question each read the same text. portable() below is kept word for word the same as the one in
+#   tools/db/main_dashboard.py (tools/selftest/test_main_dashboard.py fails when the two differ).
 #   A file that fails any of these is refused in one line (ends 2) and the page is left exactly as it is.
 # Never touches: the category file (it only reads it), the page outside the two markers, AdvancedMD, Drive, the live board (the
 #   board is published by hand from the template), git.
@@ -33,7 +40,69 @@ MAP = os.path.join(HERE, "templates", "irb_categories.json")
 START, END = "/*IRB_CATEGORIES_START*/", "/*IRB_CATEGORIES_END*/"
 PLAIN_NAME = re.compile(r"^[a-z][a-z0-9_-]*$")
 ENDS_SCRIPT = ("</" + "script", "<!" + "--")          # written in two halves so this file never holds them either
-STEPS = ("denial_id", "by_label", "by_ask")           # the three questions of the rule; `rule_order` puts them in order
+STEPS = ("face_sheet", "by_ask", "by_label", "denial_id")   # the four questions of the rule; `rule_order` puts them in order
+ASK_WORD = re.compile(r"^[a-z][a-z0-9_-]*$")          # an ask as the face_sheet test compares it: a plain word in small letters
+PORTABLE_TOKEN = re.compile(r"\\[sb]|\[\\s\\S\]|\[\^?[A-Za-z0-9 .!?:#,/&]+\]|\(\?[:=]|[()|^$]|[?*+]\??|\{[0-9]{1,3}(?:,[0-9]{1,3})?\}\??|[A-Za-z0-9 #:,/&-]")
+
+
+def portable(p):
+    """The pieces of a pattern that Python, a browser and PostgreSQL all read the same way, in order; None when the pattern
+    holds anything else, repeats something that cannot be repeated everywhere, or does not compile."""
+    if not isinstance(p, str) or not p:
+        return None
+    out, i, groups, last = [], 0, [], ""
+    while i < len(p):
+        m = PORTABLE_TOKEN.match(p, i)
+        if not m:
+            return None
+        t = m.group(0)
+        i = m.end()
+        if t[0] in "?*+{":                             # a repeat: only after a letter, a class, \s or a closed plain group
+            if last not in ("atom", "group") or any(int(n) > 255 for n in re.findall(r"[0-9]+", t)):
+                return None
+            last = "repeat"
+        elif t in ("(", "(?:", "(?="):
+            groups.append(t)
+            last = "open"
+        elif t == ")":
+            if not groups:
+                return None
+            last = "look" if groups.pop() == "(?=" else "group"
+        elif t in ("|", "^", "$", "\\b"):
+            last = "mark"
+        else:
+            last = "atom"
+        out.append(t)
+    try:
+        re.compile(p)
+    except re.error:
+        return None
+    return None if groups else out
+
+
+def face_sheet_problem(fs, order):
+    """None when `face_sheet` is complete and every reader can use it, else a few words that say why not."""
+    if not isinstance(fs, dict):
+        return "`face_sheet` must be an object (the evening e-mail's test for a face-sheet card)"
+    if fs.get("list") not in order:
+        return "`face_sheet.list` must be a list in `order`"
+    if not (isinstance(fs.get("label"), str) and 0 < len(fs["label"].strip()) <= 40):
+        return "`face_sheet.label` must name the sub-group in 40 characters or fewer"
+    yes, no = fs.get("ask_yes"), fs.get("ask_no")
+    if not (isinstance(yes, list) and isinstance(no, list) and all(isinstance(a, str) and ASK_WORD.match(a) for a in yes + no)
+            and not set(yes) & set(no)):
+        return "`face_sheet.ask_yes` and `face_sheet.ask_no` must list plain small-letter words, none in both"
+    head = fs.get("headline") if isinstance(fs.get("headline"), dict) else {}
+    for name, part in (("words_yes", fs.get("words_yes")), ("words_no", fs.get("words_no")),
+                       ("headline.prefix", head.get("prefix")), ("headline.first_sentence", head.get("first_sentence"))):
+        if not (isinstance(part, dict) and portable(part.get("pattern")) and part.get("flags") in ("", "i")):
+            return "`face_sheet.%s` must be a pattern every reader reads the same way, with its flags (\"\" or \"i\")" % name
+    if re.compile(head["first_sentence"]["pattern"]).groups < 1:
+        return "`face_sheet.headline.first_sentence` must have one group, the sentence"
+    nums = [head.get(k) for k in ("cut_min", "cut_at", "max_len")]
+    if not (all(isinstance(n, int) and not isinstance(n, bool) for n in nums) and 0 <= nums[0] < nums[1] <= nums[2] and nums[0] < 255):
+        return "`face_sheet.headline` must give whole numbers with cut_min < cut_at <= max_len (and cut_min under 255)"
+    return None
 
 
 def block(text):
@@ -66,6 +135,9 @@ def problem(text):
     ro = j.get("rule_order")
     if ro is not None and not (isinstance(ro, list) and all(isinstance(x, str) for x in ro) and sorted(ro) == sorted(STEPS)):
         return "`rule_order` must be exactly %s, each once, in the order they are asked (or be left out)" % ", ".join(STEPS)
+    why = face_sheet_problem(j.get("face_sheet"), order)
+    if why:
+        return why
     for key in ("denial_id", "label_pattern"):
         try:
             rx = re.compile(j[key]) if isinstance(j.get(key), str) else None

@@ -22,7 +22,10 @@
    (root attribute data-layout): A strips, B side rails, C link rails, D bottom dock, E left console. Under 1000 px wide every layout is
    the same stacked page.
    Squares 1-3 are the three graphs of the Practice Database page ("Census inputs"), drawn by ports of its drawDays / drawCascade:
-   same series colours, bar shape, gridlines, ticks and labels; only the size comes from the square.
+   same series colours, bar shape, gridlines, ticks and labels; the size comes from the square. What differs on purpose: the title
+   sits in the square's title line; one legend line and one caption line; two faint dashed lines with their numbers at the usual
+   hospital count on the date-of-service graph; a day with NO record is a dotted tick (a recorded zero keeps the original dash);
+   in a window of many days the bars thin out so that two never touch, and the day labels carry the year when it changes.
    Colour: eight palettes, Light by default on this page's pale light-blue ground. Five are the ehpa palettes with the Practice
    Database page's values (only the tokens this page uses); three are this page's own (William 12/7/2026): Lapis light (Light and
    Lapis mixed, lapis blue and pastel purple leading), Matte black (a solid black grid) and Charcoal. Every palette shows the grid
@@ -76,7 +79,7 @@
    panels carry the faint white lines of the Practice Database page's grid) */
 :root:is([data-ehpa="lapis"],[data-ehpa="black"],[data-ehpa="charcoal"],[data-ehpa="midnight"],[data-ehpa="navy"],[data-ehpa="plum"]){
   --cascade:#d9ccfa;--cascade-2:#b9a2f2;--cascade-edge:transparent;--ground:var(--bg);--ground-grid:var(--grid);--panel-grid:rgba(255,255,255,.04);--card-line:var(--line);--rule:rgba(255,255,255,.13);
-  --sub:#70d6f8;--sub-edge:transparent;--tile:var(--accent-soft);--mark-bg:var(--bg-deep);--mark-line:var(--line-strong);--mark-ring:#b9a2f2;--mark-cross:#d9ccfa;--mark-edge:transparent}
+  --sub:#70d6f8;--sub-edge:transparent;--tile:var(--accent-soft);--mark-bg:var(--bg-deep);--mark-line:var(--line-strong);--mark-ring:#b9a2f2;--mark-cross:#c7b5f6;--mark-edge:transparent}
 :root[data-ehpa="midnight"]{--sub:#9db9ff} :root[data-ehpa="navy"]{--sub:#a9c1ff}   /* the sky series must not be the accent of these two */
 /* the axis labels: the Practice Database page's --dim is under 4.5:1 on the panels of these three (4.37, 3.36, 3.23); lifted here to 4.5 */
 :root[data-ehpa="midnight"]{--dim:#a1acb7} :root[data-ehpa="navy"]{--dim:#b3b4ba} :root[data-ehpa="plum"]{--dim:#919293}
@@ -86,6 +89,11 @@
 /* the two blacks: a pastel blue claims-submitted series, their own card line, and black lines on the matte panels */
 :root:is([data-ehpa="black"],[data-ehpa="charcoal"]){--sub:#9db9ff}
 :root[data-ehpa="black"]{--card-line:#2c2c30;--panel-grid:rgba(0,0,0,.45)} :root[data-ehpa="charcoal"]{--card-line:#34383e;--panel-grid:rgba(0,0,0,.24)}
+/* the cut-off lines of the date-of-service graph: dashed, and as faint as a gridline (William: "might be ok if faint").
+   The outline of today's bar: the Practice Database page's magenta wherever --accent-2 is one of the cascade's own purples (the outline
+   would vanish on those bars). Lapis light presses its switches in its pastel purple */
+:root{--guide-op:.2} :root:is([data-ehpa="lapis"],[data-ehpa="black"],[data-ehpa="charcoal"],[data-ehpa="midnight"],[data-ehpa="navy"],[data-ehpa="plum"]){--guide-op:.14}
+:root[data-ehpa="lapislight"]{--today:#b4169e;--press:#7a5cd3} :root:is([data-ehpa="black"],[data-ehpa="charcoal"]){--today:#f841e0}
 
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -110,29 +118,47 @@ a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
 .mark svg{width:22px;height:22px;display:block}
 .mk-edge{stroke:var(--mark-edge)} .mk-ring{stroke:var(--mark-ring)} .mk-cross{stroke:var(--mark-cross)}
 h1{font:700 16px/1.15 var(--font);white-space:nowrap}
-.fresh{flex:1 1 150px;min-width:0;font-size:11.5px;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:8px}
+.fresh{flex:0 1 auto;min-width:0;font-size:11.5px;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the notes of the latest report: one small mark after the freshness line ("1 note"); a click, a tap or keyboard focus opens them in .pop */
+.nb{flex:none;appearance:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);font:600 10px/1 var(--font);height:18px;padding:0 7px;border-radius:var(--pill);cursor:pointer;white-space:nowrap}
+.nb:hover{border-color:var(--accent);color:var(--ink)}
 .ctl{display:flex;align-items:center;flex-wrap:wrap;gap:6px;flex:none;max-width:100%}
 .seg,.pal{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--pill);padding:2px;gap:1px;background:var(--surface)}
 .seg button,.pal button{border:0;background:transparent;color:var(--muted);font:600 11px/1 var(--font);height:20px;min-width:22px;padding:0 7px;border-radius:var(--pill);cursor:pointer;display:inline-grid;place-items:center;white-space:nowrap}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button[aria-pressed="true"]{background:var(--press,var(--accent));color:var(--on-accent)}
 /* the palette switch: eight swatches (the ground inside a ring of the accent) on 18 px keys, so that it sits beside Refresh in the
    narrowest console; the pick wears a second ring */
 .pal button{padding:0;width:18px;min-width:0}
 .pal i{width:12px;height:12px;border-radius:50%;border:2px solid;display:block}
 .pal button[aria-pressed="true"] i{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--accent)}
 .btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:600 11px/1 var(--font);height:26px;padding:0 10px;border-radius:var(--pill);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.btn:hover{border-color:var(--accent)} .btn[disabled]{opacity:.6;cursor:progress} .btn svg{width:12px;height:12px}
+.btn:hover{border-color:var(--accent)} .btn[aria-disabled="true"]{opacity:.6;cursor:progress} .btn svg{width:12px;height:12px}
 .spin svg{animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
 .notice{grid-column:1/-1;min-width:0;padding:0 3px;font-size:11px;line-height:1.35;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+/* the note box: the sentence of a notes mark or of an "our records" mark (text only), placed by the script beside its mark */
+.pop{position:fixed;left:0;top:0;z-index:20;width:max-content;max-width:min(340px,calc(100vw - 16px));background:var(--bg-deep);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pop p+p{margin-top:5px}
 
 /* ---- the nine squares */
 .sq{position:relative;display:flex;flex-direction:column;gap:3px;padding:7px 10px 8px}
 .sq:hover,.sq:focus-within{z-index:2}
-.sq>header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;flex:none}
-.sq h2{font:600 12.5px/1.35 var(--font);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.hx{flex:none;font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap}
-.open{font:700 11px/1.2 var(--font);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+/* a square's header: the title, and at its right end what the square's numbers stand on - "as of" and the time of the document used,
+   after the mark of a stand-in ("our records") when the section is not AdvancedMD's own. Where the two do not fit side by side the
+   right end goes under the title (the three graphs change form together: see the cockpit rules). Inside the right end " ET" gives
+   way first - it wraps under the line and is cut away; the title of the right end always says all of it */
+.sq>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;min-width:0;flex:none}
+.sq h2{font:600 12.5px/1.35 var(--font);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+.un{font-weight:500;font-size:10px;color:var(--muted)}
+.hx{flex:0 1000000 auto;min-width:min-content;max-width:100%;display:flex;flex-wrap:wrap;column-gap:.3em;height:1.3em;overflow:hidden;font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.hk{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hl{flex:none;font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap}
+/* the mark of a stand-in: a few quiet words that open their note (a click, a tap or keyboard focus; the note is also the title) */
+.src{appearance:none;border:0;background:none;margin:0;padding:0 3px;border-radius:3px;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:2px}
+.src:hover{color:var(--ink)} .src:focus-visible{outline:0;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--accent-2)}
+.open{position:relative;font:700 11px/1.2 var(--font);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.open::after{content:"";position:absolute;inset:0 -5px}                    /* a wider place to press */
 .cap{flex:none;font-size:11px;line-height:1.35;min-height:1.35em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap.frs{display:flex;flex-wrap:wrap;column-gap:14px;text-overflow:clip}
 .cap.frs>span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis} .w-short{display:none}
@@ -142,6 +168,8 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 .foot b{font-weight:700;color:var(--ink-2)}
 .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-.5px}
 .sw.s-notin{background:var(--warn)} .sw.s-checked{background:var(--cascade);box-shadow:inset 0 0 0 1px var(--cascade-edge)} .sw.s-changed{background:var(--cascade-2);box-shadow:inset 0 0 0 1px var(--cascade-edge)}
+.sw.s-norec{width:9px;height:0;border-radius:0;border-top:2px dotted var(--dim);vertical-align:2px} .sw.s-gh{width:11px;height:0;border-radius:0;border-top:1px dashed var(--muted);vertical-align:3px}
+.gdn .gf{display:none}                                                      /* the cut-off lines are not drawn: nothing speaks of them */
 .none{flex:1 1 auto;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11px;line-height:1.3;min-height:2.6em;padding:2px 4px}
 .body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 
@@ -150,10 +178,19 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 .chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .chart>.none{position:absolute;inset:0}
 .gl{stroke:var(--line);stroke-width:1} .ax{font:500 11px var(--mono);fill:var(--dim)} .vl{font:500 10.5px var(--mono);fill:var(--muted)}
-.b-pulled{fill:var(--pulled)} .b-dos{fill:var(--accent)} .b-sub{fill:var(--sub);stroke:var(--sub-edge);stroke-width:1} .b-zero{fill:var(--line-strong)} .b-notin{fill:var(--warn)}
-.b-today{stroke:var(--accent-2);stroke-width:2}
-.b-checked{fill:var(--cascade);stroke:var(--cascade-edge);stroke-width:1} .b-changed{fill:var(--cascade-2);stroke:var(--cascade-edge);stroke-width:1}
-.gd{stroke:var(--ink);stroke-opacity:.3;stroke-width:1;stroke-dasharray:3 4} .gdt{font:500 9px var(--mono);fill:var(--muted)}
+.b-pulled{fill:var(--pulled)} .b-dos{fill:var(--accent)} .b-sub{fill:var(--sub);stroke:var(--sub-edge);stroke-width:1} .b-notin{fill:var(--warn)}
+/* a day with a recorded zero: the original's 2 px dash, in --dim (3:1 on every panel). A day with NO record: a dotted tick, never that
+   dash. A night with no recorded run: the original's wide dash */
+.b-zero,.b-norun{fill:var(--dim)} .b-norec{stroke:var(--dim);stroke-width:2;stroke-dasharray:1.5 2.5}
+.b-today{stroke:var(--today,var(--accent-2));stroke-width:2} .b-today.b-thin{stroke-width:1}
+.b-checked{fill:var(--cascade);stroke:var(--cascade-edge);stroke-width:1} .b-changed{fill:var(--cascade-2);stroke:var(--cascade-edge);stroke-width:1} .b-nos{stroke:none}
+/* dashed lines: .gd the limit of a Claim Center trend line; .gh the two cut-off lines of the date-of-service graph, fainter, behind the bars */
+.gd{stroke:var(--ink);stroke-opacity:.3;stroke-width:1;stroke-dasharray:3 4} .gh{stroke:var(--ink);stroke-opacity:var(--guide-op);stroke-width:1;stroke-dasharray:3 4} .gdt{font:500 9px var(--mono);fill:var(--muted)}
+/* Lapis: the bars of the date-of-service graph are the palette's bronze and the "not entered" stack is its amber (both the Practice
+   Database page's colours); a hairline of the panel keeps the stack apart from its bar */
+:root[data-ehpa="lapis"] .b-notin{stroke:var(--surface);stroke-width:1.5;paint-order:stroke}
+/* Midnight and Plum: the graphs stand on the plain panel, so the page's graph paper does not run through their own gridlines */
+:root:is([data-ehpa="midnight"],[data-ehpa="plum"]) .chart{background:var(--surface)}
 .hit{fill:transparent}
 .tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--bg-deep);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.35;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .tip b{font-family:var(--mono);font-weight:600}
@@ -165,10 +202,11 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 .col .k{font-size:10px;line-height:1.2;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col .v{font:600 clamp(20px,13cqh,30px)/1.15 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spark{position:relative;flex:1 1 22px;min-height:14px;max-height:84px;min-width:0}
-.spark svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.spark svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sp-ln{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round} .sp-ar{fill:var(--accent);opacity:.09} .sp-dot{fill:var(--accent)}
 .lines{display:flex;flex-direction:column;flex:none;min-width:0}
-.ln{width:100%;height:14px;font-size:10.5px;line-height:14px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln{width:100%;height:14px;display:flex;font-size:10.5px;line-height:14px;color:var(--ink-2);white-space:nowrap}
+.ln .lx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis} .ln .lc{flex:none;margin-left:4px}      /* the words give way; the visit count stays */
 .ln b{font-weight:700;color:var(--ink)}
 
 /* square 5: claims submitted; squares 7-9: the lists */
@@ -197,20 +235,21 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 .sh h2{font:700 10px/1.3 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .sh .sub{font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
 .sh .sub b{font-weight:700;color:var(--ink)}
-.sh .hx{margin-left:auto}
+.sh .hl{margin-left:auto}
+.shl{display:flex;align-items:baseline;gap:5px;min-width:0;max-width:100%} .shl .src{font-size:10px;line-height:1.3;color:var(--muted)}
 
 /* FIN: eight numbers. Its own width decides the form: a one-line strip (value and change side by side when there is room,
    stacked when not), a four-across block, or a vertical stack in a rail */
 .fin{container:fin/inline-size;padding:6px 12px;display:flex;flex-direction:column;justify-content:center}
 .fin-in{display:flex;align-items:center;gap:6px 16px;min-width:0;flex:1 1 auto}
-.fin .sh{flex-direction:column;align-items:flex-start;gap:1px;max-width:150px}
+.fin .sh{flex-direction:column;align-items:flex-start;gap:1px;max-width:190px}
 .fcs{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .fcs>.none{grid-column:1/-1;min-height:2em}
 .fc{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"k k" "v d";align-items:baseline;column-gap:6px;min-width:0;padding-left:12px;border-left:1px solid var(--rule)}
 .fc .k{grid-area:k;font-size:10px;line-height:1.3;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc .v{grid-area:v;font:600 14px/1.25 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc .d{grid-area:d;font:500 10px/1.25 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.fc .d .ic{margin-right:2px}
+.fc .d .ic{margin-right:2px} .fc .v small{font:500 10px/1 var(--font);color:var(--muted)}
 @container fin (max-width:1079px){ .fc{grid-template-columns:minmax(0,1fr);grid-template-areas:"k" "v" "d"} }
 @container fin (max-width:859px){ .fin-in{flex-direction:column;align-items:stretch} .fin .sh{flex-direction:row;align-items:baseline;gap:8px;max-width:none} .fcs{flex:none} .fc{padding-left:9px} .fc:first-child{border-left:0;padding-left:0} }
 @container fin (max-width:639px){ .fcs{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px} .fc:nth-child(4n+1){border-left:0;padding-left:0} }
@@ -220,24 +259,35 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 
 /* CRED: the one next credentialing task */
 .cred{padding:6px 12px;container:cred/inline-size}
-.cred .sh{flex-wrap:wrap;column-gap:6px} .cred .sub{order:3;flex:0 0 100%}
+.cred .sh{flex-wrap:wrap;column-gap:6px}
+/* the counts: one line of whole fragments, the overdue count first (one that does not fit wraps under the line and is cut away; the
+   heading's title says them all) */
+.cred .sub{order:3;flex:0 0 100%;display:flex;flex-wrap:wrap;column-gap:10px;height:1.3em;text-overflow:clip}
+.cred .sub>*{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cred-in{display:flex;flex-direction:column;gap:1px;min-width:0}
 .ct{font:600 12px/1.35 var(--font);color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .crl{font-size:11px;line-height:1.4;color:var(--ink);min-width:0}
-.cf,.cn{display:block;overflow-wrap:anywhere} .cf b{font-weight:700}
+.cf,.cn{display:block;overflow-wrap:anywhere} .cf b{font-weight:700} .nw{white-space:nowrap}
+/* why this task is the next one: a quiet line under the title; "then": one faint line with the one or two tasks after it, where there is room */
+.cw{font-size:11px;line-height:1.4;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cth{font-size:10.5px;line-height:1.4;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .cth em{font-style:normal;font-weight:600}
 .cn{color:var(--ink-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden} .cn em{font-style:normal;font-weight:700;color:var(--ink)}
 .cred .none{place-items:start;text-align:left;padding:0;min-height:1.4em}
 
 /* RUNS: one compact item per scheduled process. On time = a filled dot; late = a hollow ring and the word late in bold - form, not colour */
 .runs{padding:6px 12px}
 .runs-in{display:flex;flex-direction:column;min-width:0}
-.run{display:flex;align-items:center;gap:6px;min-width:0;min-height:17px;font-size:11px;line-height:1.3;color:var(--ink)}
-.run .dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--ink-2)}
+/* a row: dot, name, the bold word (late / failed), the age. The name gives way last: in a tight row " ago" goes first (it wraps under
+   the age and is cut away), then the name takes its ellipsis. A failed run says what happened on a second line where rows have room */
+.run{display:grid;grid-template-columns:auto minmax(0,auto) auto minmax(min-content,1fr);align-items:center;align-content:center;min-width:0;min-height:17px;font-size:11px;line-height:1.3;color:var(--ink)}
+.run .dot{grid-column:1;width:7px;height:7px;border-radius:50%;background:var(--ink-2)}
 .run.late .dot,.run.idle .dot{background:transparent;border:1.5px solid var(--ink)}
-.run .rn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.run .rw{flex:none;font-weight:700}
-.run .ra{flex:none;margin-left:auto;font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.run .rn{grid-column:2;margin-left:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run .rw{grid-column:3;margin-left:6px;font-weight:700}
+.run .ra{grid-column:4;justify-self:end;margin-left:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:.3em;height:1.3em;overflow:hidden;font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap}
 .run.late .ra{color:var(--ink)}
+.run .rhl{grid-column:2/-1;margin-left:6px;width:0;min-width:calc(100% - 6px);font-size:10px;line-height:1.3;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run.more{display:block;padding-left:13px;font-size:10px;line-height:1.5;color:var(--muted);white-space:nowrap}
 .runs .none{place-items:start;text-align:left;padding:0;min-height:1.4em}
 
 /* LINKS: quick links to the sibling pages, in two groups. Default form: small buttons with a two-letter monogram */
@@ -249,14 +299,15 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 .lk:hover{text-decoration:none;border-color:var(--accent)} .lk:hover .lt{text-decoration:underline}
 .mg{width:20px;height:16px;flex:none;border-radius:var(--pill);background:var(--tile);color:var(--accent);font:600 10px/16px var(--mono);font-style:normal;text-align:center}
 .lt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg .none{flex:none;min-height:1.4em;padding:0}
+.lk.more{color:var(--muted);border-style:dashed} .lg .none{flex:none;min-height:1.4em;padding:0}
 #lg-2.empty{display:none}
 
 /* ---- squares narrower than the widest form: shorter words, stacked pairs */
 @container sq (max-width:370px){ .w-long{display:none} .w-short{display:inline} }
 @container sq (max-width:315px){ .w-mid{display:none} }
 @container sq (max-width:350px){ .col .k{white-space:normal;height:2.4em;display:flex;align-items:flex-end} }
-@container sq (max-width:330px){ .hx .pre,.hx .tz{display:none} .col{padding-left:6px;padding-right:4px} }
+@container sq (max-width:330px){ .col{padding-left:6px;padding-right:4px} }
+@container sq (max-width:200px){ .hx{min-width:0} }                          /* narrower than its own words: the right end takes an ellipsis */
 @container sq (max-width:300px){ .eff .c>span{flex-direction:column;align-items:center;padding:0} .eff .c b{max-width:100%;font-size:clamp(12px,min(10cqh,5.6cqw),20px)} .eff .ek{max-width:64px} }
 @container sq (max-width:232px){ .cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2px} .col:nth-child(odd){border-left:0;padding-left:0}
   .col .k{white-space:nowrap;height:auto;display:block} .col .v{font-size:clamp(18px,9cqh,26px)} .spark{min-height:12px} }
@@ -265,12 +316,13 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 @media (max-width:999px){
   .sq{container:sq/inline-size}
   .bar,.fin,.links,.sq:last-of-type{grid-column:1/-1}
-  .seg button,.pal button{height:26px;min-width:28px} .pal button{width:28px} .btn{height:32px}
+  .seg button,.pal button{height:26px;min-width:28px} .pal button{width:28px} .btn{height:32px} .nb{height:26px;padding:0 10px} .open{padding:5px 0 5px 8px}
+  .hx{height:23px;line-height:23px} .shl .src{line-height:23px}                /* ...and so is the "our records" mark (23 px to press) */
   .none{min-height:60px}
 }
 @media (max-width:619px){
   .cock{grid-template-columns:minmax(0,1fr)}
-  .fresh{white-space:normal;flex-basis:100%}
+  .fr{flex-basis:100%;flex-wrap:wrap} .fresh{white-space:normal}
 }
 
 /* ---- the cockpit (1000 px and wider): one screen, no scrolling. Square rows never go under 150 px: a shorter window scrolls.
@@ -301,25 +353,29 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   @container sq (max-width:232px) and (max-height:160px){ .spark{display:none} .cols{min-height:70px} }
   @container sq (max-height:157px){ .g .foot{display:none} }             /* a short square drops the legend line */
   @container sq (max-height:165px){ #sq-sub .cap{height:1.35em} }        /* ...and keeps one caption line */
-  /* a narrow square that is tall enough gives its title a second line: all six of the two upper rows, so their graphs stay level */
-  @container sq (max-width:242px) and (min-height:174px){ .sq:nth-of-type(-n+6)>header{min-height:34px}
-    .sq:nth-of-type(-n+6) h2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere} }
+  /* the three graphs keep one form of header, so they stay level: one line (the right end sheds " ET", then the title takes its
+     ellipsis) - or, in a narrow square that is tall enough, two: the title, and under it the right end */
+  .g>header{flex-wrap:nowrap}
+  @container sq (max-width:279px) and (min-height:186px){ .g>header{flex-wrap:wrap} .g h2{flex:0 0 100%} }
 
   /* strips (A, C, D): CRED and RUNS in a few short lines. A and C: the task and the back end side by side under the squares */
   :root:is([data-layout="a"],[data-layout="c"]) .low{display:grid;gap:8px;grid-row:low/span 1;min-width:0}
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sh{flex-wrap:nowrap}
-  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sub{order:0;flex:0 1 auto}
-  @container cred (max-width:345px){ :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sub{display:none} }
+  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sub{order:0;flex:1 1 0}      /* the counts take what the heading leaves: at least the overdue count where that fits */
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cw{display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cth{display:none}                 /* "then" only where the strips have height to spare */
+  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .rhl{display:none}
   :root:is([data-layout="a"],[data-layout="c"]) :is(.ct,.cn){display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-  /* A: three lines - the title and its facts share one (the facts stay whole, up to 62% of the line, and the title gives way), the
-     next step has the last to itself */
-  :root[data-layout="a"] #cred-body{display:grid;grid-template-columns:minmax(0,auto) minmax(min-content,auto) minmax(0,1fr);column-gap:12px;align-items:baseline}
+  /* A: four lines - the title and its facts share the first (the title comes first: it takes the room it needs and the facts take an
+     ellipsis, never less than 96 px), then why, then the next step */
+  :root[data-layout="a"] #cred-body{display:grid;grid-template-columns:minmax(0,max-content) minmax(96px,1fr);column-gap:12px;align-items:baseline}
+  :root[data-layout="a"] #cred-body.nf{grid-template-columns:minmax(0,1fr)}
   :root[data-layout="a"] .crl{display:contents}
-  :root[data-layout="a"] .cf{grid-area:1/2;max-width:62cqw}
-  :root[data-layout="a"] :is(.cn,.cred .none){grid-column:1/-1}
-  :root:is([data-layout="a"],[data-layout="c"]) .runs-in{display:grid;grid-template-rows:repeat(var(--run-rows,3),auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:18px;align-items:center}
-  :root[data-layout="c"] .runs{--run-rows:4}
+  :root[data-layout="a"] .ct{grid-area:1/1} :root[data-layout="a"] .cf{grid-area:1/2}
+  :root[data-layout="a"] .cw{grid-area:2/1/3/-1} :root[data-layout="a"] .cn{grid-area:3/1/4/-1} :root[data-layout="a"] .cth{grid-area:4/1/5/-1}
+  :root[data-layout="a"] .cred .none{grid-column:1/-1}
+  :root:is([data-layout="a"],[data-layout="c"]) .runs-in{display:grid;grid-template-rows:repeat(var(--run-rows,4),auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:18px;align-items:center}
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .run{min-height:15px}
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .runs .sh{min-height:15px;align-items:center}
 
@@ -333,13 +389,16 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root:is([data-layout="b"],[data-layout="e"]) :is(.fin-in,.runs-in){flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:2px}
   :root:is([data-layout="b"],[data-layout="e"]) .fcs{flex:1 1 auto}
   :root:is([data-layout="b"],[data-layout="e"]) :is(.fc,.run){flex:1 1 15px;min-height:15px;max-height:36px}
+  :root:is([data-layout="b"],[data-layout="e"]) .run{min-height:min-content}                           /* a failed run's second line, a name on two lines */
+  :root[data-layout="b"] .run .rn{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+  :root:is([data-layout="b"],[data-layout="e"]) .cw{-webkit-line-clamp:2}
   :root:is([data-layout="b"],[data-layout="e"]) .sh{padding-bottom:2px}
 
   /* A - Strips */
   :root[data-layout="a"] .cock{grid-template-columns:[c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4];
     grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [fin] auto [r3] var(--sq3) [low] auto [lnk] auto}
   :root[data-layout="a"] .fin{grid-column:1/-1;grid-row:fin/span 1}
-  :root[data-layout="a"] .low{grid-column:1/-1;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+  :root[data-layout="a"] .low{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   :root[data-layout="a"] .links{grid-column:1/-1;grid-row:lnk/span 1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:1px 26px;padding:0 3px;background:none;border:0;border-radius:0}
   :root[data-layout="a"] .lg{align-items:baseline;gap:1px 14px}
   :root[data-layout="a"] .lh{flex:none}
@@ -380,7 +439,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root[data-layout="d"] :is(.fin,.cred,.runs,.links){border:0;border-radius:0;background:none}
   :root[data-layout="d"] .fin{grid-area:fin;padding:0 0 5px;border-bottom:1px solid var(--rule)}
   :root[data-layout="d"] .cred{grid-area:cred;padding:5px 12px 0 0}
-  :root[data-layout="d"] :is(.ct,.cn){-webkit-line-clamp:2}
+  :root[data-layout="d"] .ct{-webkit-line-clamp:2} :root[data-layout="d"] .cn{display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}
   :root[data-layout="d"] .runs{grid-area:runs;padding:5px 12px 0;border-left:1px solid var(--rule)}
   :root[data-layout="d"] .runs-in{display:grid;grid-template-columns:repeat(var(--rc,2),minmax(0,1fr));grid-template-rows:repeat(5,15px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:14px;align-items:center}
   :root[data-layout="d"] .runs .sh{grid-column:1/-1}
@@ -393,8 +452,9 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 
   /* E - Left console */
   :root[data-layout="e"] .cock{grid-template-columns:clamp(280px,23.5vw,300px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:0}
-  :root[data-layout="e"] .bar{grid-area:1/1/2/2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:10px 12px 9px;background:var(--panel);border:1px solid var(--card-line);border-bottom:0;border-radius:12px 12px 0 0}
-  :root[data-layout="e"] .fresh{flex:none;white-space:normal}
+  :root[data-layout="e"] .bar{grid-area:1/1/2/2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id nb" "fresh fresh" "ctl ctl";align-items:center;gap:7px;padding:10px 12px 9px;background:var(--panel);border:1px solid var(--card-line);border-bottom:0;border-radius:12px 12px 0 0}
+  :root[data-layout="e"] .id{grid-area:id} :root[data-layout="e"] .fr{display:contents} :root[data-layout="e"] .nb{grid-area:nb} :root[data-layout="e"] .ctl{grid-area:ctl}   /* the notes mark ends the title line: no row of its own */
+  :root[data-layout="e"] .fresh{grid-area:fresh;white-space:normal}
   :root[data-layout="e"] .notice{grid-row:1/span 1}
   :root[data-layout="e"] .seg button{padding:0 6px}
   :root[data-layout="e"] .aux{display:flex;flex-direction:column;grid-area:2/1/3/2;min-height:0;contain:size;overflow:hidden auto;padding:0 12px 4px;background:var(--panel);border:1px solid var(--card-line);border-top:0;border-radius:0 0 12px 12px}
@@ -437,9 +497,10 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 @media (min-width:1000px) and (max-height:939px){
   :root[data-layout="e"] .bar{gap:6px;padding:8px 12px 7px}
   :root[data-layout="e"] :is(.fin,.cred,.runs){padding:6px 0}
-  :root[data-layout="e"] .cred .sub{display:none}
   :root[data-layout="e"] :is(.ct,.cn){-webkit-line-clamp:2}
+  :root[data-layout="e"] .cth{display:none}
   :root[data-layout="e"] :is(.fc,.run){flex-basis:14px;min-height:14px;padding:0}
+  :root[data-layout="e"] .run{min-height:min-content}
   :root[data-layout="e"] .links{flex:calc(var(--m,8) + 1) calc(var(--m,8) + 1) auto;display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto);grid-auto-flow:dense;grid-auto-rows:minmax(14px,1fr);gap:0 8px;padding:6px 0 2px}
   :root[data-layout="e"] :is(.lg,.ll){display:contents}
   :root[data-layout="e"] #lg-1>*,:root[data-layout="e"] #lg-1 .ll>*{grid-column:1}
@@ -448,6 +509,15 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root[data-layout="e"] .lk{max-height:36px;padding:0;gap:4px;font-size:10.5px;line-height:14px}
   :root[data-layout="e"] .mg{display:none}
   :root[data-layout="e"] .lk::before{content:"";flex:none;width:4px;height:4px;border-radius:2px;background:var(--accent);opacity:.5}
+}
+/* A and C on a window at least 860 px tall: the task also names what comes after it */
+@media (min-width:1000px) and (min-height:860px){ :root:is([data-layout="a"],[data-layout="c"]) .cth{display:block} }
+/* a window under 740 px tall: tighter gaps, squares and strips, so that the one page holds a little longer before the 150 px rows make it scroll */
+@media (min-width:1000px) and (max-height:739px){
+  .cock{gap:6px;padding-top:7px;padding-bottom:7px}
+  .sq{padding:5px 10px 6px}
+  :root:is([data-layout="a"],[data-layout="c"]) :is(.fin,.cred,.runs){padding-top:4px;padding-bottom:4px}
+  :root[data-layout="e"] .sqs{gap:6px}
 }
 @media (prefers-reduced-motion:reduce){ .spin svg{animation:none} .tip{transition:none} }
 </style>
@@ -459,7 +529,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round"><g class="mk-edge"><path d="M55.04 32A23.04 23.04 0 1 0 47.42 49.12" stroke-width="9.4"/><path d="M32 19.84V44.16M19.84 32H44.16" stroke-width="10.2"/></g><path class="mk-ring" d="M55.04 32A23.04 23.04 0 1 0 47.42 49.12" stroke-width="5.4"/><path class="mk-cross" d="M32 19.84V44.16M19.84 32H44.16" stroke-width="6.2"/></svg></span>
       <h1>ehpa Main Dashboard</h1>
     </div>
-    <p class="fresh" id="fresh">Reading the database…</p>
+    <div class="fr"><p class="fresh" id="fresh">Reading the database…</p><button type="button" class="nb" id="notes" data-pop="notes" hidden></button></div>
     <div class="ctl">
       <div class="seg" role="group" aria-label="Days shown in the three graphs" id="win">
         <button type="button" data-win="week" aria-pressed="true" title="Past 7 days" aria-label="Past 7 days">7 d</button>
@@ -510,19 +580,19 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
       <p class="bigrow" data-big hidden></p><p class="cap frs" data-cap hidden></p><div class="chart" data-chart><p class="none">Reading the database…</p></div>
     </article>
     <article class="sq" id="sq-eff" aria-labelledby="h-eff">
-      <header><h2 id="h-eff" title="Claims efficiency">Claims efficiency</h2><span class="hx" data-hx></span></header>
+      <header><h2 id="h-eff" title="Claims efficiency, in days">Claims efficiency <span class="un">in days</span></h2><span class="hx" data-hx></span></header>
       <div class="body" data-body><p class="none">Reading the database…</p></div>
     </article>
     <article class="sq ls" id="sq-insurance" aria-labelledby="h-insurance">
-      <header><h2 id="h-insurance" title="Insurance to add">Insurance to add</h2><span class="hx" data-hx></span></header>
+      <header><h2 id="h-insurance" title="Insurance to add">Insurance to add</h2><span class="hl" data-hx></span></header>
       <div class="body" data-body><p class="none">Reading the database…</p></div><p class="foot" data-foot></p>
     </article>
     <article class="sq ls" id="sq-denials" aria-labelledby="h-denials">
-      <header><h2 id="h-denials" title="Denials">Denials</h2><span class="hx" data-hx></span></header>
+      <header><h2 id="h-denials" title="Denials">Denials</h2><span class="hl" data-hx></span></header>
       <div class="body" data-body><p class="none">Reading the database…</p></div><p class="foot" data-foot></p>
     </article>
     <article class="sq ls" id="sq-questions" aria-labelledby="h-questions">
-      <header><h2 id="h-questions" title="Billing questions">Billing questions</h2><span class="hx" data-hx></span></header>
+      <header><h2 id="h-questions" title="Billing questions">Billing questions</h2><span class="hl" data-hx></span></header>
       <div class="body" data-body><p class="none">Reading the database…</p></div><p class="foot" data-foot></p>
     </article>
   </main>
@@ -530,11 +600,11 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   <div class="aux" id="aux">
     <div class="side" id="side">
       <section class="fin" id="fin" aria-labelledby="h-fin">
-        <div class="fin-in"><div class="sh"><h2 id="h-fin">Financial health</h2><span class="sub" id="fin-note"></span></div><div class="fcs" id="fin-cells"><p class="none">Reading the database…</p></div></div>
+        <div class="fin-in"><div class="sh"><div class="shl"><h2 id="h-fin">Financial health</h2><span id="fin-src"></span></div><span class="sub" id="fin-note"></span></div><div class="fcs" id="fin-cells"><p class="none">Reading the database…</p></div></div>
       </section>
       <div class="low" id="low">
         <section class="cred" id="cred" aria-labelledby="h-cred">
-          <div class="cred-in"><div class="sh"><h2 id="h-cred">Next credentialing task</h2><span class="sub" id="cred-sub"></span><span class="hx" id="cred-open"></span></div><div id="cred-body"><p class="none">Reading the database…</p></div></div>
+          <div class="cred-in"><div class="sh"><h2 id="h-cred">Next credentialing task</h2><span class="sub" id="cred-sub"></span><span class="hl" id="cred-open"></span></div><div id="cred-body"><p class="none">Reading the database…</p></div></div>
         </section>
         <section class="runs" id="runs" aria-labelledby="h-runs">
           <div class="runs-in" id="runs-in"><div class="sh"><h2 id="h-runs">Back end</h2><span class="sub" id="runs-sub"></span></div><p class="none">Reading the database…</p></div>
@@ -547,6 +617,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
     </nav>
   </div>
 </div>
+<div class="pop" id="pop" role="note" hidden></div>
 
 <script>
 (function(){
@@ -563,24 +634,41 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
                  trend:{ at:[ISO...], charge_review:[...], claim_inspector:[...], unbilled:[...], exclusions:[...] },
                  lines:[ {column, text, visits}, ... ] },                     // up to four are shown under the counts
        processes:[ {key, label, cadence, expect_every_h, last_at:ISO, last_ok:bool, headline}, ... ],
-                 // late = last_ok is false, or now - last_at > 1.5 x expect_every_h (late_after_h, optional, replaces that limit for one process);
-                 // a process without last_at reads "no run yet" and is counted neither late nor on time
-       pages:[ {title, url, group:"billing"|"practice"}, ... ],              // quick links; without groups the list is split in half
+                 // failed = last_ok is false (the bold word "failed", and its headline where there is room); late = now - last_at is more
+                 // than 1.5 x expect_every_h (late_after_h, optional, replaces that limit for one process); a process with no
+                 // expect_every_h has no cadence to be late against and is counted "on demand"; one without last_at reads "no run yet".
+                 // Twelve rows at most, then "+N more"
+       pages:[ {title, url, group:"billing"|"practice"}, ... ],              // quick links; without groups the list is split in half;
+                 // twelve a group at most, then "+N more"
        targets:{ column_max:20, hospital_min:15, hospital_max:20, expected_share:0.5, ... },   // used ONLY for faint dashed guide lines and the
                  // "about half expected" sum; feed_stale_days, snapshot_*_hours and efficiency_watch_days are carried but colour nothing here
-       notes:[...] }
+       notes:[ "a sentence", ... ] }                                         // one small mark after the freshness line ("1 note") opens them
      Older status documents may also carry submissions / efficiency / financial / lists / credentialing in the shapes below; they are
      used only when the newer collection has nothing.
    series/<stamp>   { schema:"ehpa-dashboard-series/1", stamp, at:ISO, days:{ d:["YYYY-MM-DD",... about 35 Eastern days, oldest first],
-       pulled:[], pulled_not:[], dos:[], dos_hosp:[], dos_not:[], casc_checked:[n|null], casc_changed:[n|null], casc_dollars:[n|null], sub_n:[], sub_usd:[] } }
+       pulled:[n|null], pulled_not:[], dos:[n|null], dos_hosp:[], dos_not:[], casc_checked:[n|null], casc_changed:[n|null], casc_dollars:[n|null],
+       sub_n:[n|null], sub_usd:[n|null] } }
+     In every day array a number is what was recorded for that day - 0 is a recorded zero - and null (or a day the document does not
+     list) means NO RECORD. The two never look the same: a zero is a short dash on the floor of the graph, no record a dotted tick, and
+     the legend counts the days among those that have a record. A night whose casc_changed is null says "changed: not recorded".
    lists/<stamp>    { schema:"ehpa-dashboard-lists/1", stamp, at:ISO, as_of:ISO, insurance:{ n, usd, new, url, top:[ {label, n, usd}, ... ] },
        denials:{ same }, questions:{ same }, claude:{ n, usd } }             // older shape: n and url only, maybe usd; claude is not shown
    amd/<stamp>      { schema:"ehpa-dashboard-amd/1", stamp, at:ISO,
-       submissions:{ from, to, claims, dollars, expected, posted, as_of, days:{ d:[], n:[], usd:[] } },   // bars: these days, else series sub_usd / sub_n
-       efficiency:{ as_of, months:[ {label, service_received, service_posted, service_billed, received_posted, posted_billed}, ... ] },   // last = current month
-       financial:{ thru:"YYYY-MM-DD", prev_label, cur_label, rows:[ {key, label, cur, pct, unit:"days"|"usd"|"n"}, ... ] } }
-   cred/<stamp>     { schema:"ehpa-dashboard-cred/1", stamp, at:ISO, next:{ title, why, usd_blocked, due:"YYYY-MM-DD", next_step, url },
-       counts:{ overdue, due_14, open } }
+       submissions:{ from, to, claims, dollars, expected, posted, as_of, source, note, days:{ d:[], n:[n|null], usd:[n|null] } },
+                 // bars: these days, else series sub_usd / sub_n; a null day has no record (dotted tick), a 0 is a day with nothing sent
+       efficiency:{ as_of, source, note, months:[ {label, service_received, service_posted, service_billed, received_posted, posted_billed}, ... ] },
+                 // the last month is the current one; a null cell is a dash
+       financial:{ thru:"YYYY-MM-DD", prev_label, cur_label, source, note, rows:[ {key, label, cur, pct, unit:"days"|"usd"|"count"|"n"}, ... ] } }
+                 // unit "count" is a number of visits and says so; a null cur or pct is a dash
+     source, in each of the three: "amd" = read from AdvancedMD; "ours" = a STAND-IN made from our own records. A stand-in is marked
+     with the quiet words "our records"; its note is the mark's title and opens on a click, a tap or keyboard focus. No source: no mark.
+   cred/<stamp>     { schema:"ehpa-dashboard-cred/1", stamp, at:ISO,
+       next:{ title, why, usd_blocked, due:"YYYY-MM-DD", next_step, url, tier, kind } | null,   // null: nothing is waiting (said so); no key: not captured
+       then:[ {title, usd_blocked, due, tier}, ... ],                        // the two after it: one faint "then: ..." line where there is room
+       counts:{ overdue, due_14, open, not_paying, usd_not_paying },         // a missing count is a dash, never a 0
+       cutoffs:[ {date, title, kind}, ... ], cutoffs_as_of:ISO, source:{ cards, cards_as_of, payers, calendar } }   // carried, not shown
+     tier, kind, then, not_paying, usd_not_paying, cutoffs and source are optional: documents written before 12/7/2026 have none.
+   Times are ISO text; one written without a zone is read as UTC. An as_of that is a bare day is shown as that day, without a clock.
    One view is built from them: lists <- lists (else status.lists); submissions, efficiency, financial <- amd (else status);
    the credentialing task <- cred.next (else status.credentialing). Each square shows the "as of" time of the document it used.
    Every value is untrusted text: it reaches the page through textContent or element attributes only, and only https:// links are set.
@@ -588,6 +676,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 var NS='http://www.w3.org/2000/svg', TZ='America/New_York', COLL=['status','series','lists','amd','cred'];
 var DEFAULTS={column_max:20,hospital_min:15,hospital_max:20,expected_share:0.5};
 var WINS={week:1,month:1,all:1}, LAYS={a:1,b:1,c:1,d:1,e:1};
+var OURS='Made from our own records, not read from AdvancedMD.';   // what the mark of a stand-in says when its section carries no note
 
 // ---- small helpers
 var $=function(s,r){ return (r||document).querySelector(s); };
@@ -599,10 +688,15 @@ var txt=function(v){ return typeof v==='string'?v.trim().slice(0,600):(typeof v=
 var obj=function(v){ return (v&&typeof v==='object'&&!Array.isArray(v))?v:null; };
 var arr=function(v){ return Array.isArray(v)?v:[]; };
 var https=function(v){ return (typeof v==='string'&&/^https:\/\/\S+$/i.test(v.trim()))?v.trim():null; };
-var ms=function(v){ var t=typeof v==='string'?Date.parse(v):NaN; return isFinite(t)?t:null; };
+// a time is ISO text. One written without a zone is read as UTC (the reports are written in UTC), never in the viewer's own zone
+var ms=function(v){ if(typeof v!=='string') return null; var s=v.trim(); if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s)) s=s.replace(' ','T')+'Z'; var t=Date.parse(s); return isFinite(t)?t:null; };
 function add(e,kids){ (Array.isArray(kids)?kids:[kids]).forEach(function(k){ if(k==null||k===false) return; if(Array.isArray(k)){ add(e,k); return; } e.appendChild(typeof k==='object'&&k.nodeType?k:document.createTextNode(String(k))); }); return e; }
 function el(tag,attrs,kids){ var e=document.createElement(tag); if(attrs){ Object.keys(attrs).forEach(function(k){ var v=attrs[k]; if(v==null||v===false) return; if(k==='class') e.className=v; else if(k==='text') e.textContent=v; else e.setAttribute(k,v===true?'':String(v)); }); } if(kids!=null) add(e,kids); return e; }
-function fill(e,kids){ e.textContent=''; if(kids!=null) add(e,kids); return e; }
+// fill: what is there stays when it already says the same, node for node - so the minute's re-render takes neither the keyboard focus
+// nor an open note away. keep: the leading children to leave alone
+function fill(e,kids,keep){ keep=keep||0; var f=document.createDocumentFragment(); if(kids!=null) add(f,kids); var a=e.childNodes, b=f.childNodes, same=a.length-keep===b.length;
+  for(var i=0;same&&i<b.length;i++) same=a[i+keep].isEqualNode(b[i]);
+  if(!same){ while(e.childNodes.length>keep) e.removeChild(e.lastChild); e.appendChild(f); } return e; }
 function clear(e){ e.removeAttribute('title'); return fill(e,null); }
 // a line of whole fragments with a space between them (.foot, .bigrow, .cap.frs: a fragment that does not fit is cut away whole). A foot
 // line therefore says all of itself in its title; a big row and its caption are given their titles by their square
@@ -618,8 +712,7 @@ function rich(s){ s=String(s==null?'':s); var out=[], i=0, m; NUMRE.lastIndex=0;
 function say(e,t){ fill(e,t?rich(t):null); if(t) e.title=t; else e.removeAttribute('title'); }
 // a line of parts; a part given as {mid:'...'} or {long:'...'} shows only where the square is wide enough (the title always carries the whole line)
 function parts(e,list){ list=list.filter(Boolean); var text=function(p){ return typeof p==='string'?p:(p.mid||p.long); }, full=list.map(text).join('');
-  fill(e,list.map(function(p){ return typeof p==='string'?rich(p):el('span',{'class':p.mid?'w-mid':'w-long'},rich(text(p))); })); if(full) e.title=full; else e.removeAttribute('title'); }
-var wk=function(s){ return {mid:dayFmt(s,{weekday:'short'})+' '}; };
+  fill(e,list.map(function(p){ return typeof p==='string'?rich(p):el('span',{'class':(p.mid?'w-mid':'w-long')+(p.cls?' '+p.cls:'')},rich(text(p))); })); if(full) e.title=full; else e.removeAttribute('title'); }
 
 // ---- numbers, money and Eastern time
 var fmt=function(n){ return Number(n).toLocaleString('en-US',{maximumFractionDigits:0}); };
@@ -639,8 +732,17 @@ var dayDiff=function(a,b){ return Math.round((dayUTC(a)-dayUTC(b))/864e5); };
 var dayFmt=function(s,o){ var q={timeZone:'UTC'}; Object.keys(o).forEach(function(k){ q[k]=o[k]; }); return new Date(dayUTC(s)).toLocaleDateString('en-US',q); };
 var fdate=function(s){ return dayFmt(s,{month:'short',day:'numeric'}); };                        // Dec 6   (the axis and the notes)
 var longDay=function(s){ return dayFmt(s,{weekday:'short',month:'short',day:'numeric'}); };      // Sun, Dec 6   (the tooltips)
+var dayY=function(s,ref){ return fdate(s)+(s.slice(0,4)!==ref.slice(0,4)?', '+s.slice(0,4):''); };          // Dec 6, and the year when it is not the year of ref
+var longDayY=function(s,ref){ return longDay(s)+(s.slice(0,4)!==ref.slice(0,4)?', '+s.slice(0,4):''); };
 function ago(t,now){ var m=(now-t)/6e4; if(m<1.5) return 'just now'; if(m<60) return Math.round(m)+' min ago'; var h=m/60; if(h<48) return Math.round(h)+' h ago'; return Math.round(h/24)+' days ago'; }
-function clock(t,now){ var d=etDate(t); return (d===etDate(now)?'':fdate(d)+', ')+etClock(t); }   // 6:26 AM, or Dec 6, 8:35 PM when it was another day
+function clock(t,now){ var d=etDate(t), n=etDate(now); return (d===n?'':dayY(d,n)+', ')+etClock(t); }   // 6:26 AM; Dec 6, 8:35 PM when it was another day; with the year when it was another year
+// a stamp: its time, and for a bare day (no clock) that day - shown as the day, never with an invented time
+function stamp(v){ if(isDay(v)) return {t:dayUTC(v),day:v}; var t=ms(v); return t==null?null:{t:t,day:null}; }
+// "as of" in words. Today: the time. Another day: the day and the time. Older than two days: the day and its age (the time moves to the title)
+function asof(at,day,now){ var n=etDate(now), d=day||etDate(at), old=now-at>1728e5, dt=dayY(d,n);
+  if(day) return {text:dt+(old?', '+ago(at,now):''),tz:false,full:'as of '+dt+(old?' ('+ago(at,now)+')':'')};
+  if(old) return {text:dt+', '+ago(at,now),tz:false,full:'as of '+dt+', '+etClock(at)+' ET ('+ago(at,now)+')'};
+  return {text:clock(at,now),tz:true,full:'as of '+clock(at,now)+' ET'}; }
 
 // ---- state
 var S={db:undefined,doc:{},loaded:{},live:{},failed:{},err:null,slow:false,win:own(WINS,ls.get('ehpa-dash-win')||'')?ls.get('ehpa-dash-win'):'week'};
@@ -665,12 +767,15 @@ function listen(db,name,g){
 function connect(){ var g=++gen; subs.forEach(function(u){ try{ u(); }catch(e){} }); subs=[]; timers.forEach(clearTimeout); timers=[];
   S.err=null; S.slow=false; flags('live'); flags('failed');
   var p; try{ p=(window.claude&&typeof window.claude.use==='function')?window.claude.use('db'):null; }catch(e){ p=null; }
-  return Promise.resolve(p).then(function(db){ return db||null; },function(){ return null; }).then(function(db){ if(g!==gen) return;
+  var t=setTimeout(function(){ if(g===gen){ S.slow=true; renderBar(view()); } },10000); timers.push(t);   // the store itself has 10 s to answer, too
+  return Promise.resolve(p).then(function(db){ return db||null; },function(){ return null; }).then(function(db){ if(g!==gen) return; clearTimeout(t);
     S.db=db; if(db) COLL.forEach(function(n){ listen(db,n,g); }); renderAll(); }); }
 
 // ---- one view from the five documents
 function targets(st){ var t={}, given=st&&obj(st.targets)||{}; Object.keys(DEFAULTS).forEach(function(k){ var v=num(given[k]); t[k]=(v!=null&&v>=0)?v:DEFAULTS[k]; });
   if(t.hospital_min>t.hospital_max){ var x=t.hospital_min; t.hospital_min=t.hospital_max; t.hospital_max=x; } if(!(t.column_max>0)) t.column_max=DEFAULTS.column_max; return t; }
+// the day series: get() gives a number, or null where nothing is recorded (a null in the array, or a day the series does not carry) -
+// never a zero that was not written
 function daysMap(se){ var d=se&&obj(se.days); if(!d) return null; var idx=Object.create(null), all=[]; arr(d.d).forEach(function(s,i){ if(isDay(s)&&idx[s]==null){ idx[s]=i; all.push(s); } }); if(!all.length) return null; all.sort();
   return {all:all, has:function(k){ return Array.isArray(d[k]); }, get:function(k,date){ var i=idx[date]; if(i==null||!Array.isArray(d[k])) return null; return num(d[k][i]); },
     lastWhere:function(fn){ for(var i=all.length-1;i>=0;i--){ if(fn(all[i])) return all[i]; } return null; }}; }
@@ -681,23 +786,31 @@ function ranges(M,today,win){ var lo, hi=today, on=function(keys){ return M?M.al
   var plo=lo, phi=hi; if(win==='all'){ var ps=on(['pulled','pulled_not']); plo=ps[0]||lo; phi=end(ps); }
   var ck=M?M.all.filter(function(d){ return M.get('casc_checked',d)!=null; }):[];
   return {lo:lo,hi:hi,plo:plo,phi:phi,clo:ck.length&&ck[0]>lo?ck[0]:lo,chi:end(ck),nights:ck.length}; }
-function span(lo,hi){ var out=[]; for(var d=lo,i=0;d<=hi&&i<800;d=addDays(d,1),i++) out.push(d); return out; }
+function span(lo,hi){ var out=[]; for(var d=hi,i=0;d>=lo&&i<800;d=addDays(d,-1),i++) out.push(d); return out.reverse(); }   // at most 800 days, counted back from the last
 // a section, and the "as of" time of the document it came from
-function sec(holder,key,doc){ var o=holder&&obj(holder[key]); if(!o) return null; var at=ms(o.as_of); if(at==null) at=ms(o.at); if(at==null&&doc) at=ms(doc.as_of); if(at==null&&doc) at=ms(doc.at); return {o:o,at:at}; }
+function sec(holder,key,doc){ var o=holder&&obj(holder[key]); if(!o) return null; var s=stamp(o.as_of)||stamp(o.at)||(doc?stamp(doc.as_of)||stamp(doc.at):null); return {o:o,at:s?s.t:null,day:s?s.day:null}; }
 function view(){ var now=Date.now(), today=etDate(now), st=obj(S.doc.status), se=obj(S.doc.series), li=obj(S.doc.lists), amd=obj(S.doc.amd), cr=obj(S.doc.cred), M=daysMap(se);
-  return {now:now,today:today,st:st,se:se,seAt:se?ms(se.at):null,M:M,T:targets(st),R:ranges(M,today,S.win),
+  return {now:now,today:today,st:st,stAt:st?ms(st.at):null,se:se,seAt:se?ms(se.at):null,M:M,T:targets(st),R:ranges(M,today,S.win),
     sub:sec(amd,'submissions',amd)||sec(st,'submissions',st), eff:sec(amd,'efficiency',amd)||sec(st,'efficiency',st), fin:sec(amd,'financial',amd)||sec(st,'financial',st),
-    list:function(k){ return sec(li,k,li)||sec(st&&obj(st.lists),k,st); }, cred:sec(cr,'next',cr)||sec(st,'credentialing',st), counts:cr&&obj(cr.counts)}; }
+    list:function(k){ return sec(li,k,li)||sec(st&&obj(st.lists),k,st); },
+    // the credentialing task: the cred document's when there is one (a document whose next is null says that nothing is waiting);
+    // the old status document's only when there is no cred document at all
+    cr:cr, cred:cr?sec(cr,'next',cr):sec(st,'credentialing',st), counts:cr&&obj(cr.counts), then:cr?arr(cr.then).map(obj).filter(Boolean).slice(0,2):[]}; }
 // what an empty frame says: still reading, no database here, or simply not written yet - small and quiet, never an error look
 function blank(names){ if(S.db===undefined) return 'Reading the database…'; if(!S.db) return 'No database here'; if(names.every(function(n){ return S.loaded[n]; })) return 'Not captured yet';
   return names.some(function(n){ return S.failed[n]&&!S.loaded[n]; })?'Could not be read':'Reading the database…'; }
-var none=function(names){ return el('p',{'class':'none',text:blank(names)}); };
+var none=function(names,words){ return el('p',{'class':'none',text:words||blank(names)}); };
+// the mark of a stand-in: a section whose source is "ours" was made from our own records, not read from AdvancedMD. A few quiet words;
+// the section's note is their title, and a click, a tap or keyboard focus opens it (the .pop box)
+function srcMark(U,key){ if(!U||txt(U.o.source).toLowerCase()!=='ours') return null; var note=txt(U.o.note)||OURS; return el('button',{type:'button','class':'src','data-pop':key,'data-note':note,title:note},'our records'); }
 
-// ---- BAR: freshness in plain ink, and one small notice line for the database
+// ---- BAR: freshness in plain ink, the notes mark, and one small notice line for the database
 function renderBar(v){ var e=$('#fresh'), st=v.st, t='';
-  if(st){ var at=ms(st.at), by=txt(st.by).slice(0,60); t=at==null?'The latest report carries no time':'Updated '+clock(at,v.now)+' ET, '+ago(at,v.now)+(by?', by '+by:''); }
+  if(st){ var at=v.stAt, by=txt(st.by).slice(0,60); t=at==null?'The latest report carries no time':'Updated '+clock(at,v.now)+' ET, '+ago(at,v.now)+(by?', by '+by:''); }
   else if(S.db===undefined) t='Reading the database…'; else if(S.db) t=S.loaded.status?(anyDoc()?'No status report yet':'No report has been written yet'):(S.failed.status?'':'Reading the database…');
   fill(e,rich(t)); var notes=st?arr(st.notes).map(txt).filter(Boolean).slice(0,8):[]; e.title=[t].concat(notes).concat(['Times are Eastern. This page reads its own database and nothing else.']).filter(Boolean).join('\n');
+  // the notes of the report: one small mark beside the freshness line, never a row of its own
+  var nb=$('#notes'); nb.hidden=!notes.length; nb.textContent=notes.length?plural(notes.length,'note'):''; if(notes.length){ nb.setAttribute('data-note',notes.join('\n')); nb.title=notes.join('\n'); } else { nb.removeAttribute('data-note'); nb.removeAttribute('title'); }
   var n=$('#notice'), m='';
   if(S.db===null) m=window.claude?'The database is not available in this view. Open the page inside claude.ai while signed in.':'Open this page inside claude.ai to read the database.';
   else if(S.err) m='Database error on '+S.err.where+': '+S.err.code+(S.err.message?' - '+S.err.message.replace(/[.\s]+$/,''):'')+'. '+(anyDoc()?'What is shown may be out of date':'Nothing could be read')+'; Refresh tries again.';
@@ -706,24 +819,28 @@ function renderBar(v){ var e=$('#fresh'), st=v.st, t='';
   else { var newer=COLL.filter(function(c){ var d=obj(S.doc[c]), k=d&&/^ehpa-dashboard-[a-z]+\/(\d+)/.exec(txt(d.schema)); return k&&Number(k[1])>1; });
     if(newer.length) m='The '+newer.join(', ')+' report is in a newer format than this page knows; some figures may be missing.'; }
   n.textContent=m; n.hidden=!m; $('#cock').classList.toggle('noted',!!m);
-  var b=$('#refresh'), busy=!!S.db&&!S.err&&!S.slow&&!allLive(); b.disabled=busy; b.classList.toggle('spin',busy); }
+  // Refresh while a read is under way: it stays in the tab order and keeps the focus (aria-disabled, not disabled); a press does nothing
+  var b=$('#refresh'), busy=!!S.db&&!S.err&&!S.slow&&!allLive(); b.setAttribute('aria-disabled',busy?'true':'false'); b.classList.toggle('spin',busy); }
 
 // ---- charts: hand-built SVG at the size of the box, redrawn when the box changes size
 var f1=function(v){ return String(Math.round(v*10)/10); }, CH=6.6;   // CH: the advance of one 11 px JetBrains Mono glyph
 var ro=typeof ResizeObserver==='function'?new ResizeObserver(function(es){ es.forEach(function(e){ var b=e.target; if(b._draw&&!b._raf) b._raf=requestAnimationFrame(function(){ b._raf=0; if(b._draw) b._draw(); }); }); }):null;
 function chart(box,sig,draw){ box._draw=function(){ var W=Math.round(box.clientWidth), H=Math.round(box.clientHeight); if(W<30||H<12) return; var s=sig+'|'+W+'x'+H; if(box._sig===s) return; box._sig=s; draw(W,H); };
   box._draw(); if(ro&&!box._seen){ box._seen=true; ro.observe(box); } }
-function noChart(box,names){ box._draw=null; box._sig=''; box._hide=null; box.onkeydown=null; box.onblur=null; box.removeAttribute('tabindex'); fill(box,none(names)); }
+function noChart(box,names,words){ box._draw=null; box._sig=''; box._hide=null; box.onkeydown=null; box.onblur=null; box.removeAttribute('tabindex'); fill(box,none(names,words)); }
 function ticksOf(max){ return [0,Math.ceil(max/2),max].filter(function(t,i,a){ return a.indexOf(t)===i; }); }
 function grid(s,ts,max,tick,L,R,W,T,ph){ ts.forEach(function(t){ var y=T+ph*(1-t/max); s.appendChild(sv('line',{'class':'gl',x1:L,x2:W-R,y1:f1(y),y2:f1(y)})); s.appendChild(sv('text',{'class':'ax',x:L-8,y:f1(y+4),'text-anchor':'end'},tick(t))); }); }
 // date labels as on the Practice Database page (every day up to 14 days, then about ten; the last day always). A square too narrow for
-// that rhythm gets fewer, counted back from the last day so they stay evenly spaced. No label may touch another or run off the edge
-function xLabels(s,days,cx,W,y,step,L){ var n=days.length, last=n-1, labs=days.map(function(d){ return fdate(d.date); }), wid=function(i){ return CH*labs[i].length; }, out=[];
+// that rhythm gets fewer, counted back from the last day so they stay evenly spaced - and the first day is named too when its label has
+// room. A window that crosses a new year carries the year on every label. No label may touch another or run off the edge
+function xLabels(s,days,cx,W,y,step,L){ var n=days.length, last=n-1, yr=days[0].date.slice(0,4)!==days[last].date.slice(0,4), labs=days.map(function(d){ return fdate(d.date)+(yr?' ’'+d.date.slice(2,4):''); }), wid=function(i){ return CH*labs[i].length; }, out=[], first=false;
   var need=Math.max.apply(null,labs.map(function(t,i){ return wid(i); }))+7, every=n>14?Math.ceil(n/10):1, thin=step*every<need;
   if(thin) every=Math.ceil((need+Math.max(0,cx(last)+wid(last)/2-(W-1)))/step);
-  for(var i=last,left=1e9;i>=0;i--){ if(i!==last&&(thin?last-i:i)%every!==0) continue; var w=wid(i), x=cx(i), x0=x-w/2, a='middle';
+  var place=function(i){ var w=wid(i), x=cx(i), x0=x-w/2, a='middle';
     if(x0+w>W-1){ x=W-1; x0=x-w; a='end'; } else if(x0<L-6){ x=x0=L-6; a='start'; }   // the last label ends at the edge; one that would run under the axis numbers starts at the plot edge
-    if(x0+w+6>left) continue; left=x0; out.push(sv('text',{'class':'ax',x:f1(x),y:y,'text-anchor':a},labs[i])); }
+    if(x0+w+6>left) return; left=x0; if(i===0) first=true; out.push(sv('text',{'class':'ax',x:f1(x),y:y,'text-anchor':a},labs[i])); };
+  for(var i=last,left=1e9;i>=0;i--){ if(i!==last&&(thin?last-i:i)%every!==0) continue; place(i); }
+  if(!first&&n>1) place(0);
   out.reverse().forEach(function(t){ s.appendChild(t); }); }
 // one tooltip per chart: hover, tap, or the arrow keys
 function wire(box,s,W,H,n,at,linesOf,wide){ fill(box,s); box.setAttribute('tabindex','0'); var tip=el('div',{'class':'tip',role:'tooltip',style:wide?'white-space:normal;width:max-content;max-width:260px':null}); box.appendChild(tip); var cur=-1;
@@ -737,40 +854,53 @@ function wire(box,s,W,H,n,at,linesOf,wide){ fill(box,s); box.setAttribute('tabin
 function hits(s,n,L,step,H){ for(var i=0;i<n;i++) s.appendChild(sv('rect',{'class':'hit','data-i':i,x:f1(L+i*step),y:0,width:f1(step),height:H})); }
 
 // port of drawDays (Practice Database page): one bar per day in the series colour, the amber stack for visits not entered, the outline on
-// today's bar, three gridlines (0, half, top), 11 px mono labels. Only the size (W x H from the square) and the margins that follow it differ.
+// today's bar, three gridlines (0, half, top), 11 px mono labels. Only the size (W x H from the square) and the margins that follow it differ -
+// and three things the original does not have: a day with NO record (d.rec false) gets a dotted tick, never the dash of a zero; in a step
+// under 6 px the bars thin out so that two never touch; the two cut-off lines. Returns whether the cut-off lines were drawn
 function drawDays(box,W,H,days,o){ W=Math.max(200,W); H=Math.max(84,H); var n=days.length, tick=o.tick||fmt, max=Math.max.apply(null,[1].concat(days.map(function(d){ return d.visits+d.notin; })));
-  var ts=ticksOf(max), L=Math.max(38,Math.ceil(13+CH*Math.max.apply(null,ts.map(function(t){ return tick(t).length; })))), R=12, T=10, B=21, ph=H-T-B, base=T+ph, step=(W-L-R)/n, bw=Math.max(3,Math.min(26,step-3)), tops=[];
-  var s=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':o.label}); grid(s,ts,max,tick,L,R,W,T,ph);
-  days.forEach(function(d,i){ var x=L+i*step+(step-bw)/2, h=ph*(d.visits/max), hn=d.notin?Math.max(2,ph*(d.notin/max)):0, y=base-h;
-    s.appendChild(sv('rect',{'class':(d.visits?o.cls:'b-zero')+(d.date===o.today?' b-today':''),x:f1(x),y:f1(d.visits?y:base-2),width:f1(bw),height:d.visits?f1(h):2,rx:3}));
-    if(d.notin) s.appendChild(sv('rect',{'class':'b-notin',x:f1(x),y:f1(y-hn),width:f1(bw),height:f1(hn),rx:3}));
+  var ts=ticksOf(max), L=Math.max(38,Math.ceil(13+CH*Math.max.apply(null,ts.map(function(t){ return tick(t).length; })))), R=12, T=10, B=21, ph=H-T-B, base=T+ph, step=(W-L-R)/n, tops=[];
+  var bw=step>=6?Math.min(26,step-3):Math.min(3,Math.max(step*0.75,step-1)), rx=f1(Math.min(3,bw/2)), ref=o.today||days[n-1].date;
+  var s=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':o.label+', '+dayY(days[0].date,ref)+' to '+dayY(days[n-1].date,ref)+(o.guides?'; faint dashed lines at '+o.guides.map(fmt).join(' and ')+(o.guideWhat||''):'')}); grid(s,ts,max,tick,L,R,W,T,ph);
+  // the faint cut-off lines, behind the bars: as faint as a gridline. Neither is drawn when the upper one would lie within 10 px of the
+  // floor (a spike day has flattened the scale). Each carries its number in the right margin; two that lie close push their numbers apart
+  var gs=(o.guides||[]).filter(function(g,i,a){ return g>0&&g<=max&&a.indexOf(g)===i; }).sort(function(a,b){ return b-a; }).map(function(g){ return {v:g,y:T+ph*(1-g/max)}; }), drawn=gs.length>0&&base-gs[0].y>=10;
+  if(drawn){ gs.forEach(function(g){ s.appendChild(sv('line',{'class':'gh',x1:L,x2:W-R,y1:f1(g.y),y2:f1(g.y)})); });
+    if(gs.length<=2&&gs.every(function(g){ return fmt(g.v).length*5.4<=R-0.5; })){ var ys=gs.map(function(g){ return g.y; });
+      if(ys.length===2){ var m=(ys[0]+ys[1])/2; ys[0]=Math.min(ys[0],m-6); ys[1]=Math.max(ys[1],m+6); if(ys[1]>base-2){ ys[1]=base-2; ys[0]=Math.min(ys[0],ys[1]-12); } if(ys[0]<7){ ys[0]=7; ys[1]=Math.max(ys[1],19); } }
+      else ys[0]=Math.min(Math.max(ys[0],7),base-2);
+      gs.forEach(function(g,i){ s.appendChild(sv('text',{'class':'gdt',x:W-0.5,y:f1(ys[i]+3),'text-anchor':'end'},fmt(g.v))); }); } }
+  days.forEach(function(d,i){ var x=L+i*step+(step-bw)/2, h=ph*(d.visits/max), hn=d.notin?Math.max(2,ph*(d.notin/max)):0, y=base-h, now=d.date===o.today?' b-today'+(bw<4?' b-thin':''):'';
+    if(d.rec) s.appendChild(sv('rect',{'class':(d.visits?o.cls:'b-zero')+now,x:f1(x),y:f1(d.visits?y:base-2),width:f1(bw),height:d.visits?f1(h):2,rx:rx}));
+    else if(!d.notin) s.appendChild(sv('line',{'class':'b-norec',x1:f1(x),x2:f1(x+bw),y1:f1(base-1),y2:f1(base-1)}));
+    if(d.notin) s.appendChild(sv('rect',{'class':'b-notin',x:f1(x),y:f1(y-hn),width:f1(bw),height:f1(hn),rx:rx}));
     tops.push(y-hn); });
-  // the faint cut-off lines: barely there; a tiny label at the right edge when the two do not touch
-  var gs=(o.guides||[]).filter(function(g,i,a){ return g>0&&g<=max&&a.indexOf(g)===i; }).map(function(g){ return {v:g,y:T+ph*(1-g/max)}; });
-  gs.forEach(function(g){ s.appendChild(sv('line',{'class':'gd',x1:L,x2:W-R,y1:f1(g.y),y2:f1(g.y)})); });
-  if(gs.every(function(g,i){ return fmt(g.v).length*5.4<=R-0.5&&g.y>=T+4&&gs.every(function(q,j){ return j===i||Math.abs(q.y-g.y)>=11; }); })) gs.forEach(function(g){ s.appendChild(sv('text',{'class':'gdt',x:W-0.5,y:f1(g.y+3),'text-anchor':'end'},fmt(g.v))); });
   xLabels(s,days,function(i){ return L+i*step+step/2; },W,base+15,step,L); hits(s,n,L,step,H);
-  wire(box,s,W,H,n,function(i){ return {x:L+i*step+step/2,y:tops[i]}; },function(i){ return [[longDay(days[i].date)]].concat(o.lines(days[i])); }); }
+  wire(box,s,W,H,n,function(i){ return {x:L+i*step+step/2,y:tops[i]}; },function(i){ return [[longDayY(days[i].date,ref)]].concat(o.lines(days[i])); });
+  return drawn; }
 
 // port of drawCascade: a pair of bars per night (checked, changed) in the two purples with their edge, the value above each bar when the
-// step is 40 px or wider, a grey dash for a night with no recorded run
-function drawCascade(box,W,H,days,today){ W=Math.max(200,W); H=Math.max(84,H); var n=days.length, max=Math.max.apply(null,[1].concat(days.map(function(d){ return d.run?Math.max(d.run.checked,d.run.changed):0; })));
-  var L=38, R=12, step=(W-L-R)/n, bw=Math.max(3,Math.min(24,(step-10)/2)), lab=step>=40, T=lab?17:10, B=21, ph=H-T-B, base=T+ph, tops=[], placed=[];
-  var s=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Nightly insurance cascade: pairs checked and visits changed per night'}); grid(s,ticksOf(max),max,fmt,L,R,W,T,ph);
+// step is 40 px or wider (the checked value alone from 26 px), a dash for a night with no recorded run. In a step under 16 px the pairs
+// thin out so that two never touch, and bars under 3 px wear no edge. A run whose changed count is not recorded draws no changed bar
+function drawCascade(box,W,H,days,today){ W=Math.max(200,W); H=Math.max(84,H); var n=days.length, max=Math.max.apply(null,[1].concat(days.map(function(d){ return d.run?Math.max(d.run.checked,d.run.changed||0):0; })));
+  var ts=ticksOf(max), L=Math.max(38,Math.ceil(13+CH*Math.max.apply(null,ts.map(function(t){ return fmt(t).length; })))), R=12, step=(W-L-R)/n, wide=step>=16, bw=wide?Math.max(3,Math.min(24,(step-10)/2)):Math.max(step*0.3,Math.min(3,(step-3)/2)), gap=wide?1:Math.min(1,step*0.12);
+  var lab=step>=40?2:step>=26?1:0, T=lab?17:10, B=21, ph=H-T-B, base=T+ph, tops=[], placed=[], edge=bw>=3?'':' b-nos', rx=f1(Math.min(3,bw/2)), ref=today||days[n-1].date;
+  var s=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Nightly insurance cascade: pairs checked and visits changed per night, '+dayY(days[0].date,ref)+' to '+dayY(days[n-1].date,ref)}); grid(s,ts,max,fmt,L,R,W,T,ph);
   days.forEach(function(d,i){ var cx=L+i*step+step/2, r=d.run, top=base;
-    if(r){ [[r.checked,'b-checked'],[r.changed,'b-changed']].forEach(function(p,j){ var v=p[0], x=cx+(j?1:-bw-1), h=v?Math.max(2,ph*v/max):2, y=base-h; top=Math.min(top,y);
-        s.appendChild(sv('rect',{'class':p[1],x:f1(x),y:f1(y),width:f1(bw),height:f1(h),rx:3}));
-        if(lab){ var t=fmt(v), w=t.length*6.3, q={x:x+bw/2,y:y-5,w:w}; if(placed.some(function(k){ return Math.abs(k.y-q.y)<10.5&&Math.abs(k.x-q.x)<(k.w+q.w)/2+1; })) return; placed.push(q);
+    if(r){ [[r.checked,'b-checked'],[r.changed,'b-changed']].forEach(function(p,j){ var v=p[0]; if(v==null) return; var x=cx+(j?gap:-bw-gap), h=v?Math.max(2,ph*v/max):2, y=base-h; top=Math.min(top,y);
+        s.appendChild(sv('rect',{'class':p[1]+edge,x:f1(x),y:f1(y),width:f1(bw),height:f1(h),rx:rx}));
+        if(lab>j){ var t=fmt(v), w=t.length*6.3, q={x:x+bw/2,y:y-5,w:w}; if(placed.some(function(k){ return Math.abs(k.y-q.y)<10.5&&Math.abs(k.x-q.x)<(k.w+q.w)/2+1; })) return; placed.push(q);
           s.appendChild(sv('text',{'class':'vl',x:f1(q.x),y:f1(q.y),'text-anchor':'middle'},t)); } }); }
-    else s.appendChild(sv('rect',{'class':'b-zero',x:f1(cx-bw-1),y:f1(base-2),width:f1(2*bw+2),height:2,rx:1}));
+    else s.appendChild(sv('rect',{'class':'b-norun',x:f1(cx-bw-gap),y:f1(base-2),width:f1(2*bw+2*gap),height:2,rx:1}));
     tops.push(top); });
   xLabels(s,days,function(i){ return L+i*step+step/2; },W,base+15,step,L); hits(s,n,L,step,H);
   wire(box,s,W,H,n,function(i){ return {x:L+i*step+step/2,y:tops[i]}; },function(i){ var d=days[i], r=d.run;
-    return [[longDay(d.date)],r?[{b:fmt(r.checked)},' checked · ',{b:fmt(r.changed)},' changed'].concat(r.dollars?[' · ',{b:usd(r.dollars)},' re-sent']:[]):[d.date===today?'This morning’s run is not recorded here yet.':'No run recorded here for this night.']]; },true); }
+    return [[longDayY(d.date,ref)],r?[{b:fmt(r.checked)},' checked · '].concat(r.changed==null?['changed: not recorded']:[{b:fmt(r.changed)},' changed']).concat(r.dollars?[' · ',{b:usd(r.dollars)},' re-sent']:[])
+      :[d.date===today?'This morning’s run is not recorded here yet.':'No run recorded here for this night.']]; },true); }
 
-// the small trend line of one Claim Center column, with the faint dashed line at the limit
-function drawSpark(box,W,H,pts,limit,label){ var p=2.5, t0=pts[0].t, t1=pts[pts.length-1].t, ys=pts.map(function(q){ return q.y; }), hi=Math.max.apply(null,ys), lo=Math.min.apply(null,ys), top=Math.max(limit*1.25,hi*1.08,1);
-  var X=function(q){ return p+(W-2*p)*(t1>t0?(q.t-t0)/(t1-t0):1); }, Y=function(v){ return H-p-(H-2*p)*v/top; }, path=pts.map(function(q,i){ return (i?'L':'M')+f1(X(q))+' '+f1(Y(q.y)); }).join(''), last=pts[pts.length-1];
+// the small trend line of one Claim Center column, with the faint dashed line at the limit. All four share one scale (top), so the
+// dashed line sits at the same height in each; the readings are drawn in time order and never leave the box
+function drawSpark(box,W,H,pts,limit,label,top){ var p=2.5, t0=pts[0].t, t1=pts[pts.length-1].t, ys=pts.map(function(q){ return q.y; }), hi=Math.max.apply(null,ys), lo=Math.min.apply(null,ys);
+  var X=function(q){ return p+(W-2*p)*(t1>t0?Math.min(1,Math.max(0,(q.t-t0)/(t1-t0))):1); }, Y=function(v){ return H-p-(H-2*p)*Math.min(1,Math.max(0,v/top)); }, path=pts.map(function(q,i){ return (i?'L':'M')+f1(X(q))+' '+f1(Y(q.y)); }).join(''), last=pts[pts.length-1];
   var s=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':label+', '+pts.length+' readings: lowest '+fmt(lo)+', highest '+fmt(hi)+', now '+fmt(last.y)+'; dashed line at '+fmt(limit)});
   s.appendChild(sv('title',null,label+': '+fmt(lo)+' to '+fmt(hi)+' over '+pts.length+' readings; dashed line at '+fmt(limit)));
   s.appendChild(sv('line',{'class':'gd',x1:p,x2:W-p,y1:f1(Y(limit)),y2:f1(Y(limit))}));
@@ -778,98 +908,117 @@ function drawSpark(box,W,H,pts,limit,label){ var p=2.5, t0=pts[0].t, t1=pts[pts.
   fill(box,s); }
 
 // ---- squares 1-3: the three graphs
-function asOf(sq,at,now){ var h=$('[data-hx]',sq); if(at==null){ fill(h,null); h.removeAttribute('title'); return; } var c=clock(at,now);
-  fill(h,[el('span',{'class':'pre',text:'as of '}),rich(c),el('span',{'class':'tz',text:' ET'})]); h.title='as of '+c+' ET'; }
-var frag=function(kids){ return el('span',null,kids); }, sw=function(c){ return el('i',{'class':'sw '+c,'aria-hidden':'true'}); };
+// the right end of a square's header: the mark of a stand-in, then "as of" and the time of the document used
+function asOf(sq,at,now,day,mark){ var h=$('[data-hx]',sq); if(at==null){ fill(h,mark?el('span',{'class':'hk'},mark):null); h.removeAttribute('title'); return; } var a=asof(at,day,now);
+  fill(h,[el('span',{'class':'hk'},[mark?[mark,' ']:null,'as of ',rich(a.text)]),a.tz?el('span',{'class':'tz',text:' ET'}):null]); h.title=a.full; }
+var frag=function(kids,cls){ return el('span',cls?{'class':cls}:null,kids); }, sw=function(c){ return el('i',{'class':'sw '+c,'aria-hidden':'true'}); };
+// a day of a day graph: its count, or no record at all (rec false) - a zero is drawn only where a zero was written
+function dayOf(M,d,k,kn){ var a=M.get(k,d), b=M.get(kn,d); return {date:d,rec:a!=null,visits:a==null?0:Math.max(0,a),notin:Math.max(0,b||0)}; }
 // the note of the original chart, as one line of whole fragments: the legend first, then the peak, then the days that carry something
-function dayLegend(foot,days,what){ var busy=days.filter(function(d){ return d.visits>0; }).length, peak=days.reduce(function(a,b){ return b.visits>a.visits?b:a; },days[0]);
-  row(foot,[frag([sw('s-notin'),'amber = not entered']),peak&&peak.visits>0?frag(rich('peak '+fmt(peak.visits)+' on '+fdate(peak.date))):null,frag(rich(busy+' of '+days.length+' days '+what))]); }
+// (counted among the days that have a record, and said so when some have none)
+function dayLegend(foot,days,what,extra){ var rec=days.filter(function(d){ return d.rec; }), gaps=days.length-rec.length, busy=rec.filter(function(d){ return d.visits>0; }).length, peak=rec.reduce(function(a,b){ return !a||b.visits>a.visits?b:a; },null);
+  row(foot,[frag([sw('s-notin'),'amber = not entered']),gaps?frag([sw('s-norec'),'dotted = no record']):null,extra||null,peak&&peak.visits>0?frag(rich('peak '+fmt(peak.visits)+' on '+fdate(peak.date))):null,
+    frag(rich(busy+' of '+(gaps?rec.length+' recorded':days.length)+' days '+what))]); }
 var sig=function(a,b){ return JSON.stringify([a,b,S.win]); };
+var NOREC='Nothing is recorded for these days';
 
 function sqPulled(v){ var sq=$('#sq-pulled'), box=$('[data-chart]',sq), foot=$('[data-foot]',sq), feed=v.st&&obj(v.st.feed), M=v.M, n=null, day=null;
   if(feed){ var at=ms(feed.last_ingest_at); n=num(feed.last_ingest_entered); day=at!=null?etDate(at):null; }
   if(M&&(n==null||!day)){ day=M.lastWhere(function(x){ return M.get('pulled',x)>0; }); n=day?M.get('pulled',day):null; }
   var chk=feed?ms(feed.last_check_at):null, res=feed?txt(feed.last_check_result).replace(/_/g,' '):'';
-  var head=n!=null&&day?[fmt(n)+' entered ',wk(day),fdate(day)]:(feed||M?['no pull recorded yet']:[]);
-  parts($('[data-cap]',sq),head.concat(chk!=null?[head.length?' · ':'','feed ',{mid:'checked '},clock(chk,v.now)+(res?': '+res:'')]:[]));
-  asOf(sq,M?v.seAt:null,v.now);
+  var head=n!=null&&day?[fmt(n)+' entered',{long:' '+dayFmt(day,{weekday:'short'})},{mid:' '+fdate(day)}]:(feed||M?['no pull recorded yet']:[]);
+  parts($('[data-cap]',sq),head.concat(chk!=null?[head.length?' · ':'','feed checked '+clock(chk,v.now),{mid:' ET'},res?': '+res:'']:[]));
+  asOf(sq,M?v.seAt:(feed?v.stAt:null),v.now);
   if(!M||!M.has('pulled')){ noChart(box,['series']); clear(foot); return; }
-  var days=span(v.R.plo,v.R.phi).map(function(d){ return {date:d,visits:Math.max(0,M.get('pulled',d)||0),notin:Math.max(0,M.get('pulled_not',d)||0)}; });
-  if(!days.length){ noChart(box,['series']); clear(foot); return; }
+  var days=span(v.R.plo,v.R.phi).map(function(d){ return dayOf(M,d,'pulled','pulled_not'); });
+  if(!days.some(function(d){ return d.rec||d.notin; })){ noChart(box,['series'],NOREC); clear(foot); return; }
   dayLegend(foot,days,'had visits pulled into AdvancedMD');
   chart(box,sig(days,v.today),function(W,H){ drawDays(box,W,H,days,{cls:'b-pulled',label:'Encounters per date pulled into AdvancedMD',today:v.today,
-    lines:function(d){ return [[{b:fmt(d.visits)},' pulled in'],d.notin?[{b:fmt(d.notin)},' not entered']:null]; }}); }); }
+    lines:function(d){ return [d.rec?[{b:fmt(d.visits)},' pulled in']:['Nothing is recorded for this day.'],d.notin?[{b:fmt(d.notin)},' not entered']:null]; }}); }); }
 
-function sqDos(v){ var sq=$('#sq-dos'), box=$('[data-chart]',sq), foot=$('[data-foot]',sq), feed=v.st&&obj(v.st.feed), M=v.M, T=v.T;
+function sqDos(v){ var sq=$('#sq-dos'), box=$('[data-chart]',sq), foot=$('[data-foot]',sq), feed=v.st&&obj(v.st.feed), M=v.M, T=v.T, band=fmt(T.hospital_min)+'–'+fmt(T.hospital_max);
   var day=feed&&isDay(feed.newest_dos)?feed.newest_dos:null; if(!day&&M) day=M.lastWhere(function(x){ return M.get('dos',x)>0; });
   var hosp=day&&M?M.get('dos_hosp',day):null;
-  parts($('[data-cap]',sq),day?['latest date of service ',wk(day),fdate(day),hosp!=null?' · hospital '+fmt(hosp):'']:[feed||M?'no date of service recorded yet':'']);
-  asOf(sq,M?v.seAt:null,v.now);
-  if(!M||!M.has('dos')){ noChart(box,['series']); clear(foot); return; }
-  var days=span(v.R.lo,v.R.hi).map(function(d){ return {date:d,visits:Math.max(0,M.get('dos',d)||0),notin:Math.max(0,M.get('dos_not',d)||0),hosp:M.get('dos_hosp',d)}; });
-  if(!days.length){ noChart(box,['series']); clear(foot); return; }
-  dayLegend(foot,days,'carry feed encounters');
-  chart(box,sig(days,[v.today,T.hospital_min,T.hospital_max]),function(W,H){ drawDays(box,W,H,days,{cls:'b-dos',label:'Encounters per date of service',today:v.today,guides:[T.hospital_min,T.hospital_max],
-    lines:function(d){ return [[{b:fmt(d.visits)},' entered'].concat(d.hosp!=null?[' · ',{b:fmt(d.hosp)},' in the hospital']:[]),d.notin?[{b:fmt(d.notin)},' not entered']:null]; }}); }); }
+  // the two dashed lines are the usual hospital count of a day, while the bars count every encounter: said in words wherever the lines are drawn
+  parts($('[data-cap]',sq),day?['latest date of service',{mid:' '+dayFmt(day,{weekday:'short'})},' '+fdate(day),hosp!=null?' · hospital '+fmt(hosp):'',{long:hosp!=null?' (dashed lines: '+band+')':' · dashed lines: hospital '+band,cls:'gf'}]:[feed||M?'no date of service recorded yet':'']);
+  asOf(sq,M?v.seAt:(feed?v.stAt:null),v.now);
+  if(!M||!M.has('dos')){ sq.classList.add('gdn'); noChart(box,['series']); clear(foot); return; }
+  var days=span(v.R.lo,v.R.hi).map(function(d){ var x=dayOf(M,d,'dos','dos_not'); x.hosp=M.get('dos_hosp',d); return x; });
+  if(!days.some(function(d){ return d.rec||d.notin; })){ sq.classList.add('gdn'); noChart(box,['series'],NOREC); clear(foot); return; }
+  dayLegend(foot,days,'carry feed encounters',frag([sw('s-gh'),rich('dashed = '+band+' hospital')],'gf'));
+  chart(box,sig(days,[v.today,T.hospital_min,T.hospital_max]),function(W,H){ var drawn=drawDays(box,W,H,days,{cls:'b-dos',label:'Encounters per date of service',today:v.today,guides:[T.hospital_min,T.hospital_max],guideWhat:', the usual hospital count of a day',
+    lines:function(d){ return [d.rec?[{b:fmt(d.visits)},' entered'].concat(d.hosp!=null?[' · ',{b:fmt(d.hosp)},' in the hospital']:[]):['Nothing is recorded for this day.'],d.notin?[{b:fmt(d.notin)},' not entered']:null]; }});
+    sq.classList.toggle('gdn',!drawn); }); }
 
 function sqCascade(v){ var sq=$('#sq-cascade'), box=$('[data-chart]',sq), foot=$('[data-foot]',sq), M=v.M, cap=[];
-  var run=function(d){ var a=M.get('casc_checked',d); return a==null?null:{checked:Math.max(0,a),changed:Math.max(0,M.get('casc_changed',d)||0),dollars:Math.max(0,M.get('casc_dollars',d)||0)}; };
+  // a run: what was checked; changed and dollars stay null where they are not recorded (never a zero that was not written)
+  var run=function(d){ var a=M.get('casc_checked',d); if(a==null) return null; var b=M.get('casc_changed',d), c=M.get('casc_dollars',d); return {checked:Math.max(0,a),changed:b==null?null:Math.max(0,b),dollars:c==null?null:Math.max(0,c)}; };
+  var both=function(r){ return fmt(r.checked)+' checked'+(r.changed==null?'':', '+fmt(r.changed)+' changed'); };
   if(M&&M.has('casc_checked')){ var t=run(v.today), lastDay=M.lastWhere(function(x){ return M.get('casc_checked',x)!=null; }), lr=lastDay?run(lastDay):null;
-    cap=t?[fmt(t.checked)+' checked, '+fmt(t.changed)+' changed last night',t.dollars?{long:' · '+usd(t.dollars)+' re-sent'}:null]
-      :['last night’s run is not recorded yet',lr?{long:' · '+longDay(lastDay).replace(',','')+': '+fmt(lr.checked)+' checked, '+fmt(lr.changed)+' changed'}:null]; }
+    cap=t?[both(t)+' last night',t.changed==null?' · changed: not recorded':'',t.dollars?{long:' · '+usd(t.dollars)+' re-sent'}:null]
+      :['last night’s run is not recorded yet',lr?{long:' · '+longDay(lastDay).replace(',','')+': '+both(lr)}:null]; }
   parts($('[data-cap]',sq),cap); asOf(sq,M?v.seAt:null,v.now);
   if(!M||!M.has('casc_checked')||!v.R.nights){ noChart(box,['series']); clear(foot); return; }
   var days=span(v.R.clo,v.R.chi).map(function(d){ return {date:d,run:run(d)}; }), runs=days.filter(function(d){ return d.run; }).map(function(d){ return d.run; });
-  if(!days.length){ noChart(box,['series']); clear(foot); return; }
-  var tot=function(k){ return runs.reduce(function(a,r){ return a+r[k]; },0); };
-  row(foot,[frag([sw('s-checked'),'Checked']),frag([sw('s-changed'),'Changed']),frag(rich(plural(runs.length,'night')+' · '+fmt(tot('checked'))+' checked · '+fmt(tot('changed'))+' changed · '+usd(tot('dollars'))+' re-sent'))]);
+  if(!runs.length){ noChart(box,['series'],'No run is recorded for these nights'); clear(foot); return; }
+  var tot=function(k){ return runs.reduce(function(a,r){ return a+(r[k]||0); },0); }, has=function(k){ return runs.some(function(r){ return r[k]!=null; }); };
+  row(foot,[frag([sw('s-checked'),'Checked']),frag([sw('s-changed'),'Changed']),frag(rich(plural(runs.length,'night')+' · '+fmt(tot('checked'))+' checked · '+(has('changed')?fmt(tot('changed'))+' changed':'changed: not recorded')+(has('dollars')?' · '+usd(tot('dollars'))+' re-sent':'')))]);
   chart(box,sig(days,v.today),function(W,H){ drawCascade(box,W,H,days,v.today); }); }
 
 // ---- square 4: the four Claim Center columns
 var COLS=[['charge_review','Charge Review'],['claim_inspector','Claim Inspector'],['unbilled','Unbilled'],['exclusions','Exclusions']];
 function sqColumns(v){ var sq=$('#sq-columns'), body=$('[data-body]',sq), col=v.st&&obj(v.st.columns), lim=v.T.column_max;
   if(!col){ asOf(sq,null); body._cells=null; fill(body,none(['status'])); return; }
-  asOf(sq,ms(col.at)!=null?ms(col.at):ms(v.st.at),v.now);
+  asOf(sq,ms(col.at)!=null?ms(col.at):v.stAt,v.now);
   if(!body._cells){ body._cells=COLS.map(function(k){ var c={v:el('b',{'class':'v'}),sp:el('div',{'class':'spark'})}; c.box=el('div',{'class':'col'},[el('span',{'class':'k',text:k[1],title:k[1]}),c.v,c.sp]); return c; });
     body._lines=el('div',{'class':'lines'}); fill(body,[el('div',{'class':'cols'},body._cells.map(function(c){ return c.box; })),body._lines]); }
+  // the trend lines: each column's readings in time order (by position when the times are missing or do not match), all four on one scale
   var tr=obj(col.trend), times=tr?arr(tr.at).map(ms):[];
-  COLS.forEach(function(k,i){ var c=body._cells[i], val=num(col[k[0]]); c.v.textContent=val==null?'–':fmt(val); c.v.title=k[1]+': '+(val==null?'not recorded':fmt(val));
-    var vals=tr?arr(tr[k[0]]).map(num):[], pts=[]; vals.forEach(function(y,j){ if(y!=null) pts.push({y:y,t:times.length===vals.length?times[j]:null}); });
-    if(!pts.length||!pts.every(function(p){ return p.t!=null; })) pts.forEach(function(p,j){ p.t=j; });
-    if(pts.length<2){ c.sp._draw=null; c.sp._sig=''; fill(c.sp,null); return; }
-    chart(c.sp,JSON.stringify([pts,lim]),function(W,H){ drawSpark(c.sp,W,H,pts,lim,k[1]); }); });
+  var lines=COLS.map(function(k){ var vals=tr?arr(tr[k[0]]).map(num):[], pts=[]; vals.forEach(function(y,j){ if(y!=null) pts.push({y:Math.max(0,y),t:times.length===vals.length?times[j]:null,j:j}); });
+    if(!pts.length||!pts.every(function(p){ return p.t!=null; })) pts.forEach(function(p){ p.t=p.j; }); pts.sort(function(a,b){ return a.t-b.t||a.j-b.j; }); return pts.length<2?[]:pts; });
+  var top=Math.max.apply(null,[lim*1.25,1].concat(lines.map(function(pts){ return Math.max.apply(null,[0].concat(pts.map(function(q){ return q.y; })))*1.08; })));
+  COLS.forEach(function(k,i){ var c=body._cells[i], val=num(col[k[0]]), pts=lines[i]; c.v.textContent=val==null?'–':fmt(val); c.v.title=k[1]+': '+(val==null?'not recorded':fmt(val));
+    if(!pts.length){ c.sp._draw=null; c.sp._sig=''; fill(c.sp,null); return; }
+    chart(c.sp,JSON.stringify([pts,lim,top]),function(W,H){ drawSpark(c.sp,W,H,pts,lim,k[1],top); }); });
   var name=function(s){ for(var i=0;i<COLS.length;i++){ if(COLS[i][0]===s.toLowerCase().replace(/[\s-]+/g,'_')) return COLS[i][1]; } return s; };
+  // up to four reason lines: the words give way (ellipsis), the visit count at the end of the line always stays
   fill(body._lines,arr(col.lines).map(obj).filter(Boolean).slice(0,4).map(function(l){ var c=name(txt(l.column)), t=txt(l.text), n=num(l.visits); if(!c&&!t) return null;
-    return el('p',{'class':'ln',title:(c?c+': ':'')+t+(n!=null?' ('+fmt(n)+')':'')},[c?el('b',{text:c+(t?': ':'')}):null,t,n!=null?[' ',el('span',{'class':'num',text:'('+fmt(n)+')'})]:null]); })); }
+    return el('p',{'class':'ln',title:(c?c+': ':'')+t+(n!=null?' ('+fmt(n)+')':'')},[el('span',{'class':'lx'},[c?el('b',{text:c+(t?': ':'')}):null,t]),n!=null?[' ',el('span',{'class':'lc num',text:'('+fmt(n)+')'})]:null]); })); }
 
 // ---- square 5: claims submitted in the past two weeks (always 14 days; the window switch belongs to the three graphs)
-function sqSub(v){ var sq=$('#sq-sub'), box=$('[data-chart]',sq), big=$('[data-big]',sq), cap=$('[data-cap]',sq), U=v.sub, sub=U&&U.o, M=v.M, T=v.T, look=null, at=U?U.at:null;
+function sqSub(v){ var sq=$('#sq-sub'), box=$('[data-chart]',sq), big=$('[data-big]',sq), cap=$('[data-cap]',sq), U=v.sub, sub=U&&U.o, M=v.M, T=v.T, look=null, at=U?U.at:null, day=U?U.day:null;
   var to=sub&&isDay(sub.to)?sub.to:v.today, dates=[]; for(var k=13;k>=0;k--) dates.push(addDays(to,-k));
   var dd=sub&&obj(sub.days);
   if(dd&&Array.isArray(dd.d)&&Array.isArray(dd.usd)){ var ix=Object.create(null); dd.d.forEach(function(s,i){ if(isDay(s)&&ix[s]==null) ix[s]=i; }); look=function(key,d){ var i=ix[d]; return i==null||!Array.isArray(dd[key])?null:num(dd[key][i]); }; }
-  else if(M&&M.has('sub_usd')){ look=function(key,d){ return M.get(key==='usd'?'sub_usd':'sub_n',d); }; if(at==null) at=v.seAt; }
-  var days=look?dates.map(function(d){ return {date:d,visits:Math.max(0,look('usd',d)||0),notin:0,n:look('n',d),rec:look('usd',d)!=null}; }):null;
-  var dol=sub?num(sub.dollars):null, claims=sub?num(sub.claims):null, exp=sub?num(sub.expected):null, posted=sub?num(sub.posted):null;
-  if(dol==null&&days&&days.some(function(d){ return d.rec; })){ dol=days.reduce(function(a,d){ return a+d.visits; },0); if(claims==null&&days.some(function(d){ return d.n!=null; })) claims=days.reduce(function(a,d){ return a+(d.n||0); },0); }
+  else if(M&&M.has('sub_usd')){ look=function(key,d){ return M.get(key==='usd'?'sub_usd':'sub_n',d); }; if(at==null){ at=v.seAt; day=null; } }
+  // a day: its dollars, or no record at all (a null, or a day the document does not carry)
+  var days=look?dates.map(function(d){ var u=look('usd',d); return {date:d,rec:u!=null,visits:u==null?0:Math.max(0,u),notin:0,n:look('n',d)}; }):null, recd=days?days.filter(function(d){ return d.rec; }).length:0;
+  var dol=sub?num(sub.dollars):null, claims=sub?num(sub.claims):null, exp=sub?num(sub.expected):null, posted=sub?num(sub.posted):null, summed=false;
+  if(dol==null&&recd){ summed=true; dol=days.reduce(function(a,d){ return a+d.visits; },0); if(claims==null&&days.some(function(d){ return d.n!=null; })) claims=days.reduce(function(a,d){ return a+(d.n||0); },0); }
   if(exp==null&&dol!=null) exp=dol*T.expected_share;
-  asOf(sq,sub||days?at:null,v.now);
+  asOf(sq,sub||days?at:null,v.now,day,srcMark(U,'sub'));
   big.hidden=cap.hidden=dol==null;
-  if(dol!=null){ var share=dol>0&&exp!=null?exp/dol:T.expected_share, about=Math.abs(share-0.5)<0.06?'about half':'about '+Math.round(share*100)+'%';
-    row(big,[el('b',{text:usd(dol)}),claims!=null?el('span',null,rich(plural(claims,'claim'))):null,el('span',{'class':'q'},rich(fdate(dates[0])+' – '+fdate(dates[13])))]);
-    big.title=usd(dol)+' submitted'+(claims!=null?' in '+plural(claims,'claim'):'')+', '+fdate(dates[0])+' to '+fdate(dates[13]);
-    row(cap,[el('span',null,rich(about+' expected: '+usd(exp))),posted!=null?el('span',null,[el('span',{'class':'w-long',text:'posted in the same days: '}),el('span',{'class':'w-short',text:'posted: '}),el('span',{'class':'num',text:usd(posted)})]):null]);
-    cap.title=about+' expected: '+usd(exp)+(posted!=null?' · posted in the same days: '+usd(posted):''); }
+  // the days the total stands for: the document's own from and to when it gives both; the fourteen days of the bars when the total was added up from them
+  var from=!summed&&sub&&isDay(sub.from)&&isDay(sub.to)&&sub.from<=sub.to?sub.from:dates[0], range=fdate(from)+' – '+fdate(to);
+  if(dol!=null){ var share=dol>0&&exp!=null?exp/dol:T.expected_share, about=Math.abs(share-0.5)<0.06?'half':Math.round(share*100)+'%';
+    row(big,[el('b',{text:usd(dol)}),claims!=null?el('span',null,rich(plural(claims,'claim'))):null,el('span',{'class':'q'},rich(range))]);
+    big.title=usd(dol)+' submitted'+(claims!=null?' in '+plural(claims,'claim'):'')+', '+fdate(from)+' to '+fdate(to);
+    row(cap,[el('span',null,[el('span',{'class':'w-mid',text:'about '}),rich(about+' expected: '+usd(exp))]),
+      posted!=null?el('span',null,[el('span',{'class':'w-long',text:'posted in the same days: '}),el('span',{'class':'w-short',text:'posted, same days: '}),el('span',{'class':'num',text:usd(posted)})]):null,
+      days&&recd<14?el('span',null,rich(recd+' of 14 days recorded')):null]);
+    cap.title='about '+about+' expected: '+usd(exp)+(posted!=null?' · posted in the same days: '+usd(posted):'')+(days&&recd<14?' · '+recd+' of the 14 days have a record':''); }
   if(!days){ noChart(box,['amd','status','series']); return; }
-  chart(box,sig(days,v.today),function(W,H){ drawDays(box,W,H,days,{cls:'b-sub',label:'Dollars of claims submitted per day, '+fdate(dates[0])+' to '+fdate(dates[13]),today:v.today,tick:usdAxis,
+  if(!recd){ noChart(box,['amd','status','series'],NOREC); return; }
+  chart(box,sig(days,v.today),function(W,H){ drawDays(box,W,H,days,{cls:'b-sub',label:'Dollars of claims submitted per day',today:v.today,tick:usdAxis,
     lines:function(d){ return [d.rec?[{b:usd(d.visits)},' submitted'].concat(d.n!=null?[' · ',{b:fmt(d.n)},d.n===1?' claim':' claims']:[]):['Nothing is recorded for this day.']]; }}); }); }
 
-// ---- square 6: the AdvancedMD claims-efficiency grid - the current month large, the month before small, neutral cells
+// ---- square 6: the AdvancedMD claims-efficiency grid, in days - the current month large, the month before small, neutral cells
 var EFF_ROWS=[['service','Service'],['received','Received'],['posted','Posted']], EFF_COLS=[['received','Received'],['posted','Posted'],['billed','Billed']];
 var EFF_CELLS={service_received:1,service_posted:1,service_billed:1,received_posted:1,posted_billed:1};
 var effNum=function(v){ var a=Math.abs(v); return a>=100?dec(v,0):a>=10?dec(v,1):dec(v,2); };
 function sqEff(v){ var sq=$('#sq-eff'), body=$('[data-body]',sq), E=v.eff, months=E?arr(E.o.months).map(obj).filter(Boolean):[];
   if(!months.length){ asOf(sq,null); fill(body,none(['amd','status'])); return; }
-  asOf(sq,E.at,v.now);
+  asOf(sq,E.at,v.now,E.day,srcMark(E,'eff'));
   var cur=months[months.length-1], prev=months.length>1?months[months.length-2]:null, curL=txt(cur.label).slice(0,24)||'this month', prevL=prev?(txt(prev.label).slice(0,24)||'last month'):'';
   var kids=[el('div',{'class':'ek',title:'Days in process. Large: '+curL+(prev?'; small: '+prevL:'')},[el('b',{text:curL}),prev?el('small',{text:prevL}):null])];
   EFF_COLS.forEach(function(k){ kids.push(el('div',{'class':'h',text:k[1],title:k[1]})); });
@@ -886,80 +1035,127 @@ function sqList(v,key,id,name){ var sq=$('#'+id), body=$('[data-body]',sq), foot
   if(!L){ fill(hx,null); clear(foot); fill(body,none(['lists','status'])); return; }
   var it=L.o, n=num(it.n), d=num(it.usd), nw=num(it['new']), url=https(it.url), tops=arr(it.top).map(obj).filter(Boolean).slice(0,4);
   fill(hx,url?openLink(url,name):null);
+  // a breakdown line: label, count, dollars - a cell with no value shows a dash, never a blank
   fill(body,[row(el('p',{'class':'bigrow',title:name+': '+(n==null?'no count':fmt(n))+(d!=null?' · '+usd(d)+' pending':'')}),[el('b',{text:n==null?'–':fmt(n)}),d!=null?el('span',null,[el('span',{'class':'num',text:usd(d)}),' pending']):null]),
     tops.length?el('div',{'class':'tops'},tops.map(function(t){ var tl=txt(t.label)||'–', tn=num(t.n), tu=num(t.usd);
-      return el('p',{'class':'top',title:tl+(tn!=null?': '+fmt(tn):'')+(tu!=null?', '+usd(tu):'')},[el('span',{'class':'l',text:tl}),el('span',{'class':'n',text:tn==null?'':fmt(tn)}),el('span',{'class':'u',text:tu==null?'':usd(tu)})]); })):null]);
-  row(foot,[L.at!=null?frag(rich('as of '+clock(L.at,v.now)+' ET')):null,nw>0?frag([el('b',{'class':'num',text:fmt(nw)}),' new']):null]); }
+      return el('p',{'class':'top',title:tl+': '+(tn!=null?fmt(tn):'no count')+(tu!=null?', '+usd(tu):', no dollars')},[el('span',{'class':'l',text:tl}),el('span',{'class':'n',text:tn==null?'–':fmt(tn)}),el('span',{'class':'u',text:tu==null?'–':usd(tu)})]); })):null]);
+  row(foot,[L.at!=null?frag(rich(asof(L.at,L.day,v.now).full)):null,nw>0?frag([el('b',{'class':'num',text:fmt(nw)}),' new']):null]); }
 
 // ---- FIN: financial health
 var FIN_ORDER=['days_in_ar','total_ar','unbilled','excluded','encounters','charges','payments','adjustments'];
 var FIN_LABEL={days_in_ar:'Days in A/R',total_ar:'Total A/R',unbilled:'Unbilled',excluded:'Excluded',encounters:'Encounters',charges:'Charges',payments:'Payments',adjustments:'Adjustments'};
-function renderFin(v){ var F=v.fin, note=$('#fin-note'), box=$('#fin-cells'), rows=F?arr(F.o.rows).map(obj).filter(Boolean):[];
-  if(!rows.length){ say(note,''); fill(box,none(['amd','status'])); $('#fin').style.removeProperty('--n'); return; }
-  var f=F.o, prev=txt(f.prev_label).slice(0,24), cur=txt(f.cur_label).slice(0,24), thru=isDay(f.thru)?fdate(f.thru):txt(f.thru).slice(0,24);
-  say(note,(thru?'thru '+thru:'')+(prev&&cur?(thru?', ':'')+prev+' vs '+cur:''));
+function renderFin(v){ var F=v.fin, note=$('#fin-note'), box=$('#fin-cells'), head=$('#h-fin'), rows=F?arr(F.o.rows).map(obj).filter(Boolean):[];
+  if(!rows.length){ say(note,''); fill($('#fin-src'),null); head.removeAttribute('title'); fill(box,none(['amd','status'])); $('#fin').style.removeProperty('--n'); return; }
+  var f=F.o, prev=txt(f.prev_label).slice(0,24), cur=txt(f.cur_label).slice(0,24), thru=isDay(f.thru)?dayY(f.thru,v.today):txt(f.thru).slice(0,24);
+  // "Dec vs Nov, thru Dec 6": the months compared, then the day the numbers run to; a document older than two days says its age too
+  var a=F.at!=null?asof(F.at,F.day,v.now):null, line=(prev&&cur?cur+' vs '+prev:'')+(thru?(prev&&cur?', ':'')+'thru '+thru:'')+(a&&v.now-F.at>1728e5?' · '+ago(F.at,v.now):'');
+  fill(note,line?rich(line):null); if(line||a) note.title=[line,a?a.full:''].filter(Boolean).join(' · '); else note.removeAttribute('title');
+  head.title='Financial health'+(line?' - '+line:'')+(a?' - '+a.full:'');
+  fill($('#fin-src'),srcMark(F,'fin'));
   var rank=function(r){ var i=FIN_ORDER.indexOf(txt(r.key)); return i<0?FIN_ORDER.length:i; };
   rows=rows.map(function(r,i){ return {r:r,i:i}; }).sort(function(a,b){ return rank(a.r)-rank(b.r)||a.i-b.i; }).map(function(x){ return x.r; }).slice(0,8);
   $('#fin').style.setProperty('--n',rows.length);
-  fill(box,rows.map(function(r){ var val=num(r.cur), pct=num(r.pct), unit=txt(r.unit), label=txt(r.label)||FIN_LABEL[txt(r.key)]||txt(r.key)||'–';
-    var shown=val==null?'–':unit==='usd'?usdBig(val):unit==='days'?dec(val,1):dec(val,unit==='n'?0:2);
-    var full=val==null?'':unit==='usd'?'$'+Number(val).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):dec(val,2)+(unit==='days'?' days':'');
-    return el('div',{'class':'fc',title:label+(full?': '+full:'')+(pct!=null&&prev?' ('+(pct>0?'up ':pct<0?'down ':'')+dec(Math.abs(pct),1)+'% against '+prev+')':'')},
-      [el('span',{'class':'k',text:label}),el('span',{'class':'v',text:shown}),el('span',{'class':'d'},pct==null?null:[pct>0?icon('up'):pct<0?icon('down'):null,dec(Math.abs(pct),1)+'%'])]); })); }
+  // a row: dollars, days, a plain number ("n"), or a count of visits ("count": shown with the word, so it is not read as dollars)
+  fill(box,rows.map(function(r){ var val=num(r.cur), pct=num(r.pct), unit=txt(r.unit), label=txt(r.label)||FIN_LABEL[txt(r.key)]||txt(r.key)||'–', word=unit==='count'&&val!=null?(val===1?' visit':' visits'):'';
+    var shown=val==null?'–':unit==='usd'?usdBig(val):unit==='days'?dec(val,1):unit==='count'||unit==='n'?fmt(val):dec(val,2);
+    var full=val==null?'not recorded':unit==='usd'?'$'+Number(val).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):unit==='count'?fmt(val)+word:dec(val,2)+(unit==='days'?' days':'');
+    return el('div',{'class':'fc',title:label+': '+full+(pct!=null&&prev?' ('+(pct>0?'up ':pct<0?'down ':'')+dec(Math.abs(pct),1)+'% against '+prev+')':'')},
+      [el('span',{'class':'k',text:label}),el('span',{'class':'v'},[shown,word?el('small',{text:word}):null]),el('span',{'class':'d'},pct==null?(val==null?null:'–'):[pct>0?icon('up'):pct<0?icon('down'):null,dec(Math.abs(pct),1)+'%'])]); })); }
 
-// ---- CRED: the one next credentialing task
-function renderCred(v){ var C=v.cred, box=$('#cred-body'), open=$('#cred-open'), sub=$('#cred-sub'), cn=v.counts, parts=[];
-  if(cn){ var od=num(cn.overdue), d14=num(cn.due_14), op=num(cn.open); if(od>0) parts.push(fmt(od)+' overdue'); if(d14>0) parts.push(fmt(d14)+' due in 14 days'); if(op!=null) parts.push(fmt(op)+' open'); }
-  say(sub,parts.join(' · '));
-  if(!C){ fill(open,null); fill(box,none(['cred','status'])); return; }
+// ---- CRED: the one next credentialing task - its title, why it is the next one, what it blocks and when it is due, the next step,
+// and (where there is room) one faint line with the one or two tasks after it. The counts stand beside the heading
+function renderCred(v){ var C=v.cred, box=$('#cred-body'), open=$('#cred-open'), sub=$('#cred-sub'), head=$('#h-cred'), cn=v.counts, bits=[], at=v.cr?stamp(v.cr.at):(C&&C.at!=null?{t:C.at,day:C.day}:null), a=at?asof(at.t,at.day,v.now):null;
+  if(a&&v.now-at.t>1728e5) bits.push(['as of '+a.text,false]);                                             // a document older than two days says so first
+  if(cn){ var od=num(cn.overdue), d14=num(cn.due_14), op=num(cn.open), np=num(cn.not_paying), nu=num(cn.usd_not_paying);
+    bits.push([(od==null?'–':fmt(od))+' overdue',od>0]); if(d14!=null) bits.push([fmt(d14)+' due in 14 days',false]); if(op!=null) bits.push([fmt(op)+' open',false]);
+    if(np!=null) bits.push([fmt(np)+' not paying'+(np>0&&nu!=null?', '+usd(nu):''),false]); }
+  var all=bits.map(function(b){ return b[0]; }).join(' · ');
+  fill(sub,bits.map(function(b){ return el(b[1]?'b':'span',null,rich(b[0])); })); if(all) sub.title=all; else sub.removeAttribute('title');
+  head.title='Next credentialing task'+(all?' - '+all:'')+(a?' - '+a.full:'');
+  if(!C){ fill(open,null); box.classList.remove('nf'); fill(box,v.cr&&own(v.cr,'next')&&v.cr.next===null?none([],'No credentialing task is waiting'):none(['cred','status'])); return; }
   var cr=C.o, title=txt(cr.title)||'Credentialing task', why=txt(cr.why), d=num(cr.usd_blocked), next=txt(cr.next_step), url=https(cr.url), due=isDay(cr.due)?cr.due:null, k=due?dayDiff(due,v.today):null;
   fill(open,url?openLink(url,title):null);
-  var dueT=due?'due '+longDay(due):(txt(cr.due)?'due '+txt(cr.due).slice(0,40):''), when=!due?'':k<0?'('+plural(-k,'day')+' overdue)':k===0?'(today)':k===1?'(tomorrow)':'(in '+fmt(k)+' days)';
+  var dueT=due?'due '+longDayY(due,v.today):(txt(cr.due)?'due '+txt(cr.due).slice(0,40):''), when=!due?'':k<0?'('+plural(-k,'day')+' overdue)':k===0?'(today)':k===1?'(tomorrow)':'(in '+fmt(k)+' days)';
   var factsT=(d!=null?usd(d)+' blocked':'')+(d!=null&&dueT?' · ':'')+dueT+(when?' '+when:'');
-  var facts=[d!=null?[el('b',{'class':'num',text:usd(d)}),' blocked']:null,d!=null&&dueT?' · ':null,dueT?rich(dueT):null,when?[' ',el(k<0?'b':'span',null,rich(when))]:null];
-  fill(box,[el('p',{'class':'ct',title:title+(why?' - '+why:''),text:title}),
-    el('p',{'class':'crl'},[factsT?el('span',{'class':'cf',title:factsT},facts):null,next?el('span',{'class':'cn',title:'Next step: '+next},[el('em',{text:'Next: '}),next]):null])]); }
+  var facts=[d!=null?[el('b',{'class':'num',text:usd(d)}),' blocked']:null,d!=null&&dueT?' · ':null,dueT?rich(dueT):null,when?[' ',el(k<0?'b':'span',{'class':'nw'},rich(when))]:null];
+  var then=v.then.map(function(t){ var s=txt(t.title).slice(0,120), u=num(t.usd_blocked), td=isDay(t.due)?t.due:null; if(!s) return null;
+    return {s:s,full:s+(u!=null||td?' ('+[u!=null?usd(u)+' blocked':'',td?'due '+dayY(td,v.today):''].filter(Boolean).join(', ')+')':'')}; }).filter(Boolean);
+  box.classList.toggle('nf',!factsT);
+  fill(box,[el('p',{'class':'ct',title:title,text:title}),why?el('p',{'class':'cw',title:why},rich(why)):null,
+    el('p',{'class':'crl'},[factsT?el('span',{'class':'cf',title:factsT},facts):null,next?el('span',{'class':'cn',title:'Next step: '+next},[el('em',{text:'Next: '}),next]):null]),
+    then.length?el('p',{'class':'cth',title:'Then: '+then.map(function(t){ return t.full; }).join(' · ')},[el('em',{text:'then: '}),then.map(function(t){ return t.s; }).join(' · ')]):null]); }
 
-// ---- RUNS: is the back end running. Late = the last run failed, or it is older than 1.5 x its cadence
-function renderRuns(v){ var box=$('#runs-in'), sub=$('#runs-sub'), head=$('.sh',box), list=v.st?arr(v.st.processes).map(obj).filter(Boolean):[];
-  while(box.lastChild&&box.lastChild!==head) box.removeChild(box.lastChild);
-  var st=$('#runs').style; if(!list.length){ say(sub,''); box.appendChild(none(['status'])); ['--n','--rc','--rc8'].forEach(function(k){ st.removeProperty(k); }); return; }
-  var late=0, idle=0; list.forEach(function(p){ var every=num(p.expect_every_h), lim=num(p.late_after_h), last=ms(p.last_at), label=txt(p.label)||txt(p.key)||'Process', cad=txt(p.cadence), head2=txt(p.headline);
-    var isLate=p.last_ok===false||(last!=null&&(lim>0||every>0)&&(v.now-last)/36e5>(lim>0?lim:every*1.5)); if(isLate) late++; else if(last==null) idle++;
-    box.appendChild(el('div',{'class':'run'+(isLate?' late':last==null?' idle':''),title:label+(cad?' - '+cad:'')+(last!=null?' - last run '+clock(last,v.now)+' ET ('+ago(last,v.now)+')':' - no run recorded')+(p.last_ok===false?' - the last run failed':'')+(head2?' - '+head2:'')},
-      [el('i',{'class':'dot','aria-hidden':'true'}),el('span',{'class':'rn',text:label}),isLate?el('b',{'class':'rw',text:'late'}):null,el('span',{'class':'ra'},rich(last==null?'no run yet':ago(last,v.now)))])); });
-  st.setProperty('--n',list.length); st.setProperty('--rc',Math.ceil(list.length/4)); st.setProperty('--rc8',Math.ceil((list.length+1)/8));   // the dock's columns: of four, or (label included) of eight
-  // the count: how many are late; when none is, how many are on time. A process with no run recorded is neither, and is said so
-  var on=list.length-late-idle, c=[late?fmt(late)+' late':'',on?fmt(on)+' on time':'',idle?fmt(idle)+' not run yet':''].filter(Boolean);
-  fill(sub,late?el('b',null,rich(c[0])):rich(c.join(' · '))); sub.title=late||idle?c.join(', '):'all '+list.length+' on time'; }
+// ---- RUNS: is the back end running. Failed = the last run failed; late = it is older than 1.5 x its cadence (or its own late_after_h);
+// a process with no cadence is counted on its own ("on demand"), and one with no run recorded is "not run yet"
+function renderRuns(v){ var box=$('#runs-in'), sub=$('#runs-sub'), list=v.st?arr(v.st.processes).map(obj).filter(Boolean):[], st=$('#runs').style;
+  if(!list.length){ say(sub,''); fill(box,none(['status']),1); ['--n','--rc','--rc8'].forEach(function(k){ st.removeProperty(k); }); return; }
+  var c={fail:0,late:0,on:0,demand:0,idle:0}, names=[], rows=list.map(function(p){ var every=num(p.expect_every_h), lim=num(p.late_after_h), last=ms(p.last_at), label=txt(p.label)||txt(p.key)||'Process', cad=txt(p.cadence), head=txt(p.headline), due=lim>0?lim:every>0?every*1.5:null;
+    var state=p.last_ok===false?'fail':last==null?'idle':due==null?'demand':(v.now-last)/36e5>due?'late':'on', age=last==null?(state==='fail'?'':'no run yet'):ago(last,v.now), m=/^(.*)( ago)$/.exec(age); c[state]++; names.push(label);
+    return el('div',{'class':'run'+(state==='fail'?' late fail':state==='late'?' late':state==='idle'?' idle':''),title:label+(cad?' - '+cad:'')+(last!=null?' - last run '+clock(last,v.now)+' ET ('+ago(last,v.now)+')':' - no run recorded')+(state==='fail'?' - the last run failed':state==='late'?' - late':'')+(head?' - '+head:'')},
+      [el('i',{'class':'dot','aria-hidden':'true'}),el('span',{'class':'rn',text:label}),state==='fail'?el('b',{'class':'rw',text:'failed'}):state==='late'?el('b',{'class':'rw',text:'late'}):null,
+        age?el('span',{'class':'ra'},m?[el('span',null,rich(m[1])),el('span',{'class':'ag',text:m[2]})]:el('span',null,rich(age))):null,
+        state==='fail'&&head?el('span',{'class':'rhl',text:head}):null]); });
+  // twelve rows at most: the first eleven, and a line that counts the rest (their names in its title; they are counted above all the same)
+  if(rows.length>12) rows=rows.slice(0,11).concat([el('div',{'class':'run more',title:names.slice(11).join(', ')},rich('+'+(names.length-11)+' more'))]);
+  fill(box,rows,1);
+  st.setProperty('--n',rows.length); st.setProperty('--rc',Math.ceil(rows.length/4)); st.setProperty('--rc8',Math.ceil((rows.length+1)/8));   // the dock's columns: of four, or (label included) of eight
+  // the count: what failed and what is late, in bold; when nothing is, how many are on time, on demand, not run yet
+  var bad=[c.fail?fmt(c.fail)+' failed':'',c.late?fmt(c.late)+' late':''].filter(Boolean), rest=[c.on?fmt(c.on)+' on time':'',c.demand?fmt(c.demand)+' on demand':'',c.idle?fmt(c.idle)+' not run yet':''].filter(Boolean);
+  fill(sub,bad.length?el('b',null,rich(bad.join(' · '))):rich(rest.join(' · '))); sub.title=bad.length||c.demand||c.idle?bad.concat(rest).join(', '):'all '+list.length+' on time'; }
 
 // ---- LINKS: quick links to the sibling pages, in two groups (billing, practice); without groups the list is split in half
 function monogram(t){ var w=t.replace(/[^A-Za-z0-9]+/g,' ').trim().split(' ').filter(Boolean); if(w.length>1&&/^ehpa$/i.test(w[0])) w.shift(); if(w.length>2) w=w.filter(function(x){ return !/^(and|the|of|for|to)$/i.test(x); });
   return (w.length>1?w[0].charAt(0)+w[1].charAt(0):(w[0]||'?').slice(0,2)).toUpperCase(); }
 function renderLinks(v){ var raw=v.st?arr(v.st.pages).map(obj).filter(Boolean):[], g=[[],[]], loose=[];
   raw.forEach(function(p){ var url=https(p.url), t=txt(p.title).slice(0,120), grp=txt(p.group).toLowerCase(); if(!url||!t) return; var it={url:url,t:t}; if(grp==='billing') g[0].push(it); else if(grp==='practice') g[1].push(it); else loose.push(it); });
-  var grouped=g[0].length+g[1].length>0;
+  var grouped=g[0].length+g[1].length>0, shown=[0,0];
   if(!grouped){ var half=Math.ceil(loose.length/2); g=[loose.slice(0,half),loose.slice(half)]; } else loose.forEach(function(it){ (g[1].length<g[0].length?g[1]:g[0]).push(it); });
-  [0,1].forEach(function(i){ var lg=$('#lg-'+(i+1)), n=g[i].length; $('.lh',lg).textContent=grouped?(i?'Practice':'Billing'):(i?'More pages':'Pages'); lg.classList.toggle('empty',!n);
-    lg.style.setProperty('--n',Math.max(1,n));
-    fill($('.ll',lg),n?g[i].map(function(it){ return el('a',{'class':'lk',href:it.url,target:'_blank',rel:'noopener noreferrer',title:it.t},[el('i',{'class':'mg','aria-hidden':'true',text:monogram(it.t)}),el('span',{'class':'lt',text:it.t})]); })
+  [0,1].forEach(function(i){ var lg=$('#lg-'+(i+1)), n=g[i].length, over=n>12?g[i].slice(11):[], list=over.length?g[i].slice(0,11):g[i]; shown[i]=list.length+(over.length?1:0);
+    $('.lh',lg).textContent=grouped?(i?'Practice':'Billing'):(i?'More pages':'Pages'); lg.classList.toggle('empty',!n);
+    lg.style.setProperty('--n',Math.max(1,shown[i]));
+    // twelve keys a group at most: the first eleven links, and a line that counts the rest (their titles in its title)
+    fill($('.ll',lg),n?list.map(function(it){ return el('a',{'class':'lk',href:it.url,target:'_blank',rel:'noopener noreferrer',title:it.t},[el('i',{'class':'mg','aria-hidden':'true',text:monogram(it.t)}),el('span',{'class':'lt',text:it.t})]); })
+        .concat(over.length?[el('span',{'class':'lk more',title:over.map(function(it){ return it.t; }).join(', ')},rich('+'+over.length+' more'))]:[])
       :none(['status'])); });
-  var links=$('#links'); links.style.setProperty('--n',Math.max(2,g[0].length+g[1].length)); links.style.setProperty('--m',Math.max(1,g[0].length,g[1].length)); }
+  var links=$('#links'); links.style.setProperty('--n',Math.max(2,shown[0]+shown[1])); links.style.setProperty('--m',Math.max(1,shown[0],shown[1])); }
+
+// ---- the note box (.pop): the sentence of a notes mark or of an "our records" mark, opened by a click, a tap or keyboard focus.
+// Text only; one box for the page; Escape, a click elsewhere, a scroll or a resize closes it
+var pop=$('#pop'), popFor=null;
+function popHide(){ popFor=null; pop.hidden=true; }
+function popShow(b){ var lines=(b.getAttribute('data-note')||'').split('\n').filter(Boolean); if(!lines.length||b.hidden){ popHide(); return; }
+  fill(pop,lines.map(function(t){ return el('p',{text:t}); })); pop.hidden=false; popFor=b;
+  var r=b.getBoundingClientRect(), de=document.documentElement, w=pop.offsetWidth, h=pop.offsetHeight, x=Math.min(Math.max(8,r.left+r.width/2-w/2),Math.max(8,de.clientWidth-w-8)), y=r.bottom+6;
+  if(y+h>de.clientHeight-8&&r.top-6-h>=8) y=r.top-6-h; pop.style.left=Math.round(x)+'px'; pop.style.top=Math.round(Math.max(8,y))+'px'; }
+var noteOf=function(t){ return t&&t.closest?t.closest('[data-note]'):null; };
+document.addEventListener('click',function(e){ var b=noteOf(e.target); if(b){ if(popFor===b) popHide(); else popShow(b); } else if(popFor&&!pop.contains(e.target)) popHide(); });
+document.addEventListener('focusin',function(e){ var b=noteOf(e.target), kb=false; try{ kb=!!b&&b.matches(':focus-visible'); }catch(x){} if(kb) popShow(b); });
+document.addEventListener('focusout',function(e){ if(popFor&&e.target===popFor&&popFor.isConnected) popHide(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&popFor) popHide(); });
+window.addEventListener('resize',popHide); window.addEventListener('scroll',popHide,true);
 
 // ---- render, controls, boot
+// a re-render keeps what did not change (fill); where the focused link or mark was replaced all the same, its replacement takes the focus,
+// and an open note follows its mark
+function focused(){ var a=document.activeElement, cock=$('#cock'); if(!a||!a.closest||!cock.contains(a)||!/^(A|BUTTON)$/.test(a.tagName)) return null; var host=a.parentElement&&a.parentElement.closest('[id]');
+  return host?{el:a,host:host,tag:a.tagName,href:a.getAttribute('href'),pop:a.getAttribute('data-pop')}:null; }
+function refocus(k){ if(!k||k.el.isConnected||!k.host.isConnected) return; var c=Array.prototype.filter.call(k.host.querySelectorAll(k.tag),function(x){ return k.pop?x.getAttribute('data-pop')===k.pop:(k.href!=null&&x.getAttribute('href')===k.href); })[0];
+  if(c){ try{ c.focus({preventScroll:true}); }catch(e){} } }
 var rendering=false;
-function renderAll(){ if(rendering) return; rendering=true; try{ var v=view();
+function renderAll(){ if(rendering) return; rendering=true; var keep=focused(); try{ var v=view();
     [renderBar,sqPulled,sqDos,sqCascade,sqColumns,sqSub,sqEff,function(x){ LISTS.forEach(function(l){ sqList(x,l[0],l[1],l[2]); }); },renderFin,renderCred,renderRuns,renderLinks]
       .forEach(function(fn){ try{ fn(v); }catch(e){ if(window.console&&console.error) console.error(e); } });
-  }finally{ rendering=false; } }
+  }finally{ rendering=false; }
+  refocus(keep);
+  if(popFor){ var key=popFor.getAttribute('data-pop'), now=popFor.isConnected?popFor:Array.prototype.filter.call(document.querySelectorAll('[data-pop]'),function(x){ return x.getAttribute('data-pop')===key; })[0]; if(now) popShow(now); else popHide(); } }
 function press(sel,attr,cur){ Array.prototype.forEach.call(document.querySelectorAll(sel+' button'),function(b){ b.setAttribute('aria-pressed',b.getAttribute(attr)===cur?'true':'false'); }); }
 var root=document.documentElement;
 function paint(){ press('#pal','data-pal',root.getAttribute('data-ehpa')||'light'); press('#lay','data-lay',root.getAttribute('data-layout')||'a'); press('#win','data-win',S.win); }
 function pick(sel,attr,fn){ Array.prototype.forEach.call(document.querySelectorAll(sel+' button'),function(b){ b.addEventListener('click',function(){ fn(b.getAttribute(attr)); paint(); }); }); }
 pick('#pal','data-pal',function(p){ root.setAttribute('data-ehpa',p); ls.set('ehpa-dash-palette',p); });
-pick('#lay','data-lay',function(l){ if(own(LAYS,l)){ root.setAttribute('data-layout',l); ls.set('ehpa-dash-layout',l); } });
+pick('#lay','data-lay',function(l){ if(own(LAYS,l)){ root.setAttribute('data-layout',l); ls.set('ehpa-dash-layout',l); popHide(); } });
 pick('#win','data-win',function(w){ if(own(WINS,w)){ S.win=w; ls.set('ehpa-dash-win',w); renderAll(); } });
-$('#refresh').addEventListener('click',function(){ connect(); });
+$('#refresh').addEventListener('click',function(e){ if(e.currentTarget.getAttribute('aria-disabled')==='true') return; connect(); });
 document.addEventListener('pointerdown',function(e){ Array.prototype.forEach.call(document.querySelectorAll('.chart'),function(b){ if(b._hide&&!b.contains(e.target)) b._hide(); }); });
 setInterval(function(){ if(!document.hidden) renderAll(); },60000);   // ages and "late" move with the clock; nothing is re-read, and an unchanged graph is not redrawn
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) renderAll(); });

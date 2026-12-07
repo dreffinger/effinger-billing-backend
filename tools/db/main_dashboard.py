@@ -11,10 +11,12 @@
 #              nightly insurance cascade (checked, changed, dollars re-sent) and the claims AdvancedMD lists as submitted.
 #     lists  - the Insurance Refresh Board's cards on William's turn in three lists (Insurance / Denials / Billing Questions) with their
 #              open dollars; cards waiting on a run are only counted. A run that hands over its own board file gets the lists as the
-#              board will show them once it has applied that file - the same cards its face-sheets e-mail counts.
+#              board will show them once it has applied that file - the same cards its face-sheets e-mail counts. Under Insurance
+#              the sub-group "Face sheet needed" holds exactly the cards that e-mail counts as face sheets.
 #     amd    - stand-ins for three AdvancedMD screens no program of ours can read: the claims submitted in the last 14 days, the
 #              claims-efficiency grid and the financial-health tiles. Every number is made from OUR OWN records and says so.
-#     cred   - the ONE next credentialing task and three counts.
+#     cred   - the ONE next credentialing task, the two after it, five counts, and the hard cutoffs it knows (kept so that a later
+#              call can carry them forward).
 # Rules it uses:
 #   - It never disturbs a billing run. A missing or broken input skips that SECTION and adds a fixed-text note to status.notes; the
 #     command still exits 0 and prints its one report line. Only a usage error or a refused output folder exits 2. Nothing is retried.
@@ -41,29 +43,61 @@
 #   - A board card is William's when its status says so (the board's own turnOf). Its list is the one the board page's own catOf()
 #     gives it (boards/templates/tracker.html - the two are kept in step): first the card's own `cat` field when it names one of the
 #     lists (the page's "Add a patient" form writes it; it is only ever compared with the list names, never copied); then, in the
-#     rule_order of boards/templates/irb_categories.json - as shipped: the leading capitals of its 'need' through the file's label
-#     map, then a work-queue denial card id -> Denials, then its 'ask'; and the file's default list, Billing Questions, when none answers.
+#     rule_order of boards/templates/irb_categories.json - as shipped: (1) face_sheet - a card the evening e-mail "current face
+#     sheets needed" counts as a face sheet goes to Insurance (William 12/7/2026: the e-mail and the list "should be synced
+#     together and showing the same thing"); it is the e-mail's own test, kind_of() in scripts/helpers/facesheets_needed.py,
+#     written out here from the patterns the file carries (the helper is never imported): the card's `ask` says so, or the first
+#     sentence of its 'need' names a face sheet, a card, a number or an authorization and does not open like a decision;
+#     (2) its other asks; (3) the leading capitals of its 'need' through the file's label map; (4) a work-queue denial card id ->
+#     Denials, asked last because every work-queue card carries one; and the file's default list, Billing Questions, when none
+#     answers. A card the face_sheet test names is in the sub-group "Face sheet needed" whichever list it is on. When the cards
+#     come from the database's copy, the database itself works out that one yes or no per card, from the same patterns
+#     (fs_sql() builds the expression from the file, piece by piece): a card's words never leave the database.
 #   - The run's own hand-backs count: --board-file (the run's board_updates_<stamp>.json) is applied to the run's saved read of the
 #     board IN MEMORY, with the board page's own apply rules (scripts/helpers/board_apply.py of this clone - the very call
 #     facesheets_needed.py makes for the e-mail), before the cards are counted. Such lists are as of this run (as_of equals at).
-#   - The next credentialing task (William's rule): the most dollars blocked comes first, EXCEPT that a task due within 14 days or
-#     overdue jumps ahead, earliest deadline first. The tasks are the open cards of the Credentialing Board; a card's dollars blocked
-#     are what Neon's live payer tracker shows billed and unpaid 45 days or more at the payers of that card that stopped or never
-#     paid (the card of a payer code is read - never run - from CARD_FOR in scripts/helpers/run_alerts.py).
-#     The date on a PAYER-ALERT card is not a deadline: run_alerts.py writes "the alert day plus 7" on every such card as a day to
-#     look again, so by the rule as worded it would always jump ahead and dollars - which only these cards have - would never decide
-#     anything. Such a card (it carries a payment alert, or its payer is on the tracker's stopped / never-paid list) competes on
-#     dollars; the real deadlines of the other cards still jump ahead. The three counts stay as the board shows them.
-#     practices/ehpa/dashboard_skip.json names tasks never to pick. A card list handed over with --cred-rows is used only when it is
-#     this run's read: written within the last 6 hours and with a turn on its cards (the Billing Button's list of the same name has
-#     none - every finished card would count as open); otherwise the database's copy is used and a fixed note says so.
+#     Lists built from the database's copy are as of the newest finished copy run in the database's own load log (ops.load_log,
+#     written by tools/db/neon_db.py load-docs), never earlier than the newest card: a copy run that found nothing changed is
+#     still a fresh look at the board, and the card times alone would make the lists look older than they are.
+#   - The next credentialing task (William's rule, 12/2026: "most dollars blocked" first, except that "a deadline inside 14 days
+#     jumps ahead"). The tasks are the Credentialing Board's cards on WILLIAM's step (turn william), without the cards whose
+#     dueNote starts with "Dropped" and without the tasks practices/ehpa/dashboard_skip.json names. A card's date is a real
+#     deadline only when the card carries NO payment alert: run_alerts.py writes "the alert day plus 7" on every payer-alert card
+#     as a day to look again, never a deadline. The first group that has a member gives the task:
+#       1a  a HARD CUTOFF of the Enrollment and Contracts Calendar from today through 14 days ahead (Eastern days): an entry not
+#           done, not Claude's, of kind "deadline" or whose title says LAST DAY, EXPIRES or ENDS;
+#       1b  one of the practice's OWN CREDENTIALS (licenses, DEA, malpractice, Medicaid, Medicare, CAQH, OIG - OWN_CREDENTIALS
+#           below) with a real date within 14 days or overdue. 1a and 1b are one list by date, a cutoff first on a tie;
+#       2   a PAYER NOT PAYING: a card whose payer the live payer tracker in Neon shows as stopped or never paid, the most
+#           dollars billed and unpaid 45 days or more first (the card of a payer code is read - never run - from CARD_FOR in
+#           scripts/helpers/run_alerts.py; a code not listed there has the card pay-alert-<code>; when the board has no card
+#           of that id, the card that carries the code in its own payment alert). Only LIVE dollars count: when Neon cannot
+#           be asked this group is empty and a fixed note says so;
+#       3   any other card overdue, the longest first;   4   a card with a date ahead, the earliest first;   5   a card with no date.
+#     Only hard cutoffs and own credentials jump ahead of dollars: an overdue errand must not outrank a payer that pays nothing.
+#     The two tasks after it follow in the same order. A hard cutoff whose title names a card (the card's name, as whole words)
+#     is about that card: it carries the card's dollars when its payer is not paying, and the card is not listed a second time.
+#     The cutoffs come from the run's own read of the calendar (--calendar). A call without one carries the cutoffs forward from
+#     the newest copy of this document Neon holds while that copy's calendar read is at most 3 days old, testing each against
+#     today again; after that the group is empty and a fixed note says the calendar was not read.
+#     A card list handed over with --cred-rows is used only when it is this run's read: written within the last 6 hours and with
+#     a turn on its cards (the Billing Button's list of the same name has none - every finished card would count as open). It
+#     then gives each card's name, date, turn and payment alert, and the database's copy the dueNote of the same card (a
+#     dueNote the list itself carries wins); otherwise the database's copy is the whole source and a fixed note says why the
+#     list was not used. The card field `need` is NEVER read: no question selects it, and a card list loses it the moment it
+#     is loaded.
 #   - Month against month leaves the one-time start-up load of the feed out (the batch whose stamp is not a run stamp): it would make
 #     every later month look like a collapse. The charts and the days in A/R keep it, as the Census inputs page does.
 #   - No patient data in any document: counts, dollars, dates, fixed labels and sentences this code composes from numbers. Free text of
-#     a board card, a run headline or a run log is NEVER copied. The ONE text taken from a card is a credentialing card's NAME (a payer
-#     or an enrollment, not a patient): a card whose name looks like patient data is skipped, not shown (the Monday scorecard's own
-#     test), and the name is clipped to 160 characters. A card's next step is NOT copied - on the live board that text holds names
-#     and sign-in hints - the page gets a fixed sentence and the link to the card's board.
+#     an Insurance Refresh Board card, a run headline or a run log is NEVER copied. THREE free texts are taken, all from the
+#     credentialing side (a payer or an enrollment, not a patient), and each only after the STRICT SCRUB: a credentialing card's
+#     NAME, its dueNote (the next step William wrote down for himself) and a calendar entry's TITLE. A text is refused when it
+#     looks like patient data by the Monday scorecard's own test (a Medicare or social security number, a birth or death date, a
+#     member or chart number, AdvancedMD's LAST,FIRST), or holds a run of six or more digits, an e-mail address, a web address, or
+#     one of the words that go with sign-in and identity details (STRICT below). For a refused name the card's id stands in, for
+#     a refused title "Calendar item", for a refused next step a fixed sentence and the link to the board. A name is clipped to
+#     160 characters, a next step to 200. A calendar entry's kind is kept only when it is ONE plain small word ("deadline");
+#     any other kind reads "other". A card's `need` is never looked at: on the live board it holds names and sign-in hints.
 #   - series, lists, amd and cred are written only when they differ from the newest copy Neon holds, when that copy is older than 24
 #     hours, when Neon cannot be asked, or with --force-all. When in doubt it writes - with ONE exception, so that the page never goes
 #     back in time: a run that has no board read of its own takes Neon's daily copy of the board, and a document built from that copy
@@ -87,7 +121,7 @@
 # Usage:
 #   python3 tools/db/main_dashboard.py build --run <run stamp> [--routine columns|cascade|feed|button|manual] [--out <dir>]
 #        [--repo <clone>] [--ws <workspace>] [--board-items <dir or file>] [--board-file <file>] [--cred-rows <file>]
-#        [--no-neon | --neon-json <file>] [--now <ISO UTC>] [--force-all] [--url <dashboard page url>]
+#        [--calendar <dir or file>] [--no-neon | --neon-json <file>] [--now <ISO UTC>] [--force-all] [--url <dashboard page url>]
 #   --run          the run's stamp, 20261207T0639Z or 2026-12-07T0639Z; it names every document (always without dashes)
 #   --repo         default: the clone this file sits in        --ws   default: /home/claude/unbilled
 #   --out          default: <ws>/outbox/main_dashboard/<the stamp exactly as --run gave it>/ - the way practice_db.py names its folder,
@@ -96,14 +130,18 @@
 #                  sub-folder), or one JSON file {card id: card} / {"items": ...} / a list of cards with an id
 #   --board-file   the run's own board file (outbox/board_updates_<stamp>.json), complete as it is uploaded; used only with --board-items
 #   --cred-rows    the cred_board_rows.json the cascade saves in its STEP 4b (never the Billing Button's file of that name)
+#   --calendar     the run's own read of the Enrollment and Contracts Calendar's collection "entries": a folder of <entry id>.json
+#                  (or its entries/ sub-folder), or one JSON file holding a list / {entry id: entry} / {"entries": ...}; each entry
+#                  has date "YYYY-MM-DD", title, kind, who, done. A read older than 3 days is not used
 #   --neon-json    a file of canned answers in place of Neon (the self-test): {"stored": [...], "claim_runs": [...], "items": [...],
 #                  "cred_cards": [...], "payer_stuck": [...], "scorecard": [...]} - each value the row list neon_db.py sql would print
 import argparse, ast, datetime, glob, importlib.util, json, os, re, subprocess, sys, tempfile, time
 
-VERSION = "2026-12-07.3"
+VERSION = "2026-12-07.4"
 DASHBOARD_URL = ""                                                  # the ehpa Main Dashboard page - not published yet: put its https link HERE (--url overrides it)
 BOARD_URL = "https://claude.ai/artifact/NXKjnsha2dTyGHsiB4k6zg"    # the Insurance Refresh Board
 CRED_URL = "https://claude.ai/artifact/CmAo5e3hAouWyFEqwbdo4M"     # the Credentialing Board
+CALENDAR_URL = "https://claude.ai/artifact/37wkJofFcchfjnrkAcYCLG" # the Enrollment and Contracts Calendar
 BUTTON_TRIGGER = "trig_01S771Si8VJ8DvcwgHMHGYB5"                    # the ehpa Billing Button (nightly/live/README.md): a report that carries it is a press
 NEON_SOURCE = "main_dashboard"                                      # the slug these documents carry in Neon raw.documents
 DEFAULT_WS = "/home/claude/unbilled"
@@ -112,6 +150,13 @@ BOARD_APPLY = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.pa
 LINE_VISITS_MAX = 999                                               # the most visits one columns line can stand for (the largest on record is 211; the shortest chart number has 4 digits)
 COLUMN_COUNT_MAX = 9999                                             # the most visits a column can hold (the largest on record is 266); a visit number has 8 digits
 CRED_ROWS_MAX_AGE = datetime.timedelta(hours=6)                     # a card list older than this is not this run's read (the state bundle carries the file from run to run)
+CUTOFF_DAYS = 14                                                    # William's rule: a deadline inside 14 days jumps ahead of dollars
+CUTOFFS_MAX_AGE = datetime.timedelta(days=3)                        # a calendar read older than this is not trusted any more - handed over by a run or carried forward from the stored copy
+CUTOFFS_KEPT = 12                                                   # the most hard cutoffs a cred document keeps for a later call to carry forward
+# the practice's OWN credentials on the Credentialing Board (card ids): the only cards whose date may jump ahead of dollars
+OWN_CREDENTIALS = frozenset(("we-license", "pg-license", "we-dea", "pg-dea", "grp-malpractice", "pg-malpractice", "we-medicaid", "pg-medicaid",
+                             "grp-medicaid", "we-medicare", "pg-medicare", "grp-medicare", "we-caqh", "pg-caqh", "grp-oig"))
+CUTOFF_TITLE_RE = re.compile(r"\b(LAST DAY|EXPIRES|ENDS)\b")        # a calendar entry that is a hard stop by its title's own words, capitals as written
 PROJECTION_HOLD = datetime.timedelta(hours=48)                      # how long lists built with a run's board file hold against the database's copy of a board that has not loaded files since
 COLLECTIONS = ("status", "series", "lists", "amd", "cred")
 COLS = ("charge_review", "claim_inspector", "unbilled", "exclusions")
@@ -134,7 +179,7 @@ PAGES = (
     ("Current Practice Census", "https://claude.ai/artifact/EWatrc9gtCpWLtCnMF46dj", "practice"),
     ("CCM Documentation Hub", "https://claude.ai/artifact/GSd9jcvXoBmxc9NkX2mWmR", "practice"),
     ("Credentialing Board", CRED_URL, "practice"),
-    ("Enrollment and Contracts Calendar", "https://claude.ai/artifact/37wkJofFcchfjnrkAcYCLG", "practice"),
+    ("Enrollment and Contracts Calendar", CALENDAR_URL, "practice"),
     ("Practice Optimization suite", "https://app.ehpa.dev/", "practice"),
     ("ehpa Home", "https://claude.ai/artifact/R6zTSimdzdGv9ZShvkG5GH", "practice"),
 )
@@ -142,7 +187,7 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 FIN_LABELS = (("days_in_ar", "Days in A/R"), ("total_ar", "Total A/R"), ("unbilled", "Unbilled"), ("excluded", "Excluded"),
               ("encounters", "Encounters"), ("charges", "Charges"), ("payments", "Payments"), ("adjustments", "Adjustments"))
 LABEL_PATTERN = r"^\s*([A-Z][A-Z0-9 '&/-]*?)\s*[(:]"                # a card's leading label: the capitals its 'need' starts with, up to the first ( or :
-RULE_ORDER = ("denial_id", "by_label", "by_ask")                    # the three questions of the list rule, in the order BOTH sides fall back to (this file and the board page) when irb_categories.json carries no usable rule_order of its own
+RULE_ORDER = ("face_sheet", "by_ask", "by_label", "denial_id")      # the four questions of the list rule, in the order BOTH sides fall back to (this file and the board page) when irb_categories.json carries no usable rule_order of its own
 LIST_NAME_RE = re.compile(r"^[a-z][a-z0-9_-]*$")                    # a list's name as the board page takes it (it is a tab link): plain lower case, and never 'all' - the page's own tab
 CAT_MAX = 40                                                        # a card's own `cat` longer than this (blanks around it aside) names no list: it is not kept, and the database hands over one character more at most
 # a columns line's reason (AdvancedMD's or the clearinghouse's own words) -> a fixed plain phrase; the first match wins, the words themselves are never copied
@@ -170,33 +215,40 @@ KINDS = tuple((re.compile(rx), text) for rx, text in (
     (r"acceptance into adjudication", "accepted, waiting to clear"),
     (r"resp seq", "payer order code invalid")))
 KIND_NONE, KIND_OTHER = "reason not recorded", "other"
-# the fixed notes of status.notes - a note is chosen by the code, never built from an error's own words
+# the fixed notes of status.notes - a note is chosen by the code, never built from an error's own words. William reads them on the
+# page: every one is in a physician-owner's words (no word of ours for a file, a branch or a database part)
 NOTES = {
-    "feed": "The Claimocity feed block is incomplete: the feed registers could not be read.",
+    "feed": "The Claimocity feed box is incomplete: our records of the feed could not be read.",
     "columns": "The four column counts are missing: no run report with a column reading could be read.",
     "processes": "Some back-end processes are left out: their records could not be read.",
-    "series_feed": "The census series are empty: the feed registers could not be read.",
-    "series_cascade": "The cascade series is empty: the cascade registers could not be read.",
-    "series": "The daily series were not rebuilt in this call.",
-    "feed_gap": "The census charts may read low on older days: the Practice Database page was sent a feed batch that main has no register for.",
-    "neon_off": "The database could not be reached: claim submissions, dollars blocked and the comparison with the stored copies are left out.",
-    "neon_slow": "The database answered too slowly: it was left out for the rest of this call, with what only it can tell.",
-    "neon_unused": "The database was not asked in this call: claim submissions and dollars blocked are left out.",
-    "lists_none": "The three board lists were not rebuilt: no board read was on hand.",
-    "lists_read": "The board read handed to this step held no card that could be read and was not used.",
-    "lists_short": "The board read handed to this step was shorter than the last full read and was not used.",
-    "lists_file": "The three board lists do not count this run's own hand-backs: its board file could not be applied.",
-    "lists_map": "The three board lists were not rebuilt: the category file could not be read.",
-    "lists": "The three board lists were not rebuilt in this call.",
-    "amd": "The AdvancedMD stand-ins were not rebuilt in this call.",
-    "amd_part": "Some AdvancedMD stand-ins are empty: their source could not be read.",
+    "series_feed": "The census charts are empty: our records of the feed could not be read.",
+    "series_cascade": "The nightly insurance cascade chart is empty: our records of the cascade could not be read.",
+    "series": "The daily charts were not rebuilt this time.",
+    "feed_gap": "The census charts may read low on a few older days: one day's feed file is missing from our records.",
+    "feed_gap_many": "The census charts may read low on some older days: more than one day's feed file is missing from our records.",
+    "neon_off": "Our database could not be reached: claims submitted and the dollars stuck at payers are left out.",
+    "neon_slow": "Our database answered too slowly and was left out this time, along with the numbers only it holds.",
+    "neon_unused": "Our database was not asked this time: claims submitted and the dollars stuck at payers are left out.",
+    "lists_none": "The three board lists were not rebuilt: no fresh copy of the board was on hand.",
+    "lists_read": "The copy of the board this run brought held no card that could be read and was not used.",
+    "lists_short": "The copy of the board this run brought was shorter than the last full one and was not used.",
+    "lists_file": "The three board lists do not yet count what this run sent back to the board: its update file could not be applied.",
+    "lists_map": "The three board lists were not rebuilt: the file that says which list a card belongs to could not be read.",
+    "lists": "The three board lists were not rebuilt this time.",
+    "amd": "The claims submitted, claims efficiency and financial health boxes were not rebuilt this time.",
+    "amd_part": "Some of the claims submitted, claims efficiency and financial health boxes are empty: the records they are made from could not be read.",
     "cred_none": "The credentialing task was not rebuilt: no card list was on hand.",
-    "cred_rows_read": "The credentialing card list handed to this step held no card that could be read and was not used.",
-    "cred_rows_turn": "The credentialing card list handed to this step names no turn on any card and was not used.",
-    "cred_rows_old": "The credentialing card list handed to this step was written more than 6 hours ago and was not used.",
-    "cred_skip": "The credentialing task was not rebuilt: the skip file could not be read.",
-    "cred": "The credentialing task was not rebuilt in this call.",
-    "unsafe": "A document was held back: a text in it looked like patient data.",
+    "cred_rows_read": "The credentialing card list this run brought held no card that could be read and was not used.",
+    "cred_rows_turn": "The credentialing card list this run brought does not say whose turn each card is and was not used.",
+    "cred_rows_old": "The credentialing card list this run brought was written more than 6 hours ago and was not used.",
+    "cred_skip": "The credentialing task was not rebuilt: the list of tasks never to pick could not be read.",
+    "cred_payers": "The credentialing task leaves out the payers that are not paying: the dollars stuck with them could not be read.",
+    "cred_map": "A payer that is not paying may be missing from the credentialing task: the list that says which card belongs to which payer could not be read.",
+    "cred_calendar": "The credentialing task may miss a hard cutoff: the Enrollment and Contracts Calendar was not read.",
+    "cred_calendar_read": "The calendar entries this run brought held none that could be read and were not used.",
+    "cred_calendar_old": "The calendar entries this run brought were read more than 3 days ago and were not used.",
+    "cred": "The credentialing task was not rebuilt this time.",
+    "unsafe": "One box was held back: a text in it looked like patient data.",
 }
 # the fixed remarks of the printed line: an input a run handed over that was NOT used (the digest must be able to tell)
 REMARKS = {
@@ -206,12 +258,15 @@ REMARKS = {
     "cred_none": "card list not used (no card could be read)",
     "cred_turn": "card list not used (no turn on its cards)",
     "cred_old": "card list not used (older than 6 hours)",
+    "calendar_none": "calendar read not used (no entry could be read)",
+    "calendar_old": "calendar read not used (older than 3 days)",
 }
 NOTE_SUBS = "Claims and dollars AdvancedMD lists as sent in its claim runs, by the date it stamps on each run; the list can be incomplete and a day with no listed run is left empty."
 NOTE_EFF = "Average days for the visits entered in AdvancedMD in each month, from the Claimocity feed: service to feed file, service to entered, feed file to entered; the billed columns are not in our records and the one-time start-up load is left out."
-NOTE_FIN = "Stand-ins from our own records, not AdvancedMD's tiles: the open insurance balance the runs record, the two column counts, feed visits entered and their fees (without the one-time start-up load), payments the runs posted; adjustments are not recorded."
+NOTE_FIN = "Made from our own records, not read from AdvancedMD's tiles: the open insurance balance the runs record, the two column counts, feed visits entered and their fees (without the one-time start-up load), payments the runs posted; adjustments are not recorded."
 NEXT_STEP_BOARD = "Open this card on the Credentialing Board: its next step is written there."
 NEXT_STEP_PAYER = "This payer stopped paying or never paid: check enrollment and network status, where its ERA and EFT go, and the unpaid claims. Details are on its card."
+NEXT_STEP_CALENDAR = "Open the Enrollment and Contracts Calendar for the steps."
 
 # ---- the Monday scorecard's test for card text that looks like patient data (scripts/helpers/weekly_scorecard.py - the self-test proves the two agree)
 VOCAB = {"NPI", "CAQH", "PECOS", "DEA", "OIG", "LEIE", "CMS", "NPPES", "PTAN", "EFT", "ERA", "MD", "DO", "ARNP", "APRN", "PA", "LLC", "FL",
@@ -223,6 +278,17 @@ PATIENT_LIKE = [
     re.compile(r"(?i)\b(member|subscriber|mrn|mbi|hicn|chart|patient|pat)\s*(?:id|#|no\.?|number)?\s*[:#]?\s*[A-Z]{0,3}\d{5,}"),   # a member / chart number
 ]
 LASTFIRST = re.compile(r"\b([A-Z][A-Z'\-]{1,}),\s?([A-Z][A-Za-z'\-]{1,})\b")      # AdvancedMD's LAST,FIRST (a provider's own words are mixed case)
+# ---- the STRICT scrub, on top of that test: the only free texts a document takes are a credentialing card's name and dueNote and a
+# calendar entry's title, and William's cards carry sign-in hints and identity numbers next to the next step. Any of these refuses
+# the whole text (the sign-in words are written in pieces: this file never holds them whole)
+STRICT = (
+    re.compile(r"\d{6,}"),                                                                                       # a run of six or more digits
+    re.compile(r"\S@\S"),                                                                                         # an e-mail address
+    # a web address: with its scheme or www, by a common ending, or any name.ending/ that goes on with a path
+    re.compile(r"(?i)\b(?:https?:|www\.)|\b[a-z0-9-]+\.(?:com|org|net|gov|edu|io|info|biz|us|co|ai|app|dev|me|health)\b|\b[a-z0-9-]+\.[a-z]{2,}/"),
+    # sign-in and identity words, written in two, in one, or joined by a hyphen or an underscore
+    re.compile(r"(?i)\b(?:pass[ _-]?(?:word|code)|pin|security[ _-]?code|one[ _-]?time|ssn|dob|mbi|member[ _-]?id|tax[ _-]?id)\b"),
+)
 
 UTC = datetime.timezone.utc
 DAY = datetime.timedelta(days=1)
@@ -390,6 +456,20 @@ def clip(s, limit=160):
     return (word if len(word) >= limit * 0.6 else cut).rstrip(" ,;:-") + "..."
 
 
+def strict_unsafe(s):
+    """True when a free text from a credentialing card or a calendar entry must not be shown: it looks like patient data, or holds a
+    run of six or more digits, an e-mail or web address, or a sign-in / identity word (the strict scrub)"""
+    s = str(s or ""); return patient_like(s) or any(rx.search(s) for rx in STRICT)
+
+
+def clip_words(s, limit=200):
+    """a text on one line, at most `limit` characters: a longer one is cut at the end of a word and ends with the one-character dots"""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    if len(s) <= limit: return s
+    cut = s[:limit - 1]; word = cut if s[limit - 1] == " " or " " not in cut else cut.rsplit(" ", 1)[0]
+    return word.rstrip(" ,;:-") + "…"
+
+
 def unsafe_text(x):
     """True when any text inside a document looks like patient data - the last look before a document is written"""
     if isinstance(x, str): return patient_like(x)
@@ -428,19 +508,29 @@ SQL = {
     "claim_runs": "select run_at::date::text, count(*), coalesce(sum(sent), 0), coalesce(sum(amount), 0), max(last_seen)::text "
                   "from amd.claim_runs where run_at >= '%s'::date group by 1 order by 1",
     # only what the list rule needs leaves the database: the id, the status, the ask, the amount, the leading label, the card's own list
-    # name (cat - a short text, compared with the list names and never copied) and the times - never a name
+    # name (cat - a short text, compared with the list names and never copied), ONE yes or no - does the evening e-mail count the
+    # card as a face sheet (fs: the expression fs_sql() builds from the category file goes where the %s stands; the database works
+    # it out from the card's words and hands over only the answer) - and the times; never a name. The second column is when the
+    # copy was last brought up to date: the newest finished copy run in the load log, never earlier than the newest card
     "items": "select coalesce(json_agg(json_build_object('id', doc_id, 'status', body->>'status', 'ask', body->>'ask', 'amount', body->'amount', "
              "'cat', case when jsonb_typeof(body->'cat') = 'string' then left(regexp_replace(body->>'cat', '^\\s+|\\s+$', '', 'g'), 41) end, "
-             "'label', substring(body->>'need' from '^\\s*[A-Z][A-Z0-9 ''&/-]*\\s*[(:]'), 'stateAt', body->>'stateAt', 'updated', body->>'updated', "
+             "'label', substring(body->>'need' from '^\\s*[A-Z][A-Z0-9 ''&/-]*\\s*[(:]'), 'fs', %s, 'stateAt', body->>'stateAt', 'updated', body->>'updated', "
              "'syncAt', body->>'syncAt', 'created', body->>'created', 'w', (select max(n->>'at') from jsonb_array_elements(case when "
              "jsonb_typeof(body->'notes') = 'array' then body->'notes' else '[]'::jsonb end) n where n->>'who' = 'William')))::text, '[]'), "
-             "max(loaded_at)::text, count(*) from raw.documents where source = 'insurance_refresh_board' and collection = 'items' "
-             "and (body->>'status') is distinct from 'done'",
-    # the credentialing cards: id, name, deadline and whose step - never the card's free text
-    "cred_cards": "select doc_id, name, due, turn, (select max(loaded_at)::text from raw.documents where source = 'credentialing_board' "
-                  "and collection = 'cred') from ehpa.credentialing_items",
-    # the live payer tracker: what is billed and unpaid 45+ days at each payer that stopped or never paid
-    "payer_stuck": "select carrier_code, coalesce(unpaid_due_billed, 0)::text, status from amd.payer_tracker where status in ('WARNING', 'NEVER PAID')",
+             "greatest(max(loaded_at), (select max(at) from ops.load_log where source = 'insurance_refresh_board' and command = "
+             "'load-docs insurance_refresh_board'))::text, count(*) from raw.documents where source = 'insurance_refresh_board' "
+             "and collection = 'items' and (body->>'status') is distinct from 'done'",
+    # the credentialing cards as the database's copy of the board holds them: id, name, the next step William wrote down (dueNote),
+    # whose step, the date, the payer codes of a payment alert (the codes only) and when the copy was last brought up to date -
+    # NEVER the card's `need`, and never the whole card
+    "cred_cards": "select doc_id, body->>'name', body->>'dueNote', body->>'turn', body->>'due', (select json_agg(k) from jsonb_object_keys(case when "
+                  "jsonb_typeof(body->'payment_alert') = 'object' then body->'payment_alert' else '{}'::jsonb end) k)::text, "
+                  "greatest(loaded_at, (select max(at) from ops.load_log where source = 'credentialing_board' and command = "
+                  "'load-docs credentialing_board'))::text from raw.documents where source = 'credentialing_board' and collection = 'cred'",
+    # the live payer tracker: what is billed and unpaid 45+ days at each payer that stopped or never paid, in how many claim runs,
+    # since when, and when the payer last paid
+    "payer_stuck": "select carrier_code, coalesce(unpaid_due_billed, 0)::text, status, coalesce(runs_unpaid_due, 0)::text, oldest_unpaid_due::text, "
+                   "last_paid::text from amd.payer_tracker where status in ('WARNING', 'NEVER PAID')",
     "scorecard": "select stamp, finished_at::text, status, summary->>'period_from', summary->>'period_to' from ops.routine_runs "
                  "where routine = 'scorecard' order by finished_at desc nulls last limit 1",
 }
@@ -770,7 +860,7 @@ def read_inputs(c):
     c.monitor = load(os.path.join(c.repo, "reports", "feed", "feed_monitor.json"))
     c.written = c.guard("the written register", lambda: written_rows(c), [])
     c.gap = c.guard("the feed batches on main", lambda: feed_gap(c), [])
-    if c.gap: c.note("feed_gap")
+    if c.gap: c.note("feed_gap" if len(c.gap) == 1 else "feed_gap_many")
     c.board_turns = c.guard("the board-turn registers", lambda: board_turns(c), [])
     c.board_turn = (c.board_turns[-1][0], c.board_turns[-1][2]) if c.board_turns else None      # the newest one: (its time, the register)
     c.subs, c.subs_seen = None, None                                # claim runs by day: {day: (claims, dollars)} - only Neon has them
@@ -987,13 +1077,141 @@ def leading_label(need):
     m = LABEL_RE.match(need) if isinstance(need, str) else None; return re.sub(r"\s+", " ", m.group(1)).strip().upper() if m else ""
 
 
+# ---- the face_sheet step of the list rule: the evening e-mail's own test, read from the category file's "face_sheet" object.
+# The next three pieces - the two patterns, portable() and face_sheet_problem() - are kept WORD FOR WORD the same as in
+# boards/embed_categories.py (the self-test fails when they differ): the tool that copies the file into the board page refuses
+# exactly the file this step refuses, so the page and the dashboard can never part ways over it without a word.
+ASK_WORD = re.compile(r"^[a-z][a-z0-9_-]*$")          # an ask as the face_sheet test compares it: a plain word in small letters
+PORTABLE_TOKEN = re.compile(r"\\[sb]|\[\\s\\S\]|\[\^?[A-Za-z0-9 .!?:#,/&]+\]|\(\?[:=]|[()|^$]|[?*+]\??|\{[0-9]{1,3}(?:,[0-9]{1,3})?\}\??|[A-Za-z0-9 #:,/&-]")
+
+
+def portable(p):
+    """The pieces of a pattern that Python, a browser and PostgreSQL all read the same way, in order; None when the pattern
+    holds anything else, repeats something that cannot be repeated everywhere, or does not compile."""
+    if not isinstance(p, str) or not p:
+        return None
+    out, i, groups, last = [], 0, [], ""
+    while i < len(p):
+        m = PORTABLE_TOKEN.match(p, i)
+        if not m:
+            return None
+        t = m.group(0)
+        i = m.end()
+        if t[0] in "?*+{":                             # a repeat: only after a letter, a class, \s or a closed plain group
+            if last not in ("atom", "group") or any(int(n) > 255 for n in re.findall(r"[0-9]+", t)):
+                return None
+            last = "repeat"
+        elif t in ("(", "(?:", "(?="):
+            groups.append(t)
+            last = "open"
+        elif t == ")":
+            if not groups:
+                return None
+            last = "look" if groups.pop() == "(?=" else "group"
+        elif t in ("|", "^", "$", "\\b"):
+            last = "mark"
+        else:
+            last = "atom"
+        out.append(t)
+    try:
+        re.compile(p)
+    except re.error:
+        return None
+    return None if groups else out
+
+
+def face_sheet_problem(fs, order):
+    """None when `face_sheet` is complete and every reader can use it, else a few words that say why not."""
+    if not isinstance(fs, dict):
+        return "`face_sheet` must be an object (the evening e-mail's test for a face-sheet card)"
+    if fs.get("list") not in order:
+        return "`face_sheet.list` must be a list in `order`"
+    if not (isinstance(fs.get("label"), str) and 0 < len(fs["label"].strip()) <= 40):
+        return "`face_sheet.label` must name the sub-group in 40 characters or fewer"
+    yes, no = fs.get("ask_yes"), fs.get("ask_no")
+    if not (isinstance(yes, list) and isinstance(no, list) and all(isinstance(a, str) and ASK_WORD.match(a) for a in yes + no)
+            and not set(yes) & set(no)):
+        return "`face_sheet.ask_yes` and `face_sheet.ask_no` must list plain small-letter words, none in both"
+    head = fs.get("headline") if isinstance(fs.get("headline"), dict) else {}
+    for name, part in (("words_yes", fs.get("words_yes")), ("words_no", fs.get("words_no")),
+                       ("headline.prefix", head.get("prefix")), ("headline.first_sentence", head.get("first_sentence"))):
+        if not (isinstance(part, dict) and portable(part.get("pattern")) and part.get("flags") in ("", "i")):
+            return "`face_sheet.%s` must be a pattern every reader reads the same way, with its flags (\"\" or \"i\")" % name
+    if re.compile(head["first_sentence"]["pattern"]).groups < 1:
+        return "`face_sheet.headline.first_sentence` must have one group, the sentence"
+    nums = [head.get(k) for k in ("cut_min", "cut_at", "max_len")]
+    if not (all(isinstance(n, int) and not isinstance(n, bool) for n in nums) and 0 <= nums[0] < nums[1] <= nums[2] and nums[0] < 255):
+        return "`face_sheet.headline` must give whole numbers with cut_min < cut_at <= max_len (and cut_min under 255)"
+    return None
+
+
+# every character Python's \s and strip() take for a blank, as a PostgreSQL class: the database's own \s changes with its locale
+PG_SPACE = "[\\u0009-\\u000D\\u001C-\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]"
+PG_PIECE = {"\\s": PG_SPACE, "\\b": "\\y", "[\\s\\S]": "."}       # the three pieces PostgreSQL writes differently; every other piece of portable() it reads as written
+
+
+def fs_sql(fs):
+    """The face_sheet step as ONE PostgreSQL expression over a card's `body`: true exactly when face_sheet() below says yes for
+    that card - the same asks, the same prefix dropped, the same first sentence, the same cut, the same two word tests. It is put
+    together from the category file's own patterns, piece by piece from portable() (letters, digits, blanks and a few marks - no
+    quote, no backslash but \\s and \\b, no percent sign, no semicolon), so nothing else of the file can reach the statement; the
+    asks are plain small-letter words and the three numbers are whole numbers (face_sheet_problem() has seen to all of it).
+    The database reads a choice between alternatives its own way (the longest match, not the first): for the patterns as shipped
+    the prefix dropped and the first sentence kept are proven the same on a sweep of invented texts against a real PostgreSQL -
+    a changed pattern wants that sweep run again (the self-test pins this text and fails on any change)."""
+    hd = fs["headline"]
+
+    def pat(part, pre="", post=""):
+        return ("(?i)" if part["flags"] == "i" else "") + pre + "".join(PG_PIECE.get(t, t) for t in portable(part["pattern"])) + post
+
+    def said(words): return "a in (%s)" % ", ".join("'%s'" % w for w in words) if words else "false"
+    need = "case when jsonb_typeof(body->'need') = 'string' then body->>'need' else '' end"
+    s = "regexp_replace(regexp_replace(%s, '%s', '', 'g'), '^%s+|%s+$', '', 'g')" % (need, pat(hd["prefix"]), PG_SPACE, PG_SPACE)
+    h1 = "coalesce(substring(s from '%s'), s)" % pat(hd["first_sentence"], "^(?:", ")")
+    h = ("case when length(h1) > %d then coalesce(substring(left(h1, %d) from '^(.{%d,}) '), left(h1, %d)) || chr(8230) else h1 end"
+         % (hd["max_len"], hd["cut_at"], hd["cut_min"] + 1, hd["cut_at"]))
+    return ("(select case when %s then true when %s then false else h !~ '%s' and h ~ '%s' end from (select a, %s as h from (select a, %s as h1 "
+            "from (select case when jsonb_typeof(body->'ask') = 'string' then lower(body->>'ask') end as a, %s as s) q1) q2) q3)"
+            % (said(fs["ask_yes"]), said(fs["ask_no"]), pat(fs["words_no"]), pat(fs["words_yes"]), h, h1, s))
+
+
+def headline_of(need, fs):
+    """the e-mail's headline of a card's 'need' - headline() in scripts/helpers/facesheets_needed.py, written out here from the
+    category file's data (the helper is never imported): the status prefix dropped, the first sentence (the whole text when it has
+    none), and a text longer than max_len cut at the last blank before cut_at when that blank lies after cut_min, else at cut_at"""
+    s = fs["prefix"].sub("", need).strip()
+    if not s: return ""
+    m = fs["first"].match(s); h = m.group(1) if m and m.group(1) is not None else s
+    if len(h) > fs["max_len"]:
+        cut = h.rfind(" ", 0, fs["cut_at"]); h = h[:cut if cut > fs["cut_min"] else fs["cut_at"]] + "\u2026"
+    return h
+
+
+def face_sheet(card, fs):
+    """True when the evening e-mail "current face sheets needed" counts this card as a face sheet - kind_of() in
+    scripts/helpers/facesheets_needed.py says 'facesheet': its `ask` in small letters is one of the yes asks; or it is none of
+    the no asks, and the headline of its 'need' does not match words_no and does match words_yes. `ask` and 'need' are read only
+    when they are TEXT, as the board page reads them. Takes the card as a run read it - its words go no further than this answer."""
+    ask = card.get("ask"); k = ask.lower() if isinstance(ask, str) else ""
+    if k in fs["yes"]: return True
+    if k in fs["no"]: return False
+    need = card.get("need"); h = headline_of(need, fs) if isinstance(need, str) else ""
+    return not fs["words_no"].search(h) and bool(fs["words_yes"].search(h))
+
+
 def load_categories(repo):
     j = load(os.path.join(repo, "boards", "templates", "irb_categories.json"))
     if not isinstance(j, dict): return None
     try:
         order = [str(x) for x in j["order"]]; default = str(j["default"])
         rule = [str(x) for x in j.get("rule_order") or RULE_ORDER]
-        cats = {"order": order, "default": default, "denial_re": re.compile(str(j["denial_id"])), "rule": rule,
+        if face_sheet_problem(j.get("face_sheet"), order): return None
+        f = j["face_sheet"]; hd = f["headline"]
+        def rx(part): return re.compile(part["pattern"], re.I if part["flags"] == "i" else 0)
+        fs = {"list": f["list"], "label": clip(f["label"], 40), "yes": frozenset(f["ask_yes"]), "no": frozenset(f["ask_no"]),
+              "words_yes": rx(f["words_yes"]), "words_no": rx(f["words_no"]), "prefix": rx(hd["prefix"]), "first": rx(hd["first_sentence"]),
+              "max_len": hd["max_len"], "cut_at": hd["cut_at"], "cut_min": hd["cut_min"]}
+        cats = {"order": order, "default": default, "denial_re": re.compile(str(j["denial_id"])), "rule": rule, "fs": fs, "fs_sql": fs_sql(f),
                 "by_label": {re.sub(r"\s+", " ", str(k)).strip().upper(): str(v) for k, v in j["by_label"].items()},
                 "by_ask": {str(k).strip().lower(): str(v) for k, v in j["by_ask"].items()},
                 "top_labels": {re.sub(r"\s+", " ", str(k)).strip().upper(): clip(v, 40) for k, v in (j.get("top_labels") or {}).items()},
@@ -1006,20 +1224,32 @@ def load_categories(repo):
     return cats if ok else None
 
 
+def denial_id(cid, cats):
+    """True when a card id matches the file's denial_id pattern from its first character to its last, the way the board page's
+    test reads it: a browser's $ is the very end of the id and its dot stops at a line break of any kind, so an id that holds
+    one (no card id does) matches nothing here either"""
+    if not isinstance(cid, str) or re.search("[\n\r\u2028\u2029]", cid): return False
+    m = cats["denial_re"].match(cid); return bool(m) and m.end() == len(cid)
+
+
 def category(card, cats):
     """(the list a card belongs to, its sub-group label, True when its leading label is not in the map). The board page's own rule
     (catOf in boards/templates/tracker.html), step for step: the card's own `cat` field when it names one of the lists; then, in the
-    file's rule_order - as shipped: the leading label, a denial card id, the ask - and the default list when none of them answers.
-    A field is read only when it is a TEXT, as the page reads it; `cat` is compared with the list names and never copied."""
+    file's rule_order - as shipped: the face-sheet test (the view's `fs`: face_sheet() above, or the database's own answer), the
+    other asks, the leading label, a denial card id - and the default list when none of them answers.
+    A field is read only when it is a TEXT, as the page reads it; `cat` is compared with the list names and never copied.
+    The sub-group: "Face sheet needed" for EVERY card the face-sheet test names, whichever list it is on (so that the sub-group
+    is the e-mail's face-sheet count); else the label's own, the ask's own, "Denial" for a card filed by its id, or "Other"."""
     label = card.get("label") or ""; ask = card.get("ask").strip().lower() if isinstance(card.get("ask"), str) else ""; known = label in cats["by_label"]
-    top = cats["top_labels"].get(label) if known else None; odd = bool(label) and not known
+    fs = card.get("fs") is True; top = cats["fs"]["label"] if fs else (cats["top_labels"].get(label) if known else None); odd = bool(label) and not known
     own = card.get("cat").strip().lower() if isinstance(card.get("cat"), str) else ""
     if own in cats["order"]: return own, top or cats["top_ask"].get(ask) or cats["top_other"], odd
     for step in cats["rule"]:
-        if step == "denial_id" and cats["denial_re"].match(str(card.get("id") or "")): return "denials", top or cats["top_labels"].get("DENIAL") or "Denial", odd
-        if step == "by_label" and known: return cats["by_label"][label], top or cats["top_other"], odd
+        if step == "face_sheet" and fs: return cats["fs"]["list"], top, odd
         if step == "by_ask" and ask in cats["by_ask"]: return cats["by_ask"][ask], top or cats["top_ask"].get(ask) or cats["top_other"], odd
-    return cats["default"], top or cats["top_other"], odd
+        if step == "by_label" and known: return cats["by_label"][label], top or cats["top_other"], odd
+        if step == "denial_id" and denial_id(card.get("id"), cats): return "denials", top or cats["top_labels"].get("DENIAL") or "Denial", odd
+    return cats["default"], top or cats["top_ask"].get(ask) or cats["top_other"], odd
 
 
 def amount_of(v):
@@ -1034,16 +1264,17 @@ def amount_of(v):
     return x if x == x and abs(x) != float("inf") else 0.0          # hundreds of digits read as infinity: not an amount
 
 
-def card_view(cid, card):
+def card_view(cid, card, cats):
     """the few fields the list rule needs from a card as a run read it - its texts and its patient stay behind. `cat` (the card's own
     list name) is kept only when it is a text and, without the blanks around it, no longer than a list name can be (CAT_MAX): it is
-    compared, never copied."""
+    compared, never copied. `fs` is the face-sheet test's yes or no (face_sheet() with the category file's data) - the one thing the
+    database's copy hands over in place of the card's words."""
     w = None; cat = card.get("cat").strip() if isinstance(card.get("cat"), str) else ""
     for n in (card.get("notes") if isinstance(card.get("notes"), list) else []):
         t = parse_time(n.get("at")) if isinstance(n, dict) and n.get("who") == "William" else None
         if t and (w is None or t > w): w = t
     return {"id": str(cid), "status": card.get("status"), "ask": card.get("ask"), "amount": card.get("amount"), "label": leading_label(card.get("need")),
-            "cat": cat if len(cat) <= CAT_MAX else None,
+            "cat": cat if len(cat) <= CAT_MAX else None, "fs": face_sheet(card, cats["fs"]),
             "stateAt": card.get("stateAt"), "updated": card.get("updated"), "syncAt": card.get("syncAt"), "created": card.get("created"), "w": iso(w)}
 
 
@@ -1073,10 +1304,10 @@ def read_board_rows(path):
     return rows, (datetime.datetime.fromtimestamp(int(newest), UTC) if newest is not None else None)
 
 
-def read_board_files(path):
+def read_board_files(path, cats):
     """(the card views, as-of time) of a run's saved read of the board"""
     rows, when = read_board_rows(path)
-    return [card_view(k, r) for k, r in rows.items()], when
+    return [card_view(k, r, cats) for k, r in rows.items()], when
 
 
 def load_board_apply():
@@ -1103,16 +1334,17 @@ def apply_board_file(rows, path, now):
     return after, {k: int(res.get(k) or 0) for k in ("ops", "kept", "stale", "new", "skipped", "failed")}
 
 
-def read_board_neon(c):
-    """(the card views, when the copy was loaded, the last time the copy shows the board applied a run file - its newest syncAt) from
-    the database's daily copy of the board; (None, None, None) when it has none"""
-    rows = c.neon.ask("items")
+def read_board_neon(c, cats):
+    """(the card views, when the copy was last brought up to date - the newest finished copy run, never earlier than its newest card -,
+    the last time the copy shows the board applied a run file - its newest syncAt) from the database's daily copy of the board;
+    (None, None, None) when it has none. The face-sheet test's yes or no comes from the database itself (fs_sql())."""
+    rows = c.neon.ask("items", cats["fs_sql"])
     if not rows or len(rows[0]) < 2: return None, None, None
     try: data = json.loads(rows[0][0]) if isinstance(rows[0][0], str) else rows[0][0]
     except ValueError: return None, None, None
     if not isinstance(data, list) or not data: return None, None, None
     def own(v): return v if isinstance(v, str) and len(v) <= CAT_MAX else None     # the database trims `cat` and hands over CAT_MAX + 1 characters at most: that many names no list
-    cards = [dict(r, id=str(r.get("id") or ""), label=leading_label(r.get("label")), cat=own(r.get("cat"))) for r in data if isinstance(r, dict)]
+    cards = [dict(r, id=str(r.get("id") or ""), label=leading_label(r.get("label")), cat=own(r.get("cat")), fs=r.get("fs") is True) for r in data if isinstance(r, dict)]
     return cards, parse_time(rows[0][1]), max((t for t in (parse_time(r.get("syncAt")) for r in cards) if t), default=None)
 
 
@@ -1142,19 +1374,20 @@ def build_lists(c, board_items, board_file=None):
             if board_file:                                          # the run's own hand-backs: the board as it will stand once it has loaded this run's file
                 after, did = c.guard("the run's board file", lambda: apply_board_file(rows, board_file, c.now), (None, None))
                 if after is not None: rows, as_of, source = after, c.now, SOURCE_FILE
-            cards = [card_view(k, r) for k, r in rows.items() if isinstance(r, dict)]
+            cards = [card_view(k, r, cats) for k, r in rows.items() if isinstance(r, dict)]
     if board_file and source != SOURCE_FILE: c.note("lists_file"); c.remark("file")
     if cards is None:
-        got, when, sync = c.guard("the board copy", lambda: read_board_neon(c), (None, None, None))
+        got, when, sync = c.guard("the board copy", lambda: read_board_neon(c, cats), (None, None, None))
         if got: cards, as_of, source = got, when, SOURCE_COPY; c.lists_from_copy = True; c.board_sync = sync
     if cards is None:
         c.note("lists_none"); return None, ("database not reachable" if c.neon.failed and not board_items else "no source")
-    groups = {k: {"n": 0, "usd": 0.0, "new": 0, "top": {}} for k in cats["order"]}; claude = {"n": 0, "usd": 0.0}; unmapped = 0
+    groups = {k: {"n": 0, "usd": 0.0, "new": 0, "top": {}} for k in cats["order"]}; claude = {"n": 0, "usd": 0.0}; unmapped = 0; sheets = 0
     for card in cards:
         st = card.get("status")
         if st == "done": continue
         usd = amount_of(card.get("amount")); cat, top, odd = category(card, cats); unmapped += 1 if odd else 0
         if st != "william": claude["n"] += 1; claude["usd"] += usd; continue          # the board's turnOf: anything but william or done waits on a run
+        sheets += 1 if card.get("fs") is True else 0                # what the evening e-mail counts as face sheets among his cards
         g = groups[cat]; g["n"] += 1; g["usd"] += usd
         t = g["top"].setdefault(top, [0, 0.0]); t[0] += 1; t[1] += usd
         began = turn_began(card); w = parse_time(card.get("w"))
@@ -1165,7 +1398,7 @@ def build_lists(c, board_items, board_file=None):
         g = groups[k]; top = sorted(g["top"].items(), key=lambda kv: (-kv[1][1], -kv[1][0], kv[0]))[:4]
         doc[k] = {"n": g["n"], "usd": round(g["usd"], 2), "new": g["new"], "url": BOARD_URL + "#" + k,
                   "top": [{"label": label, "n": n, "usd": round(usd, 2)} for label, (n, usd) in top]}
-    c.facts["lists"] = {"source": source, "cards": len(cards), "unmapped_labels": unmapped}
+    c.facts["lists"] = {"source": source, "cards": len(cards), "unmapped_labels": unmapped, "face_sheets": sheets}
     if did: c.facts["lists"]["board_file"] = did                    # what the run's board file did to the read: counts only
     return doc, None
 
@@ -1283,122 +1516,304 @@ def build_amd(c):
 
 
 # ---- cred: the one next credentialing task ---------------------------------------------------------------------------------------------
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+TIER_KIND = {"1a": "cutoff", "1b": "credential", "2": "payer", "3": "overdue", "4": "dated", "5": "undated"}
+CARD_NO_NAME, CUTOFF_NO_TITLE = "Credentialing card", "Calendar item"  # what stands in for a card with no name or id that may be shown, and for a calendar entry whose title is refused
+KIND_WORD_RE = re.compile(r"^[a-z][a-z_-]{0,23}$")                  # a calendar entry's kind is kept only as ONE plain small word; anything else reads "other"
+
+
 def load_skips(repo):
     j = load(os.path.join(repo, "practices", "ehpa", "dashboard_skip.json"))
     if not isinstance(j, dict) or not isinstance(j.get("cred_skip"), list): return None
     return [str(x.get("match") or "").strip().lower() for x in j["cred_skip"] if isinstance(x, dict) and str(x.get("match") or "").strip()]
 
 
+def alert_codes(v):
+    """the payer codes of a card's payment alert, sorted: run_alerts.py writes the alert as an object keyed by payer code. Anything
+    else - missing, empty, not an object - is no alert. Only the codes are taken, never the amounts the alert carries."""
+    return sorted(str(k) for k in v) if isinstance(v, dict) else []
+
+
+def load_cards(path):
+    """the JSON of a card list WITHOUT any field named `need`, at any depth: the reader drops it while it reads, so that text is
+    never held, looked at or passed on; None when the file is missing or broken"""
+    try:
+        with open(path, encoding="utf-8") as fh: return json.load(fh, object_pairs_hook=lambda pairs: {k: v for k, v in pairs if k != "need"})
+    except Exception: return None
+
+
 def read_cred_rows(path):
     """(the cards of cred_board_rows.json, when the file was written): a list, or {"rows" / "cards": [...]}, or {card id: card};
-    (None, None) when the file cannot be read"""
-    j = load(path)
+    (None, None) when the file cannot be read. Of each card only the id, the name, the date, whose step it is, the payer codes of
+    its payment alert and - when the list carries one - its dueNote are kept; `need` is dropped while the file is read."""
+    j = load_cards(path)
     if isinstance(j, dict):
         inner = next((j[k] for k in ("rows", "cards") if isinstance(j.get(k), list)), None)
         j = inner if inner is not None else [dict(v, id=v.get("id") or k) for k, v in j.items() if isinstance(v, dict)]
     if not isinstance(j, list): return None, None
-    return [r for r in j if isinstance(r, dict)], datetime.datetime.fromtimestamp(int(os.path.getmtime(path)), UTC)
+    out = []
+    for r in j:
+        if not isinstance(r, dict): continue
+        card = {"id": str(r.get("id") or ""), "name": r.get("name"), "due": r.get("due"), "alert": alert_codes(r.get("payment_alert"))}
+        if "turn" in r: card["turn"] = r.get("turn")
+        if isinstance(r.get("dueNote"), str): card["note"] = r["dueNote"]
+        out.append(card)
+    return out, datetime.datetime.fromtimestamp(int(os.path.getmtime(path)), UTC)
+
+
+def cred_copy(c):
+    """({card id: card}, when the copy was last brought up to date - its newest finished copy run, never earlier than its newest
+    card) - the credentialing cards as the database's copy of the board holds them: id, name, dueNote, whose step, the date and the
+    payer codes of a payment alert; (None, None) when the database cannot say or holds none. The question never selects `need`."""
+    out, when = {}, None
+    for r in c.neon.ask("cred_cards") or []:
+        if len(r) < 5 or not str(r[0] or "").strip(): continue
+        codes = r[5] if len(r) > 5 else None
+        if isinstance(codes, str):
+            try: codes = json.loads(codes)
+            except ValueError: codes = None
+        out[str(r[0])] = {"id": str(r[0]), "name": r[1], "note": r[2] if isinstance(r[2], str) else None, "turn": r[3], "due": r[4],
+                          "alert": sorted(str(k) for k in codes) if isinstance(codes, list) else []}
+        t = parse_time(r[6]) if len(r) > 6 else None
+        if t and (when is None or t > when): when = t
+    return (out or None), when
 
 
 def card_map(repo):
-    """payer code -> Credentialing Board card id: CARD_FOR of scripts/helpers/run_alerts.py, READ as text (the helper is never run or
-    imported); {} when it cannot be read - then only a payer's own alert card and the codes a card carries itself are known"""
+    """payer code -> Credentialing Board card id: CARD_FOR of scripts/helpers/run_alerts.py - the ONE copy of that map in the
+    repository -, READ as text (the helper is never run or imported); None when it cannot be read - then every payer code counts
+    as not listed there"""
     try:
         with open(os.path.join(repo, "scripts", "helpers", "run_alerts.py"), encoding="utf-8") as fh: tree = ast.parse(fh.read())
         for node in tree.body:
             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "CARD_FOR" for t in node.targets):
                 m = ast.literal_eval(node.value)
-                return {str(k): str(v) for k, v in m.items()} if isinstance(m, dict) else {}
+                if isinstance(m, dict) and m: return {str(k): str(v) for k, v in m.items()}
     except (OSError, ValueError, SyntaxError, RecursionError, MemoryError): pass
-    return {}
+    return None
 
 
-def stuck_by_card(c, cards):
-    """({card id: dollars billed and unpaid 45+ days at its payers that stopped or never paid}, the ids of the cards of ALL such payers -
-    with or without dollars) from Neon's live payer tracker; (None, empty) when Neon cannot say. A payer code belongs to the card
-    run_alerts.py gives it (CARD_FOR, else pay-alert-<code>); when that card is not among the cards, to the card that carries the
-    code in its own payment_alert."""
+def stuck_by_card(c, cards, pool):
+    """{card id: {"usd", "runs", "last_paid", "oldest", "payers"}} for the cards of the pool whose payer the LIVE payer tracker in
+    Neon shows as stopped or never paid: the dollars billed and unpaid 45+ days, in how many claim runs, when a payer last paid
+    (the latest of them), the oldest unpaid day, how many payers. None when Neon cannot say - the amounts a card carries in its
+    own payment alert are never used in their place. A payer code belongs to the card run_alerts.py gives it (CARD_FOR, else
+    pay-alert-<code>); when no card on the board has that id, to the card that carries the code in its own payment alert."""
     rows = c.neon.ask("payer_stuck")
-    if rows is None: return None, set()
-    cmap = card_map(c.repo); ids = {str(r.get("id") or "") for r in cards}; own = {}
+    if rows is None: return None
+    cmap = card_map(c.repo)
+    if cmap is None: c.note("cred_map")
+    ids = {r["id"] for r in cards}; own = {}
     for r in cards:
-        if isinstance(r.get("payment_alert"), dict):
-            for code in r["payment_alert"]: own.setdefault(str(code), str(r.get("id") or ""))
-    out, alerted, lost = {}, set(), 0
+        for code in r["alert"]: own.setdefault(code, r["id"])
+    out, codes, elsewhere = {}, 0, 0
     for r in rows:
-        code = str(r[0] if r else "").strip(); usd = dollars(r[1]) if len(r) > 1 else None
-        if not code: continue
-        cid = cmap.get(code) or "pay-alert-" + re.sub(r"[^a-z0-9]", "", code.lower())
+        code = str(r[0] if r else "").strip()
+        if not code or (len(r) > 2 and str(r[2] or "").strip().upper() not in ("WARNING", "NEVER PAID")): continue
+        codes += 1; cid = (cmap or {}).get(code) or "pay-alert-" + re.sub(r"[^a-z0-9]", "", code.lower())
         if cid not in ids: cid = own.get(code, cid)
-        if cid in ids: alerted.add(cid)                             # the payer's card carries an alert, whatever is blocked there
-        if not usd or usd <= 0: continue
-        if cid not in ids: lost += 1; continue
-        out[cid] = round(out.get(cid, 0.0) + usd, 2)
-    c.facts["cred_dollars"] = {"payer_codes": len(rows), "cards_with_dollars": len(out), "codes_without_card": lost, "card_map": len(cmap)}
-    return out, alerted
+        if cid not in pool: elsewhere += 1; continue                # its card is not on William's step (or not on the board at all)
+        usd = dollars(r[1]) if len(r) > 1 else None; runs = whole(r[3]) if len(r) > 3 else None
+        oldest = as_date(str(r[4] or "")[:10]) if len(r) > 4 else None; paid = as_date(str(r[5] or "")[:10]) if len(r) > 5 else None
+        p = out.setdefault(cid, {"usd": 0.0, "runs": 0, "last_paid": None, "oldest": None, "payers": 0})
+        p["usd"] = round(p["usd"] + max(usd or 0.0, 0.0), 2); p["runs"] += max(runs or 0, 0); p["payers"] += 1
+        if paid and (p["last_paid"] is None or paid > p["last_paid"]): p["last_paid"] = paid
+        if oldest and (p["oldest"] is None or oldest < p["oldest"]): p["oldest"] = oldest
+    c.facts["cred_dollars"] = {"payer_codes": codes, "cards_not_paying": len(out), "codes_elsewhere": elsewhere, "card_map": len(cmap) if cmap else 0}
+    return out
 
 
-def build_cred(c, cred_rows):
+def read_calendar(path):
+    """(the entries of a run's read of the Enrollment and Contracts Calendar's collection "entries", when it was read - the newest
+    file's time): a folder of <entry id>.json (or its entries/ sub-folder), or one JSON file holding a list, {entry id: entry} or
+    {"entries": either of the two}; ([], None) when there is nothing to read. Only an entry's date, title, kind, who and done are
+    ever looked at."""
+    rows, newest = [], None
+
+    def bare(e):                                                    # an export line wraps the entry in "data"
+        return e["data"] if not any(k in e for k in ("date", "title", "kind")) and isinstance(e.get("data"), dict) else e
+
+    def seen(p):
+        nonlocal newest
+        t = os.path.getmtime(p); newest = t if newest is None or t > newest else newest
+    if os.path.isdir(path):
+        d = os.path.join(path, "entries") if glob.glob(os.path.join(glob.escape(path), "entries", "*.json")) else path
+        for p in sorted(glob.glob(os.path.join(glob.escape(d), "*.json"))):
+            j = load(p)
+            if isinstance(j, dict): rows.append(bare(j)); seen(p)
+    elif os.path.isfile(path):
+        data = load(path); seen(path)
+        if isinstance(data, dict) and isinstance(data.get("entries"), (dict, list)): data = data["entries"]
+        rows = [bare(e) for e in (list(data.values()) if isinstance(data, dict) else data if isinstance(data, list) else []) if isinstance(e, dict)]
+    return rows, (datetime.datetime.fromtimestamp(int(newest), UTC) if newest is not None else None)
+
+
+def cutoff_title(title):
+    """a calendar entry's title as it may be shown: on one line, a leading "William - " dropped, at most 160 characters; the fixed
+    words "Calendar item" when the strict scrub refuses it"""
+    t = re.sub(r"\s+", " ", title).strip() if isinstance(title, str) else ""
+    if not t or len(t) > 500 or strict_unsafe(t): return CUTOFF_NO_TITLE
+    return clip(re.sub(r"^William\s*[-–—]\s*", "", t)) or CUTOFF_NO_TITLE
+
+
+def hard_stops(entries, today):
+    """the hard cutoffs among calendar entries, from `today` on: [{"date", "title", "kind"}] by date and title, the nearest
+    CUTOFFS_KEPT. An entry counts when it is not done, not Claude's, carries a date written YYYY-MM-DD and is of kind "deadline"
+    or says LAST DAY, EXPIRES or ENDS in its title (capitals as written). Its title is scrubbed here and its kind kept only as
+    one plain small word - nothing else of an entry goes any further."""
+    out = []
+    for e in entries:
+        day = str(e.get("date") or "").strip(); title = e.get("title") if isinstance(e.get("title"), str) else ""
+        kind = e.get("kind").strip().lower() if isinstance(e.get("kind"), str) else ""; done = e.get("done")
+        if isinstance(done, str): done = done.strip().lower() not in ("", "false", "no", "0")
+        if not as_date(day) or day < today or done or str(e.get("who") or "").strip().lower() == "claude": continue
+        if kind != "deadline" and not CUTOFF_TITLE_RE.search(title): continue
+        out.append({"date": day, "title": cutoff_title(title), "kind": kind if KIND_WORD_RE.match(kind) else "other"})
+    return sorted(out, key=lambda x: (x["date"], x["title"], x["kind"]))[:CUTOFFS_KEPT]
+
+
+def carried_stops(old, now, today):
+    """(the hard cutoffs the stored copy of this document keeps, when its calendar was read) while that read is at most 3 days old;
+    (None, None) when there is nothing to carry. Each one is tested again: a day that has passed drops out, and a title goes
+    through the scrub once more."""
+    if not isinstance(old, dict) or not isinstance(old.get("cutoffs"), list): return None, None
+    t = parse_time(old.get("cutoffs_as_of"))
+    if not t or t > now or now - t > CUTOFFS_MAX_AGE: return None, None
+    out = []
+    for x in old["cutoffs"]:
+        if not isinstance(x, dict) or not isinstance(x.get("date"), str) or not as_date(x["date"]) or x["date"] < today: continue
+        kind = x.get("kind") if isinstance(x.get("kind"), str) and KIND_WORD_RE.match(x["kind"]) else "other"
+        out.append({"date": x["date"], "title": cutoff_title(x.get("title")), "kind": kind})
+    return sorted(out, key=lambda x: (x["date"], x["title"], x["kind"]))[:CUTOFFS_KEPT], t
+
+
+def cutoffs_for(c, calendar, stored):
+    """(the hard cutoffs from today on, where they come from - "read now", "carried" or None -, when the calendar was read). The
+    run's own read (--calendar) when it holds an entry that can be read and is at most 3 days old; else what the stored copy of
+    this document carries; else none, with the fixed note that the calendar was not read."""
+    if calendar:
+        entries, when = c.guard("the calendar read", lambda: read_calendar(calendar), ([], None))
+        usable = [e for e in entries if isinstance(e.get("title"), str) and as_date(str(e.get("date") or "").strip())]
+        if not usable or when is None: c.note("cred_calendar_read"); c.remark("calendar_none")
+        elif c.now - when > CUTOFFS_MAX_AGE: c.note("cred_calendar_old"); c.remark("calendar_old")
+        else: return hard_stops(usable, c.today), "read now", min(when, c.now)
+    old, when = c.guard("the stored cutoffs", lambda: carried_stops((stored or {}).get("cred"), c.now, c.today), (None, None))
+    if old is not None: return old, "carried", when
+    c.note("cred_calendar"); return [], None, None
+
+
+def card_in_title(title, pool):
+    """the card of the pool a calendar title is about: the one whose name stands in the title as whole words, capitals aside - the
+    longest name when several do; None when none does (a name shorter than 3 characters names nothing)"""
+    best = None
+    for p in pool:
+        name = p["name"]
+        if len(name) >= 3 and (best is None or len(name) > len(best["name"])) and re.search(r"(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9])", title, re.I): best = p
+    return best
+
+
+def in_days(n): return "today" if n == 0 else "tomorrow" if n == 1 else "in %s" % plural(n, "day")
+
+
+def build_cred(c, cred_rows, calendar=None, stored=None):
     skips = load_skips(c.repo)
     if skips is None: c.note("cred_skip"); return None, "could not be built"
-    cards, source, copied = None, None, None
+    # ---- the cards: this run's own list when it is one (name, date, whose step, payment alert), with the database's copy for the
+    # dueNote of the same card; the database's copy alone when no list was accepted
+    listed, written = None, None
     if cred_rows:
-        got, written = c.guard("the credentialing rows", lambda: read_cred_rows(cred_rows), (None, None))
+        got, when = c.guard("the credentialing rows", lambda: read_cred_rows(cred_rows), (None, None))
         if not got: c.note("cred_rows_read"); c.remark("cred_none")
         elif not any("turn" in r for r in got): c.note("cred_rows_turn"); c.remark("cred_turn")     # the Billing Button's list of the same name: every finished card would count as open
-        elif written is None or c.now - written > CRED_ROWS_MAX_AGE: c.note("cred_rows_old"); c.remark("cred_old")   # not this run's read: the state bundle carries the file from run to run
-        else: cards, source = got, "card list"
-    if not cards:
-        rows = c.neon.ask("cred_cards")
-        cards = [{"id": r[0], "name": r[1], "due": r[2], "turn": r[3]} for r in rows or [] if len(r) >= 4] or None
-        if cards: source = "database copy"; copied = max([t for t in (parse_time(r[4]) for r in rows if len(r) > 4) if t], default=None)
-    if not cards:
+        elif when is None or c.now - when > CRED_ROWS_MAX_AGE: c.note("cred_rows_old"); c.remark("cred_old")   # not this run's read: the state bundle carries the file from run to run
+        else: listed, written = got, min(when, c.now)
+    copy, copied = c.guard("the credentialing copy", lambda: cred_copy(c), (None, None))
+    # the run's own read is of now (it was accepted only as this run's: fresh, with a turn on its cards); the database's copy is as
+    # old as its last copy run. A stored cred document is as new as the call that built it.
+    if listed:
+        cards = [dict(r, note=r["note"] if "note" in r else ((copy or {}).get(r["id"]) or {}).get("note")) for r in listed]
+        source, as_of, basis = "card list", written, c.now
+    elif copy: cards = list(copy.values()); source, as_of, basis = "database copy", copied, copied
+    else:
         c.note("cred_none"); return None, ("database not reachable" if c.neon.failed and not cred_rows else "no source")
-    # the run's own read is of now (it was accepted only as this run's: fresh, with a turn on its cards); Neon's copy is as old as its
-    # newest card. A cred document names no read time of its own, so a stored one is as new as the call that built it.
-    basis = c.now if source == "card list" else copied
     if basis: c.basis["cred"] = basis
-    stuck, alerted = c.guard("the payer tracker", lambda: stuck_by_card(c, cards), (None, set()))
-    cands, withheld, skipped, unreadable = [], 0, 0, 0; counts = {"overdue": 0, "due_14": 0, "open": 0}; soon = (c.today_d + 14 * DAY).isoformat()
+    cards.sort(key=lambda r: r["id"])
+    # ---- the pool: the cards on William's step, without the dropped ones and the ones his skip list names
+    soon = (c.today_d + CUTOFF_DAYS * DAY).isoformat(); pool, dropped, skipped, withheld, unreadable = [], 0, 0, 0, 0
     for r in cards:
-        turn = str(r.get("turn") or "").strip().lower(); turn = turn if turn in ("william", "done") else "claude"
-        if turn == "done": continue                                 # only open tasks
-        written_due = str(r.get("due") or "").strip(); due = written_due if as_date(written_due) else None
-        if written_due and not due: unreadable += 1                 # a deadline not written YYYY-MM-DD counts as none - and leaves a trace in summary.json
-        counts["open"] += 1
-        if due and due < c.today: counts["overdue"] += 1
-        elif due and due <= soon: counts["due_14"] += 1
-        title = re.sub(r"\s+", " ", str(r.get("name") or r.get("id") or "")).strip()
-        if len(title) > 500 or patient_like(title): withheld += 1; continue     # a card whose name looks like patient data - or is no name at all - is skipped, not shown
-        title = clip(title)
-        if not title: continue
-        if any(x in title.lower() for x in skips): skipped += 1; continue      # William's skip list: never picked
-        cid = str(r.get("id") or ""); usd = (stuck or {}).get(cid) or None
-        # a payer-alert card: dollars blocked there, a payment alert on it, its payer on the tracker's stopped / never-paid list, or
-        # the alert's own card. Its date is run_alerts.py's "alert day plus 7" - a day to look again, not a deadline.
-        payer = bool(usd) or cid in alerted or cid.startswith("pay-alert-") or bool(isinstance(r.get("payment_alert"), dict) and r["payment_alert"])
-        cands.append({"title": title, "due": due, "usd": usd, "turn": turn, "payer": payer})
-    urgent = [x for x in cands if x["due"] and x["due"] <= soon and not x["payer"]]     # real deadlines jump ahead, earliest first
-    pick = (min(urgent, key=lambda x: (x["due"], x["title"].lower())) if urgent else
-            min(cands, key=lambda x: (-(x["usd"] or 0), x["due"] or "9999", x["title"].lower())) if cands else None)
+        if str(r.get("turn") or "").strip().lower() != "william": continue
+        note = re.sub(r"\s+", " ", r["note"]).strip() if isinstance(r.get("note"), str) else ""
+        if note.lower().startswith("dropped"): dropped += 1; continue
+        name = re.sub(r"\s+", " ", r["name"]).strip() if isinstance(r.get("name"), str) else ""
+        if any(x in (name or r["id"]).lower() for x in skips): skipped += 1; continue      # William's skip list: never picked, never counted
+        shown = clip(name) if name and len(name) <= 500 and not strict_unsafe(name) else None
+        if name and not shown: withheld += 1                        # a name the strict scrub refuses: the card stays, its id stands in
+        if not shown: shown = r["id"] if r["id"] and len(r["id"]) <= 80 and not strict_unsafe(r["id"]) else CARD_NO_NAME
+        written_due = str(r.get("due") or "").strip(); day = written_due if as_date(written_due) else None
+        if written_due and not day: unreadable += 1                 # a deadline not written YYYY-MM-DD counts as none - and leaves a trace in summary.json
+        # a card that carries a payment alert never has a deadline: its date is run_alerts.py's "alert day plus 7", a day to look again
+        pool.append({"id": r["id"], "name": name, "title": shown, "due": None if r["alert"] else day, "note": note})
+    stuck = c.guard("the payer tracker", lambda: stuck_by_card(c, cards, {p["id"] for p in pool}), None)
+    if stuck is None: c.note("cred_payers")                         # no live dollars: the group of payers not paying stays empty
+    stops, cal_source, cal_at = cutoffs_for(c, calendar, stored)
+    # ---- the groups, in order: 1a hard cutoffs and 1b own credentials as ONE list by date (a cutoff first on a tie), 2 the payers
+    # not paying by live dollars, 3 the other overdue cards, 4 the cards dated ahead, 5 the cards with no date
+    first = []
+    for s in stops:
+        if s["date"] <= soon:
+            first.append(((s["date"], 0, s["title"].lower()), {"tier": "1a", "date": s["date"], "title": s["title"], "card": card_in_title(s["title"], pool) if s["title"] != CUTOFF_NO_TITLE else None}))
+    for p in pool:
+        if p["id"] in OWN_CREDENTIALS and p["due"] and p["due"] <= soon: first.append(((p["due"], 1, p["id"]), {"tier": "1b", "date": p["due"], "title": p["title"], "card": p}))
+    members = [m for _key, m in sorted(first, key=lambda x: x[0])]; placed = {m["card"]["id"] for m in members if m["tier"] == "1b"}
+    paying = sorted((p for p in pool if stuck and p["id"] in stuck), key=lambda p: (-stuck[p["id"]]["usd"], p["id"]))
+    left = [p for p in pool if p["id"] not in placed and not (stuck and p["id"] in stuck)]
+    for tier, group in (("2", [p for p in paying if p["id"] not in placed]),
+                        ("3", sorted((p for p in left if p["due"] and p["due"] < c.today), key=lambda p: (p["due"], p["id"]))),
+                        ("4", sorted((p for p in left if p["due"] and p["due"] >= c.today), key=lambda p: (p["due"], p["id"]))),
+                        ("5", [p for p in left if not p["due"]])):
+        members += [{"tier": tier, "date": p["due"], "title": p["title"] + " is not paying" if tier == "2" else p["title"], "card": p} for p in group]
+    order, told = [], set()
+    for m in members:                                               # a card is not listed again after a hard cutoff that is about it
+        cid = m["card"]["id"] if m["card"] else None
+        if m["tier"] == "1a":
+            if cid: told.add(cid)
+        elif cid in told: continue
+        order.append(m)
+
+    def entry(m):
+        pay = stuck.get(m["card"]["id"]) if stuck and m["card"] and m["tier"] in ("1a", "2") else None
+        return {"title": m["title"], "usd_blocked": pay["usd"] if pay and pay["usd"] > 0 else None, "due": m["date"], "tier": m["tier"]}
+
+    def why(m):                                                     # ONE sentence, made here from numbers and dates
+        t = m["tier"]; day = as_date(m["date"]) if m["date"] else None; n = (day - c.today_d).days if day else None
+        if t == "1a": return "Hard cutoff %s, %s %d/%d." % (in_days(n), WEEKDAYS[day.weekday()], day.month, day.day)
+        if t == "1b": return "Your own credential is due %s, %s." % (in_days(n), us_day(day)) if n >= 0 else "Your own credential is overdue by %s, due %s." % (plural(-n, "day"), us_day(day))
+        if t == "2":
+            pay = stuck[m["card"]["id"]]
+            head = "Not paying: %s unpaid 45+ days, %s billed" % (plural(pay["runs"], "claim run"), money(pay["usd"])) if pay["runs"] or pay["usd"] else "Not paying: nothing unpaid 45+ days yet"
+            return head + ("; last paid %s." % us_day(pay["last_paid"]) if pay["last_paid"] else "; never paid.")
+        if t == "3": return "Overdue by %s." % plural(-n, "day")
+        if t == "4": return "Due today, %s." % us_day(day) if n == 0 else "Due %s." % us_day(day)
+        return "No date on file."
+
+    def step(m):                                                    # the next step William wrote on the card - only after the strict scrub; else a fixed sentence
+        card = m["card"]
+        if card and card["note"] and not strict_unsafe(card["note"]): return clip_words(card["note"])
+        return NEXT_STEP_CALENDAR if not card else NEXT_STEP_PAYER if stuck and card["id"] in stuck else NEXT_STEP_BOARD
     nxt = None
-    if pick:
-        due = as_date(pick["due"]) if pick["due"] else None; left = (due - c.today_d).days if due else None; why = []
-        near = left is not None and left <= 14
-        if near and not pick["payer"]:
-            why.append("Overdue by %s (due %s)." % (plural(-left, "day"), us_day(due)) if left < 0 else "Due today." if left == 0 else "Due in %s (%s)." % (plural(left, "day"), us_day(due)))
-        elif near:                                                  # a payer alert's date, near or past: say why it did not jump ahead
-            why.append("The most dollars blocked; a payer alert's date is a check-back day, not a deadline." if pick["usd"] else
-                       "A payer alert's date is a check-back day, not a deadline; no dollars blocked on record; first on the list.")
-        elif pick["usd"]: why.append("The most dollars blocked; no deadline within 14 days.")
-        else: why.append("No deadline within 14 days and no dollars blocked on record; first on the list.")
-        if pick["usd"]: why.append("%s billed and unpaid for 45 days or more." % money(pick["usd"]))
-        why.append("William's turn." if pick["turn"] == "william" else "Claude's turn.")
-        nxt = {"title": pick["title"], "why": clip(" ".join(why)), "usd_blocked": pick["usd"], "due": pick["due"],
-               "next_step": NEXT_STEP_PAYER if pick["payer"] else NEXT_STEP_BOARD, "url": CRED_URL}
-    c.facts["cred"] = dict({"source": source, "candidates": len(cands), "withheld": withheld, "skipped_by_rule": skipped, "deadlines_unreadable": unreadable,
-                            "dollars": "payer tracker" if stuck is not None else "not read"}, **c.facts.pop("cred_dollars", {}))
-    return {"schema": "ehpa-dashboard-cred/1", "next": nxt, "counts": counts}, None
+    if order:
+        m = order[0]; nxt = dict(entry(m), why=why(m), next_step=step(m), url=CRED_URL if m["card"] else CALENDAR_URL, kind=TIER_KIND[m["tier"]])
+    counts = {"overdue": sum(1 for p in pool if p["due"] and p["due"] < c.today),
+              "due_14": sum(1 for s in stops if s["date"] <= soon) + sum(1 for p in pool if p["due"] and c.today <= p["due"] <= soon),
+              "open": len(pool), "not_paying": len(paying), "usd_not_paying": round(sum(stuck[p["id"]]["usd"] for p in paying) + 0.0, 2)}
+    pick = order[0] if order else None; oldest = stuck[pick["card"]["id"]]["oldest"] if pick and pick["tier"] == "2" else None
+    c.facts["cred"] = dict({"source": source, "cards": len(cards), "pool": len(pool), "dropped": dropped, "skipped_by_rule": skipped, "withheld": withheld,
+                            "deadlines_unreadable": unreadable, "dollars": "payer tracker" if stuck is not None else "not read",
+                            "calendar": cal_source or "not read", "cutoffs": len(stops), "listed": len(order),
+                            "pick": {"tier": pick["tier"], "kind": TIER_KIND[pick["tier"]], "oldest_unpaid": oldest.isoformat() if oldest else None} if pick else None},
+                           **c.facts.pop("cred_dollars", {}))
+    return {"schema": "ehpa-dashboard-cred/1", "next": nxt, "then": [entry(m) for m in order[1:3]], "counts": counts, "cutoffs": stops, "cutoffs_as_of": iso(cal_at),
+            "source": {"cards": source, "cards_as_of": iso(as_of), "payers": "live" if stuck is not None else None, "calendar": cal_source}}, None
 
 
 # ---- what changed since the copy Neon holds --------------------------------------------------------------------------------------------
@@ -1497,7 +1912,7 @@ def build(a):
     series = c.guard("the daily series", lambda: build_series(c), None, "series")
     lists, lists_why = c.guard("the board lists", lambda: build_lists(c, a.board_items, a.board_file), (None, "could not be built"), "lists")
     amd = c.guard("the AdvancedMD stand-ins", lambda: build_amd(c), None, "amd")
-    cred, cred_why = c.guard("the credentialing task", lambda: build_cred(c, a.cred_rows), (None, "could not be built"), "cred")
+    cred, cred_why = c.guard("the credentialing task", lambda: build_cred(c, a.cred_rows, a.calendar, stored), (None, "could not be built"), "cred")
     for name, doc, why in (("series", series, "could not be built"), ("lists", lists, lists_why), ("amd", amd, "database not reachable" if neon.failed and c.entered is None else "could not be built"), ("cred", cred, cred_why)):
         if doc is None: skipped[name] = why or "could not be built"; continue
         if unsafe_text(doc): c.note("unsafe"); skipped[name] = "could not be built"; continue
@@ -1552,7 +1967,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd")
     b = sub.add_parser("build", help="build the documents and the writes file for one run")
     b.add_argument("--run", required=True); b.add_argument("--routine", choices=ROUTINES, default="manual")
-    b.add_argument("--out"); b.add_argument("--repo"); b.add_argument("--ws"); b.add_argument("--board-items"); b.add_argument("--board-file"); b.add_argument("--cred-rows")
+    b.add_argument("--out"); b.add_argument("--repo"); b.add_argument("--ws"); b.add_argument("--board-items"); b.add_argument("--board-file"); b.add_argument("--cred-rows"); b.add_argument("--calendar")
     b.add_argument("--no-neon", action="store_true"); b.add_argument("--neon-json"); b.add_argument("--now"); b.add_argument("--force-all", action="store_true"); b.add_argument("--url")
     try:
         a = p.parse_args(sys.argv[1:] if argv is None else argv)
