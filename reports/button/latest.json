@@ -1,13 +1,13 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-07T1240Z",
+ "stamp": "2026-12-07T1843Z",
  "mode": "live",
  "status": "ok",
  "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 1 checks $0.00 -> 0 checks $0.00; recovered this week $0.00 on 0 claims",
- "note": "columns routine 12:40Z",
+ "note": "",
  "run_url": "",
- "started": "2026-12-07T12:44:05Z",
- "ended": "2026-12-07T12:53:45Z",
+ "started": "2026-12-07T18:43:40Z",
+ "ended": "2026-12-07T18:53:51Z",
  "summary": {
   "columns": {
    "before": {
@@ -65,7 +65,7 @@
    "visits": 7891,
    "actionable": 81,
    "actionable_amt": 14730.0,
-   "asof": "2026-12-07 12:53 UTC",
+   "asof": "2026-12-07 18:53 UTC",
    "recovered": {
     "week": "2026-12-07..2026-12-13",
     "recovered": 0.0,
@@ -86,13 +86,14 @@
    "counts": {
     "helpers copied": 1579,
     "registers": 2232,
-    "python": "/usr/local/bin/python3"
+    "python": "/usr/local/bin/python3",
+    "stedi key": "from the network proxy"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-07T12:44:05Z",
-   "ended": "2026-12-07T12:44:05Z"
+   "started": "2026-12-07T18:43:40Z",
+   "ended": "2026-12-07T18:43:41Z"
   },
   {
    "name": "columns",
@@ -158,8 +159,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-07T12:44:05Z",
-   "ended": "2026-12-07T12:47:28Z"
+   "started": "2026-12-07T18:43:41Z",
+   "ended": "2026-12-07T18:47:05Z"
   },
   {
    "name": "era",
@@ -172,7 +173,7 @@
     "fallback posted": 0,
     "checks dismissed": 1,
     "checks held": 0,
-    "denial lines recorded": 3
+    "denial lines recorded": 56
    },
    "dollars": {
     "unposted before": 0.0,
@@ -181,17 +182,17 @@
    },
    "lines": [
     {
-     "check": 1053779,
-     "payer": "HUMANA",
-     "checknumber": "NO-PAY-202612050006312",
+     "check": 1053780,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "073246826",
      "amount": 0.0,
      "unposted": 0.0,
      "stage": "before"
     }
    ],
    "errors": [],
-   "started": "2026-12-07T12:47:28Z",
-   "ended": "2026-12-07T12:47:37Z"
+   "started": "2026-12-07T18:47:05Z",
+   "ended": "2026-12-07T18:47:16Z"
   },
   {
    "name": "packages",
@@ -202,8 +203,8 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-07T12:47:37Z",
-   "ended": "2026-12-07T12:47:37Z"
+   "started": "2026-12-07T18:47:16Z",
+   "ended": "2026-12-07T18:47:16Z"
   },
   {
    "name": "outstanding",
@@ -306,8 +307,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-07T12:47:37Z",
-   "ended": "2026-12-07T12:47:39Z"
+   "started": "2026-12-07T18:47:16Z",
+   "ended": "2026-12-07T18:47:18Z"
   },
   {
    "name": "denials",
@@ -402,8 +403,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-07T12:47:39Z",
-   "ended": "2026-12-07T12:53:45Z"
+   "started": "2026-12-07T18:47:18Z",
+   "ended": "2026-12-07T18:53:51Z"
   }
  ],
  "packages": [],
