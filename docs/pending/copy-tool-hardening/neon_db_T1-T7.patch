@@ -1,0 +1,180 @@
+--- a/tools/db/neon_db.py
++++ b/tools/db/neon_db.py
+@@ -82,6 +82,9 @@
+     s = str(s or "")
+     for x in _SECRETS: s = s.replace(x, "[redacted]")
+     return _redact(s)
++def _line(s):
++    """the first line of an error text, scrubbed and cut: the lines after it (LINE, DETAIL, CONTEXT) can quote a statement or a document"""
++    return (_scrub(s).strip().splitlines() or [""])[0][:240]
+ class _ScrubStream:
+     """stdout and stderr lose the exact secrets whatever prints them; stderr (messages, tracebacks) also goes through the pattern rules, stdout
+     (data: sql rows, JSON lines) does not - review round 3: a mailto:, a CSS @media or a fonts URL in a stored text must come out unchanged"""
+@@ -93,6 +96,23 @@
+     def flush(self): return self._st.flush()
+     def __getattr__(self, k): return getattr(self._st, k)
+ sys.stdout = _ScrubStream(sys.stdout, False); sys.stderr = _ScrubStream(sys.stderr, True)
++_HERE = os.path.abspath(__file__)
++def _one_line(tp, e, tb):
++    """an error nobody caught: ONE line like every other refusal of this tool (the header: 'every one prints ONE line'), not a traceback;
++    the lines of this file it came through stand at its end. What the DATABASE said about a statement it refused is not repeated: its
++    sentence can quote a value or a piece of the statement, and either can be a patient's - the line carries the database's code
++    (SQLSTATE) alone. The one sentence that is kept is a missing right (42501): it names a schema, a table or a sequence, nothing else."""
++    try:
++        import traceback
++        at = [f.lineno for f in traceback.extract_tb(tb) if os.path.abspath(f.filename) == _HERE]
++        c = sqlstate_of(e)
++        if c[:2] == "22": what = "the database could not read a value (SQLSTATE %s)" % c
++        elif c == "42501": what = "%s: %s" % (tp.__name__, _line(e))
++        elif c or isinstance(e, Refused): what = "the database refused a statement (SQLSTATE %s)" % (c or "not given")
++        else: what = "%s: %s" % (tp.__name__, _line(e))
++        sys.stderr.write("neon_db: %s failed - %s%s\n" % (CMD, what, " (neon_db.py line %s)" % " > ".join(map(str, at)) if at else ""))
++    except Exception: sys.__excepthook__(tp, e, tb)
++sys.excepthook = _one_line
+ BADURL = "neon_db: the connection string does not read as a URL (not printed) - write / ? # @ [ ] inside the password %-encoded"
+ 
+ # ---- the connection string ----------------------------------------------------------------------------------------------------------
+@@ -120,6 +140,14 @@
+     return v
+ 
+ # ---- the three ways to reach Postgres -----------------------------------------------------------------------------------------------
++class Refused(Exception):
++    """a statement the database refused over the HTTPS route: the reason it gave and its five-character code (SQLSTATE)"""
++    def __init__(self, why, code=None): Exception.__init__(self, why); self.sqlstate = code if isinstance(code, str) else None
++def sqlstate_of(e):
++    """the database's own code of an error, whichever route raised it (psycopg: .sqlstate; pg8000: the C field of its dict; HTTPS: Refused)"""
++    c = getattr(e, "sqlstate", None)
++    if not c and getattr(e, "args", None) and isinstance(e.args[0], dict): c = e.args[0].get("C")
++    return c if isinstance(c, str) and len(c) == 5 else ""
+ class DB:
+     """execute(sql, params) with %s placeholders in every mode; rows come back as lists"""
+     def __init__(self, url, mode=None):
+@@ -154,13 +182,19 @@
+         q = re.sub(r"%s", repl, sql) if params else sql             # %s is a place for a value only when values are sent; with none the text goes out as written (like '%sent%' in a view used to leave as '$1ent%')
+         body = json.dumps({"query": q, "params": [p if (p is None or isinstance(p, (int, float, bool))) else str(p) for p in (params or [])]}).encode("utf-8")
+         req = urllib.request.Request("https://%s/sql" % self.host, data=body, method="POST", headers={"Neon-Connection-String": self.url, "Content-Type": "application/json", "Neon-Array-Mode": "true", "Neon-Raw-Text-Output": "true"})
+-        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r: j = json.loads(r.read().decode("utf-8"))
++        try:
++            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r: j = json.loads(r.read().decode("utf-8"))
++        except urllib.error.HTTPError as e:                         # HTTP 400 = a statement the database refused: its reason and its code are in the answer's body
++            try: err = json.loads(e.read().decode("utf-8", "replace")) if e.code == 400 else None
++            except Exception: err = None
++            if not (isinstance(err, dict) and isinstance(err.get("message"), str) and err["message"].strip()): raise   # any other answer stays word for word as it was ("HTTP Error 401: ..." - practice_db.py reads those words)
++            raise Refused(_line(err["message"]), err.get("code")) from None
+         return j.get("rows") or [], j.get("rowCount")
+     def execute(self, sql, params=None, fetch=None):
+         if self.kind == "http":
+             rows, rc = self._http(sql, params)
+             return rows if (fetch or fetch is None) else rc
+-        cur = self.conn.cursor(); cur.execute(sql, params or None)
++        cur = self.conn.cursor(); cur.execute(sql, params) if params else cur.execute(sql)   # pg8000 fails on an empty value list
+         try:
+             if cur.description: return [list(r) for r in cur.fetchall()]
+             return cur.rowcount
+@@ -203,7 +237,7 @@
+   from raw.documents group by 1, 2 order by 1, 2;
+ """
+ UPSERT_DOC = """insert into raw.documents (source, collection, doc_id, body, body_sha256, version, written_at, stamp, loaded_by)
+-values (%s, %s, %s, %s::jsonb, %s, %s, %s::timestamptz, %s, %s)
++values (%s, %s, %s, %s::jsonb, %s, %s, (select case when pg_input_is_valid(t, 'timestamptz') then t::timestamptz end from (select %s::text as t) x), %s, %s)
+ on conflict (source, collection, doc_id) do update set body = excluded.body, body_sha256 = excluded.body_sha256, version = excluded.version,
+   written_at = excluded.written_at, stamp = excluded.stamp, loaded_at = now(), loaded_by = excluded.loaded_by
+ where raw.documents.body_sha256 <> excluded.body_sha256
+@@ -260,19 +294,24 @@
+     if start is not None: out.append(sqltext[start:].rstrip(blank))
+     return out
+ 
+-def hipaa_ok(db):
++def hipaa_ok(db, why=None):
+     if "--no-phi-check" in a: return True
+     try: rows = db.execute("select value from ops.settings where key = 'hipaa_enabled'")
+-    except Exception: return False
++    except Exception as e:
++        if why is not None: why.append("%s: %s" % (type(e).__name__, _line(e)))   # the question itself failed: not the same as "not marked"
++        return False
+     return bool(rows) and str(rows[0][0]).lower() == "true"
+ def require_hipaa(db, what):
+-    if not hipaa_ok(db): sys.exit("neon_db: REFUSED to load %s - the database is not marked HIPAA-ready (ops.settings hipaa_enabled). Enable HIPAA on the Neon project, then: python3 tools/db/neon_db.py set --key hipaa_enabled --value true  (or pass --no-phi-check for data that carries no chart ids or patients)" % what)
++    why = []
++    if hipaa_ok(db, why): return
++    if why: sys.exit("neon_db: could not load %s - the question for the HIPAA marker (ops.settings hipaa_enabled) failed: %s" % (what, why[0]))
++    sys.exit("neon_db: REFUSED to load %s - the database is not marked HIPAA-ready (ops.settings hipaa_enabled). Enable HIPAA on the Neon project, then: python3 tools/db/neon_db.py set --key hipaa_enabled --value true  (or pass --no-phi-check for data that carries no chart ids or patients)" % what)
+ 
+ def written_at_of(body, doc_id):
+     for k in ("_written", "at", "built", "finished", "ended", "saved_at", "updated", "updatedAt", "created", "createdAt"):
+         v = body.get(k) if isinstance(body, dict) else None
+         if isinstance(v, str) and re.match(r"^\d{4}-\d{2}-\d{2}", v): return v
+-        if isinstance(v, (int, float)) and v > 1e12: return datetime.datetime.fromtimestamp(v / 1000, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++        if isinstance(v, (int, float)) and 1e12 < v < 1e14: return datetime.datetime.fromtimestamp(v / 1000, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+     m = STAMP_RE.search(doc_id or "")
+     return "%s-%s-%sT%s:%s:00Z" % m.groups() if m else None
+ def stamp_of(body, doc_id):
+@@ -280,18 +319,33 @@
+     if isinstance(s, str) and STAMP_RE.search(s): return re.sub(r"[^0-9TZ]", "", STAMP_RE.search(s).group(0))
+     m = STAMP_RE.search(doc_id or ""); return re.sub(r"[^0-9TZ]", "", m.group(0)) if m else None
+ 
++REFUSED = []; UNREAD = []      # what a load left out: (collection/doc_id, SQLSTATE) the database refused as data; files that are not JSON
++def done(line):
++    """the answer line of a load. A load that left something out says INCOMPLETE first - so the line no longer starts 'neon load-' - and
++    ends non-zero. The line carries counts and codes only: the documents' names (an id can spell a patient's name) are in ops.load_log.note."""
++    if not (REFUSED or UNREAD): print(line); return
++    left = []
++    if REFUSED: left.append("%d document(s) the database refused (SQLSTATE %s)" % (len(REFUSED), ", ".join(sorted({c for _, c in REFUSED}))))
++    if UNREAD: left.append("%d file(s) not readable as JSON" % len(UNREAD))
++    db.close(); sys.exit("neon_db: INCOMPLETE - %s; which ones: ops.load_log.note of this load. The rest: %s" % ("; ".join(left), line))
+ def upsert_documents(db, source, items, command):
+-    """items: iterable of (collection, doc_id, body dict|list, version|None). Returns counts; writes ops.load_log."""
++    """items: iterable of (collection, doc_id, body dict|list, version|None). Returns counts; writes ops.load_log.
++    A document the database refuses as DATA (SQLSTATE class 22: a value it cannot store) is noted in REFUSED and the copy goes on;
++    any other error ends the load as before."""
+     t0 = time.perf_counter(); ins = upd = same = 0; nbytes = 0
+     for coll, did, body, ver in items:
+         s = dumps(body); h = sha(s); nbytes += len(s)
+         if DRY: ins += 1; continue
+-        r = db.execute(UPSERT_DOC, [source, coll, did, s, h, ver, written_at_of(body, did), stamp_of(body, did), BY])   # one round trip: no row back = unchanged
++        try: r = db.execute(UPSERT_DOC, [source, coll, did, s, h, ver, written_at_of(body, did), stamp_of(body, did), BY])   # one round trip: no row back = unchanged
++        except Exception as e:
++            if sqlstate_of(e)[:2] != "22": raise
++            REFUSED.append(("%s/%s" % (coll, did), sqlstate_of(e))); continue
+         if not r: same += 1
+         elif str(r[0][0]).lower() in ("true", "t", "1"): ins += 1
+         else: upd += 1
+     ms = int((time.perf_counter() - t0) * 1000)
+-    if not DRY: db.execute("insert into ops.load_log (command, source, inserted, updated, unchanged, bytes, duration_ms, loaded_by) values (%s, %s, %s, %s, %s, %s, %s, %s)", [command, source, ins, upd, same, nbytes, ms, BY])
++    left = "; ".join(["refused %s (%s)" % r for r in REFUSED] + ["not readable %s" % u for u in UNREAD])[:4000] or None
++    if not DRY: db.execute("insert into ops.load_log (command, source, inserted, updated, unchanged, bytes, duration_ms, loaded_by, note) values (%s, %s, %s, %s, %s, %s, %s, %s, %s)", [command, source, ins, upd, same, nbytes, ms, BY, left])
+     return ins, upd, same, nbytes, ms
+ 
+ def load_json(p):
+@@ -357,7 +411,7 @@
+             if body is None: continue
+             items.append((e["collection"], e["doc_id"], body, None))
+     ins, upd, same, nb, ms = upsert_documents(db, "practice_db", items, "load-writes " + os.path.basename(out.rstrip("/\\")))
+-    print("neon load-writes via %s: %d writes file(s), %d document(s) -> %d new, %d updated, %d unchanged (%d KB, %d ms)%s" % (db.kind, len(files), len(items), ins, upd, same, nb // 1024, ms, " [dry]" if DRY else ""))
++    done("neon load-writes via %s: %d writes file(s), %d document(s) -> %d new, %d updated, %d unchanged (%d KB, %d ms)%s" % (db.kind, len(files), len(items), ins, upd, same, nb // 1024, ms, " [dry]" if DRY else ""))
+ 
+ elif CMD == "load-docs":
+     src, source = opt("--src"), opt("--source")
+@@ -370,11 +424,11 @@
+         for f in sorted(files):
+             if not f.endswith(".json"): continue
+             try: body = load_json(os.path.join(root, f))
+-            except Exception: continue
++            except Exception: UNREAD.append("%s/%s" % (rel, f)); continue       # counted and named in the load's log row, no longer skipped without a word
+             items.append((rel, f[:-5], body, None))
+     ins, upd, same, nb, ms = upsert_documents(db, source, items, "load-docs " + source)
+     colls = sorted({c for c, _, _, _ in items})
+-    print("neon load-docs via %s: %s -> %d document(s) in %d collection(s) [%s] -> %d new, %d updated, %d unchanged (%d KB, %d ms)%s" % (db.kind, source, len(items), len(colls), ", ".join(colls)[:200], ins, upd, same, nb // 1024, ms, " [dry]" if DRY else ""))
++    done("neon load-docs via %s: %s -> %d document(s) in %d collection(s) [%s] -> %d new, %d updated, %d unchanged (%d KB, %d ms)%s" % (db.kind, source, len(items), len(colls), ", ".join(colls)[:200], ins, upd, same, nb // 1024, ms, " [dry]" if DRY else ""))
+ 
+ elif CMD == "load-page":
+     slug, url, f, title = opt("--slug"), opt("--url"), opt("--file"), opt("--title")
+@@ -422,7 +476,7 @@
+         if prev and prev[0][0] == h: continue
+         db.execute("insert into raw.files (source, relpath, text_body, sha256, bytes, file_mtime, loaded_by) values (%s, %s, %s, %s, %s, %s::timestamptz, %s) on conflict (source, relpath) do update set text_body = excluded.text_body, sha256 = excluded.sha256, bytes = excluded.bytes, file_mtime = excluded.file_mtime, loaded_at = now(), loaded_by = excluded.loaded_by",
+                    [source, relpath, text, h, len(text.encode("utf-8")), datetime.datetime.fromtimestamp(mt, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), BY]); tn += 1
+-    print("neon load-files via %s: %s -> %d JSON document(s) (%d new, %d updated, %d unchanged) + %d text file(s) written (%d KB, %d ms)%s" % (db.kind, prefix or root, len(items), ins, upd, same, tn, nb // 1024, ms, " [dry]" if DRY else ""))
++    done("neon load-files via %s: %s -> %d JSON document(s) (%d new, %d updated, %d unchanged) + %d text file(s) written (%d KB, %d ms)%s" % (db.kind, prefix or root, len(items), ins, upd, same, tn, nb // 1024, ms, " [dry]" if DRY else ""))
+ 
+ elif CMD == "run-log":
+     routine, stamp, status, headline = opt("--routine"), opt("--stamp"), opt("--status", "ok"), opt("--headline", "")
