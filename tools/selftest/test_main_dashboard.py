@@ -1753,25 +1753,25 @@ try:
           and all(s in open(os.path.join(ROOT, "nightly", "main_dashboard_step.md"), encoding="utf-8").read()
                   for s in ("tools/db/main_dashboard.py build --run", "ArtifactData", "batch", "load-docs --src", "--source main_dashboard", "never retry")))
     # The runbook is what a run follows word for word, so its wording is pinned to the helper: the folder the command is started in, the
-    # flags it may add and when, the two lines that mean "no call", the copy command with the helper's own time limits, and what a refusal means.
+    # flags it may add and when, the two lines that mean "no call", the copy command as the helper's summary names it (one plain command), and what a refusal means.
     book = open(os.path.join(ROOT, "nightly", "main_dashboard_step.md"), encoding="utf-8").read()
     pins = ("`cd <the attached clone's own path> && python3 tools/db/main_dashboard.py build --run <stamp> --routine <columns | button | cascade | feed>`",
             "With this run's stamp as the run writes it", "adds `--cred-rows /home/claude/unbilled/cred_board_rows.json` (the Billing Button never does: its card list of that name carries no turn)",
-            "ONLY a run that already saved the whole board", "`--board-items <that board_items folder, or its items.json> --board-file /home/claude/unbilled/outbox/board_updates_<stamp>.json`",
-            "Never read or save the board for this step.", "ONE line that starts \"main_dashboard:\"", "A line that says \"nothing written\" or ends \"page url not set\": no call, no Neon copy.",
+            "ONLY a run that already saved the whole board", "`--board-items <scratchpad>/board_items --board-file /home/claude/unbilled/outbox/board_updates_<stamp>.json`", "it saved no whole board and adds neither",
+            "Never read or save the board for this step.", "ONE line that starts \"main_dashboard:\"", "A line that says \"nothing written\" or ends \"page url not set\": no call, no Neon copy.", "\"nothing written\" is always the step's own failure",
             "ends \"page <link>\": ONE ArtifactData call, action batch", "NOT one of the boards of the BOARD ACCESS RULE", "Only after that call answered without an error",
-            "`cd <the attached clone's own path> && NEON_CONNECT_TIMEOUT=5 NEON_HTTP_TIMEOUT=%d python3 tools/db/neon_db.py load-docs --src <the folder of the writes file the line named>/docs --source main_dashboard`" % md.Neon.QUESTION_S,
+            "`cd <the attached clone's own path> && %s --src <the folder of the writes file the line named>/docs --source %s`" % (summ["neon_copy"].split(" --src ")[0], md.NEON_SOURCE),
             "one try - any error, refusal or request for an approval: no retry, no debugging, one line in the digest and go on - and this step never delays, repeats or changes any step above it and is skipped without a word when the helper file is missing.",
-            "No second call either", "never retry, never debug, never let this step delay billing",
-            "DASHBOARD_URL in the helper", "the FIRST batch write to the page is made in an attended session",
+            "No second call either", "never retry, never debug, never let this step delay billing", "never waited for, never a package, an e-mail or a notification",
+            "DASHBOARD_URL in the helper", "The FIRST batch write to the page was made in an attended session before the four texts pointed here: a run checks nothing about it and waits for nothing.",
             "`--calendar <a folder or a file>`", "The nightly cascade is the run that passes it (cascade.txt STEP 5d", "its command ends `--calendar /home/claude/unbilled/calendar_entries.json`",
-            "only the file THIS run wrote after THIS read is ever passed", "loses nothing", "carried along for 3 days",
+            "one line in the digest, write no file, and the command goes without --calendar", "only the file THIS run wrote after THIS read is ever passed", "loses nothing", "carried along for 3 days",
             "EVERY entry that is not done, never a part of them", "which may say when it was read: \"read_at\"", "only a run that also adds `--cred-rows` should", "may not be kept; the line then says so")
     named = sorted(set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", book))); asked = re.search(r"--routine <([^>]*)>", book)
     check("11e2. the runbook's wording is pinned: the clone's folder first, --cred-rows for the cascade only, --board-items with --board-file only after a saved board, --calendar for a run's own "
           "saved read of the calendar (EVERY entry that is not done; the nightly cascade is the run that passes it - its own file, written after its own read -, only a run that also passes the card list should, and a run that does not loses nothing), "
-          "the two lines that mean no call, "
-          "the copy from the folder the line named with the helper's time limits, the ONE rule the four run texts carry (a request for an approval is a refusal; no second call), the first write attended; every flag it names is one the two tools take",
+          "the two lines that mean no call (the one that says nothing written is the step's own failure and goes into the digest), "
+          "the copy from the folder the line named as one plain command, the ONE rule (a request for an approval is a refusal; no second call; on the Billing Button never an approval package), the first write attended; every flag it names is one the two tools take",
           not [s for s in pins if s not in book] and len(book.splitlines()) <= 17 and not re.search(r"\$\s?\d|\d{6,}", book)
           and named == ["--board-file", "--board-items", "--calendar", "--cred-rows", "--routine", "--run", "--source", "--src"] and all('"%s"' % f in src for f in named if f not in ("--src", "--source"))
           and asked is not None and sorted(asked.group(1).split(" | ")) == sorted(set(md.ROUTINES) - {"manual"}) and summ["neon_copy"].split(" --src ")[0] in book,
