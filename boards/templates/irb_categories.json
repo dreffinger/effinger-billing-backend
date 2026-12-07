@@ -1,0 +1,70 @@
+{
+  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file. The rule asks in rule_order and the first answer wins: denial_id - a card id that matches it goes to denials; by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern); by_ask - the card's 'ask'; a card none of them answers goes to default. top_labels, top_ask and top_other name the sub-groups shown under each list.",
+  "order": ["insurance", "denials", "questions"],
+  "titles": {
+    "insurance": "Insurance",
+    "denials": "Denials",
+    "questions": "Billing Questions"
+  },
+  "by_label": {
+    "INSURANCE LOOK-UP": "insurance",
+    "CARRIER NEEDED": "insurance",
+    "EMPLOYER PLAN CARD NEEDED": "insurance",
+    "AUTHORIZATION": "insurance",
+    "DENIAL": "denials",
+    "APPEAL": "denials",
+    "APPEAL FOLLOW-UP": "denials",
+    "RECORDS": "denials",
+    "CREDENTIALING": "denials",
+    "PLACE OF SERVICE": "denials",
+    "CORRECTED CLAIM": "denials",
+    "HOSPICE AFTER GV": "denials",
+    "RE-DATE NOT FINISHED": "denials",
+    "ASK THE PAYER": "denials",
+    "ASK THE SECONDARY": "denials",
+    "WHICH SECONDARY": "questions",
+    "PLAN IN FORCE": "questions",
+    "ONE DECISION": "questions",
+    "DECIDE": "questions",
+    "YOUR CALL": "questions",
+    "PAST 12 MONTHS": "questions"
+  },
+  "by_ask": {
+    "facesheet": "insurance",
+    "carrier": "insurance",
+    "decision": "questions"
+  },
+  "denial_id": "^denial-[0-9x]+-[0-9]+$",
+  "default": "questions",
+  "rule_order": ["denial_id", "by_label", "by_ask"],
+  "label_pattern": "^\\s*([A-Z][A-Z0-9 '&/-]*?)\\s*[(:]",
+  "top_labels": {
+    "INSURANCE LOOK-UP": "Insurance look-up",
+    "CARRIER NEEDED": "Carrier needed",
+    "EMPLOYER PLAN CARD NEEDED": "Employer plan card",
+    "AUTHORIZATION": "Authorization",
+    "DENIAL": "Denial",
+    "APPEAL": "Appeal",
+    "APPEAL FOLLOW-UP": "Appeal follow-up",
+    "RECORDS": "Records request",
+    "CREDENTIALING": "Credentialing",
+    "PLACE OF SERVICE": "Place of service",
+    "CORRECTED CLAIM": "Corrected claim",
+    "HOSPICE AFTER GV": "Hospice after GV",
+    "RE-DATE NOT FINISHED": "Re-date not finished",
+    "ASK THE PAYER": "Ask the payer",
+    "ASK THE SECONDARY": "Ask the secondary",
+    "WHICH SECONDARY": "Which secondary",
+    "PLAN IN FORCE": "Plan in force",
+    "ONE DECISION": "One decision",
+    "DECIDE": "Decision",
+    "YOUR CALL": "Your call",
+    "PAST 12 MONTHS": "Past 12 months"
+  },
+  "top_ask": {
+    "facesheet": "Face sheet needed",
+    "carrier": "Carrier needed",
+    "decision": "Decision"
+  },
+  "top_other": "Other"
+}
