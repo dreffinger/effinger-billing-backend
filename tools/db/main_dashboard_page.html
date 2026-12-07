@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>ehpa Main Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<script>
+/* palette before first paint: the viewer's saved pick (the same key the Practice Database page keeps), else Light (William 11/12/2026) */
+(function(){ var p=null; try{ p=localStorage.getItem('ehpa-feed-palette'); }catch(e){}
+  var ok={lapis:1,midnight:1,navy:1,plum:1,light:1}; document.documentElement.setAttribute('data-ehpa', ok[p] ? p : 'light'); })();
+</script>
+<style>
+/* ehpa Main Dashboard - the first page of the day: is the back end running, is revenue coming.
+   Layout: header (lockup, palette, window, Refresh, one status line), six squares in William's order of looking, then Financial health,
+   Is the back end running?, Your lists, Needs your answer, Next credentialing task, All pages.
+   Colour: the five ehpa palettes exactly as the Practice Database page has them, Light by default; this page's own signature is the
+   pale light-blue ground under white cards, and the cross-and-circle mark in the light purple of the nightly-cascade chart.
+   Type: Quicksand for words, JetBrains Mono for every number.
+   Data: the page's own database (the db capability), collections status and series - the contract is at the top of the script.
+   Source: tools/db/main_dashboard_page.html on main. */
+:root{--font:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--r:14px;--r-lg:18px;--pill:999px;
+  /* Light, verbatim from the Practice Database page - the default here */
+  --bg:#ffffff;--bg-deep:#f4f5f8;--surface:#ffffff;--surface-2:#f2f2f2;--line:#d7d8da;--line-strong:#bfbfbf;--ink:#082f35;--ink-2:#222428;--muted:#636469;--dim:#737478;
+  --accent:#0054e9;--on-accent:#ffffff;--accent-soft:#e0f4fd;--accent-2:#b4169e;--ok:#1b8037;--ok-soft:#dcfae6;--warn:#917005;--warn-soft:#fff3c4;--bad:#c5000f;--bad-soft:#fbdcdf;
+  --pulled:#4e8f6e;--grad:linear-gradient(135deg,#0054e9 0%,#70d6f8 100%);--grid:rgba(8,47,53,.08);color-scheme:light;
+  --cascade:#ddd2f8;--cascade-2:#b49cee;--cascade-edge:#9a80e0;
+  /* this page's own tokens: the light-blue ground (from --accent-soft #e0f4fd and the sky blue #70d6f8), text inks that hold AA on it,
+     the sky series of the claims-submitted chart, and the logo */
+  --ground:#e0f4fd;--ground-grid:rgba(255,255,255,.62);--card-line:#b7e2f6;--ok-ink:#187a34;--warn-ink:#7a5e00;--bad-ink:#c5000f;
+  --hosp:var(--accent);--notin:#cf7f00;--sub:#70d6f8;--sub-edge:#2a9fd0;--guide:rgba(8,47,53,.5);--guide-band:rgba(8,47,53,.06);--rest:.4;--rule:var(--line);
+  --mark-bg:linear-gradient(135deg,#f6fcff 0%,#c3e9fb 100%);--mark-line:#a8dcf4;--mark-ring:#b49cee;--mark-cross:#ddd2f8;--mark-edge:#9a80e0}
+:root[data-ehpa="lapis"]{--bg:#0b1f4d;--bg-deep:#071538;--surface:#132c66;--surface-2:#1a387d;--line:#23418a;--line-strong:#3b5fae;--ink:#f2f5ff;--ink-2:#dde5fb;--muted:#b9c6ea;--dim:#8ea1d2;
+  --accent:#cf9544;--on-accent:#0b1f4d;--accent-soft:rgba(207,149,68,.18);--accent-2:#79a6ff;--ok:#5fd394;--ok-soft:rgba(95,211,148,.16);--warn:#f5b84d;--warn-soft:rgba(245,184,77,.16);
+  --bad:#ff7b8a;--bad-soft:rgba(255,123,138,.16);--pulled:#8fc7a6;--grad:linear-gradient(135deg,#cf9544 0%,#79a6ff 100%);--grid:rgba(255,255,255,.06);color-scheme:dark}
+:root[data-ehpa="midnight"]{--bg:#082f35;--bg-deep:#07292f;--surface:#214449;--surface-2:#2d5057;--line:#1d4b53;--line-strong:#3c6169;--ink:#f4f5f7;--ink-2:#dee2e6;--muted:#cacaca;--dim:#9da8b4;
+  --accent:#70d6f8;--on-accent:#082f35;--accent-soft:#1f5a68;--accent-2:#f841e0;--ok:#3dd475;--ok-soft:#164a41;--warn:#ffc409;--warn-soft:#3d4020;--bad:#df7079;--bad-soft:#3d1b22;
+  --pulled:#7fbfa0;--grad:linear-gradient(135deg,#70d6f8 0%,#f841e0 100%);--grid:rgba(255,255,255,.06);color-scheme:dark}
+:root[data-ehpa="navy"]{--bg:#253e59;--bg-deep:#21374e;--surface:#304861;--surface-2:#3b516a;--line:#1f3450;--line-strong:#465b72;--ink:#ffffff;--ink-2:#dee2e6;--muted:#cacaca;--dim:#989aa2;
+  --accent:#70d6f8;--on-accent:#082f35;--accent-soft:#2a4f68;--accent-2:#f841e0;--ok:#3dd475;--ok-soft:#1f4a3c;--warn:#ffc409;--warn-soft:#4a4020;--bad:#e58f95;--bad-soft:#4d1f2a;
+  --pulled:#86c3a4;--grad:linear-gradient(135deg,#70d6f8 0%,#f841e0 100%);--grid:rgba(255,255,255,.07);color-scheme:dark}
+:root[data-ehpa="plum"]{--bg:#181924;--bg-deep:#1d122e;--surface:#2c2933;--surface-2:#232529;--line:#3c3941;--line-strong:#626468;--ink:#ffffff;--ink-2:#d1d2d3;--muted:#adaeaf;--dim:#77787a;
+  --accent:#9be8e2;--on-accent:#19171d;--accent-soft:#243a3f;--accent-2:#f841e0;--ok:#50ef73;--ok-soft:#173a1d;--warn:#ffd442;--warn-soft:#3d3616;--bad:#ff877a;--bad-soft:#3f1f22;
+  --pulled:#8ccaa8;--grad:linear-gradient(135deg,#9be8e2 0%,#f841e0 100%);--grid:rgba(255,255,255,.07);color-scheme:dark}
+/* the four dark palettes: this page's tokens (cascade purples as on the Practice Database page; the mark sits on a deep tile) */
+:root[data-ehpa="lapis"],:root[data-ehpa="midnight"],:root[data-ehpa="navy"],:root[data-ehpa="plum"]{
+  --cascade:#d9ccfa;--cascade-2:#b9a2f2;--cascade-edge:transparent;--ground:var(--bg);--ground-grid:var(--grid);--card-line:var(--line);
+  --ok-ink:var(--ok);--warn-ink:var(--warn);--bad-ink:var(--bad);--hosp:var(--accent);--notin:var(--warn);--sub:#70d6f8;--sub-edge:transparent;--guide:rgba(255,255,255,.55);--guide-band:rgba(255,255,255,.07);--rest:.46;--rule:rgba(255,255,255,.13);
+  --mark-bg:var(--bg-deep);--mark-line:var(--line-strong);--mark-ring:#b9a2f2;--mark-cross:#d9ccfa;--mark-edge:transparent}
+:root[data-ehpa="lapis"]{--bad-ink:#ff8f9c;--hosp:#79a6ff}   /* Lapis: its gold accent would sit too near the amber of "not entered" */
+:root[data-ehpa="midnight"]{--bad-ink:#f0959c;--sub:#9db9ff}
+:root[data-ehpa="navy"]{--bad-ink:#f2a0a6;--sub:#a9c1ff}
+
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:500 15px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--ground-grid) 1px,transparent 1px),linear-gradient(90deg,var(--ground-grid) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:1180px;margin:0 auto;overflow-wrap:anywhere;padding-block:18px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:700}
+h1{font-size:26px;line-height:1.1} h2{font-size:16px;letter-spacing:.01em}
+p{margin:0}
+a{color:var(--accent)} a:hover{text-decoration-thickness:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums} .num{font-size:.95em} .nw{white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+
+/* ---- header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin-bottom:16px}
+.lockup{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{width:46px;height:46px;flex:none;border-radius:12px;background:var(--mark-bg);border:1px solid var(--mark-line);display:grid;place-items:center}
+.mark svg{width:32px;height:32px;display:block}
+.mk-edge{stroke:var(--mark-edge)} .mk-ring{stroke:var(--mark-ring)} .mk-cross{stroke:var(--mark-cross)}
+.brand{font:700 12px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;min-width:0}
+.btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:600 13.5px var(--font);padding:8px 14px;border-radius:var(--pill);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--accent)} .btn[disabled]{opacity:.6;cursor:progress} .btn svg{width:15px;height:15px}
+.spin svg{animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+.pal,.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line-strong);border-radius:var(--pill);padding:3px;gap:3px;background:var(--surface)}
+.pal button,.seg button{border:0;background:transparent;color:var(--muted);font:600 12.5px var(--font);padding:6px 10px;border-radius:var(--pill);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg button{font-size:13px;padding:6px 13px}
+.pal button i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.35)}
+.pal button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)} .pal button[aria-pressed="true"] i{border-color:var(--on-accent)}
+.status{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-height:1.5em}
+.status:empty{display:none}
+.status b{font-weight:700} .status .ic{width:16px;height:16px;flex:none}
+.status.fresh .ic{color:var(--ok)} .status.warn{color:var(--warn-ink);font-weight:600} .status.bad{color:var(--bad-ink);font-weight:700;font-size:15px}
+.notice{flex-basis:100%;font-size:13.5px;color:var(--bad-ink);font-weight:600}
+.first{border:1px dashed var(--line-strong);background:var(--surface);border-radius:var(--r-lg);padding:16px 18px;margin-bottom:14px;color:var(--ink-2);font-size:14.5px}
+.first b{display:block;font-size:16px;margin-bottom:2px;color:var(--ink)} .first span{display:block;max-width:78ch}
+
+/* ---- status chips: a word and an icon, never colour alone */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:var(--pill);padding:3px 10px 3px 8px;font:700 12px/1.35 var(--font);letter-spacing:.02em;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.chip .ic{width:13px;height:13px;flex:none}
+.chip.ok{background:var(--ok-soft);color:var(--ok-ink)} .chip.warn{background:var(--warn-soft);color:var(--warn-ink)} .chip.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.ic{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-2px}
+
+/* ---- the six squares */
+.squares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sq{background:var(--surface);border:1px solid var(--card-line);border-radius:var(--r-lg);padding:15px 18px 13px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.sq>header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
+.sq h2{font-size:14px;color:var(--ink-2);letter-spacing:0}
+.hl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;min-height:36px;color:var(--muted);font-size:13.5px;line-height:1.3}
+.hl b{font:600 30px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.01em}
+.hl .l2{flex-basis:100%;color:var(--ink-2);font-size:13.5px} .hl .l2 b{font:600 14px var(--mono);letter-spacing:0}
+.sq .chart,.sq .cols,.sq .eff{margin-top:auto}
+.foot{font-size:12px;line-height:1.4;color:var(--muted);min-height:2.8em}
+.foot i,.key i{display:inline-block;width:9px;height:9px;border-radius:2.5px;margin:0 4px 0 0;vertical-align:-0.5px}
+.foot .key{white-space:nowrap;margin-right:9px} .foot .key.flow{margin-right:0} .foot i.k-guide{width:14px;height:0;border-radius:0;border-top:1.5px dashed var(--guide);vertical-align:3px;margin-right:5px}
+.none{display:grid;place-items:center;text-align:center;min-height:132px;color:var(--muted);font-size:13.5px;border:1px dashed var(--line-strong);border-radius:12px;padding:12px}
+.none.flat{min-height:0;place-items:start;text-align:left;padding:12px 14px}
+.chart{position:relative;width:100%;min-width:0;border-radius:8px} .chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--mono);font-size:10px;fill:var(--muted)} .chart text.now{fill:var(--ink-2);font-weight:600} .chart text.val{fill:var(--ink-2);font-weight:600} .chart text.gd{fill:var(--ink-2)}
+.chart .gl{stroke:var(--rule);stroke-width:1} .chart .gdl{stroke:var(--guide);stroke-width:1;stroke-dasharray:3 3} .chart .gdo{stroke:var(--surface);stroke-width:1;opacity:.8} .chart .band{fill:var(--guide-band)}
+.chart .hot{fill:var(--ink);opacity:.07} .chart .stub{fill:var(--line-strong)} .chart .brk{fill:var(--surface)} .chart .hit{fill:transparent;cursor:default}
+.s-pulled{fill:var(--pulled)} .s-notin{fill:var(--notin)} .s-hosp{fill:var(--hosp)} .s-rest{fill:var(--hosp);fill-opacity:var(--rest);stroke:var(--hosp);stroke-opacity:.6;stroke-width:1}
+.s-checked{fill:var(--cascade);stroke:var(--cascade-edge);stroke-width:1} .s-changed{fill:var(--cascade-2);stroke:var(--cascade-edge);stroke-width:1}
+.s-sub{fill:var(--sub);stroke:var(--sub-edge);stroke-width:1} .dimbar{opacity:.38}
+i.s-pulled{background:var(--pulled)} i.s-notin{background:var(--notin)} i.s-hosp{background:var(--hosp)} i.s-rest{background:var(--hosp);opacity:var(--rest)}
+@supports (background:color-mix(in srgb,red 50%,blue)){ i.s-rest{opacity:1;background:color-mix(in srgb,var(--hosp) 42%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hosp) 75%,var(--surface))} }
+i.s-checked{background:var(--cascade);box-shadow:inset 0 0 0 1px var(--cascade-edge)} i.s-changed{background:var(--cascade-2);box-shadow:inset 0 0 0 1px var(--cascade-edge)} i.s-sub{background:var(--sub);box-shadow:inset 0 0 0 1px var(--sub-edge)}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--bg-deep);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.4;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));opacity:0;transition:opacity .12s;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.tip b{font-family:var(--mono);font-weight:600} .tip div:first-child{color:var(--muted)}
+
+/* square 4: the four Claim Center columns */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1}
+.col{background:var(--surface-2);border-radius:12px;padding:10px 12px 8px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.col .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.col .v{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;white-space:nowrap;font:600 28px/1.15 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.col .v .ic{width:16px;height:16px}
+.col.ok .v{color:var(--ok-ink)} .col.bad .v{color:var(--bad-ink)}
+.col .spark{margin-top:auto;height:30px;min-width:0} .col .spark svg{display:block;width:100%;height:30px;overflow:visible}
+.spark .ln{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .spark .ar{fill:var(--accent);opacity:.1} .spark .lim{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:2 3}
+.spark .dot{fill:var(--accent);stroke:var(--surface-2);stroke-width:2} .col.bad .spark .dot{fill:var(--bad)}
+
+/* square 6: the claims-efficiency grid, laid out as AdvancedMD lays it out */
+.eff{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;flex:1;align-content:stretch}
+.eff .h{font:600 11.5px/1.2 var(--font);color:var(--muted);align-self:end;text-align:center;padding-bottom:1px}
+.eff .rh{font:600 11.5px/1.2 var(--font);color:var(--muted);align-self:center;padding-right:4px}
+.eff .c{border-radius:10px;min-height:46px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid var(--rule);min-width:0}
+.eff .c b{font:600 19px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px 4px;white-space:nowrap}
+.eff .c b .ic{width:12px;height:12px}
+.eff .c span{font:500 11px/1.2 var(--mono);color:var(--muted);text-align:center}
+.eff .c.zero{background:var(--surface-2);border-color:transparent} .eff .c.zero b{color:var(--muted)}
+.eff .c.over{background:var(--bad-soft);border-color:transparent} .eff .c.over b .ic{color:var(--bad-ink)}
+.eff .c.empty{border:0;min-height:0}
+
+/* ---- sections under the squares */
+.sec{margin-top:24px;min-width:0}
+.sec>header{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin:0 2px 10px}
+.sec .note{color:var(--muted);font-size:13px}
+.block{background:var(--surface);border:1px solid var(--card-line);border-radius:var(--r-lg);padding:6px 18px;min-width:0}
+.block>.none.flat{border:0;padding:12px 0}
+.fin{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--card-line);border-radius:var(--r);padding:12px 13px;min-width:0;display:flex;flex-direction:column;gap:5px;color:var(--ink)}
+.tile .k{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.25}
+.tile .v{font:600 20px/1.15 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .v small{font:600 12px var(--font);color:var(--muted);margin-left:4px}
+.tile .d{font:500 12px/1.3 var(--mono);color:var(--ink-2);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tile .d .ic{width:11px;height:11px;flex:none;fill:currentColor;stroke:none} .tile .d em{font:500 12px var(--font);color:var(--muted);font-style:normal;min-width:0}
+.fin>.none{grid-column:1/-1} .lists>.none{flex:1 1 100%} .fin>.none,.lists>.none,.pages>.none{background:var(--surface);border:1px solid var(--card-line);border-radius:var(--r-lg);padding:14px 18px}
+.proc{display:grid;grid-template-columns:104px minmax(170px,1.1fr) minmax(252px,.9fr) minmax(0,2fr);grid-template-areas:"chip name when head";gap:2px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}
+.proc:first-child{border-top:0}
+.p-chip{grid-area:chip} .p-name{grid-area:name;min-width:0} .p-when{grid-area:when;color:var(--ink-2);font-size:13px;white-space:nowrap} .p-head{grid-area:head;color:var(--ink-2);font-size:13.5px;overflow-wrap:anywhere}
+.p-name b{display:block;font-size:14px;line-height:1.3} .p-name span{color:var(--muted);font-size:12.5px}
+.lists{display:flex;flex-wrap:wrap;gap:10px} .lists>.list{flex:1 1 150px}
+.list .v{font-size:26px} .list .d{color:var(--muted);min-height:1.3em} .list .go{margin-top:2px;font:700 12.5px var(--font);color:var(--accent);display:inline-flex;align-items:center;gap:5px} .list .go .ic{width:13px;height:13px}
+a.tile{text-decoration:none} a.tile:hover{border-color:var(--accent)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.duo .sec{display:flex;flex-direction:column} .duo .block{flex:1}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)} .q:first-child{border-top:0}
+.q-t{font-weight:700;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere} .q-m{grid-column:1;color:var(--muted);font-size:13px} .q-m b{font:600 13px var(--mono);color:var(--ink-2)}
+.q .go,.cred .go{grid-column:2;grid-row:1/span 2;font:700 13px var(--font);display:inline-flex;align-items:center;gap:5px;text-decoration:none;white-space:nowrap} .go .ic{width:13px;height:13px}
+.q .go:hover,.cred .go:hover{text-decoration:underline}
+.calm{padding:14px 0;color:var(--ink-2);display:flex;align-items:center;gap:8px} .calm .ic{width:16px;height:16px;color:var(--ok)}
+.more{padding:8px 0 10px;color:var(--muted);font-size:13px;border-top:1px solid var(--rule)}
+.cred{padding:12px 0;display:grid;gap:8px}
+.cred h3{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere} .cred .why{color:var(--muted);font-size:13.5px;max-width:64ch}
+.cred .facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--ink-2)} .cred .facts b{font:600 14px var(--mono)} .cred .facts strong{font-weight:700;color:var(--ink)} .cred .facts .late{color:var(--warn-ink);font-weight:700}
+.cred .next{font-size:14px;color:var(--ink-2)} .cred .next em{font-style:normal;font-weight:700;color:var(--ink)}
+.pages{display:flex;flex-wrap:wrap;gap:8px}
+.pages a{font:600 13px var(--font);text-decoration:none;color:var(--accent);background:var(--surface);border:1px solid var(--card-line);border-radius:var(--pill);padding:6px 13px}
+.pages a:hover{border-color:var(--accent)}
+.pages .none{flex:1}
+.endnotes{margin:22px 2px 0;color:var(--muted);font-size:12.5px;line-height:1.5;display:grid;gap:3px;max-width:90ch}
+
+@media (max-width:1120px){ .fin{grid-template-columns:repeat(4,minmax(0,1fr))} .squares{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:860px){ .duo{grid-template-columns:minmax(0,1fr)} .lists>.list{flex-basis:30%}
+  .proc{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"name when chip" "head head head";gap:4px 14px} }
+@media (max-width:640px){ .squares{grid-template-columns:minmax(0,1fr)} h1{font-size:22px} .tools{justify-content:flex-start}
+  .pal button{padding:6px 8px} .pal button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .pal button i{width:15px;height:15px} }
+@media (max-width:560px){ .fin{grid-template-columns:repeat(2,minmax(0,1fr))} .block{padding:4px 14px} .sq{padding:14px 14px 12px} .lists>.list{flex-basis:40%}
+  .proc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name chip" "when when" "head head";gap:3px 10px} .p-when{white-space:normal} }
+@media (prefers-reduced-motion:reduce){ .spin svg{animation:none} .tip{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="lockup">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round"><g class="mk-edge"><path d="M55.04 32A23.04 23.04 0 1 0 47.42 49.12" stroke-width="9.4"/><path d="M32 19.84V44.16M19.84 32H44.16" stroke-width="10.2"/></g><path class="mk-ring" d="M55.04 32A23.04 23.04 0 1 0 47.42 49.12" stroke-width="5.4"/><path class="mk-cross" d="M32 19.84V44.16M19.84 32H44.16" stroke-width="6.2"/></svg></div>
+      <div>
+        <div class="brand">ehpa · back end &amp; revenue</div>
+        <h1>ehpa Main Dashboard</h1>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="pal" role="group" aria-label="Color scheme" id="pal">
+        <button type="button" data-pal="lapis" aria-pressed="false" title="Lapis"><i style="background:#0b1f4d;border-color:#cf9544"></i><span>Lapis</span></button>
+        <button type="button" data-pal="midnight" aria-pressed="false" title="Midnight"><i style="background:#082f35;border-color:#70d6f8"></i><span>Midnight</span></button>
+        <button type="button" data-pal="navy" aria-pressed="false" title="Navy"><i style="background:#253e59;border-color:#70d6f8"></i><span>Navy</span></button>
+        <button type="button" data-pal="plum" aria-pressed="false" title="Plum"><i style="background:#181924;border-color:#9be8e2"></i><span>Plum</span></button>
+        <button type="button" data-pal="light" aria-pressed="true" title="Light"><i style="background:#ffffff;border-color:#0054e9"></i><span>Light</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Days shown in the charts" id="win">
+        <button type="button" data-win="week" aria-pressed="false">Past week</button>
+        <button type="button" data-win="two" aria-pressed="true">2 weeks</button>
+        <button type="button" data-win="month" aria-pressed="false">Month</button>
+      </div>
+      <button class="btn" type="button" id="refresh" title="Read the database again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
+    </div>
+    <p class="status" id="status">Reading the database…</p>
+    <p class="notice" id="notice" role="status" hidden></p>
+  </header>
+
+  <main>
+    <div class="first" id="first" hidden><b>Nothing has been reported here yet.</b><span>This dashboard fills in by itself as soon as the next scheduled run writes its first report to this page. Until then each section below says “Not recorded yet”.</span></div>
+
+    <section class="squares" aria-label="Today at a glance">
+      <article class="sq" id="sq-pulled" aria-labelledby="sq-pulled-h">
+        <header><h2 id="sq-pulled-h">Pulled into AdvancedMD</h2><span class="chip" data-chip hidden></span></header>
+        <p class="hl" data-hl hidden></p><div class="chart" data-chart><div class="none">Reading the database…</div></div><p class="foot" data-foot></p>
+      </article>
+      <article class="sq" id="sq-dos" aria-labelledby="sq-dos-h">
+        <header><h2 id="sq-dos-h">Encounters by date of service</h2><span class="chip" data-chip hidden></span></header>
+        <p class="hl" data-hl hidden></p><div class="chart" data-chart><div class="none">Reading the database…</div></div><p class="foot" data-foot></p>
+      </article>
+      <article class="sq" id="sq-cascade" aria-labelledby="sq-cascade-h">
+        <header><h2 id="sq-cascade-h">Nightly insurance cascade</h2><span class="chip" data-chip hidden></span></header>
+        <p class="hl" data-hl hidden></p><div class="chart" data-chart><div class="none">Reading the database…</div></div><p class="foot" data-foot></p>
+      </article>
+      <article class="sq" id="sq-columns" aria-labelledby="sq-columns-h">
+        <header><h2 id="sq-columns-h">Claim Center columns</h2><span class="chip" data-chip hidden></span></header>
+        <div class="cols" data-body><div class="none" style="grid-column:1/-1">Reading the database…</div></div><p class="foot" data-foot></p>
+      </article>
+      <article class="sq" id="sq-sub" aria-labelledby="sq-sub-h">
+        <header><h2 id="sq-sub-h">Claims submitted, past 2 weeks</h2><span class="chip" data-chip hidden></span></header>
+        <p class="hl" data-hl hidden></p><div class="chart" data-chart><div class="none">Reading the database…</div></div><p class="foot" data-foot></p>
+      </article>
+      <article class="sq" id="sq-eff" aria-labelledby="sq-eff-h">
+        <header><h2 id="sq-eff-h">Claims efficiency&nbsp;· days in process</h2><span class="chip" data-chip hidden></span></header>
+        <p class="hl" data-hl hidden></p><div class="eff" data-body><div class="none" style="grid-column:1/-1">Reading the database…</div></div><p class="foot" data-foot></p>
+      </article>
+    </section>
+
+    <section class="sec" aria-labelledby="fin-h">
+      <header><h2 id="fin-h">Financial health</h2><span class="note" id="fin-note"></span></header>
+      <div class="fin" id="fin"><div class="none flat">Reading the database…</div></div>
+    </section>
+
+    <section class="sec" aria-labelledby="proc-h">
+      <header><h2 id="proc-h">Is the back end running?</h2><span id="proc-sum"></span></header>
+      <div class="block" id="proc"><div class="none flat">Reading the database…</div></div>
+    </section>
+
+    <section class="sec" aria-labelledby="lists-h">
+      <header><h2 id="lists-h">Your lists</h2></header>
+      <div class="lists" id="lists"><div class="none flat">Reading the database…</div></div>
+    </section>
+
+    <div class="duo">
+      <section class="sec" aria-labelledby="q-h">
+        <header><h2 id="q-h">Needs your answer</h2><span class="note" id="q-note"></span></header>
+        <div class="block" id="questions"><div class="none flat">Reading the database…</div></div>
+      </section>
+      <section class="sec" aria-labelledby="cred-h">
+        <header><h2 id="cred-h">Next credentialing task</h2></header>
+        <div class="block" id="cred"><div class="none flat">Reading the database…</div></div>
+      </section>
+    </div>
+
+    <section class="sec" aria-labelledby="pages-h">
+      <header><h2 id="pages-h">All pages</h2></header>
+      <nav class="pages" id="pages" aria-label="All pages"><div class="none flat">Reading the database…</div></nav>
+    </section>
+
+    <footer class="endnotes" id="endnotes"><p>Times are Eastern. This page reads its own database and nothing else.</p></footer>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ------------------------------------------------------------------------------------------------------------------------------
+   DATA CONTRACT. The page reads its OWN artifact database (the db capability; viewers read, only the owner and Claude sessions write):
+   two small collections, each read newest-first by `at` with limit 1 and a live subscription. No patient names, birth dates or
+   member ids belong in either document: counts, dollars and chart-free summaries only.
+
+   status/<stamp>   written by every scheduled run
+     { schema:"ehpa-dashboard-status/1", stamp, at:ISO (UTC, required: newest `at` wins), by:"billing run", today:"YYYY-MM-DD",
+       feed:{ newest_file, last_ingest_at:ISO, last_ingest_entered:n, last_check_at:ISO, last_check_result:"nothing_new", newest_dos:"YYYY-MM-DD" },
+       columns:{ at:ISO, charge_review:n, claim_inspector:n, unbilled:n, exclusions:n,
+                 trend:{ at:[ISO...], charge_review:[...], claim_inspector:[...], unbilled:[...], exclusions:[...] } },
+       submissions:{ from:"YYYY-MM-DD", to:"YYYY-MM-DD", claims:n, dollars:n, expected:n, as_of:ISO },
+       efficiency:{ as_of:ISO, months:[ {label, service_received, service_posted, service_billed, received_posted, posted_billed}, ... ] },  // last = current month
+       financial:{ thru:"YYYY-MM-DD", prev_label, cur_label, rows:[ {key, label, cur, pct, unit:"days"|"usd"|"n"}, ... ] },
+       processes:[ {key, label, cadence, expect_every_h, last_at:ISO, last_ok:bool, headline, late_after_h?}, ... ],
+                 // a row is Late when now - last_at > expect_every_h x 1.5 + 0.5 h; late_after_h (optional) replaces that limit for one process
+       lists:{ insurance:{n,usd?,url?}, exclusions:{...}, denials:{...}, questions:{...}, approvals:{...} },
+       questions:[ {title, usd, waiting_days, url}, ... ]   // already ranked by dollars; the page shows the first three
+       credentialing:{ title, why, usd_blocked, due:"YYYY-MM-DD", next_step, url },
+       pages:[ {title, url}, ... ],
+       targets:{ column_max, hospital_min, hospital_max, expected_share, feed_stale_days, snapshot_amber_hours, snapshot_red_hours,
+                 efficiency_watch_days, cascade_late_hour_et?, submit_quiet_days? },   // the ?-marked fields are optional additions of this page
+       notes:["free text lines shown small at the bottom"] }
+   series/<stamp>   written only when a day's numbers change
+     { schema:"ehpa-dashboard-series/1", stamp, at:ISO, days:{ d:["YYYY-MM-DD",... oldest first, Eastern days], pulled:[], pulled_not:[],
+       dos:[], dos_hosp:[], dos_not:[], casc_checked:[n|null], casc_changed:[n|null], casc_dollars:[n|null], sub_n:[n|null], sub_usd:[n|null] } }
+   Any section may be null or absent; every value is treated as untrusted text (textContent / escaped), and only https:// links are opened.
+   ------------------------------------------------------------------------------------------------------------------------------ */
+var NS='http://www.w3.org/2000/svg', TZ='America/New_York';
+var DEFAULTS={column_max:20,hospital_min:15,hospital_max:20,expected_share:0.5,feed_stale_days:2,snapshot_amber_hours:3,snapshot_red_hours:6,efficiency_watch_days:2,cascade_late_hour_et:10,submit_quiet_days:3};
+var WIN={week:7,two:14,month:30};
+
+// ---- small helpers
+var $=function(s,r){ return (r||document).querySelector(s); };
+var ls={get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }};
+var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+// database values are untrusted: coerce every one before it is used
+var num=function(v){ var x=typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''?Number(v):NaN); return isFinite(x)?x:null; };
+var txt=function(v){ return typeof v==='string'?v.trim().slice(0,600):(typeof v==='number'&&isFinite(v)?String(v):''); };
+var obj=function(v){ return (v&&typeof v==='object'&&!Array.isArray(v))?v:null; };
+var arr=function(v){ return Array.isArray(v)?v:[]; };
+var https=function(v){ return (typeof v==='string'&&/^https:\/\/\S+$/i.test(v.trim()))?v.trim():null; };
+var ms=function(v){ var t=typeof v==='string'?Date.parse(v):NaN; return isFinite(t)?t:null; };
+function add(e,kids){ (Array.isArray(kids)?kids:[kids]).forEach(function(k){ if(k==null||k===false) return; if(Array.isArray(k)){ add(e,k); return; } e.appendChild(typeof k==='object'&&k.nodeType?k:document.createTextNode(String(k))); }); return e; }
+function el(tag,attrs,kids){ var e=document.createElement(tag); if(attrs){ Object.keys(attrs).forEach(function(k){ var v=attrs[k]; if(v==null||v===false) return; if(k==='class') e.className=v; else if(k==='text') e.textContent=v; else e.setAttribute(k,v===true?'':String(v)); }); } if(kids!=null) add(e,kids); return e; }
+function fill(e,kids){ e.textContent=''; if(kids!=null) add(e,kids); return e; }
+var ICONS={ok:'<path d="M3.4 8.6l3 3 6.2-6.8"/>',clock:'<circle cx="8" cy="8" r="5.7"/><path d="M8 4.8V8l2.2 1.5"/>',watch:'<path d="M8 2.4l6 10.6H2z"/><path d="M8 6.6v3.1"/><path d="M8 11.4v.2"/>',
+  bad:'<circle cx="8" cy="8" r="5.7"/><path d="M8 4.9v3.7"/><path d="M8 11v.2"/>',fail:'<path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>',idle:'<path d="M4.5 8h7"/>',
+  ext:'<path d="M6.6 3.6H3.6v8.8h8.8V9.4"/><path d="M9.3 3.6h3.1v3.1"/><path d="M12.2 3.8L7.4 8.6"/>',up:'<path d="M8 3l5.2 9.4H2.8z"/>',down:'<path d="M8 13L2.8 3.6h10.4z"/>',flat:'<path d="M3 6.9h10v2.2H3z"/>'};
+function icon(name){ var s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 16 16'); s.setAttribute('class','ic'); s.setAttribute('aria-hidden','true'); s.innerHTML=ICONS[name]||ICONS.idle; return s; }
+function chipKids(tone,word){ var ic=tone==='ok'?'ok':tone==='bad'?(word==='Failed'?'fail':'bad'):tone==='warn'?(/late|overdue/i.test(word)?'clock':'watch'):'idle'; return [icon(ic),word]; }
+function chipEl(tone,word){ return el('span',{class:'chip '+tone},chipKids(tone,word)); }
+// words with every number set in the mono face
+var NUMRE=/\$?\d[\d,.:\/]*\d%?|\$?\d%?/g;
+function rich(s){ s=String(s==null?'':s).replace(/ · /g,'\u00a0· '); var out=[], i=0, m; NUMRE.lastIndex=0;   // a middle dot never starts a line; a short number never breaks
+  while((m=NUMRE.exec(s))){ if(m.index>i) out.push(s.slice(i,m.index)); out.push(el('span',{class:m[0].length<=16?'num nw':'num',text:m[0]})); i=m.index+m[0].length; } if(i<s.length) out.push(s.slice(i)); return out; }
+var big=function(t){ return el('b',{class:String(t).length<=12?'nw':null,text:t}); }, words=function(t){ return el('span',null,rich(t)); };
+var key=function(cls,label){ return el('span',{class:'key'},[el('i',{class:cls}),label]); };
+
+// ---- numbers, money and Eastern time
+var fmt=function(n){ return Number(n).toLocaleString('en-US',{maximumFractionDigits:0}); };
+var dec=function(n,d){ return Number(n).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d}); };
+var usd=function(n){ return (n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US'); };
+var usdTile=function(n){ return Math.abs(n)>=1e6?(n<0?'-':'')+'$'+(Math.abs(n)/1e6).toFixed(2)+'M':usd(n); };
+var usdAxis=function(n){ return n>=1e6?'$'+dec(n/1e6,1)+'M':n>=1000?'$'+dec(n/1000,1)+'K':'$'+dec(n,0); };
+var plural=function(n,one,many){ return fmt(n)+' '+(n===1?one:(many||one+'s')); };
+var dayParts; try{ dayParts=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}); }catch(e){ dayParts=null; }
+function etDate(t){ var d=new Date(t); if(dayParts){ try{ var p={}; dayParts.formatToParts(d).forEach(function(x){ p[x.type]=x.value; }); if(p.year&&p.month&&p.day) return p.year+'-'+p.month+'-'+p.day; }catch(e){} }
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function etHour(t){ try{ var h=Number(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date(t))); if(isFinite(h)) return h%24; }catch(e){} return new Date(t).getHours(); }
+function etClock(t){ try{ return new Date(t).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'})+' ET'; }catch(e){ return new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); } }
+var isDay=function(s){ return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&isFinite(dayUTC(s)); };
+function dayUTC(s){ return Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),12); }
+var addDays=function(s,k){ return new Date(dayUTC(s)+k*864e5).toISOString().slice(0,10); };
+var dayDiff=function(a,b){ return Math.round((dayUTC(a)-dayUTC(b))/864e5); };
+var dayFmt=function(s,o){ var q={timeZone:'UTC'}; Object.keys(o).forEach(function(k){ q[k]=o[k]; }); return new Date(dayUTC(s)).toLocaleDateString('en-US',q); };
+var dShort=function(s){ return dayFmt(s,{month:'short',day:'numeric'}); };
+var dLong=function(s){ return dayFmt(s,{weekday:'short',month:'short',day:'numeric'}); };
+function relDay(day,today){ var k=dayDiff(today,day); return k<=0?'today':k===1?'yesterday':k+' days ago'; }
+function ago(t,now){ var m=(now-t)/6e4; if(m<1.5) return 'just now'; if(m<60) return Math.round(m)+' min ago'; var h=m/60; if(h<48) return Math.round(h)+' h ago'; return Math.round(h/24)+' days ago'; }
+function clock(t,now){ var d=etDate(t); return (d===etDate(now)?'':dShort(d)+', ')+etClock(t); }   // 6:26 AM ET, or Dec 6, 8:35 PM ET when it was another day
+var asOf=function(v,now){ var t=ms(v); return t==null?'':'as of '+clock(t,now); };
+
+// ---- state
+var S={db:undefined,status:null,series:null,loaded:{status:false,series:false},live:{status:false,series:false},failed:{status:false,series:false},err:null,slow:false,win:WIN[ls.get('ehpa-dash-win')]?ls.get('ehpa-dash-win'):'two',hover:0};
+function targets(){ var t={}, given=obj(S.status)&&obj(S.status.targets)||{}; Object.keys(DEFAULTS).forEach(function(k){ var v=num(given[k]); t[k]=(v!=null&&v>=0)?v:DEFAULTS[k]; });
+  if(t.hospital_min>t.hospital_max){ var x=t.hospital_min; t.hospital_min=t.hospital_max; t.hospital_max=x; } if(!(t.column_max>0)) t.column_max=DEFAULTS.column_max; return t; }
+function daysMap(){ var se=obj(S.series), d=se&&obj(se.days); if(!d) return null; var idx=Object.create(null), all=[]; arr(d.d).forEach(function(s,i){ if(isDay(s)&&idx[s]==null){ idx[s]=i; all.push(s); } }); if(!all.length) return null; all.sort();
+  return {all:all, has:function(k){ return Array.isArray(d[k]); }, get:function(k,date){ var i=idx[date]; if(i==null||!Array.isArray(d[k])) return null; return num(d[k][i]); },
+    lastWhere:function(fn){ for(var i=all.length-1;i>=0;i--){ if(fn(all[i])) return all[i]; } return null; }}; }
+function ctx(){ var now=Date.now(), today=etDate(now), n=WIN[S.win]||14, dates=[]; for(var k=n-1;k>=0;k--) dates.push(addDays(today,-k));
+  return {now:now,today:today,dates:dates,st:obj(S.status),se:obj(S.series),M:daysMap(),T:targets()}; }
+// what an empty frame says: still reading, no database here, or simply not written yet
+function blank(which){ if(S.db===undefined) return 'Reading the database…'; if(!S.db) return 'No data: the database is not available here.'; if(S.loaded[which]) return 'Not recorded yet'; return S.failed[which]?'Could not be read':'Reading the database…'; }
+function none(box,which,flat){ fill(box,el('div',{class:'none'+(flat?' flat':''),text:blank(which)})); }
+
+// ---- the database: two newest-first, limit-1 live reads of the page's own store
+var subs=[], timers=[], gen=0;
+function listen(db,name,g){
+  var t=setTimeout(function(){ if(g===gen&&!S.live[name]){ S.slow=true; renderNotice(); } },10000); timers.push(t);   // 10 s: say so, keep listening, never reload
+  try{
+    var un=db.collection(name).orderBy('at','desc').limit(1).onSnapshot(function(snap){ if(g!==gen) return;
+      if(!(snap&&snap.metadata&&snap.metadata.fromCache)){ clearTimeout(t); S.live[name]=true; if(S.live.status&&S.live.series) S.slow=false; }
+      var doc=snap&&snap.docs&&snap.docs[0], body=null; try{ body=doc&&doc.exists!==false?doc.data():null; }catch(e){ body=null; }
+      S[name]=obj(body); S.loaded[name]=true; renderAll(true);
+    },function(e){ if(g!==gen) return; clearTimeout(t); S.failed[name]=true; S.err={where:name,code:txt(e&&e.code)||'unavailable',message:txt(e&&e.message)}; renderAll(true); });
+    subs.push(un);
+  }catch(e){ clearTimeout(t); S.failed[name]=true; S.err={where:name,code:'invalid_argument',message:txt(e&&e.message)}; }
+}
+function connect(){ var g=++gen; subs.forEach(function(u){ try{ u(); }catch(e){} }); subs=[]; timers.forEach(clearTimeout); timers=[];
+  S.err=null; S.slow=false; S.live={status:false,series:false}; S.failed={status:false,series:false};
+  var p; try{ p=(window.claude&&typeof window.claude.use==='function')?window.claude.use('db'):null; }catch(e){ p=null; }
+  return Promise.resolve(p).then(function(db){ return db||null; },function(){ return null; }).then(function(db){ if(g!==gen) return;
+    S.db=db; if(db){ listen(db,'status',g); listen(db,'series',g); } renderAll(true); }); }
+
+// ---- header: the one status line, and the database notice in the Practice Database page's style
+function renderStatus(c){ var e=$('#status'), st=c.st; e.className='status';
+  if(!st){ fill(e, !S.db?(S.db===undefined?'Reading the database…':''):S.loaded.status?'No report has been written yet.':S.failed.status?'':'Reading the database…'); return; }
+  var at=ms(st.at), by=txt(st.by);
+  if(at==null){ e.classList.add('warn'); fill(e,[icon('watch'),'The latest report carries no time.']); return; }
+  var h=(c.now-at)/36e5, when=clock(at,c.now);
+  if(h>=c.T.snapshot_red_hours){ var n=h<48?Math.floor(h):Math.floor(h/24); e.classList.add('bad');
+    fill(e,[icon('bad'),el('span',null,rich('The back end has not reported for '+n+(h<48?(n===1?' hour':' hours'):(n===1?' day':' days'))+'. Last update '+when+(by?' by '+by:'')+'.'))]); return; }
+  var warn=h>=c.T.snapshot_amber_hours; e.classList.add(warn?'warn':'fresh');
+  fill(e,[icon(warn?'clock':'ok'),el('span',null,rich('Updated '+ago(at,c.now)+' ('+when+')'+(by?' by '+by:'')+(warn?'. Later than usual.':'')))]); }
+function renderNotice(){ var e=$('#notice'), m='';
+  if(S.db===null) m=window.claude?'The database is not available in this view. Open the page inside claude.ai while signed in.':'Open this page inside claude.ai to read the database.';
+  else if(S.err) m='Database error on '+S.err.where+': '+S.err.code+(S.err.message?' - '+S.err.message.replace(/[.\s]+$/,''):'')+'. '+(S.status||S.series?'What is shown may be out of date':'Nothing could be read')+'; Refresh tries again.';
+  else if(S.slow) m='The database has not answered yet. It may be unreachable from here'+(S.status||S.series?'; what is shown may be out of date.':'.');
+  e.textContent=m; e.hidden=!m;
+  var b=$('#refresh'), busy=!!S.db&&!S.err&&!S.slow&&!(S.live.status&&S.live.series); b.disabled=busy; b.classList.toggle('spin',busy);
+  $('#first').hidden=!(S.db&&S.live.status&&S.live.series&&!S.status&&!S.series); }
+
+// ---- the six squares
+function setSquare(id,vm){ var sq=$('#'+id), c=$('[data-chip]',sq), h=$('[data-hl]',sq), f=$('[data-foot]',sq);
+  c.className='chip'+(vm.chip?' '+vm.chip[0]:''); fill(c,vm.chip?chipKids(vm.chip[0],vm.chip[1]):null); c.hidden=!vm.chip;
+  if(h){ fill(h,vm.hl||null); h.hidden=!vm.hl; } fill(f,vm.foot?vm.foot.map(function(k){ return typeof k==='string'?rich(k):k; }):null); if(vm.title) $('h2',sq).textContent=vm.title; }
+function pctl(vals,p){ var a=vals.filter(function(v){ return v!=null; }).sort(function(x,y){ return x-y; }); if(!a.length) return 0; var k=(a.length-1)*p, lo=Math.floor(k), hi=Math.ceil(k); return a[lo]+(a[hi]-a[lo])*(k-lo); }
+function nice(v){ if(!(v>0)) return 1; var k=Math.pow(10,Math.floor(Math.log10(v))), f=v/k, s=[1,1.2,1.6,2,2.4,3,4,5,6,8,10]; for(var i=0;i<s.length;i++){ if(f<=s[i]+1e-9) return s[i]*k; } return 10*k; }
+// a day or two far above the rest (a month-end batch, a catch-up night) would flatten the chart: when the one to three largest days stand
+// more than 2.5 times over every other day, the axis stops at the largest ordinary day and those bars are drawn broken, with their true value
+function autoMax(vals,floor){ var a=vals.filter(function(v){ return v!=null&&v>0; }).sort(function(x,y){ return x-y; }), n=vals.filter(function(v){ return v!=null; }).length; if(!a.length) return nice(floor||1);
+  for(var k=n>=21?3:n>=10?2:n>=5?1:0;k>=1;k--){ if(a.length>k){ var rest=a[a.length-k-1], cut=a[a.length-k]; if(cut>2.5*rest&&rest>=(floor||1)) return nice(rest); } }
+  return nice(a[a.length-1]); }
+function ticks3(max,label){ var out=[{v:0,t:label(0)}], half=max/2; if(half>=1&&Math.abs(half-Math.round(half))<1e-9||max>=1000) out.push({v:half,t:label(half)}); out.push({v:max,t:label(max)}); return out; }
+
+function sqPulled(c,charts){ var feed=c.st&&obj(c.st.feed), M=c.M, vm={}, n=null, day=null, at=null, box=$('#sq-pulled [data-chart]');
+  if(feed){ n=num(feed.last_ingest_entered); at=ms(feed.last_ingest_at); if(at!=null) day=etDate(at); }
+  if(M&&(n==null||day==null)){ var d0=M.lastWhere(function(x){ return M.get('pulled',x)>0; }); if(d0){ day=d0; n=M.get('pulled',d0); } }
+  if(n!=null&&day) vm.hl=[big(fmt(n)),words('entered '+relDay(day,c.today)+' ('+dLong(day)+')')]; else if(feed||M) vm.hl=[words('No pull is recorded yet')];
+  if(at!=null) vm.chip=(c.now-at)/864e5>c.T.feed_stale_days?['warn','Late']:['ok','OK'];
+  var chk=feed?ms(feed.last_check_at):null, res=feed?txt(feed.last_check_result).replace(/_/g,' '):'';
+  if(!M||!M.has('pulled')){ vm.foot=feed&&chk!=null?['Feed checked '+clock(chk,c.now)+(res?': '+res:'')]:null; setSquare('sq-pulled',vm); none(box,'series'); return; }
+  var anyNot=false, days=c.dates.map(function(d){ var v=M.get('pulled',d), x=M.get('pulled_not',d)||0; if(x>0) anyNot=true;
+    return {date:d,rec:v!=null,main:v||0,segs:[{v:v||0,cls:'s-pulled'},{v:x,cls:'s-notin'}],lines:v==null?[['No count is recorded for this day.']]:[[{b:fmt(v)},' entered in AdvancedMD'],x>0?[{b:fmt(x)},' pulled, not entered']:null]}; });
+  vm.foot=[anyNot?key('s-notin','pulled, not entered'):null,'Encounters entered, by the day they were pulled'+(chk!=null?' · feed checked '+clock(chk,c.now)+(res?': '+res:''):'')];
+  setSquare('sq-pulled',vm); if(!charts) return;
+  var tot=days.reduce(function(a,d){ return a+d.main; },0);
+  drawBars(box,{days:days,layout:'stack',max:autoMax(days.map(function(d){ return d.rec?d.main:null; }),10),tick:fmt,today:c.today,
+    aria:'Encounters entered in AdvancedMD per pull day, '+dShort(c.dates[0])+' to '+dShort(c.dates[c.dates.length-1])+': '+fmt(tot)+' in all. Arrow keys read each day.'}); }
+
+function sqDos(c,charts){ var feed=c.st&&obj(c.st.feed), M=c.M, T=c.T, vm={}, box=$('#sq-dos [data-chart]');
+  var day=feed&&isDay(feed.newest_dos)?feed.newest_dos:null; if(!day&&M) day=M.lastWhere(function(x){ return M.get('dos',x)>0; });
+  var hosp=day&&M?M.get('dos_hosp',day):null;
+  if(hosp!=null){ vm.hl=[big(fmt(hosp)),words('in the hospital on '+dLong(day))]; vm.chip=hosp<T.hospital_min?['warn','Watch']:['ok','OK']; }
+  else if(M||feed) vm.hl=[words(day?'No hospital count for '+dLong(day)+' yet':'No date of service is recorded yet')];
+  if(!M||!M.has('dos')){ setSquare('sq-dos',vm); none(box,'series'); return; }
+  var anyNot=false, days=c.dates.map(function(d){ var v=M.get('dos',d), hh=M.get('dos_hosp',d), x=M.get('dos_not',d)||0; if(x>0) anyNot=true; var h=Math.max(0,Math.min(hh||0,v||0)), rest=Math.max(0,(v||0)-h);
+    return {date:d,rec:v!=null,main:v||0,segs:[{v:h,cls:'s-hosp'},{v:rest,cls:'s-rest'},{v:x,cls:'s-notin'}],
+      lines:v==null?[['No count is recorded for this day.']]:[[{b:fmt(v)},' '+(v===1?'encounter':'encounters')],hh!=null?[{b:fmt(h)},' in the hospital · ',{b:fmt(rest)},' elsewhere']:null,x>0?[{b:fmt(x)},' not entered']:null]}; });
+  vm.foot=[key('s-hosp','hospital'),key('s-rest','elsewhere'),anyNot?key('s-notin','not entered'):null,el('span',{class:'key flow'},[el('i',{class:'k-guide'}),rich(fmt(T.hospital_min)+'–'+fmt(T.hospital_max)+' a day')]),' expected in the hospital'+(c.se&&ms(c.se.at)!=null?' · '+asOf(c.se.at,c.now):'')];
+  setSquare('sq-dos',vm); if(!charts) return;
+  // the axis stops near 2.2 x the hospital maximum (or the 85th percentile when that is larger); a month-end batch is drawn broken, with its true value
+  var vals=days.map(function(d){ return d.rec?d.main:null; }), cap=Math.max(2.2*T.hospital_max,pctl(vals,0.85)), inl=vals.filter(function(v){ return v!=null&&v<=cap*1.5; });
+  var max=nice(Math.max(cap,inl.length?Math.max.apply(null,inl):0)), tk=[{v:0,t:'0'}];
+  if(T.hospital_min>0&&T.hospital_min<max) tk.push({v:T.hospital_min,t:fmt(T.hospital_min),guide:true}); if(T.hospital_max>T.hospital_min&&T.hospital_max<max) tk.push({v:T.hospital_max,t:fmt(T.hospital_max),guide:true}); tk.push({v:max,t:fmt(max)});
+  drawBars(box,{days:days,layout:'stack',max:max,ticks:tk,notch:[T.hospital_min,T.hospital_max],band:[Math.min(T.hospital_min,max),Math.min(T.hospital_max,max)],tick:fmt,today:c.today,
+    aria:'Encounters by date of service, '+dShort(c.dates[0])+' to '+dShort(c.dates[c.dates.length-1])+', hospital part solid, with the expected '+fmt(T.hospital_min)+' to '+fmt(T.hospital_max)+' a day marked. Arrow keys read each day.'}); }
+
+function sqCascade(c,charts){ var M=c.M, vm={}, box=$('#sq-cascade [data-chart]');
+  if(!M||!M.has('casc_checked')){ setSquare('sq-cascade',vm); none(box,'series'); return; }
+  var ck=M.get('casc_checked',c.today), ch=M.get('casc_changed',c.today)||0, lastRec=M.lastWhere(function(x){ return M.get('casc_checked',x)!=null; });
+  if(ck!=null){ vm.hl=[big(fmt(ck)),words('checked,'),big(fmt(ch)),words('changed last night')]; vm.chip=['ok','OK']; }
+  else if(etHour(c.now)>=c.T.cascade_late_hour_et){ vm.hl=[words('No run is recorded for last night')]; vm.chip=['warn','Late']; }
+  else { vm.hl=[words('Last night’s run is not in yet')]; vm.chip=['idle','Waiting']; }
+  vm.foot=[key('s-checked','checked'),key('s-changed','changed'),ck==null&&lastRec?'Last recorded night: '+dLong(lastRec):'Visit-and-plan pairs per night'+(c.se&&ms(c.se.at)!=null?' · '+asOf(c.se.at,c.now):'')];
+  setSquare('sq-cascade',vm); if(!charts) return;
+  var days=c.dates.map(function(d){ var a=M.get('casc_checked',d), b=M.get('casc_changed',d)||0, dl=M.get('casc_dollars',d);
+    return {date:d,rec:a!=null,main:Math.max(a||0,b),segs:[{v:a||0,cls:'s-checked'},{v:b,cls:'s-changed'}],
+      lines:a==null?[[d===c.today?'Last night’s run is not recorded yet.':'No run is recorded for this night.']]:[[{b:fmt(a)},' checked · ',{b:fmt(b)},' changed'],dl>0?[{b:usd(dl)},' re-sent']:null]}; });
+  drawBars(box,{days:days,layout:'pair',max:autoMax(days.map(function(d){ return d.rec?d.main:null; }),10),tick:fmt,today:c.today,dash:true,
+    aria:'Nightly insurance cascade, '+dShort(c.dates[0])+' to '+dShort(c.dates[c.dates.length-1])+': pairs checked and visits changed each night. Arrow keys read each night.'}); }
+
+var COLS=[['charge_review','Charge Review'],['claim_inspector','Claim Inspector'],['unbilled','Unbilled'],['exclusions','Exclusions']];
+function sqColumns(c,charts){ var col=c.st&&obj(c.st.columns), vm={}, box=$('#sq-columns [data-body]'), lim=c.T.column_max;
+  if(!col){ setSquare('sq-columns',vm); fill(box,el('div',{class:'none',style:'grid-column:1/-1',text:blank('status')})); return; }
+  var tr=obj(col.trend), times=tr?arr(tr.at).map(ms):[], from=dayUTC(c.dates[0])-12*36e5, over=0, known=0;
+  var cells=COLS.map(function(k){ var v=num(col[k[0]]), isOver=v!=null&&v>=lim; if(v!=null) known++; if(isOver) over++;
+    var sp=el('div',{class:'spark'}), cell=el('div',{class:'col '+(v==null?'':isOver?'bad':'ok')},[el('div',{class:'k',text:k[1]}),el('div',{class:'v'},v==null?'–':[fmt(v),icon(isOver?'bad':'ok')]),sp]);
+    var vals=tr?arr(tr[k[0]]).map(num):[], pts=[]; vals.forEach(function(y,i){ if(y!=null) pts.push({y:y,t:times.length===vals.length?times[i]:null}); });
+    if(pts.length&&pts.every(function(p){ return p.t!=null; })){ var inWin=pts.filter(function(p){ return p.t>=from; }); if(inWin.length>=2) pts=inWin; } else pts.forEach(function(p,i){ p.t=i; });
+    cell._spark={box:sp,pts:pts,over:isOver,label:k[1]}; return cell; });
+  if(known){ vm.chip=over?['bad',over+' at '+fmt(lim)+' or more']:(known===COLS.length?['ok','All under '+fmt(lim)]:null); }
+  vm.foot=['AdvancedMD Claim Center counts'+(ms(col.at)!=null?' '+asOf(col.at,c.now):'')+' · dotted line = the limit of '+fmt(lim)];
+  setSquare('sq-columns',vm); fill(box,cells); cells.forEach(function(cell){ drawSpark(cell._spark,lim); }); }
+
+function sqSub(c,charts){ var sub=c.st&&obj(c.st.submissions), M=c.M, T=c.T, vm={}, box=$('#sq-sub [data-chart]');
+  var dol=sub?num(sub.dollars):null, claims=sub?num(sub.claims):null, exp=sub?num(sub.expected):null, from=sub&&isDay(sub.from)?sub.from:null, to=sub&&isDay(sub.to)?sub.to:null;
+  if(exp==null&&dol!=null) exp=dol*T.expected_share;
+  if(from&&to&&to>=from){ var span=dayDiff(to,from)+1; vm.title='Claims submitted, past '+(span===14?'2 weeks':span===7?'week':span+' days'); }
+  if(dol!=null){ var share=dol>0&&exp!=null?exp/dol:T.expected_share, about=Math.abs(share-0.5)<0.06?'about half':'about '+Math.round(share*100)+'%';
+    vm.hl=[big(usd(dol)),words('submitted'),exp!=null?el('span',{class:'l2'},['Expect '+about+': ',el('b',{text:usd(exp)})]):null]; }
+  else if(sub) vm.hl=[words('No total is recorded yet')];
+  var hasSeries=M&&M.has('sub_usd');
+  if(hasSeries){ var quiet=Math.max(1,Math.round(T.submit_quiet_days)), any=false, recent=false; M.all.forEach(function(d){ if(M.get('sub_n',d)>0||M.get('sub_usd',d)>0){ any=true; if(dayDiff(c.today,d)<quiet&&d<=c.today) recent=true; } });
+    if(any) vm.chip=recent?['ok','OK']:['warn','Watch']; }
+  else if(dol!=null) vm.chip=dol>0?['ok','OK']:['warn','Watch'];
+  vm.foot=(sub||hasSeries)?[(claims!=null?plural(claims,'claim'):'Dollars of claims submitted per day')+(from&&to?', '+dShort(from)+' to '+dShort(to):'')+(sub&&ms(sub.as_of)!=null?' · '+asOf(sub.as_of,c.now):'')+(vm.chip&&vm.chip[0]==='warn'?' · nothing submitted in the last '+plural(Math.max(1,Math.round(T.submit_quiet_days)),'day'):'')]:null;
+  setSquare('sq-sub',vm); if(!hasSeries){ none(box,'series'); return; } if(!charts) return;
+  var days=c.dates.map(function(d){ var v=M.get('sub_usd',d), k=M.get('sub_n',d);
+    return {date:d,rec:v!=null,main:v||0,dim:!!(from&&to&&(d<from||d>to)),segs:[{v:v||0,cls:'s-sub'}],lines:v==null?[['Nothing is recorded for this day.']]:[[{b:usd(v)},' submitted'],k!=null?[{b:fmt(k)},' '+(k===1?'claim':'claims')]:null]}; });
+  drawBars(box,{days:days,layout:'stack',max:autoMax(days.map(function(d){ return d.rec?d.main:null; }),500),tick:usdAxis,clipLabel:usdAxis,today:c.today,
+    aria:'Dollars of claims submitted per day, '+dShort(c.dates[0])+' to '+dShort(c.dates[c.dates.length-1])+'. Arrow keys read each day.'}); }
+
+var EFF_ROWS=[['service','Service'],['received','Received'],['posted','Posted']], EFF_COLS=[['received','Received'],['posted','Posted'],['billed','Billed']];
+var EFF_CELLS={service_received:1,service_posted:1,service_billed:1,received_posted:1,posted_billed:1};
+var effNum=function(v){ var a=Math.abs(v); return a>=100?dec(v,0):a>=10?dec(v,1):dec(v,2); };   // 2.62, 12.6, 105: a cell holds about four characters
+function sqEff(c){ var ef=c.st&&obj(c.st.efficiency), vm={}, box=$('#sq-eff [data-body]'), months=ef?arr(ef.months).map(obj).filter(Boolean):[];
+  if(!months.length){ setSquare('sq-eff',vm); fill(box,el('div',{class:'none',style:'grid-column:1/-1',text:blank('status')})); return; }
+  var cur=months[months.length-1], prev=months.length>1?months[months.length-2]:null, curL=txt(cur.label)||'this month', prevL=prev?(txt(prev.label)||'last month'):'', watch=c.T.efficiency_watch_days, over=0, seen=0;
+  var kids=[el('div',{class:'h'})]; EFF_COLS.forEach(function(k){ kids.push(el('div',{class:'h',text:k[1]})); });
+  EFF_ROWS.forEach(function(r){ kids.push(el('div',{class:'rh',text:r[1]})); EFF_COLS.forEach(function(k){ var id=r[0]+'_'+k[0];
+    if(!EFF_CELLS[id]){ kids.push(el('div',{class:'c empty','aria-hidden':'true'})); return; }
+    var v=num(cur[id]), p=prev?num(prev[id]):null, isOver=v!=null&&v>watch; if(v!=null) seen++; if(isOver) over++;
+    kids.push(el('div',{class:'c'+(v==null?'':v===0?' zero':isOver?' over':''),title:r[1]+' to '+k[1]+': '+(v==null?'not recorded':dec(v)+' days in '+curL)+(p!=null?', '+dec(p)+' in '+prevL:'')},
+      [el('b',null,v==null?'–':[isOver?icon('watch'):null,effNum(v)]),p!=null?el('span',null,[prevL+' ',el('span',{class:'nw',text:effNum(p)})]):null])); }); });
+  var sb=num(cur.service_billed); vm.hl=sb!=null?[big(dec(sb)),words('days from service to billed, '+curL)]:[words('Days between steps, '+curL)];
+  if(seen) vm.chip=over?['warn','Watch']:['ok','OK'];
+  vm.foot=['Average days from the row’s step to the column’s step'+(prev?' · small = '+prevL:'')+(over?' · red = over '+dec(watch)+' days':'')+(ms(ef.as_of)!=null?' · '+asOf(ef.as_of,c.now):'')];
+  setSquare('sq-eff',vm); fill(box,kids); }
+
+// ---- charts: hand-built SVG, sized from the box, one tooltip per chart (hover, tap or arrow keys)
+var f1=function(v){ return String(Math.round(v*10)/10); };
+function topRound(x,y,w,h,r){ r=Math.max(0,Math.min(r,w/2,h)); return 'M'+f1(x)+' '+f1(y+h)+'V'+f1(y+r)+(r?'a'+f1(r)+' '+f1(r)+' 0 0 1 '+f1(r)+' '+f1(-r):'')+'h'+f1(w-2*r)+(r?'a'+f1(r)+' '+f1(r)+' 0 0 1 '+f1(r)+' '+f1(r):'')+'V'+f1(y+h)+'Z'; }
+function drawBars(box,o){
+  var W=Math.max(220,Math.round(box.clientWidth||340)), H=Math.max(128,Math.min(172,Math.round(W*0.46))), R=6, T=20, B=22, ph=H-T-B, base=T+ph, n=o.days.length, max=o.max>0?o.max:1;
+  var Y=function(v){ return base-ph*Math.min(Math.max(v,0),max)/max; };
+  // axis labels: the guide values first (one joined label when the two lines sit close together), then the plain ticks that do not touch them
+  var ticks=(o.ticks||ticks3(max,o.tick)).map(function(t){ return {t:String(t.t),guide:!!t.guide,y:Y(t.v)}; }), labels=[], gs=ticks.filter(function(t){ return t.guide; });
+  if(gs.length===2&&Math.abs(gs[0].y-gs[1].y)<12) labels.push({y:(gs[0].y+gs[1].y)/2,t:gs[0].t+'–'+gs[1].t,guide:true}); else gs.forEach(function(t){ labels.push(t); });
+  ticks.forEach(function(t){ if(!t.guide&&!labels.some(function(l){ return Math.abs(l.y-t.y)<11; })) labels.push(t); });
+  var L=Math.max(34,8+Math.ceil(6.05*Math.max.apply(null,labels.map(function(l){ return l.t.length; })))), pw=W-L-R, step=pw/n;
+  var pair=o.layout==='pair', bw=pair?Math.max(2.5,Math.min(11,(step-6)/2)):Math.max(3,Math.min(22,step-4));
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria)+'">', clips=[], tops=[], cols=[];
+  if(o.band&&o.band[1]>o.band[0]) s+='<rect class="band" x="'+L+'" y="'+f1(Y(o.band[1]))+'" width="'+pw+'" height="'+f1(Y(o.band[0])-Y(o.band[1]))+'"/>';
+  ticks.forEach(function(t){ s+='<line class="'+(t.guide?'gdl':'gl')+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+f1(t.y)+'" y2="'+f1(t.y)+'"/>'; });
+  labels.forEach(function(l){ s+='<text'+(l.guide?' class="gd"':'')+' x="'+(L-6)+'" y="'+f1(l.y+3.5)+'" text-anchor="end">'+esc(l.t)+'</text>'; });
+  s+='<rect class="hot" x="0" y="'+(T-4)+'" width="'+f1(step)+'" height="'+(ph+4)+'" rx="4" visibility="hidden"/>';
+  function bar(x,v,segs){   // one bar from the baseline: stacked segments, or a broken bar when the value runs past the axis
+    var clipped=v>max*1.0001, cum=0, live=segs.filter(function(g){ return g.v>0; }), top=clipped?T:Y(v), out='', cross=null;
+    live.forEach(function(g,j){ var y0=Y(cum), y1=Y(cum+g.v); if(clipped&&!cross&&cum+g.v>max) cross=g; cum+=g.v; var gap=j>0?1.5:0, h=y0-gap-y1; if(h<0.4) return; var last=j===live.length-1&&!clipped;
+      out+=last?'<path class="'+g.cls+'" d="'+topRound(x,y1,bw,h,3)+'"/>':'<rect class="'+g.cls+'" x="'+f1(x)+'" y="'+f1(y1)+'" width="'+f1(bw)+'" height="'+f1(h)+'"/>'; });
+    if(clipped){ var tip=live[live.length-1], r=Math.min(3,bw/2), arc='V'+f1(T-2+r)+'a'+f1(r)+' '+f1(r)+' 0 0 1 '+f1(r)+' '+f1(-r)+'h'+f1(bw-2*r)+'a'+f1(r)+' '+f1(r)+' 0 0 1 '+f1(r)+' '+f1(r); cross=cross||tip;
+      out+='<path class="brk" d="M'+f1(x-1)+' '+f1(T+10)+'L'+f1(x+bw+1)+' '+f1(T+7)+'V'+f1(T-3)+'H'+f1(x-1)+'Z"/>';
+      out+='<path class="'+cross.cls+'" d="M'+f1(x)+' '+f1(T+5.5)+arc+'V'+f1(T+2.5)+'Z"/>';   // the cap above the break, in the colour of the part that was cut
+      if(tip!==cross) out+='<path class="'+tip.cls+'" d="M'+f1(x)+' '+f1(T+0.8)+arc+'Z"/>';      // and whatever is stacked above that part, as the tip of the cap
+      clips.push({x:x+bw/2,v:v}); top=T-17; }   // the tooltip clears the value written above the cap
+    return {svg:out,top:top}; }
+  o.days.forEach(function(d,i){ var cx=L+i*step+step/2, g='', top=base;
+    if(!d.rec){ if(o.dash) g='<rect class="stub" x="'+f1(cx-bw-1)+'" y="'+(base-2)+'" width="'+f1(2*bw+2)+'" height="2" rx="1"/>'; }
+    else if(pair){ d.segs.forEach(function(sg,j){ var x=cx+(j?1:-bw-1); if(sg.v>0){ var b=bar(x,sg.v,[sg]); g+=b.svg; top=Math.min(top,b.top); } else g+='<rect class="'+sg.cls+'" x="'+f1(x)+'" y="'+(base-2)+'" width="'+f1(bw)+'" height="2" rx="1"/>'; }); }
+    else { var tot=d.segs.reduce(function(a,sg){ return a+(sg.v>0?sg.v:0); },0);
+      if(tot>0){ var b=bar(cx-bw/2,tot,d.segs); g=b.svg; top=b.top; if(tot>max*1.0001) clips[clips.length-1].v=d.main; cols.push({x:cx-bw/2,tot:tot}); } else g='<rect class="stub" x="'+f1(cx-bw/2)+'" y="'+(base-2)+'" width="'+f1(bw)+'" height="2" rx="1"/>'; }
+    tops.push(top); s+=d.dim?'<g class="dimbar">'+g+'</g>':g; });
+  // the guide lines run under the bars; across each bar that reaches them they show as a thin cut, so the line reads from edge to edge
+  (o.notch||[]).forEach(function(v){ if(!(v>0&&v<max)) return; var y=f1(Y(v)); cols.forEach(function(k){ if(k.tot>v) s+='<line class="gdo" x1="'+f1(k.x)+'" x2="'+f1(k.x+bw)+'" y1="'+y+'" y2="'+y+'"/>'; }); });
+  // the true value above a broken bar, largest first, skipping any that would touch a neighbour
+  var placed=[]; clips.sort(function(a,b){ return b.v-a.v; }).forEach(function(k){ var t=(o.clipLabel||fmt)(k.v), w=t.length*6, x=Math.min(Math.max(k.x,L+w/2),W-1-w/2);
+    if(placed.some(function(p){ return Math.abs(p.x-x)<(p.w+w)/2+2.5; })) return; placed.push({x:x,w:w}); s+='<text class="val" x="'+f1(x)+'" y="'+(T-6)+'" text-anchor="middle">'+esc(t)+'</text>'; });
+  var every=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(pw/50))));
+  o.days.forEach(function(d,i){ if((n-1-i)%every!==0) return; var t=dShort(d.date), w=t.length*6.1, cx=L+i*step+step/2, endA=cx+w/2>W-1;
+    s+='<text'+(d.date===o.today?' class="now"':'')+' x="'+f1(endA?W-1:cx)+'" y="'+(base+15)+'" text-anchor="'+(endA?'end':'middle')+'">'+esc(t)+'</text>'; });
+  o.days.forEach(function(d,i){ s+='<rect class="hit" data-i="'+i+'" x="'+f1(L+i*step)+'" y="0" width="'+f1(step)+'" height="'+H+'"/>'; });
+  box.innerHTML=s+'</svg>'; box.setAttribute('tabindex','0');
+  var tip=el('div',{class:'tip',role:'tooltip'}); box.appendChild(tip); var svg=box.querySelector('svg'), hot=box.querySelector('.hot'), cur=-1;
+  function show(i){ var d=o.days[i]; if(!d) return; cur=i; fill(tip,[el('div',null,rich(dLong(d.date)))].concat(d.lines.filter(Boolean).map(function(ln){ return el('div',null,ln.map(function(p){ return typeof p==='string'?p:el('b',{text:p.b}); })); })));
+    var k=svg.getBoundingClientRect().width/W, bwid=box.clientWidth, w=tip.offsetWidth, x=(L+i*step+step/2)*k;
+    tip.style.left=Math.min(Math.max(x,w/2+2),Math.max(w/2+2,bwid-w/2-2))+'px'; tip.style.top=(tops[i]*k)+'px'; tip.style.opacity='1';
+    hot.setAttribute('x',f1(L+i*step)); hot.setAttribute('visibility','visible'); }
+  function hide(){ cur=-1; tip.style.opacity='0'; hot.setAttribute('visibility','hidden'); }
+  box._hide=hide;
+  svg.addEventListener('pointermove',function(e){ var t=e.target; if(t&&t.getAttribute&&t.getAttribute('class')==='hit'){ if(!box._hov){ box._hov=true; S.hover++; } show(Number(t.getAttribute('data-i'))); } });
+  svg.addEventListener('pointerleave',function(){ if(box._hov){ box._hov=false; S.hover=Math.max(0,S.hover-1); } hide(); });
+  svg.addEventListener('click',function(e){ var t=e.target; if(t&&t.getAttribute&&t.getAttribute('class')==='hit') show(Number(t.getAttribute('data-i'))); });
+  box.onkeydown=function(e){ var i=cur; if(e.key==='ArrowLeft') i=cur<0?n-1:Math.max(0,cur-1); else if(e.key==='ArrowRight') i=cur<0?n-1:Math.min(n-1,cur+1); else if(e.key==='Home') i=0; else if(e.key==='End') i=n-1; else if(e.key==='Escape'){ hide(); return; } else return; e.preventDefault(); show(i); };
+  box.onblur=hide; if(box._hov){ box._hov=false; S.hover=Math.max(0,S.hover-1); }
+}
+function drawSpark(sp,limit){ var box=sp.box, pts=sp.pts; if(pts.length<2){ box.textContent=''; return; }
+  var W=Math.max(60,Math.round(box.clientWidth||120)), H=30, p=3.5, t0=pts[0].t, t1=pts[pts.length-1].t, hi=Math.max.apply(null,pts.map(function(q){ return q.y; })), lo=Math.min.apply(null,pts.map(function(q){ return q.y; })), top=Math.max(limit*1.25,hi*1.08,1);
+  var X=function(q){ return p+(W-2*p)*(t1>t0?(q.t-t0)/(t1-t0):1); }, Y=function(v){ return H-p-(H-2*p)*v/top; }, path=pts.map(function(q,i){ return (i?'L':'M')+f1(X(q))+' '+f1(Y(q.y)); }).join(''), last=pts[pts.length-1];
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(sp.label+', '+pts.length+' readings: lowest '+fmt(lo)+', highest '+fmt(hi)+', now '+fmt(last.y))+'"><title>'+esc(sp.label+': '+fmt(lo)+' to '+fmt(hi)+' over '+pts.length+' readings; the limit is '+fmt(limit))+'</title>'+
+    '<line class="lim" x1="'+p+'" x2="'+(W-p)+'" y1="'+f1(Y(limit))+'" y2="'+f1(Y(limit))+'"/><path class="ar" d="'+path+'L'+f1(X(last))+' '+f1(H-p)+'L'+f1(X(pts[0]))+' '+f1(H-p)+'Z"/><path class="ln" d="'+path+'"/><circle class="dot" cx="'+f1(X(last))+'" cy="'+f1(Y(last.y))+'" r="3.4"/></svg>'; }
+
+// ---- the sections under the squares
+var FIN_ORDER=['days_in_ar','total_ar','unbilled','excluded','encounters','charges','payments','adjustments'];
+var FIN_LABEL={days_in_ar:'Days in A/R',total_ar:'Total A/R',unbilled:'Unbilled',excluded:'Excluded',encounters:'Encounters',charges:'Charges',payments:'Payments',adjustments:'Adjustments'};
+function renderFin(c){ var f=c.st&&obj(c.st.financial), box=$('#fin'), note=$('#fin-note'), rows=f?arr(f.rows).map(obj).filter(Boolean):[];
+  if(!rows.length){ fill(note,null); none(box,'status',true); return; }
+  var prev=txt(f.prev_label), cur=txt(f.cur_label), thru=isDay(f.thru)?dayFmt(f.thru,{month:'short',day:'numeric',year:'numeric'}):txt(f.thru);
+  fill(note,rich((thru?'Thru '+thru:'')+(prev&&cur?(thru?' · ':'')+prev+' vs '+cur:'')));
+  var rank=function(r){ var i=FIN_ORDER.indexOf(txt(r.key)); return i<0?FIN_ORDER.length:i; };
+  rows=rows.map(function(r,i){ return {r:r,i:i}; }).sort(function(a,b){ return rank(a.r)-rank(b.r)||a.i-b.i; }).map(function(x){ return x.r; });
+  fill(box,rows.map(function(r){ var v=num(r.cur), pct=num(r.pct), unit=txt(r.unit), label=txt(r.label)||FIN_LABEL[txt(r.key)]||txt(r.key);
+    var val=v==null?'–':unit==='usd'?usdTile(v):unit==='days'?dec(v,1):dec(v,unit==='n'?0:2);
+    var dir=pct==null?null:pct>0?'up':pct<0?'down':'flat', full=v==null?'':unit==='usd'?'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):dec(v,2)+(unit==='days'?' days':'');
+    return el('div',{class:'tile',title:label+(full?': '+full:'')+(pct!=null&&prev?' ('+(pct>0?'up ':pct<0?'down ':'')+dec(Math.abs(pct),1)+'% against '+prev+')':'')},
+      [el('span',{class:'k',text:label}),el('span',{class:'v'},[val,v!=null&&unit==='days'?el('small',{text:v===1?'day':'days'}):null]),
+       el('span',{class:'d'},pct==null?[el('em',{text:'no earlier month'})]:[icon(dir),dec(Math.abs(pct),1)+'%',prev?el('em',{text:'vs '+prev}):null])]); })); }
+
+function renderProc(c){ var box=$('#proc'), sum=$('#proc-sum'), list=c.st?arr(c.st.processes).map(obj).filter(Boolean):[];
+  if(!list.length){ fill(sum,null); none(box,'status',true); return; }
+  var late=0, failed=0, rows=list.map(function(p){ var every=num(p.expect_every_h), lim=num(p.late_after_h), last=ms(p.last_at), cad=txt(p.cadence)||(every>0?(every===24?'every day':'every '+dec(every,1)+' hours'):''), tone='ok', word='On time';
+    if(p.last_ok===false){ tone='bad'; word='Failed'; failed++; } else if(last==null){ tone='idle'; word='No run yet'; } else if(lim>0?(c.now-last)/36e5>lim:every>0&&(c.now-last)/36e5>every*1.5+0.5){ tone='warn'; word='Late'; late++; }
+    return el('div',{class:'proc'},[el('span',{class:'p-chip'},chipEl(tone,word)),el('div',{class:'p-name'},[el('b',{text:txt(p.label)||txt(p.key)||'Process'}),cad?el('span',null,rich(cad)):null]),
+      el('div',{class:'p-when'},last==null?'No run recorded':rich('Last run '+ago(last,c.now)+' · '+clock(last,c.now))),el('div',{class:'p-head'},rich(txt(p.headline)))]); });
+  fill(box,rows); fill(sum,chipEl(failed?'bad':late?'warn':'ok',failed?failed+' failed'+(late?', '+late+' late':''):late?late+' late':'All '+list.length+' on time')); }
+
+var LISTS=[['insurance','Insurance to add'],['exclusions','Exclusions'],['denials','Denials'],['questions','Billing questions'],['approvals','Approvals waiting']];
+function renderLists(c){ var L=c.st&&obj(c.st.lists), box=$('#lists'); if(!L){ none(box,'status',true); return; }
+  fill(box,LISTS.map(function(k){ var it=obj(L[k[0]]), n=it?num(it.n):null, d=it?num(it.usd):null, url=it?https(it.url):null;
+    var kids=[el('span',{class:'k',text:k[1]}),el('span',{class:'v',text:n==null?'–':fmt(n)}),el('span',{class:'d'},d!=null?usd(d):(n==null?el('em',{text:'Not recorded yet'}):' ')),url?el('span',{class:'go'},['Open',icon('ext')]):null];
+    return url?el('a',{class:'tile list',href:url,target:'_blank',rel:'noopener noreferrer','aria-label':k[1]+': '+(n==null?'no count yet':fmt(n))+(d!=null?', '+usd(d):'')+'. Opens in a new tab.'},kids):el('div',{class:'tile list'},kids); })); }
+
+function goLink(url,label){ return el('a',{class:'go',href:url,target:'_blank',rel:'noopener noreferrer','aria-label':label+' (opens in a new tab)'},['Open',icon('ext')]); }
+function renderQuestions(c){ var box=$('#questions'), note=$('#q-note'), raw=c.st?c.st.questions:null; note.textContent='';
+  if(!Array.isArray(raw)){ none(box,'status',true); return; }
+  var list=raw.map(obj).filter(Boolean); if(!list.length){ fill(box,el('p',{class:'calm'},[icon('ok'),'Nothing is waiting on you.'])); return; }
+  var kids=list.slice(0,3).map(function(q){ var d=num(q.usd), w=num(q.waiting_days), url=https(q.url), title=txt(q.title)||'A question for you';
+    return el('div',{class:'q'},[el('div',{class:'q-t',text:title}),el('div',{class:'q-m'},[d!=null?[el('b',{text:usd(d)}),' at stake']:null,d!=null&&w!=null?' · ':null,w!=null?(w<1?'new today':['waiting ',el('b',{text:fmt(w)}),w===1?' day':' days']):null]),url?goLink(url,title):null]); });
+  if(list.length>3) kids.push(el('p',{class:'more'},rich(plural(list.length-3,'more question')+' behind these.')));
+  note.textContent=list.length>1?'most money first':''; fill(box,kids); }
+
+function renderCred(c){ var cr=c.st&&obj(c.st.credentialing), box=$('#cred'); if(!cr){ none(box,'status',true); return; }
+  var title=txt(cr.title)||'Credentialing task', why=txt(cr.why), d=num(cr.usd_blocked), next=txt(cr.next_step), url=https(cr.url), due=isDay(cr.due)?cr.due:null, k=due?dayDiff(due,c.today):null;
+  var dueKids=due?['Due ',el('strong',null,rich(dLong(due))),' ',el('span',{class:k<0?'late':null},rich(k<0?'('+plural(-k,'day')+' overdue)':k===0?'(today)':k===1?'(tomorrow)':'(in '+fmt(k)+' days)'))]:(txt(cr.due)?rich('Due '+txt(cr.due)):null);
+  fill(box,el('div',{class:'cred'},[el('div',{class:'q',style:'padding:0;border:0'},[el('h3',{text:title}),url?goLink(url,title):null]),why?el('p',{class:'why'},rich(why)):null,
+    (d!=null||dueKids)?el('div',{class:'facts'},[d!=null?el('span',null,[el('b',{text:usd(d)}),' blocked']):null,dueKids?el('span',null,dueKids):null]):null,next?el('p',{class:'next'},[el('em',{text:'Next step: '}),rich(next)]):null])); }
+
+function renderPages(c){ var box=$('#pages'), raw=c.st?c.st.pages:null; if(!Array.isArray(raw)){ none(box,'status',true); return; }
+  var links=raw.map(obj).filter(Boolean).map(function(p){ var url=https(p.url), t=txt(p.title); return url&&t?el('a',{href:url,target:'_blank',rel:'noopener noreferrer',text:t}):null; }).filter(Boolean);
+  if(!links.length){ fill(box,el('div',{class:'none flat',text:'No pages are listed yet.'})); return; } fill(box,links); }
+
+function renderNotes(c){ var kids=[], st=c.st, se=c.se; (st?arr(st.notes):[]).slice(0,12).forEach(function(n){ var t=txt(n); if(t) kids.push(el('p',null,rich(t))); });
+  [[st,'status'],[se,'series']].forEach(function(x){ var m=x[0]&&/^ehpa-dashboard-(?:status|series)\/(\d+)/.exec(txt(x[0].schema)); if(m&&Number(m[1])>1) kids.push(el('p',{text:'The '+x[1]+' report is in a newer format ('+txt(x[0].schema)+') than this page knows; some figures may be missing.'})); });
+  kids.push(el('p',{text:'Times are Eastern. This page reads its own database and nothing else.'})); fill($('#endnotes'),kids); }
+
+// ---- render, controls, boot
+var rendering=false;
+function renderAll(charts){ if(rendering) return; rendering=true; try{ var c=ctx(); renderStatus(c); renderNotice();
+    [sqPulled,sqDos,sqCascade,sqColumns,sqSub,sqEff,renderFin,renderProc,renderLists,renderQuestions,renderCred,renderPages,renderNotes].forEach(function(fn){ try{ fn(c,charts); }catch(e){ if(window.console&&console.error) console.error(e); } });
+  }finally{ rendering=false; } }
+function paintPal(){ var cur=document.documentElement.getAttribute('data-ehpa')||'light'; document.querySelectorAll('#pal button').forEach(function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-pal')===cur?'true':'false'); }); }
+function paintWin(){ document.querySelectorAll('#win button').forEach(function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-win')===S.win?'true':'false'); }); }
+document.querySelectorAll('#pal button').forEach(function(b){ b.addEventListener('click',function(){ var p=b.getAttribute('data-pal'); document.documentElement.setAttribute('data-ehpa',p); ls.set('ehpa-feed-palette',p); paintPal(); }); });
+document.querySelectorAll('#win button').forEach(function(b){ b.addEventListener('click',function(){ S.win=b.getAttribute('data-win'); ls.set('ehpa-dash-win',S.win); paintWin(); renderAll(true); }); });
+$('#refresh').addEventListener('click',function(){ connect(); });
+document.addEventListener('pointerdown',function(e){ document.querySelectorAll('.chart').forEach(function(b){ if(b._hide&&!b.contains(e.target)) b._hide(); }); });
+var rsz=null, lastW=window.innerWidth; window.addEventListener('resize',function(){ clearTimeout(rsz); rsz=setTimeout(function(){ if(window.innerWidth!==lastW){ lastW=window.innerWidth; renderAll(true); } },150); });
+setInterval(function(){ if(!document.hidden) renderAll(S.hover===0); },60000);   // ages and Late chips move with the clock; nothing is re-read
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) renderAll(true); });
+if(document.fonts&&document.fonts.ready&&document.fonts.ready.then) document.fonts.ready.then(function(){ renderAll(true); });
+paintPal(); paintWin(); renderAll(true); connect();
+})();
+</script>
+</body>
+</html>
