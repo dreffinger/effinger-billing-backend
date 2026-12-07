@@ -191,7 +191,8 @@ button.btn:disabled{opacity:.5;cursor:default}
 /* 12/7 (William: "the board is cluttered with more than just the insurances that i need to add"): ONE board, THREE lists. The tab row
    sits right above the cards and picks which list is shown; the chips above keep filtering inside the list. The number on a tab is the
    cards on his turn in that list (the William colours, as on the Your turn tile). Only the page's own tokens, so every palette fits. */
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+/* scroll-margin-top: where a link that names a tab (#denials ...) brings the row to - clear of the Refresh pill fixed at the top right */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;scroll-margin-top:56px}
 .tab{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;min-width:0;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font:700 14.5px/1.2 var(--sans);text-align:left;cursor:pointer}
 .tab:hover{border-color:var(--accent);color:var(--ink)}
 .tab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
@@ -200,10 +201,19 @@ button.btn:disabled{opacity:.5;cursor:default}
 .tab.zero .tn{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .empty .elsewhere{margin-top:4px}
-.empty .elsewhere a{display:inline-block;padding:8px 6px;color:var(--accent);font-weight:700}
+.empty .elsewhere a{display:inline-block;padding:12px 0;color:var(--accent);font-weight:700}
+/* one line under the tab row while the file's default list is open: what else that list keeps */
+.listnote{margin:-4px 0 12px;color:var(--muted);font-size:13px}
+/* under a long list: the way back up to the tab row (the row scrolls away with the cards) */
+.uplink{margin-top:12px;text-align:center}
+.uplink .btn{min-height:44px;padding:8px 16px}
+/* narrower than a desktop the four tabs share one row as equal columns, the title over its number; on a phone two rows of two */
+@media (max-width:900px){
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tab{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;padding:8px 12px}
+}
 @media (max-width:760px){
-  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tab{justify-content:flex-start;padding:8px 12px}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px){
   .item{grid-template-columns:1fr}
@@ -319,8 +329,10 @@ button.btn:disabled{opacity:.5;cursor:default}
   </div>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Lists of the board"></div>
+  <p class="listnote" id="list-note" hidden></p>
 
   <div class="list" id="list" role="tabpanel"><div class="empty">Loading the board…</div></div>
+  <div class="uplink" id="uplink" hidden><button class="btn" id="uplink-go" type="button" title="Scrolls back up to the row of lists">↑ Back to the lists</button></div>
 
   <section class="add">
     <h2>Add a patient</h2>
@@ -392,7 +404,7 @@ button.btn:disabled{opacity:.5;cursor:default}
   // `python3 boards/embed_categories.py` - never by hand. Its --check, which the page self-test runs, fails when copy and file differ.
   /*IRB_CATEGORIES_START*/
 const IRB_CATEGORIES={
-  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file. The rule asks in rule_order and the first answer wins: denial_id - a card id that matches it goes to denials; by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern); by_ask - the card's 'ask'; a card none of them answers goes to default. top_labels, top_ask and top_other name the sub-groups shown under each list.",
+  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file (after any edit of this file: python3 boards/embed_categories.py). A card's own 'cat' field is asked first: when it names one of the lists in order, that is the card's list (the board's 'Add a patient' form writes it). Then the rule asks in rule_order and the first answer wins: by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern); denial_id - a card id that matches it goes to denials; by_ask - the card's 'ask'; a card none of them answers goes to default. The label is asked before the id because every work-queue card carries a denial id whatever it asks for: its label says which list it belongs to, and the id decides only for a card whose label is not in by_label. top_labels, top_ask and top_other name the sub-groups shown under each list.",
   "order": ["insurance", "denials", "questions"],
   "titles": {
     "insurance": "Insurance",
@@ -429,7 +441,7 @@ const IRB_CATEGORIES={
   },
   "denial_id": "^denial-[0-9x]+-[0-9]+$",
   "default": "questions",
-  "rule_order": ["denial_id", "by_label", "by_ask"],
+  "rule_order": ["by_label", "denial_id", "by_ask"],
   "label_pattern": "^\\s*([A-Z][A-Z0-9 '&/-]*?)\\s*[(:]",
   "top_labels": {
     "INSURANCE LOOK-UP": "Insurance look-up",
@@ -465,12 +477,15 @@ const IRB_CATEGORIES={
   // The rule - the first answer wins. Keep it in step with category() in tools/db/main_dashboard.py:
   //   0. the card's own `cat` field, when it names one of the lists. The "Add a patient" form writes cat 'insurance': a card typed
   //      in by hand carries no label and no ask, and what William types there is an insurance request;
-  //   then, in the file's rule_order (as shipped: 1, 2, 3):
-  //   1. a work-queue denial card id (denial_id) -> Denials;
-  //   2. the leading label of `need` - the capitals it starts with, read with label_pattern - looked up in by_label;
-  //   3. the card's `ask` looked up in by_ask;
-  //   4. the file's default list.
+  //   then the file's three questions, in the file's own rule_order (its `what` text says which order it ships with, and why):
+  //   - by_label: the leading label of `need` - the capitals it starts with, read with label_pattern - looked up in by_label;
+  //   - denial_id: a work-queue denial card id -> Denials;
+  //   - by_ask: the card's `ask` looked up in by_ask;
+  //   and, when none of them answers, the file's default list.
+  //   A file with no usable rule_order is asked id, label, ask - the order RULE_ORDER in main_dashboard.py falls back to as well.
   // A file this page cannot use in part (a pattern that does not compile, a list it does not name) skips that part, never the board.
+  // A card's id, need, ask and cat are read only when they are TEXT: a list or an object stored there answers no rule - the way the
+  // dashboard reads it - and can never stop the page from drawing (an object in `ask` once would have).
   const CAT=(()=>{
     const src=(IRB_CATEGORIES&&typeof IRB_CATEGORIES==='object')?IRB_CATEGORIES:{};
     const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
@@ -489,9 +504,9 @@ const IRB_CATEGORIES={
   function catOf(it){
     const own=typeof it.cat==='string'?CAT.word(it.cat):''; if(own&&CAT.names.includes(own)) return own;
     for(const step of CAT.order){
-      if(step==='denial_id'){ if(CAT.denial&&CAT.names.includes('denials')&&CAT.denial.test(String(it.id??''))) return 'denials'; }
-      else if(step==='by_label'){ const m=CAT.lead?CAT.lead.exec(String(it.need??'')):null, c=m?CAT.byLabel[CAT.label(m[1])]:undefined; if(c) return c; }
-      else{ const c=CAT.byAsk[CAT.word(it.ask)]; if(c) return c; }
+      if(step==='denial_id'){ if(CAT.denial&&CAT.names.includes('denials')&&typeof it.id==='string'&&CAT.denial.test(it.id)) return 'denials'; }
+      else if(step==='by_label'){ const m=(CAT.lead&&typeof it.need==='string')?CAT.lead.exec(it.need):null, c=m?CAT.byLabel[CAT.label(m[1])]:undefined; if(c) return c; }
+      else{ const c=typeof it.ask==='string'?CAT.byAsk[CAT.word(it.ask)]:undefined; if(c) return c; }
     }
     return CAT.fallback;
   }
@@ -504,6 +519,18 @@ const IRB_CATEGORIES={
   // No link names a tab: Insurance, what the board was made for (William 12/7: "an easy list where i can open it and open the
   // insurance sites and copy and paste insurance info there").
   let tabNow=hashTab()||(TAB_NAMES.includes('insurance')?'insurance':TAB_NAMES[0]);
+  // Has the board store answered yet? `items` is the page's own empty list until it has, and a new list from every answer on (the
+  // three places that read the store each put a fresh one in), so the first list still being there means: no cards have arrived.
+  // Until then a list says "Loading the board…", never "No ... cards on your turn" - and where this view has no store at all
+  // (noStore, set where the page learns it), it says that instead.
+  const ITEMS0=items, loaded=()=>items!==ITEMS0;
+  let noStore=false;
+  // A link that names a tab - one of the dashboard's three squares - also brings the tab row into view: it sits about a screen down
+  // the page (more on a phone), so the link would otherwise land on the header with nothing on screen saying which list is open.
+  // `linked`: the page was opened by such a link; the row is shown ONCE, when the first cards have been drawn (before that the page
+  // is too short to scroll). A plain open, a click on a tab and the arrow keys never scroll the page.
+  let linked=!!hashTab();
+  const showTabs=()=>{ const el=$('#tabs'); if(el){ try{ el.scrollIntoView({block:'start'}); }catch(e){} } };
   // 11/2 (William): other cards carrying the same AMD chart number. Computed live, so it covers every card already on the board.
   const CHART=/^\d{4,}$/;
   const chartSibs=(amd,selfId)=>{ const a=String(amd||'').trim(); if(!CHART.test(a)) return []; return items.filter(x=>x&&x.id!==selfId&&String(x.amdid||'').trim()===a); };
@@ -659,6 +686,7 @@ const IRB_CATEGORIES={
   // links to their tabs. The All tab reads exactly as the board did before the tabs.
   const NOUN=Object.assign(Object.create(null),{insurance:'insurance cards',denials:'denial cards',questions:'billing questions'});
   function emptyHtml(){
+    if(!loaded()) return `<div class="empty">${noStore?'The cards cannot be shown in this view — the board storage is not available here.':'Loading the board…'}</div>`;
     if(tabNow==='all') return `<div class="empty">${filter==='new'?'Nothing new — every row on your turn already has your latest word on it.':'Nothing here.'}</div>`;
     const noun=NOUN[tabNow]||(catTitle(tabNow).toLowerCase()+' cards');
     const msg={william:`No ${noun} on your turn.`, new:`No new ${noun} — every one on your turn already has your latest word on it.`, open:`No open ${noun}.`,
@@ -692,7 +720,7 @@ const IRB_CATEGORIES={
       list.querySelectorAll('textarea[data-id]').forEach(ta=>{ const v=drafts[ta.dataset.id]; if(v!==undefined && ta.value!==v) ta.value=v; });
       if(focus){ const ta=list.querySelector(`textarea[data-id="${CSS.escape(focus.id)}"]`); if(ta){ try{ ta.focus({preventScroll:true}); ta.setSelectionRange(focus.s, focus.e); }catch(e){} } }
     };
-    if(!show.length){ list.innerHTML=emptyHtml(); return; }
+    if(!show.length){ list.innerHTML=emptyHtml(); drawn(0); return; }
     list.innerHTML=show.map(it=>{
       const t=turnOf(it), isNew=newness(it);
       const label=t==='william'?'William':(t==='claude'?'Claude':'Done');
@@ -744,6 +772,15 @@ const IRB_CATEGORIES={
       </article>`;
     }).join('');
     restore();
+    drawn(show.length);
+  }
+  // 12/7, after every draw of the list (n = the cards now listed): the line that says what else the default list keeps shows while
+  // that list is open, the "Back to the lists" button shows under a list of three cards or more, and the tab row a link asked for
+  // is brought into view - once, when the store's first answer has been drawn.
+  function drawn(n){
+    const note=$('#list-note'); if(note) note.hidden=!(loaded()&&tabNow===CAT.fallback&&!!note.textContent);
+    const up=$('#uplink'); if(up) up.hidden=n<3;
+    if(linked&&loaded()){ linked=false; showTabs(); }
   }
 
   document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
@@ -752,9 +789,14 @@ const IRB_CATEGORIES={
   // ---- 12/7: the tab row. Real tabs for the keyboard and for screen readers: one tab stop, and the arrow keys (Home / End for the
   // ends) move along the row and choose as they go. The buttons are made once and only their numbers change afterwards, so the tab
   // in use keeps the focus through the re-render every store change fires.
+  // The list the file names as its default also keeps every card no rule places: with no label, no ask and no denial card id - older
+  // cards mostly, and cards Claude is only watching. Its tab says so in its tooltip (KEEPS) ...
+  const KEEPS='every card that fits no other list — older cards, and cards Claude is only watching';
+  const tabTip=c=> c==='all' ? 'Every list together — the number is every card on your turn, with the dollars'
+    : 'The number is the cards on your turn in this list, with their dollars'+(c===CAT.fallback?'. This list also keeps '+KEEPS+'.':'');
   const tabsEl=$('#tabs');
   if(tabsEl){
-    tabsEl.innerHTML=TAB_NAMES.map(c=>`<button class="tab zero" type="button" role="tab" id="tab-${c}" data-tab="${c}" aria-controls="list" aria-selected="false" tabindex="-1" title="${c==='all'?'Every list together — the number is every card on your turn, with the dollars':'The number is the cards on your turn in this list, with their dollars'}"><span class="tl">${esc(catTitle(c))}</span><span class="vh">, on your turn: </span><span class="tn">0</span></button>`).join('');
+    tabsEl.innerHTML=TAB_NAMES.map(c=>`<button class="tab zero" type="button" role="tab" id="tab-${c}" data-tab="${c}" aria-controls="list" aria-selected="false" tabindex="-1" title="${esc(tabTip(c))}"><span class="tl">${esc(catTitle(c))}</span><span class="vh">, on your turn: </span><span class="tn">0</span></button>`).join('');
     tabsEl.addEventListener('click', ev=>{ const b=ev.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab,{link:true}); });
     tabsEl.addEventListener('keydown', ev=>{
       const b=ev.target.closest('[data-tab]'); if(!b||ev.altKey||ev.ctrlKey||ev.metaKey) return;
@@ -763,6 +805,8 @@ const IRB_CATEGORIES={
       ev.preventDefault(); setTab(TAB_NAMES[i],{link:true,focus:true});
     });
   }
+  // ... and in words right under the row while that list is open (a tooltip does not show on a phone). Written once; drawn() shows it.
+  { const el=$('#list-note'); if(el&&CAT.names.includes(CAT.fallback)) el.textContent=catTitle(CAT.fallback)+' also keeps '+KEEPS+'.'; }
   function setTab(name, o){
     if(!TAB_NAMES.includes(name)) return;
     tabNow=name;
@@ -773,8 +817,11 @@ const IRB_CATEGORIES={
     if(o&&o.focus){ const b=document.getElementById('tab-'+name); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} } }
   }
   // a link that names a tab - one of the dashboard's three squares, or one typed by hand - chooses it: when the page opens (tabNow,
-  // above) and while it is open (here). A hash that names no tab changes nothing.
-  window.addEventListener('hashchange', ()=>{ const h=hashTab(); if(h&&h!==tabNow) setTab(h); });
+  // above) and while it is open (here), and brings the tab row into view (at once, or with the first cards when none have arrived
+  // yet - see `linked`). A hash that names no tab changes nothing.
+  window.addEventListener('hashchange', ()=>{ const h=hashTab(); if(!h) return; if(h!==tabNow) setTab(h); if(loaded()) showTabs(); else linked=true; });
+  // "Back to the lists", under a long list: up to the tab row, and the keyboard goes to the tab in use
+  { const up=$('#uplink-go'); if(up) up.addEventListener('click', ()=>{ showTabs(); const b=document.getElementById('tab-'+tabNow); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} } }); }
   // the "N in Denials" links an empty list shows
   document.addEventListener('click', ev=>{ const a=ev.target.closest('a[data-go]'); if(!a) return; ev.preventDefault(); setTab(a.dataset.go,{link:true,focus:true}); });
   // remember an opened Details fold the moment it is opened, not only at the next re-render
@@ -818,7 +865,7 @@ const IRB_CATEGORIES={
       // by hand is an insurance request (the box says "new facesheet, MBI, which plan"), so the card says so itself: cat 'insurance',
       // the field catOf() asks first. Every other field is as before.
       await withRetry(()=>db.doc('items/'+id).set({patient:name,dob,facility:fac,amdid:amd,mbi:insid,insid,inscarrier:'',lastfac:fac,lastdos:'',need,why:'Added by William on the board',amount:0,status:'claude',cat:'insurance',notes:[{who:'William',text:need,at:now}],updated:now,created:now}));
-      ['#a-name','#a-dob','#a-fac','#a-amd','#a-ins','#a-need'].forEach(s=>$(s).value=''); $('#a-status').textContent='Added — Claude will pick it up.';
+      ['#a-name','#a-dob','#a-fac','#a-amd','#a-ins','#a-need'].forEach(s=>$(s).value=''); $('#a-status').textContent='Added'+(CAT.names.includes('insurance')?' to '+catTitle('insurance'):'')+' — Claude will pick it up.';
     }catch(e){ $('#a-status').textContent='Could not add ('+(e.code||'error')+').'; }
   });
 
@@ -1231,7 +1278,7 @@ async function initSync(){
     try{ downloads = window.claude && window.claude.use ? await window.claude.use('downloads') : null; }catch(e){ downloads=null; }
     const use = window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null);
     db = await use;
-    if(!db){ $('#conn').textContent='Read-only view (board storage not available here).'; setSync('Drive sync needs the board store — not available in this view.'); const g=goEl(); if(g) g.disabled=true; render(); return; }
+    if(!db){ noStore=true; $('#conn').textContent='Read-only view (board storage not available here).'; setSync('Drive sync needs the board store — not available in this view.'); const g=goEl(); if(g) g.disabled=true; render(); return; }
     $('#conn').textContent='Live';
     initSync();
     subscribe();

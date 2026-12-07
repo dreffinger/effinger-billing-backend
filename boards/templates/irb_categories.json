@@ -1,5 +1,5 @@
 {
-  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file. The rule asks in rule_order and the first answer wins: denial_id - a card id that matches it goes to denials; by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern); by_ask - the card's 'ask'; a card none of them answers goes to default. top_labels, top_ask and top_other name the sub-groups shown under each list.",
+  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file (after any edit of this file: python3 boards/embed_categories.py). A card's own 'cat' field is asked first: when it names one of the lists in order, that is the card's list (the board's 'Add a patient' form writes it). Then the rule asks in rule_order and the first answer wins: by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern); denial_id - a card id that matches it goes to denials; by_ask - the card's 'ask'; a card none of them answers goes to default. The label is asked before the id because every work-queue card carries a denial id whatever it asks for: its label says which list it belongs to, and the id decides only for a card whose label is not in by_label. top_labels, top_ask and top_other name the sub-groups shown under each list.",
   "order": ["insurance", "denials", "questions"],
   "titles": {
     "insurance": "Insurance",
@@ -36,7 +36,7 @@
   },
   "denial_id": "^denial-[0-9x]+-[0-9]+$",
   "default": "questions",
-  "rule_order": ["denial_id", "by_label", "by_ask"],
+  "rule_order": ["by_label", "denial_id", "by_ask"],
   "label_pattern": "^\\s*([A-Z][A-Z0-9 '&/-]*?)\\s*[(:]",
   "top_labels": {
     "INSURANCE LOOK-UP": "Insurance look-up",

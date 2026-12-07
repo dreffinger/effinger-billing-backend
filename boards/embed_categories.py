@@ -13,6 +13,10 @@
 #   (they are the tab links - #insurance, #denials, #questions - and "all" is the page's own fourth tab); `titles` names every list
 #   in `order`; `by_label`, `by_ask` and `default` send cards only to lists in `order`; `denial_id` and `label_pattern` are regular
 #   expressions (`label_pattern` with one group, the label). The text may not hold the characters that end a page's script early.
+#   Two more, because the page and the dashboard would otherwise part ways without a word (the page falls back to its built-in
+#   order or drops the denial rule, the dashboard's load_categories() refuses the whole file and shows no lists): `order` must
+#   name the list "denials" (the denial card id rule files its cards there), and `rule_order`, when the file has one, must be
+#   exactly denial_id, by_label and by_ask, each once, in the order they are asked.
 #   A file that fails any of these is refused in one line (ends 2) and the page is left exactly as it is.
 # Never touches: the category file (it only reads it), the page outside the two markers, AdvancedMD, Drive, the live board (the
 #   board is published by hand from the template), git.
@@ -29,6 +33,7 @@ MAP = os.path.join(HERE, "templates", "irb_categories.json")
 START, END = "/*IRB_CATEGORIES_START*/", "/*IRB_CATEGORIES_END*/"
 PLAIN_NAME = re.compile(r"^[a-z][a-z0-9_-]*$")
 ENDS_SCRIPT = ("</" + "script", "<!" + "--")          # written in two halves so this file never holds them either
+STEPS = ("denial_id", "by_label", "by_ask")           # the three questions of the rule; `rule_order` puts them in order
 
 
 def block(text):
@@ -48,6 +53,8 @@ def problem(text):
     if not (isinstance(order, list) and order and all(isinstance(c, str) and PLAIN_NAME.match(c) and c != "all" for c in order)
             and len(set(order)) == len(order)):
         return "`order` must list plain lower-case names, each once, and not 'all'"
+    if "denials" not in order:
+        return "`order` must name the list 'denials' (the denial card id rule files its cards there; the dashboard refuses a file without it)"
     titles = j.get("titles")
     if not (isinstance(titles, dict) and all(isinstance(titles.get(c), str) and titles[c].strip() for c in order)):
         return "`titles` must name every list in `order`"
@@ -56,6 +63,9 @@ def problem(text):
             return "`%s` must send every entry to a list in `order`" % key
     if j.get("default") not in order:
         return "`default` must be a list in `order`"
+    ro = j.get("rule_order")
+    if ro is not None and not (isinstance(ro, list) and all(isinstance(x, str) for x in ro) and sorted(ro) == sorted(STEPS)):
+        return "`rule_order` must be exactly %s, each once, in the order they are asked (or be left out)" % ", ".join(STEPS)
     for key in ("denial_id", "label_pattern"):
         try:
             rx = re.compile(j[key]) if isinstance(j.get(key), str) else None

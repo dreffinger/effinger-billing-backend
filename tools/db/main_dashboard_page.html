@@ -39,13 +39,18 @@
   --cascade:#ddd2f8;--cascade-2:#b49cee;--cascade-edge:#9a80e0;
   /* this page's own tokens: the light-blue ground (from --accent-soft #e0f4fd and the sky blue #70d6f8) and its grid, the fainter
      grid of the panels, the sky series of the claims-submitted chart, hairlines, and the logo */
-  --ground:#e0f4fd;--ground-grid:rgba(255,255,255,.62);--panel-grid:rgba(42,159,208,.11);--card-line:#b7e2f6;--rule:#e3e6ea;--sub:#70d6f8;--sub-edge:#2a9fd0;--tile:#e9f6fe;
+  --ground:#e0f4fd;--ground-grid:#ffffff;--panel-grid:rgba(42,159,208,.11);--card-line:#b7e2f6;--rule:#e3e6ea;--sub:#70d6f8;--sub-edge:#2a9fd0;--tile:#e9f6fe;
   --mark-bg:linear-gradient(135deg,#f6fcff 0%,#c3e9fb 100%);--mark-line:#a8dcf4;--mark-ring:#b49cee;--mark-cross:#ddd2f8;--mark-edge:#9a80e0;
   /* a panel: its solid surface, and on it the grid of the ground in --panel-grid - quiet graph paper behind the numbers and the
      graphs. From 1000 px wide the lines are fixed to the window (as the ground's are there), so a panel's lines continue the lines
-     of the page; the stacked page scrolls, and there each panel's grid starts from its own corner */
-  --pg-at:scroll;--pg-xy:13px 13px;
-  --panel:linear-gradient(var(--panel-grid) 1px,transparent 1px) var(--pg-xy)/28px 28px var(--pg-at),linear-gradient(90deg,var(--panel-grid) 1px,transparent 1px) var(--pg-xy)/28px 28px var(--pg-at) var(--surface)}
+     of the page; the stacked page scrolls, and there each panel's grid starts 12 px in from its own corner.
+     Each direction is ONE repeating gradient as large as its area, not a 28 px tile: a browser places a fixed background by the
+     panel's exact position but paints the panel on whole pixels, so a repeated tile is resampled there and its lines smear over two
+     pixels, while one gradient is read pixel by pixel and stays sharp. The stops sit .004 px early so that no pixel centre falls
+     exactly on a stop. --pg-w is the thickness of a line: 1 px, and whole device pixels at the 125 / 150 / 175 % screen scales */
+  --pg-at:scroll;--pg-xy:-16px -16px;--pg-w:1px;--pg-line:var(--panel-grid) 0 calc(var(--pg-w) - .004px),transparent calc(var(--pg-w) - .004px) 27.996px,var(--panel-grid) 27.996px 28px;
+  --panel:repeating-linear-gradient(var(--pg-line)) var(--pg-xy)/calc(100% + 28px) calc(100% + 28px) no-repeat var(--pg-at),repeating-linear-gradient(90deg,var(--pg-line)) var(--pg-xy)/calc(100% + 28px) calc(100% + 28px) no-repeat var(--pg-at) var(--surface)}
+@media (min-resolution:1.24dppx) and (max-resolution:1.26dppx){:root{--pg-w:.8px}} @media (min-resolution:1.49dppx) and (max-resolution:1.51dppx){:root{--pg-w:.6667px}} @media (min-resolution:1.74dppx) and (max-resolution:1.76dppx){:root{--pg-w:1.1429px}}
 :root[data-ehpa="lapis"]{--bg:#0b1f4d;--bg-deep:#071538;--surface:#132c66;--line:#23418a;--line-strong:#3b5fae;--ink:#f2f5ff;--ink-2:#dde5fb;--muted:#b9c6ea;--dim:#8ea1d2;
   --accent:#cf9544;--on-accent:#0b1f4d;--accent-soft:rgba(207,149,68,.18);--accent-2:#79a6ff;--warn:#f5b84d;--pulled:#8fc7a6;--grid:rgba(255,255,255,.06);color-scheme:dark}
 :root[data-ehpa="midnight"]{--bg:#082f35;--bg-deep:#07292f;--surface:#214449;--line:#1d4b53;--line-strong:#3c6169;--ink:#f4f5f7;--ink-2:#dee2e6;--muted:#cacaca;--dim:#9da8b4;
@@ -57,7 +62,7 @@
 /* this page's own three (William 12/7/2026), each with the grid in the back.
    Lapis light: Light and Lapis mixed - a pale lapis ground under a lapis-blue grid; lapis blue and pastel purple lead, the green
    and the pastel purples of the graphs are the originals, and the claims-submitted series is a pastel blue */
-:root[data-ehpa="lapislight"]{--bg:#f6f8ff;--bg-deep:#e4ebfb;--surface:#fbfcff;--line:#cbd6f2;--line-strong:#a6b7e3;--ink:#0b1f4d;--ink-2:#1c3066;--muted:#4b5c8c;--dim:#62719d;
+:root[data-ehpa="lapislight"]{--bg:#f6f8ff;--bg-deep:#e4ebfb;--surface:#fbfcff;--line:#cbd6f2;--line-strong:#a6b7e3;--ink:#0b1f4d;--ink-2:#1c3066;--muted:#4b5c8c;--dim:#5c6b97;
   --accent:#0054e9;--on-accent:#ffffff;--accent-soft:#e1e9ff;--accent-2:#7a5cd3;--warn:#917005;--pulled:#4e8f6e;--grid:rgba(31,79,191,.15);color-scheme:light;
   --cascade:#ddd2f8;--cascade-2:#b49cee;--cascade-edge:#9a80e0;
   --ground:#e7eeff;--ground-grid:var(--grid);--panel-grid:rgba(31,79,191,.07);--card-line:#bccbf0;--rule:#dde5f7;--sub:#8fb2ff;--sub-edge:#4f7fe0;--tile:#e6edff;
@@ -66,16 +71,21 @@
 :root[data-ehpa="black"]{--bg:#161616;--bg-deep:#0c0c0d;--surface:#1d1d1f;--line:#313135;--line-strong:#4c4c53;--ink:#f1f3f9;--ink-2:#dadde7;--muted:#b3b7c5;--dim:#8f94a5;
   --accent:#79a6ff;--on-accent:#0a1020;--accent-soft:rgba(121,166,255,.16);--accent-2:#b9a2f2;--warn:#f5b84d;--pulled:#8fc7a6;--grid:#000000;color-scheme:dark}
 :root[data-ehpa="charcoal"]{--bg:#1f2226;--bg-deep:#17191c;--surface:#272a2f;--line:#3a3e45;--line-strong:#565b64;--ink:#f2f4f8;--ink-2:#dcdfe6;--muted:#b7bbc5;--dim:#959ba7;
-  --accent:#79a6ff;--on-accent:#0a1020;--accent-soft:rgba(121,166,255,.16);--accent-2:#b9a2f2;--warn:#f5b84d;--pulled:#8fc7a6;--grid:#141618;color-scheme:dark}
+  --accent:#79a6ff;--on-accent:#0a1020;--accent-soft:rgba(121,166,255,.16);--accent-2:#b9a2f2;--warn:#f5b84d;--pulled:#8fc7a6;--grid:#101214;color-scheme:dark}
 /* the six dark palettes: this page's tokens (cascade purples as on the Practice Database page; the mark sits on a deep tile; the
    panels carry the faint white lines of the Practice Database page's grid) */
 :root:is([data-ehpa="lapis"],[data-ehpa="black"],[data-ehpa="charcoal"],[data-ehpa="midnight"],[data-ehpa="navy"],[data-ehpa="plum"]){
-  --cascade:#d9ccfa;--cascade-2:#b9a2f2;--cascade-edge:transparent;--ground:var(--bg);--ground-grid:var(--grid);--panel-grid:rgba(255,255,255,.05);--card-line:var(--line);--rule:rgba(255,255,255,.13);
+  --cascade:#d9ccfa;--cascade-2:#b9a2f2;--cascade-edge:transparent;--ground:var(--bg);--ground-grid:var(--grid);--panel-grid:rgba(255,255,255,.04);--card-line:var(--line);--rule:rgba(255,255,255,.13);
   --sub:#70d6f8;--sub-edge:transparent;--tile:var(--accent-soft);--mark-bg:var(--bg-deep);--mark-line:var(--line-strong);--mark-ring:#b9a2f2;--mark-cross:#d9ccfa;--mark-edge:transparent}
 :root[data-ehpa="midnight"]{--sub:#9db9ff} :root[data-ehpa="navy"]{--sub:#a9c1ff}   /* the sky series must not be the accent of these two */
+/* the axis labels: the Practice Database page's --dim is under 4.5:1 on the panels of these three (4.37, 3.36, 3.23); lifted here to 4.5 */
+:root[data-ehpa="midnight"]{--dim:#a1acb7} :root[data-ehpa="navy"]{--dim:#b3b4ba} :root[data-ehpa="plum"]{--dim:#919293}
+/* the monogram tile of the quick links (also a link's hover ground): the accent on --accent-soft is under 4.5:1 on the panels of
+   Lapis and Charcoal (3.96, 4.47); a fainter tile of the same colour there (4.60, 4.73) */
+:root[data-ehpa="lapis"]{--tile:rgba(207,149,68,.08)} :root[data-ehpa="charcoal"]{--tile:rgba(121,166,255,.13)}
 /* the two blacks: a pastel blue claims-submitted series, their own card line, and black lines on the matte panels */
 :root:is([data-ehpa="black"],[data-ehpa="charcoal"]){--sub:#9db9ff}
-:root[data-ehpa="black"]{--card-line:#2c2c30;--panel-grid:rgba(0,0,0,.5)} :root[data-ehpa="charcoal"]{--card-line:#34383e;--panel-grid:rgba(0,0,0,.3)}
+:root[data-ehpa="black"]{--card-line:#2c2c30;--panel-grid:rgba(0,0,0,.45)} :root[data-ehpa="charcoal"]{--card-line:#34383e;--panel-grid:rgba(0,0,0,.24)}
 
 *{box-sizing:border-box} [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
