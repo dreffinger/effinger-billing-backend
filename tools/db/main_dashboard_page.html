@@ -7,10 +7,13 @@
 <title>ehpa Main Dashboard</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <script>
-/* before first paint: the viewer's saved palette (the same key the Practice Database page keeps; Light by default)
-   and the saved cockpit layout (A by default) */
-(function(){ var d=document.documentElement, p=null, l=null; try{ p=localStorage.getItem('ehpa-feed-palette'); l=localStorage.getItem('ehpa-dash-layout'); }catch(e){}
-  d.setAttribute('data-ehpa',/^(lapis|midnight|navy|plum|light)$/.test(p||'')?p:'light'); d.setAttribute('data-layout',/^[a-e]$/.test(l||'')?l:'a'); })();
+/* before first paint: the viewer's saved palette (this page's own key, ehpa-dash-palette; Light by default) and the saved cockpit
+   layout (A by default). A viewer with no pick under this page's key yet has the pick kept under the key this page used before
+   (ehpa-feed-palette, the Practice Database page's) carried over once; after that only this page's key is read and written */
+(function(){ var d=document.documentElement, ok=/^(light|lapislight|lapis|black|charcoal|midnight|navy|plum)$/, p=null, l=null;
+  try{ l=localStorage.getItem('ehpa-dash-layout'); p=localStorage.getItem('ehpa-dash-palette');
+    if(p==null){ p=localStorage.getItem('ehpa-feed-palette'); if(ok.test(p||'')) localStorage.setItem('ehpa-dash-palette',p); } }catch(e){}
+  d.setAttribute('data-ehpa',ok.test(p||'')?p:'light'); d.setAttribute('data-layout',/^[a-e]$/.test(l||'')?l:'a'); })();
 </script>
 <style>
 /* ehpa Main Dashboard - the first page of the day, as a one-page cockpit: is the back end running, is revenue coming.
@@ -20,9 +23,12 @@
    the same stacked page.
    Squares 1-3 are the three graphs of the Practice Database page ("Census inputs"), drawn by ports of its drawDays / drawCascade:
    same series colours, bar shape, gridlines, ticks and labels; only the size comes from the square.
-   Colour: the five ehpa palettes with the Practice Database page's values (only the tokens this page uses), Light by default, on
-   this page's pale light-blue ground. No status colours anywhere: numbers are ordinary ink; the only colours are the graphs'
-   series and the accent of links and switches. Thresholds appear only as faint dashed guide lines.
+   Colour: eight palettes, Light by default on this page's pale light-blue ground. Five are the ehpa palettes with the Practice
+   Database page's values (only the tokens this page uses); three are this page's own (William 12/7/2026): Lapis light (Light and
+   Lapis mixed, lapis blue and pastel purple leading), Matte black (a solid black grid) and Charcoal. Every palette shows the grid
+   pattern of the Practice Database page (two 1 px lines, 28 px apart) in the back: on the ground, and again, fainter, on every
+   panel. No status colours anywhere: numbers are ordinary ink; the only colours are the graphs' series and the accent of links
+   and switches. Thresholds appear only as faint dashed guide lines.
    Type: Quicksand for words, JetBrains Mono for every number.
    Data: the page's own database (the db capability), five small collections - the contract is at the top of the script.
    Source: tools/db/main_dashboard_page.html on main. */
@@ -31,10 +37,15 @@
   --bg:#ffffff;--bg-deep:#f4f5f8;--surface:#ffffff;--line:#d7d8da;--line-strong:#bfbfbf;--ink:#082f35;--ink-2:#222428;--muted:#636469;--dim:#737478;
   --accent:#0054e9;--on-accent:#ffffff;--accent-soft:#e0f4fd;--accent-2:#b4169e;--warn:#917005;--pulled:#4e8f6e;--grid:rgba(8,47,53,.08);color-scheme:light;
   --cascade:#ddd2f8;--cascade-2:#b49cee;--cascade-edge:#9a80e0;
-  /* this page's own tokens: the light-blue ground (from --accent-soft #e0f4fd and the sky blue #70d6f8), the sky series of the
-     claims-submitted chart, hairlines, and the logo */
-  --ground:#e0f4fd;--ground-grid:rgba(255,255,255,.62);--card-line:#b7e2f6;--rule:#e3e6ea;--sub:#70d6f8;--sub-edge:#2a9fd0;--tile:#e9f6fe;
-  --mark-bg:linear-gradient(135deg,#f6fcff 0%,#c3e9fb 100%);--mark-line:#a8dcf4;--mark-ring:#b49cee;--mark-cross:#ddd2f8;--mark-edge:#9a80e0}
+  /* this page's own tokens: the light-blue ground (from --accent-soft #e0f4fd and the sky blue #70d6f8) and its grid, the fainter
+     grid of the panels, the sky series of the claims-submitted chart, hairlines, and the logo */
+  --ground:#e0f4fd;--ground-grid:rgba(255,255,255,.62);--panel-grid:rgba(42,159,208,.11);--card-line:#b7e2f6;--rule:#e3e6ea;--sub:#70d6f8;--sub-edge:#2a9fd0;--tile:#e9f6fe;
+  --mark-bg:linear-gradient(135deg,#f6fcff 0%,#c3e9fb 100%);--mark-line:#a8dcf4;--mark-ring:#b49cee;--mark-cross:#ddd2f8;--mark-edge:#9a80e0;
+  /* a panel: its solid surface, and on it the grid of the ground in --panel-grid - quiet graph paper behind the numbers and the
+     graphs. From 1000 px wide the lines are fixed to the window (as the ground's are there), so a panel's lines continue the lines
+     of the page; the stacked page scrolls, and there each panel's grid starts from its own corner */
+  --pg-at:scroll;--pg-xy:13px 13px;
+  --panel:linear-gradient(var(--panel-grid) 1px,transparent 1px) var(--pg-xy)/28px 28px var(--pg-at),linear-gradient(90deg,var(--panel-grid) 1px,transparent 1px) var(--pg-xy)/28px 28px var(--pg-at) var(--surface)}
 :root[data-ehpa="lapis"]{--bg:#0b1f4d;--bg-deep:#071538;--surface:#132c66;--line:#23418a;--line-strong:#3b5fae;--ink:#f2f5ff;--ink-2:#dde5fb;--muted:#b9c6ea;--dim:#8ea1d2;
   --accent:#cf9544;--on-accent:#0b1f4d;--accent-soft:rgba(207,149,68,.18);--accent-2:#79a6ff;--warn:#f5b84d;--pulled:#8fc7a6;--grid:rgba(255,255,255,.06);color-scheme:dark}
 :root[data-ehpa="midnight"]{--bg:#082f35;--bg-deep:#07292f;--surface:#214449;--line:#1d4b53;--line-strong:#3c6169;--ink:#f4f5f7;--ink-2:#dee2e6;--muted:#cacaca;--dim:#9da8b4;
@@ -217,9 +228,9 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 @container sq (max-width:315px){ .w-mid{display:none} }
 @container sq (max-width:350px){ .col .k{white-space:normal;height:2.4em;display:flex;align-items:flex-end} }
 @container sq (max-width:330px){ .hx .pre,.hx .tz{display:none} .col{padding-left:6px;padding-right:4px} }
-@container sq (max-width:300px){ .eff .c>span{flex-direction:column;align-items:center} }
+@container sq (max-width:300px){ .eff .c>span{flex-direction:column;align-items:center;padding:0} .eff .c b{max-width:100%;font-size:clamp(12px,min(10cqh,5.6cqw),20px)} .eff .ek{max-width:64px} }
 @container sq (max-width:232px){ .cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2px} .col:nth-child(odd){border-left:0;padding-left:0}
-  .col .k{white-space:nowrap;height:auto;display:block} .col .v{font-size:clamp(18px,9cqh,26px)} .spark{min-height:10px} }
+  .col .k{white-space:nowrap;height:auto;display:block} .col .v{font-size:clamp(18px,9cqh,26px)} .spark{min-height:12px} }
 
 /* ---- the stacked page (every layout, under 1000 px): two columns, one under 620 px; rails and docks are ordinary blocks */
 @media (max-width:999px){
@@ -250,11 +261,19 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   .tops,.lines{flex:0 1 auto;min-height:0;flex-wrap:wrap;align-content:flex-start;overflow:hidden}
   .ls .body{gap:2px} .ls .tops{flex:1 1 0}
   .top{height:auto;flex:1 1 15px;min-height:15px;max-height:19px}
-  .cols{flex:1 1 52px;min-height:50px}
-  @container sq (max-width:232px){ .cols{min-height:70px} }              /* the two-by-two form of the four columns */
-  @container sq (max-width:232px) and (max-height:160px){ .spark{display:none} }
+  /* the four columns share the height their square can give: only the trend line gives way, down to its least, and the least
+     the block may be is what its label, number and shortest trend line need. In a tall square the trend lines take all that is
+     to spare, so they stand on the same floor as the graph beside them and no empty band is left above the notes */
+  .cols{flex:1 1 52px;min-height:50px;grid-template-rows:minmax(0,1fr)}
+  .col .k,.col .v{flex:none} .spark{max-height:none}
+  @container sq (max-width:350px){ .cols{min-height:62px} }              /* labels on two lines */
+  @container sq (max-width:232px){ .cols{min-height:92px;grid-template-rows:repeat(2,minmax(0,1fr))} }   /* the two-by-two form */
+  @container sq (max-width:232px) and (max-height:160px){ .spark{display:none} .cols{min-height:70px} }
   @container sq (max-height:157px){ .g .foot{display:none} }             /* a short square drops the legend line */
   @container sq (max-height:165px){ #sq-sub .cap{height:1.35em} }        /* ...and keeps one caption line */
+  /* a narrow square that is tall enough gives its title a second line: all six of the two upper rows, so their graphs stay level */
+  @container sq (max-width:242px) and (min-height:174px){ .sq:nth-of-type(-n+6)>header{min-height:34px}
+    .sq:nth-of-type(-n+6) h2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere} }
 
   /* strips (A, C, D): CRED and RUNS in a few short lines. A and C: the task and the back end side by side under the squares */
   :root:is([data-layout="a"],[data-layout="c"]) .low{display:grid;gap:8px;grid-row:low/span 1;min-width:0}
@@ -263,10 +282,11 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   @container cred (max-width:345px){ :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sub{display:none} }
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
   :root:is([data-layout="a"],[data-layout="c"]) :is(.ct,.cn){display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-  /* A: three lines - the title and its facts share one (the longer of the two gives way), the next step has the last to itself */
-  :root[data-layout="a"] #cred-body{display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto) minmax(0,1fr);column-gap:12px;align-items:baseline}
+  /* A: three lines - the title and its facts share one (the facts stay whole, up to 62% of the line, and the title gives way), the
+     next step has the last to itself */
+  :root[data-layout="a"] #cred-body{display:grid;grid-template-columns:minmax(0,auto) minmax(min-content,auto) minmax(0,1fr);column-gap:12px;align-items:baseline}
   :root[data-layout="a"] .crl{display:contents}
-  :root[data-layout="a"] .cf{grid-area:1/2}
+  :root[data-layout="a"] .cf{grid-area:1/2;max-width:62cqw}
   :root[data-layout="a"] :is(.cn,.cred .none){grid-column:1/-1}
   :root:is([data-layout="a"],[data-layout="c"]) .runs-in{display:grid;grid-template-rows:repeat(var(--run-rows,3),auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:18px;align-items:center}
   :root[data-layout="c"] .runs{--run-rows:4}
@@ -331,18 +351,18 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root[data-layout="d"] .fin{grid-area:fin;padding:0 0 5px;border-bottom:1px solid var(--rule)}
   :root[data-layout="d"] .cred{grid-area:cred;padding:5px 12px 0 0}
   :root[data-layout="d"] :is(.ct,.cn){-webkit-line-clamp:2}
-  :root[data-layout="d"] .runs{grid-area:runs;padding:5px 12px 0;border-left:1px solid var(--rule);display:flex;flex-direction:column}
-  :root[data-layout="d"] .runs-in{flex:1 1 auto;display:grid;grid-template-columns:repeat(var(--rc,2),minmax(0,1fr));grid-template-rows:auto repeat(4,minmax(15px,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:14px;align-items:center}
+  :root[data-layout="d"] .runs{grid-area:runs;padding:5px 12px 0;border-left:1px solid var(--rule)}
+  :root[data-layout="d"] .runs-in{display:grid;grid-template-columns:repeat(var(--rc,2),minmax(0,1fr));grid-template-rows:repeat(5,15px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:14px;align-items:center}
   :root[data-layout="d"] .runs .sh{grid-column:1/-1}
   :root[data-layout="d"] .links{grid-area:links;padding:5px 0 0 12px;border-left:1px solid var(--rule);flex-direction:row;gap:0 10px}
   :root[data-layout="d"] .lg{flex:1 1 auto;display:grid;grid-template-rows:repeat(6,15px);grid-auto-flow:column;grid-auto-columns:minmax(0,auto);gap:0 9px;align-items:center}
   :root[data-layout="d"] .lg+.lg{padding-left:10px;border-left:1px solid var(--rule)}
   :root[data-layout="d"] .lh{display:none}
-  :root[data-layout="d"] .lk{border:0;padding:0;gap:5px;border-radius:4px;font-size:10.5px;line-height:15px}
+  :root[data-layout="d"] .lk{border:0;padding:0;gap:5px;border-radius:4px;font-size:10.5px;line-height:15px;max-width:215px}
   :root[data-layout="d"] .mg{width:18px;height:13px;line-height:13px}
 
   /* E - Left console */
-  :root[data-layout="e"] .cock{grid-template-columns:clamp(256px,23.5vw,300px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:0}
+  :root[data-layout="e"] .cock{grid-template-columns:clamp(280px,23.5vw,300px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:0}
   :root[data-layout="e"] .bar{grid-area:1/1/2/2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:10px 12px 9px;background:var(--surface);border:1px solid var(--card-line);border-bottom:0;border-radius:12px 12px 0 0}
   :root[data-layout="e"] .fresh{flex:none;white-space:normal}
   :root[data-layout="e"] .notice{grid-row:1/span 1}
@@ -360,6 +380,27 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 @media (min-width:1000px) and (max-width:1399px){
   :root[data-layout="d"] .mg{display:none}
   :root[data-layout="d"] .lk::before{content:"";flex:none;width:4px;height:4px;border-radius:2px;background:var(--accent);opacity:.5}
+}
+/* 1000 to 1269 px wide (a tablet on its side). C: the task and the back end run under the rails, the whole width */
+@media (min-width:1000px) and (max-width:1269px){
+  :root[data-layout="c"] .low{grid-column:lr/rr}
+  :root[data-layout="c"] .lg{grid-row:r1/low}
+}
+/* ...and at least 746 px tall, A and D spend a little more height on the task and the back end, so that nothing in them is cut
+   short. A: the task in three lines under its label, the back end in two columns. D: a dock of eight rows - the back end down
+   one column and each group of links down its own, as wide as their words, and the task has the rest */
+@media (min-width:1000px) and (max-width:1269px) and (min-height:746px){
+  :root[data-layout="a"] .low{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  :root[data-layout="a"] .runs{--run-rows:4}
+  :root[data-layout="a"] :is(#cred-body,.crl){display:block}
+  :root[data-layout="a"] .cf{max-width:100%}
+  :root[data-layout="d"] .aux{grid-template-columns:minmax(210px,1fr) auto auto}
+  :root[data-layout="d"] .runs{max-width:calc(var(--rc8,1)*250px)}
+  :root[data-layout="d"] .runs-in{grid-template-columns:none;grid-template-rows:repeat(8,14px)}
+  :root[data-layout="d"] .runs .sh{grid-column:auto}
+  :root[data-layout="d"] :is(.run,.runs .sh){min-height:14px}
+  :root[data-layout="d"] .lg{grid-template-rows:repeat(8,14px)}
+  :root[data-layout="d"] .lk{line-height:14px}
 }
 /* E on a screen under 940 px tall: tighter, and the two groups of links side by side (one grid, so their rows line up) with a small
    mark in place of the monogram */
@@ -489,7 +530,8 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
                  trend:{ at:[ISO...], charge_review:[...], claim_inspector:[...], unbilled:[...], exclusions:[...] },
                  lines:[ {column, text, visits}, ... ] },                     // up to four are shown under the counts
        processes:[ {key, label, cadence, expect_every_h, last_at:ISO, last_ok:bool, headline}, ... ],
-                 // late = last_ok is false, or now - last_at > 1.5 x expect_every_h (late_after_h, optional, replaces that limit for one process)
+                 // late = last_ok is false, or now - last_at > 1.5 x expect_every_h (late_after_h, optional, replaces that limit for one process);
+                 // a process without last_at reads "no run yet" and is counted neither late nor on time
        pages:[ {title, url, group:"billing"|"practice"}, ... ],              // quick links; without groups the list is split in half
        targets:{ column_max:20, hospital_min:15, hospital_max:20, expected_share:0.5, ... },   // used ONLY for faint dashed guide lines and the
                  // "about half expected" sum; feed_stale_days, snapshot_*_hours and efficiency_watch_days are carried but colour nothing here
@@ -716,7 +758,7 @@ function sqPulled(v){ var sq=$('#sq-pulled'), box=$('[data-chart]',sq), foot=$('
   if(M&&(n==null||!day)){ day=M.lastWhere(function(x){ return M.get('pulled',x)>0; }); n=day?M.get('pulled',day):null; }
   var chk=feed?ms(feed.last_check_at):null, res=feed?txt(feed.last_check_result).replace(/_/g,' '):'';
   var head=n!=null&&day?[fmt(n)+' entered ',wk(day),fdate(day)]:(feed||M?['no pull recorded yet']:[]);
-  parts($('[data-cap]',sq),head.concat(chk!=null?[head.length?' · ':'',{mid:'feed '},'checked '+clock(chk,v.now)+(res?': '+res:'')]:[]));
+  parts($('[data-cap]',sq),head.concat(chk!=null?[head.length?' · ':'','feed ',{mid:'checked '},clock(chk,v.now)+(res?': '+res:'')]:[]));
   asOf(sq,M?v.seAt:null,v.now);
   if(!M||!M.has('pulled')){ noChart(box,['series']); clear(foot); return; }
   var days=span(v.R.plo,v.R.phi).map(function(d){ return {date:d,visits:Math.max(0,M.get('pulled',d)||0),notin:Math.max(0,M.get('pulled_not',d)||0)}; });
@@ -848,13 +890,15 @@ function renderCred(v){ var C=v.cred, box=$('#cred-body'), open=$('#cred-open'),
 // ---- RUNS: is the back end running. Late = the last run failed, or it is older than 1.5 x its cadence
 function renderRuns(v){ var box=$('#runs-in'), sub=$('#runs-sub'), head=$('.sh',box), list=v.st?arr(v.st.processes).map(obj).filter(Boolean):[];
   while(box.lastChild&&box.lastChild!==head) box.removeChild(box.lastChild);
-  var st=$('#runs').style; if(!list.length){ say(sub,''); box.appendChild(none(['status'])); st.removeProperty('--n'); st.removeProperty('--rc'); return; }
-  var late=0; list.forEach(function(p){ var every=num(p.expect_every_h), lim=num(p.late_after_h), last=ms(p.last_at), label=txt(p.label)||txt(p.key)||'Process', cad=txt(p.cadence), head2=txt(p.headline);
-    var isLate=p.last_ok===false||(last!=null&&(lim>0||every>0)&&(v.now-last)/36e5>(lim>0?lim:every*1.5)); if(isLate) late++;
+  var st=$('#runs').style; if(!list.length){ say(sub,''); box.appendChild(none(['status'])); ['--n','--rc','--rc8'].forEach(function(k){ st.removeProperty(k); }); return; }
+  var late=0, idle=0; list.forEach(function(p){ var every=num(p.expect_every_h), lim=num(p.late_after_h), last=ms(p.last_at), label=txt(p.label)||txt(p.key)||'Process', cad=txt(p.cadence), head2=txt(p.headline);
+    var isLate=p.last_ok===false||(last!=null&&(lim>0||every>0)&&(v.now-last)/36e5>(lim>0?lim:every*1.5)); if(isLate) late++; else if(last==null) idle++;
     box.appendChild(el('div',{'class':'run'+(isLate?' late':last==null?' idle':''),title:label+(cad?' - '+cad:'')+(last!=null?' - last run '+clock(last,v.now)+' ET ('+ago(last,v.now)+')':' - no run recorded')+(p.last_ok===false?' - the last run failed':'')+(head2?' - '+head2:'')},
       [el('i',{'class':'dot','aria-hidden':'true'}),el('span',{'class':'rn',text:label}),isLate?el('b',{'class':'rw',text:'late'}):null,el('span',{'class':'ra'},rich(last==null?'no run yet':ago(last,v.now)))])); });
-  st.setProperty('--n',list.length); st.setProperty('--rc',Math.ceil(list.length/4));   // --rc: the columns of four the dock lays them in
-  fill(sub,late?el('b',null,rich(fmt(late)+' late')):rich(fmt(list.length)+' on time')); sub.title=late?late+' of '+list.length+' late':'all '+list.length+' on time'; }
+  st.setProperty('--n',list.length); st.setProperty('--rc',Math.ceil(list.length/4)); st.setProperty('--rc8',Math.ceil((list.length+1)/8));   // the dock's columns: of four, or (label included) of eight
+  // the count: how many are late; when none is, how many are on time. A process with no run recorded is neither, and is said so
+  var on=list.length-late-idle, c=[late?fmt(late)+' late':'',on?fmt(on)+' on time':'',idle?fmt(idle)+' not run yet':''].filter(Boolean);
+  fill(sub,late?el('b',null,rich(c[0])):rich(c.join(' · '))); sub.title=late||idle?c.join(', '):'all '+list.length+' on time'; }
 
 // ---- LINKS: quick links to the sibling pages, in two groups (billing, practice); without groups the list is split in half
 function monogram(t){ var w=t.replace(/[^A-Za-z0-9]+/g,' ').trim().split(' ').filter(Boolean); if(w.length>1&&/^ehpa$/i.test(w[0])) w.shift(); if(w.length>2) w=w.filter(function(x){ return !/^(and|the|of|for|to)$/i.test(x); });
@@ -863,7 +907,7 @@ function renderLinks(v){ var raw=v.st?arr(v.st.pages).map(obj).filter(Boolean):[
   raw.forEach(function(p){ var url=https(p.url), t=txt(p.title).slice(0,120), grp=txt(p.group).toLowerCase(); if(!url||!t) return; var it={url:url,t:t}; if(grp==='billing') g[0].push(it); else if(grp==='practice') g[1].push(it); else loose.push(it); });
   var grouped=g[0].length+g[1].length>0;
   if(!grouped){ var half=Math.ceil(loose.length/2); g=[loose.slice(0,half),loose.slice(half)]; } else loose.forEach(function(it){ (g[1].length<g[0].length?g[1]:g[0]).push(it); });
-  [0,1].forEach(function(i){ var lg=$('#lg-'+(i+1)), n=g[i].length; $('.lh',lg).textContent=grouped||!loose.length?(i?'Practice':'Billing'):(i?'More pages':'Pages'); lg.classList.toggle('empty',!n);
+  [0,1].forEach(function(i){ var lg=$('#lg-'+(i+1)), n=g[i].length; $('.lh',lg).textContent=grouped?(i?'Practice':'Billing'):(i?'More pages':'Pages'); lg.classList.toggle('empty',!n);
     lg.style.setProperty('--n',Math.max(1,n));
     fill($('.ll',lg),n?g[i].map(function(it){ return el('a',{'class':'lk',href:it.url,target:'_blank',rel:'noopener noreferrer',title:it.t},[el('i',{'class':'mg','aria-hidden':'true',text:monogram(it.t)}),el('span',{'class':'lt',text:it.t})]); })
       :none(['status'])); });
