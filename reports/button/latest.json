@@ -1,27 +1,17 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-07T0039Z",
+ "stamp": "2026-12-07T0535Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 0 checks $0.00 -> 0 checks $0.00",
- "note": "backend billing run 2026-12-07T0039Z",
+ "headline": "ERA 0 checks $0.00 -> 0 checks $0.00",
+ "note": "",
  "run_url": "",
- "started": "2026-12-07T00:44:13Z",
- "ended": "2026-12-07T00:47:28Z",
+ "started": "2026-12-07T05:37:33Z",
+ "ended": "2026-12-07T05:37:36Z",
  "summary": {
   "columns": {
-   "before": {
-    "charge_review": 0,
-    "claim_inspector": 0,
-    "unbilled": 2,
-    "exclusions": 4
-   },
-   "after": {
-    "charge_review": 0,
-    "claim_inspector": 0,
-    "unbilled": 2,
-    "exclusions": 4
-   }
+   "before": {},
+   "after": {}
   },
   "era": {
    "before": {
@@ -61,81 +51,15 @@
    "summary": "1579 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1579,
-    "registers": 2230,
-    "python": "/usr/local/bin/python3"
+    "registers": 3,
+    "python": "/usr/local/bin/python3",
+    "stedi key": "from the network proxy"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-07T00:44:13Z",
-   "ended": "2026-12-07T00:44:14Z"
-  },
-  {
-   "name": "columns",
-   "title": "Claims Center columns",
-   "status": "ok",
-   "summary": "CR 0->0, CI 0->0, Unbilled 2->2, Exclusions 4->4",
-   "counts": {
-    "charge review": 0,
-    "claim inspector": 0,
-    "unbilled": 2,
-    "exclusions": 4,
-    "inspector advisories to bypass": 0,
-    "inspector held (not advisory)": 0,
-    "inspector bypasses sent": 0,
-    "unbilled reason-code rows": 0,
-    "unbilled prior-payor rows": 0,
-    "unbilled rows left alone": 2,
-    "unbilled released": 0,
-    "exclusions dup run 1700294": 0,
-    "exclusions crossover run 1700294": "see log",
-    "exclusions dup run 1700415": 0,
-    "exclusions crossover run 1700415": "see log",
-    "exclusions dup run 1700435": 0,
-    "exclusions crossover run 1700435": "nothing to complete"
-   },
-   "dollars": {},
-   "lines": [
-    {
-     "column": "unbilled",
-     "kind": "One or more charges within this visit have errors. Charges with errors",
-     "visits": 1,
-     "ids": "v19448810"
-    },
-    {
-     "column": "unbilled",
-     "kind": "Insurance order is missing on visit",
-     "visits": 1,
-     "ids": "v19462480"
-    },
-    {
-     "column": "exclusions run 1700294",
-     "kind": "AET12 CH FH  PREF0288:INVALID PAYER ID/CPID    814723941",
-     "visits": 1,
-     "ids": "v19455937"
-    },
-    {
-     "column": "exclusions run 1700415",
-     "kind": "CIGFS PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HA",
-     "visits": 1,
-     "ids": "v19369637"
-    },
-    {
-     "column": "exclusions run 1700415",
-     "kind": "VACCN PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
-     "visits": 1,
-     "ids": "v19444459"
-    },
-    {
-     "column": "exclusions run 1700435",
-     "kind": "BCBS CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM",
-     "visits": 1,
-     "ids": "v19462421"
-    }
-   ],
-   "errors": [],
-   "started": "2026-12-07T00:44:14Z",
-   "ended": "2026-12-07T00:47:25Z"
+   "started": "2026-12-07T05:37:33Z",
+   "ended": "2026-12-07T05:37:33Z"
   },
   {
    "name": "era",
@@ -157,8 +81,8 @@
    },
    "lines": [],
    "errors": [],
-   "started": "2026-12-07T00:47:25Z",
-   "ended": "2026-12-07T00:47:28Z"
+   "started": "2026-12-07T05:37:33Z",
+   "ended": "2026-12-07T05:37:36Z"
   }
  ],
  "packages": [],
