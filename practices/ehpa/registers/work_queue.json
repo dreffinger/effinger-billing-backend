@@ -1,7 +1,7 @@
 {
  "schema": "work-queue/1",
  "version": "2026-12-05.5",
- "planned": "2026-12-07T06:48:05Z",
+ "planned": "2026-12-07T12:54:17Z",
  "today": "2026-12-07",
  "rows": [
   {
@@ -3934,7 +3934,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19448753",
@@ -4144,7 +4144,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19452567",
@@ -4169,7 +4169,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19462421",
@@ -4219,7 +4219,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19462474",
@@ -4925,7 +4925,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19460416",
@@ -4949,7 +4949,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19457354",
@@ -4973,7 +4973,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19442855",
@@ -9588,6 +9588,33 @@
    "paid_on": "2026-10-15"
   },
   {
+   "visitid": "19463326",
+   "pid": "17472397",
+   "charge": "23376742",
+   "payer": "HUM01",
+   "dos": "2026-12-02",
+   "cpts": "99233",
+   "codes": [
+    "PI252"
+   ],
+   "rarc": [
+    "N4"
+   ],
+   "amount": 160.0,
+   "step": "OWNER",
+   "rule": "OWNER-RECORDS",
+   "turn": "william",
+   "due": "2026-12-07",
+   "tries": 0,
+   "icn": "",
+   "sent": "2026-12-03",
+   "source": [
+    "era"
+   ],
+   "basis": "2026-12-07",
+   "kind": "records"
+  },
+  {
    "visitid": "19433975",
    "pid": "17469466",
    "charge": "",
@@ -10073,6 +10100,60 @@
    "kind": "claim status finalized at $0 from the secondary HUM01 with no denial reason on file"
   },
   {
+   "visitid": "19461461",
+   "pid": "",
+   "charge": "23374358",
+   "payer": "HUM01",
+   "dos": "2026-11-02",
+   "cpts": "99309",
+   "codes": [
+    "CO185"
+   ],
+   "rarc": [
+    "N767"
+   ],
+   "amount": 0.0,
+   "step": "OWNER",
+   "rule": "OWNER-CRED",
+   "turn": "william",
+   "due": "2026-12-07",
+   "tries": 0,
+   "icn": "",
+   "sent": "",
+   "source": [
+    "era"
+   ],
+   "basis": "2026-12-07",
+   "kind": "credentialing"
+  },
+  {
+   "visitid": "19461451",
+   "pid": "",
+   "charge": "23374347",
+   "payer": "HUM01",
+   "dos": "2026-11-09",
+   "cpts": "99309",
+   "codes": [
+    "CO185"
+   ],
+   "rarc": [
+    "N767"
+   ],
+   "amount": 0.0,
+   "step": "OWNER",
+   "rule": "OWNER-CRED",
+   "turn": "william",
+   "due": "2026-12-07",
+   "tries": 0,
+   "icn": "",
+   "sent": "",
+   "source": [
+    "era"
+   ],
+   "basis": "2026-12-07",
+   "kind": "credentialing"
+  },
+  {
    "visitid": "19421897",
    "pid": "24510",
    "charge": "",
@@ -10094,7 +10175,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-PAST-12M-1120",
    "card_made": "2026-11-27"
   },
@@ -10433,7 +10514,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-APPEAL",
    "card_made": "2026-11-27"
   },
@@ -10459,7 +10540,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-11-27"
   },
@@ -11602,7 +11683,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19451334",
@@ -12516,7 +12597,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-APPEAL",
    "card_made": "2026-11-29"
   },
@@ -12634,7 +12715,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-PAST-12M-1120",
    "card_made": "2026-12-01"
   },
@@ -12660,7 +12741,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-PAST-12M-1120",
    "card_made": "2026-12-01"
   },
@@ -12686,7 +12767,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-PAST-12M-1120",
    "card_made": "2026-12-01"
   },
@@ -12764,7 +12845,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12790,7 +12871,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12816,7 +12897,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12842,7 +12923,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12868,7 +12949,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12894,7 +12975,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12920,7 +13001,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12946,7 +13027,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12972,7 +13053,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -12998,7 +13079,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -13024,7 +13105,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -13050,7 +13131,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-01"
   },
@@ -13076,7 +13157,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-02"
   },
@@ -13102,7 +13183,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-REVIEW",
    "card_made": "2026-12-02"
   },
@@ -14822,7 +14903,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "OWNER-CRED",
    "card_made": "2026-12-04"
   },
@@ -15394,7 +15475,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19460404",
@@ -15418,7 +15499,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19460528",
@@ -15442,7 +15523,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06"
+   "basis": "2026-12-07"
   },
   {
    "visitid": "19451918",
@@ -19135,7 +19216,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-08"
   },
@@ -24768,7 +24849,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24794,7 +24875,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24820,7 +24901,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24846,7 +24927,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24872,7 +24953,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24898,7 +24979,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24924,7 +25005,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24950,7 +25031,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -24976,7 +25057,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -25002,7 +25083,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-25"
   },
@@ -25159,7 +25240,7 @@
    "source": [
     "denials"
    ],
-   "basis": "2026-12-06",
+   "basis": "2026-12-07",
    "was": "COB-WRONG-PAYER",
    "last_action": "2026-11-29"
   },
@@ -32177,9 +32258,11 @@
   "LOOKUP-TWO-SECONDARIES-1205": 100,
   "LOOKUP-SEC-VA-MA-1205": 49,
   "LOOKUP-DEAD-SECONDARY-1205": 24,
+  "OWNER-RECORDS": 1,
   "OWNER-HANDOFF-1110": 10,
   "OWNER-CROSSOVER-SILENT-0921": 6,
   "OWNER-NO-RULE": 3,
+  "OWNER-CRED": 2,
   "HOLD-OPEN-CARD": 101,
   "HOLD-FLO99-0922": 152,
   "HOLD-AET12-0921": 81,
@@ -32207,9 +32290,11 @@
   "LOOKUP-TWO-SECONDARIES-1205": 2952.96,
   "LOOKUP-SEC-VA-MA-1205": 871.26,
   "LOOKUP-DEAD-SECONDARY-1205": 453.37,
+  "OWNER-RECORDS": 160.0,
   "OWNER-HANDOFF-1110": 134.85,
   "OWNER-CROSSOVER-SILENT-0921": 93.33,
   "OWNER-NO-RULE": 36.42,
+  "OWNER-CRED": 0.0,
   "HOLD-OPEN-CARD": 15379.33,
   "HOLD-FLO99-0922": 26242.96,
   "HOLD-AET12-0921": 4485.23,
@@ -32230,13 +32315,13 @@
   "SECONDARY": 33,
   "WAIT": 581,
   "CASCADE": 224,
-  "OWNER": 19,
+  "OWNER": 22,
   "HOLD": 385
  },
  "by_turn": {
   "claude": 158,
   "run": 224,
-  "william": 19,
+  "william": 22,
   "hold": 385,
   "wait": 329,
   "payer": 223
@@ -32244,15 +32329,15 @@
  "sources": {
   "denials": {
    "file": "/home/claude/effinger-billing-backend/reports/button/working_denials_latest.json",
-   "asof": "2026-12-06 13:13 UTC"
+   "asof": "2026-12-07 12:53 UTC"
   },
   "aging": {
    "file": "/home/claude/effinger-billing-backend/reports/button/aging_latest.json",
    "asof": "2026-12-06 05:40 UTC"
   },
   "era_denials": {
-   "files": 24,
-   "lines": 1588
+   "files": 25,
+   "lines": 1591
   },
   "ledger": {
    "rows": 188
