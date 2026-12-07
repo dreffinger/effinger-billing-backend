@@ -1875,6 +1875,7 @@ try:
             "With this run's stamp as the run writes it", "adds `--cred-rows /home/claude/unbilled/cred_board_rows.json` (the Billing Button never does: its card list of that name carries no turn)",
             "ONLY a run that already saved the whole board", "`--board-items <scratchpad>/board_items --board-file /home/claude/unbilled/outbox/board_updates_<stamp>.json`", "it saved no whole board and adds neither",
             "Never read or save the board for this step.", "ONE line that starts \"main_dashboard:\"", "A line that says \"nothing written\" or ends \"page url not set\": no call, no Neon copy.", "\"nothing written\" is always the step's own failure",
+            "A line that says \"usage error\" or \"REFUSED\" (the command ended 2) is an error: step 4.",
             "ends \"page <link>\": ONE ArtifactData call, action batch", "NOT one of the boards of the BOARD ACCESS RULE", "Only after that call answered without an error",
             "`cd <the attached clone's own path> && %s --src <the folder of the writes file the line named>/docs --source %s`" % (summ["neon_copy"].split(" --src ")[0], md.NEON_SOURCE),
             "one try - any error, refusal or request for an approval: no retry, no debugging, one line in the digest and go on - and this step never delays, repeats or changes any step above it and is skipped without a word when the helper file is missing.",
