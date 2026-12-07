@@ -7,22 +7,6 @@
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"artifact_index/outstanding_claims-20261102T0440Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"artifact_index/treasury_payments-20261102T0440Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"artifact_index/working_denials-20261102T0440Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T0134Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T0331Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T0527Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T0544Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T0650Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T0734Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T0929Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T1126Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T1251Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T1329Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T1528Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T1724Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T1847Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T1922Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T2124Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261022T2325Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261023T0045Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261023T0136Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"billing_runs/20261023T0331Z"}
@@ -557,6 +541,9 @@
 {"at":"2026-12-05T18:59:31Z","by":"2026-12-05T1839Z","k":"billing_runs/20261205T1839Z"}
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"billing_runs/20261206T0046Z"}
 {"at":"2026-12-06T06:12:49Z","by":"2026-12-06T0535Z","k":"billing_runs/20261206T0535Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"billing_runs/20261206T0639Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"billing_runs/20261206T1239Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"billing_runs/20261207T0039Z"}
 {"at":"2026-11-06T07:54:53Z","by":"sweep 20261106T0754Z","k":"cascade_runs/2026-11-04T0535Z"}
 {"at":"2026-11-06T07:54:53Z","by":"sweep 20261106T0754Z","k":"cascade_runs/2026-11-05T0535Z"}
 {"at":"2026-11-06T07:54:53Z","by":"sweep 20261106T0754Z","k":"cascade_runs/2026-11-06T0535Z"}
@@ -590,12 +577,6 @@
 {"at":"2026-12-04T05:49:21Z","by":"2026-12-04T0535Z","k":"cascade_runs/2026-12-04T0535Z"}
 {"at":"2026-12-05T05:50:11Z","by":"2026-12-05T0535Z","k":"cascade_runs/2026-12-05T0535Z"}
 {"at":"2026-12-06T06:12:49Z","by":"2026-12-06T0535Z","k":"cascade_runs/2026-12-06T0535Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"era_runs/20261022T0110Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"era_runs/20261022T0650Z"}
-{"at":"2026-11-12T15:53:19Z","by":"sweep 20261112T155319Z","k":"era_runs/20261022T1126Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"era_runs/20261022T1251Z"}
-{"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"era_runs/20261022T1847Z"}
-{"at":"2026-11-12T15:53:19Z","by":"sweep 20261112T155319Z","k":"era_runs/20261022T2124Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"era_runs/20261023T0424Z"}
 {"at":"2026-11-12T15:53:19Z","by":"sweep 20261112T155319Z","k":"era_runs/20261023T0544Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"era_runs/20261023T1255Z"}
@@ -779,6 +760,7 @@
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"era_runs/20261205T0553Z"}
 {"at":"2026-12-05T18:59:31Z","by":"2026-12-05T1839Z","k":"era_runs/20261205T1839Z"}
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"era_runs/20261206T0046Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"era_runs/20261206T1239Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"feed_batches/1028"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"feed_batches/20261029T0549Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"feed_batches/20261030T0034Z"}
@@ -822,6 +804,7 @@
 {"at":"2026-12-03T01:36:17Z","by":"2026-12-03T0135Z","k":"feed_batches/20261202T1240Z"}
 {"at":"2026-12-04T01:36:09Z","by":"2026-12-04T0134Z","k":"feed_batches/20261203T1240Z"}
 {"at":"2026-12-05T01:35:58Z","by":"2026-12-05T0135Z","k":"feed_batches/20261204T1239Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"feed_batches/20261206T1239Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"feed_checks/1028"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"feed_checks/20261029T0549Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"feed_checks/20261030T0034Z"}
@@ -932,6 +915,8 @@
 {"at":"2026-12-05T01:35:58Z","by":"2026-12-05T0135Z","k":"feed_checks/20261205T0135Z"}
 {"at":"2026-12-05T18:59:31Z","by":"2026-12-05T1839Z","k":"feed_checks/20261205T1839Z"}
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"feed_checks/20261206T0134Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"feed_checks/20261206T1239Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"feed_checks/20261207T0134Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"practice/carriers"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"practice/facilities"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"practice/practice"}
@@ -1052,6 +1037,7 @@
 {"at":"2026-12-05T18:59:31Z","by":"2026-12-05T1839Z","k":"snapshots/approvals-20261205T1839Z"}
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"snapshots/approvals-20261206T0134Z"}
 {"at":"2026-12-06T06:12:49Z","by":"2026-12-06T0535Z","k":"snapshots/approvals-20261206T0535Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"snapshots/approvals-20261207T0134Z"}
 {"at":"2026-11-12T15:53:19Z","by":"sweep 20261112T155319Z","k":"snapshots/neon-20261112T1553Z"}
 {"at":"2026-11-13T02:02:09Z","by":"2026-11-13T0135Z","k":"snapshots/neon-20261113T0135Z"}
 {"at":"2026-11-13T06:55:18Z","by":"2026-11-13T0640Z","k":"snapshots/neon-20261113T0640Z"}
@@ -1127,6 +1113,7 @@
 {"at":"2026-12-05T18:59:31Z","by":"2026-12-05T1839Z","k":"snapshots/neon-20261205T1839Z"}
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"snapshots/neon-20261206T0134Z"}
 {"at":"2026-12-06T06:12:49Z","by":"2026-12-06T0535Z","k":"snapshots/neon-20261206T0535Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"snapshots/neon-20261207T0134Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"snapshots/repo-20261102T0414Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"snapshots/repo-20261102T0643Z"}
 {"at":"2026-11-06T06:00:00Z","by":"seed from the live database listing 2026-11-06","k":"snapshots/repo-20261102T1244Z"}
@@ -1247,6 +1234,7 @@
 {"at":"2026-12-05T18:59:31Z","by":"2026-12-05T1839Z","k":"snapshots/repo-20261205T1839Z"}
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"snapshots/repo-20261206T0134Z"}
 {"at":"2026-12-06T06:12:49Z","by":"2026-12-06T0535Z","k":"snapshots/repo-20261206T0535Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"snapshots/repo-20261207T0134Z"}
 {"at":"2026-11-12T15:53:19Z","by":"sweep 20261112T155319Z","k":"snapshots/webapp-20261112T1553Z"}
 {"at":"2026-11-13T02:02:09Z","by":"2026-11-13T0135Z","k":"snapshots/webapp-20261113T0135Z"}
 {"at":"2026-11-13T06:55:18Z","by":"2026-11-13T0640Z","k":"snapshots/webapp-20261113T0640Z"}
@@ -1322,3 +1310,4 @@
 {"at":"2026-12-05T18:59:31Z","by":"2026-12-05T1839Z","k":"snapshots/webapp-20261205T1839Z"}
 {"at":"2026-12-06T01:35:40Z","by":"2026-12-06T0134Z","k":"snapshots/webapp-20261206T0134Z"}
 {"at":"2026-12-06T06:12:49Z","by":"2026-12-06T0535Z","k":"snapshots/webapp-20261206T0535Z"}
+{"at":"2026-12-07T01:35:42Z","by":"2026-12-07T0134Z","k":"snapshots/webapp-20261207T0134Z"}
