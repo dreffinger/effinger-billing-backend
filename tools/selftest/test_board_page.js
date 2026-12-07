@@ -34,8 +34,11 @@
 //    15. a card typed into "Add a patient" is filed under Insurance (it says cat 'insurance' itself), every other field as before;
 //    16. the copy of the category file inside the page equals the file: `python3 boards/embed_categories.py --check` is run here,
 //        and is shown to fail on a difference, to repair it, and to refuse a file the page - or the dashboard - could not use
-//        (a rule_order that is not the four steps, a face_sheet part that is missing or that its readers would not read alike);
-//        a copy with no rule_order at all is asked in the page's built-in order, the one the dashboard falls back to as well;
+//        (a rule_order that is not the four steps, a face_sheet part that is missing or that its readers would not read alike,
+//        a denial_id that is not a plain pattern from its ^ to its $, a label_pattern other than the one fixed text, a list name
+//        that is not a name to its last character); a copy with no rule_order at all is asked in the page's built-in order, the
+//        one the dashboard falls back to as well; the page fits the denial_id pattern to the WHOLE id and looks for a label in
+//        the first 300 characters of a card's words (one capital before 200,000 blanks costs it no time);
 //    17. what William is typing survives the tabs: an unsent note, the caret in it and an opened Details fold are still there after
 //        a store change, a tab click, a link, a chip and the arrow keys; and inside a tab Post / Post -> Claude / Mark done /
 //        Reopen each write what they wrote before the tabs - one update of the card: notes, status, updated;
@@ -807,6 +810,49 @@ async function open(cfg) {
       check('16. a face_sheet part that is missing, incomplete or not readable alike by all its readers (' + badFace.length + ' such files: no part at all, no list, no label, asks that are not plain words or that mean both yes and no, '
         + 'a missing pattern, flags other than "" and "i", a pattern with a look-behind, a \\d, a quote or an open bracket, a first sentence with no group, numbers out of order or not whole) is refused in one line that names face_sheet (ends 2), the page left as it is',
         badFace.length === 22 && badFace.every(rs => rs.every(r => r.ends === 2 && oneLine(r) && /face_sheet/.test(r.says))) && fs.readFileSync(page2, 'utf8') === tpl, badFace.map(rs => rs.map(r => [r.ends, r.says.slice(0, 170)])));
+      // a denial_id or a label_pattern that the page and the dashboard would read differently (12/7/2026): the page fits the id pattern
+      // to the WHOLE id and reads a label with ONE fixed text in the first 300 characters of a card's words, and so does the dashboard.
+      // So the tool takes a denial_id only as a plain pattern from its ^ to its $, a label_pattern only as that very text, a list name
+      // only as a name to its last character, and top_labels / top_ask only as objects - and refuses the rest, as the dashboard does
+      const badId = [j => { delete j.denial_id; }, j => { j.denial_id = ''; }, j => { j.denial_id = 5; }, j => { j.denial_id = 'denial-[0-9x]+-[0-9]+'; }, j => { j.denial_id = '^denial-[0-9x]+-[0-9]+'; },
+        j => { j.denial_id = 'denial-[0-9x]+-[0-9]+$'; }, j => { j.denial_id = '^denial-\\d+-\\d+$'; }, j => { j.denial_id = '^(?:denial-[0-9x]+-[0-9]+|.+-denials)$'; }, j => { j.denial_id = '^(?i)denial-[0-9]+$'; },
+        j => { j.denial_id = '^denial-[0-9x]{1,5}-[0-9]+$'; }, j => { j.denial_id = '^denial-[0-9x]++-[0-9]+$'; }, j => { j.denial_id = '^(denial-[0-9x]+-[0-9]+|.+-denials$'; }, j => { j.denial_id = '^d\u00e9nial-[0-9]+$'; },
+        j => { j.denial_id = '^denial-[]0-9]+$'; }].map(f => withFile(f, BOTH));
+      check('16. a denial_id that is not a plain pattern from its ^ to its $ (' + badId.length + ' such files: none, empty, a number, no ^ and no $, no $, no ^, a backslash, a (? group twice, a {m,n}, a repeat of a repeat, '
+        + 'an open bracket, a letter outside plain print, an empty class) is refused in one line that names denial_id (ends 2), the page left as it is',
+        badId.length === 14 && badId.every(rs => rs.every(r => r.ends === 2 && oneLine(r) && /denial_id/.test(r.says))) && fs.readFileSync(page2, 'utf8') === tpl, badId.map(rs => rs.map(r => [r.ends, r.says.slice(0, 120)])));
+      const badLabel = [j => { delete j.label_pattern; }, j => { j.label_pattern = ''; }, j => { j.label_pattern = '^\\s*([A-Z][A-Z0-9 /-]*?)\\s*[(:]'; }, j => { j.label_pattern += ' '; }, j => { j.label_pattern = '^([A-Z]+):'; }].map(f => withFile(f, BOTH));
+      check('16. a label_pattern that is not the very text the dashboard reads a label with (missing, empty, a class changed, a blank added, another pattern) is refused in one line that names label_pattern (ends 2)',
+        badLabel.length === 5 && badLabel.every(rs => rs.every(r => r.ends === 2 && oneLine(r) && /label_pattern/.test(r.says))) && fs.readFileSync(page2, 'utf8') === tpl, badLabel.map(rs => rs.map(r => [r.ends, r.says.slice(0, 120)])));
+      const badRest = [[j => { j.order = j.order.concat(['extra\n']); j.titles['extra\n'] = 'Extra'; }, /`order`/], [j => { j.top_labels = ['x']; }, /top_labels/], [j => { j.top_ask = 'x'; }, /top_ask/],
+        [j => { j.face_sheet.headline.max_len = 10001; }, /face_sheet/]].map(([f, rx]) => withFile(f, BOTH).map(r => [r.ends === 2 && oneLine(r) && rx.test(r.says), r.ends, r.says.slice(0, 120)]));
+      const fineRest = [j => { j.face_sheet.headline.max_len = 10000; }, j => { delete j.top_labels; delete j.top_ask; }, j => { j.denial_id = '^denial-[0-9x]+-[0-9]+|.+-denials$'; }].map(f => withFile(f, [['--check']])[0]);
+      check('16. a list name that ends in a line break, top_labels or top_ask that is not an object, and a longest headline over 10000 are refused the same way, each by its name - while 10000, a file without '
+        + 'top_labels and top_ask, and a denial_id whose $ stands only on its second choice are files like any other',
+        badRest.every(rs => rs.every(r => r[0])) && fineRest.every(r => oneLine(r) && r.ends === 1 && /does NOT carry/.test(r.says)) && fs.readFileSync(page2, 'utf8') === tpl, [badRest, fineRest.map(r => [r.ends, r.says.slice(0, 120)])]);
+      // ... and the page reads its copy the same way the dashboard reads the file: a denial_id whose $ stands only on its second choice
+      // is fitted to the WHOLE id (an id that only starts, or only ends, like a denial id is not one), and a label is looked for in the
+      // first 300 characters of a card's words - so one capital before 200,000 blanks (and no colon after them) costs the page no time
+      {
+        const j = JSON.parse(fileText); j.denial_id = '^denial-[0-9x]+-[0-9]+|.+-denials$';
+        const second = tpl.split(S)[0] + S + '\nconst IRB_CATEGORIES=' + JSON.stringify(j, null, 2) + ';\n  ' + E + tpl.split(E)[1];
+        const lab = (LAB.find(([l, v]) => v !== DEFAULT && !isFace({ need: l + ': invented' })) || [''])[0], room = 300 - 1 - lab.length, plain = { need: 'no label here' };
+        const whole = {
+          'denial-1001-2002': [card(plain), 'denials'], 'denial-1001-2002-more': [card(plain), DEFAULT], 'more-denial-1001-2002': [card(plain), DEFAULT],
+          'x-fake-denials': [card(plain), 'denials'], 'x-fake-denials-not': [card(plain), DEFAULT],
+          'label-in': [card({ need: lab + ' '.repeat(room) + ': invented' }), cats.by_label[lab]], 'label-out': [card({ need: lab + ' '.repeat(room + 1) + ': invented' }), DEFAULT],
+          'label-far': [card({ need: 'A' + ' '.repeat(200000) + 'x' }), DEFAULT] };
+        fs.writeFileSync(wrapped2, '<!doctype html><html><head><meta charset=utf8></head><body>' + second + '</body></html>');
+        const docsW = { 'meta/drive_sync': REG0 }; for (const id of Object.keys(whole)) docsW['items/' + id] = whole[id][0];
+        const t0 = Date.now(), v = await open({ docs: docsW, files: [], pageSize: 5, wrapped: wrapped2 }), drawn = await v.ready(Object.keys(whole).length);
+        await v.chip('all'); const at = {}; for (const c of LISTS) { await v.tab(c); for (const id of await v.shown()) at[id] = (at[id] ? at[id] + '+' : '') + c; }
+        const took = Date.now() - t0;
+        check('16. the page fits the denial_id pattern to the WHOLE id - with a $ only on the second choice, an id that goes on after a denial id, or starts before one, is filed by the default and one that ends '
+          + '-denials under ' + TITLE.denials + ' - and looks for a label in the first 300 characters: the label "' + lab + '" with its colon as the 300th character files the card, one blank more and it does not; '
+          + 'a card of one capital and 200,000 blanks is drawn with the rest at once',
+          !!lab && drawn && Object.keys(whole).every(id => at[id] === whole[id][1]) && Object.keys(at).length === Object.keys(whole).length && took < 15000 && v.errors.length === 0, { at, took, errors: v.errors });
+        await v.close();
+      }
       // ... and should a copy without that part reach a page all the same (it cannot through the tool), the page skips that one step
       // and nothing else: a card that asks for a face sheet is then filed by its label, and the board still draws
       {

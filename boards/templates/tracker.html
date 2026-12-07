@@ -404,7 +404,7 @@ button.btn:disabled{opacity:.5;cursor:default}
   // `python3 boards/embed_categories.py` - never by hand. Its --check, which the page self-test runs, fails when copy and file differ.
   /*IRB_CATEGORIES_START*/
 const IRB_CATEGORIES={
-  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels and word patterns only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file (after any edit of this file: python3 boards/embed_categories.py). A card's own 'cat' field is asked first: when it names one of the lists in order, that is the card's list (the board's 'Add a patient' form writes it). Then the rule asks in rule_order and the first answer wins: face_sheet - a card the evening e-mail 'current face sheets needed' counts as a face sheet goes to the Insurance list, by the e-mail's own test, written out in face_sheet below; by_ask - the card's other asks; by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern); denial_id - a card id that matches it goes to denials; a card none of them answers goes to default. The id is asked last because every work-queue card carries a denial id whatever it asks for: only a card that nothing else places is filed by its id. top_labels, top_ask and top_other name the sub-groups shown under each list; every card the face_sheet test names is in the sub-group face_sheet.label, so that sub-group is the e-mail's face-sheet count.",
+  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels and word patterns only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file (after any edit of this file: python3 boards/embed_categories.py). A card's own 'cat' field is asked first: when it names one of the lists in order, that is the card's list (the board's 'Add a patient' form writes it). Then the rule asks in rule_order and the first answer wins: face_sheet - a card the evening e-mail 'current face sheets needed' counts as a face sheet goes to the Insurance list, by the e-mail's own test, written out in face_sheet below; by_ask - the card's other asks; by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern in the first 300 characters); denial_id - a card id that fits it from its first character to its last goes to denials; a card none of them answers goes to default. denial_id is a plain pattern from its ^ to its $ (no backslash, no (? group, no {m,n}), and label_pattern is fixed - the dashboard reads a label with that very text; the embed tool refuses a file that changes either. The id is asked last because every work-queue card carries a denial id whatever it asks for: only a card that nothing else places is filed by its id. top_labels, top_ask and top_other name the sub-groups shown under each list; every card the face_sheet test names is in the sub-group face_sheet.label, so that sub-group is the e-mail's face-sheet count.",
   "order": ["insurance", "denials", "questions"],
   "titles": {
     "insurance": "Insurance",
@@ -413,7 +413,7 @@ const IRB_CATEGORIES={
   },
   "rule_order": ["face_sheet", "by_ask", "by_label", "denial_id"],
   "face_sheet": {
-    "what": "The evening e-mail's own test for a face-sheet card - kind_of() and headline() in scripts/helpers/facesheets_needed.py - as data, copied character for character (tools/selftest/test_main_dashboard.py fails when a copy differs). The card's 'ask' in small letters: one of ask_yes means yes, one of ask_no means no. Any other ask: take the card's 'need', drop the status prefix (headline.prefix), keep the first sentence (headline.first_sentence; the whole text when it has none), and cut a text longer than max_len characters at the last blank before position cut_at when that blank lies after position cut_min, else at cut_at. The answer is yes when that text does not match words_no and does match words_yes. flags: i means capitals and small letters count alike. The patterns use only what Python, a browser and PostgreSQL read alike.",
+    "what": "The evening e-mail's own test for a face-sheet card - kind_of() and headline() in scripts/helpers/facesheets_needed.py - as data, copied character for character (tools/selftest/test_main_dashboard.py fails when a copy differs). The card's 'ask' in small letters: one of ask_yes means yes, one of ask_no means no. Any other ask: take the card's 'need', drop the status prefix (headline.prefix), keep the first sentence (headline.first_sentence; the whole text when it has none), and cut a text longer than max_len characters at the last blank before position cut_at when that blank lies after position cut_min, else at cut_at. The answer is yes when that text does not match words_no and does match words_yes. flags: i means capitals and small letters count alike. The patterns use only what Python, a browser and PostgreSQL read alike on plain text; a blank of an unusual kind, or a letter outside English next to one of the words, may be read differently by one of them.",
     "list": "insurance",
     "label": "Face sheet needed",
     "ask_yes": ["facesheet"],
@@ -510,11 +510,15 @@ const IRB_CATEGORIES={
   //     cut the way the e-mail cuts it) must not open like a decision and must name a face sheet, a card, a number or an
   //     authorization. The texts are measured in whole characters, as the e-mail's Python measures them;
   //   - by_ask: the card's `ask` looked up in by_ask;
-  //   - by_label: the leading label of `need` - the capitals it starts with, read with label_pattern - looked up in by_label;
-  //   - denial_id: a work-queue denial card id -> Denials. Asked last: every work-queue card carries such an id whatever it asks for;
+  //   - by_label: the leading label of `need` - the capitals it starts with, read with label_pattern in the first 300 characters
+  //     (no label is that long, and one capital before a long run of blanks would otherwise take minutes) - looked up in by_label;
+  //   - denial_id: a work-queue denial card id -> Denials. The pattern must fit the WHOLE id, from its first character to its last,
+  //     and an id that holds a line break fits nothing. Asked last: every work-queue card carries such an id whatever it asks for;
   //   and, when none of them answers, the file's default list.
   //   A file with no usable rule_order is asked face sheet, ask, label, id - the order RULE_ORDER in main_dashboard.py falls back to as well.
   // A file this page cannot use in part (a pattern that does not compile, a list it does not name) skips that part, never the board.
+  // The dashboard reads the same file in Python and the two agree on plain text. A blank of an unusual kind (the byte-order mark,
+  // U+0085, the four old separator characters) or a letter outside English next to a word may be read differently there.
   // A card's id, need, ask and cat are read only when they are TEXT: a list or an object stored there answers no rule - the way the
   // dashboard reads it - and can never stop the page from drawing (an object in `ask` once would have).
   const CAT=(()=>{
@@ -522,8 +526,9 @@ const IRB_CATEGORIES={
     const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
     // the lists, in the file's order. Their names are the tab links, so only plain lower-case names count; 'all' is the page's own tab
     const names=(Array.isArray(src.order)?src.order:[]).filter((c,i,a)=>typeof c==='string'&&/^[a-z][a-z0-9_-]*$/.test(c)&&c!=='all'&&a.indexOf(c)===i);
-    // both patterns are read from the start of the text, as Python's re.match reads them in main_dashboard.py
-    const rx=s=>{ try{ return (typeof s==='string'&&s)?new RegExp('^(?:'+s+')'):null; }catch(e){ return null; } };
+    // label_pattern is read from the start of the text, as Python's re.match reads it in main_dashboard.py; denial_id must fit
+    // the text to its end as well (end '$'), as Python's fullmatch reads it there
+    const rx=(s,end)=>{ try{ return (typeof s==='string'&&s)?new RegExp('^(?:'+s+')'+end):null; }catch(e){ return null; } };
     const label=s=>String(s??'').replace(/\s+/g,' ').trim().toUpperCase(), word=s=>String(s??'').trim().toLowerCase();
     const table=(o,key)=>{ const out=Object.create(null); for(const [k,v] of Object.entries(obj(o))){ if(names.includes(v)) out[key(k)]=v; } return out; };
     const titles=Object.create(null); for(const c of names){ const t=Object.prototype.hasOwnProperty.call(obj(src.titles),c)?src.titles[c]:''; titles[c]=(typeof t==='string'&&t.trim())?t.trim():c; }
@@ -548,7 +553,7 @@ const IRB_CATEGORIES={
         return !no.test(h)&&yes.test(h);
       }};
     })();
-    return {names, titles, label, word, face, denial:rx(src.denial_id), lead:rx(src.label_pattern), byLabel:table(src.by_label,label), byAsk:table(src.by_ask,word),
+    return {names, titles, label, word, face, denial:rx(src.denial_id,'$'), lead:rx(src.label_pattern,''), byLabel:table(src.by_label,label), byAsk:table(src.by_ask,word),
             order:(Array.isArray(ro)&&ro.length===steps.length&&steps.every(s=>ro.includes(s)))?ro:steps,
             fallback:names.includes(src.default)?src.default:(names[names.length-1]||'all')};
   })();
@@ -556,8 +561,8 @@ const IRB_CATEGORIES={
     const own=typeof it.cat==='string'?CAT.word(it.cat):''; if(own&&CAT.names.includes(own)) return own;
     for(const step of CAT.order){
       if(step==='face_sheet'){ if(CAT.face&&CAT.face.is(it)) return CAT.face.list; }
-      else if(step==='denial_id'){ if(CAT.denial&&CAT.names.includes('denials')&&typeof it.id==='string'&&CAT.denial.test(it.id)) return 'denials'; }
-      else if(step==='by_label'){ const m=(CAT.lead&&typeof it.need==='string')?CAT.lead.exec(it.need):null, c=m?CAT.byLabel[CAT.label(m[1])]:undefined; if(c) return c; }
+      else if(step==='denial_id'){ if(CAT.denial&&CAT.names.includes('denials')&&typeof it.id==='string'&&!/[\n\r\u2028\u2029]/.test(it.id)&&CAT.denial.test(it.id)) return 'denials'; }
+      else if(step==='by_label'){ const m=(CAT.lead&&typeof it.need==='string')?CAT.lead.exec(it.need.slice(0,300)):null, c=m?CAT.byLabel[CAT.label(m[1])]:undefined; if(c) return c; }
       else{ const c=typeof it.ask==='string'?CAT.byAsk[CAT.word(it.ask)]:undefined; if(c) return c; }
     }
     return CAT.fallback;

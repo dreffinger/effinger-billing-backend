@@ -9,6 +9,8 @@
 //        (status, series, lists, amd, cred), each by collection(name).orderBy('at','desc').limit(1).onSnapshot(next, error), once;
 //     2. the nine squares stand in William's order, three rows of three, in each of the five layouts (A to E) at 1280 x 720 and at
 //        1440 x 900 - one page: no vertical scroll, nothing off the side, every part inside the window, the stand-in marks showing;
+//        and on a day with more to say than the left console of layout E has room for, the console is tightened instead of
+//        scrolling inside itself (each line that is cut keeps its full text as its title), and let out again when there is room;
 //     3. each of the eight colour schemes applies - Light and Lapis light a light ground, the other six a dark one - differs from the
 //        other seven, keeps the text that is read at 4.5:1 or better against what is behind it, shows the graph-paper grid on the
 //        ground and on the panels, and is remembered;
@@ -39,7 +41,7 @@
 //   code 0: nothing was tested, and the line says so. Exit 1: a check failed (a part of the test that the page would not let finish
 //   counts as a failed check, by name). Exit 2: the test itself broke.
 // The page under test can be another copy: DASHBOARD_PAGE=/path/to/copy.html node tools/selftest/test_main_dashboard_page.js
-// Run: node tools/selftest/test_main_dashboard_page.js      (126 checks, about half a minute)
+// Run: node tools/selftest/test_main_dashboard_page.js      (129 checks, about half a minute)
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -118,6 +120,14 @@ const HOSTILE = () => DOCS(d => { const s = d.status[0], l = d.lists[0], a = d.a
   [l.insurance, l.denials, l.questions].forEach(q => { q.url = 'javascript:window.__pwned=1'; q.top = [{ label: X, n: 1, usd: 1 }]; });
   a.submissions.note = X; a.efficiency.note = X; a.financial.note = X; a.financial.prev_label = X; a.financial.cur_label = X; a.financial.rows.forEach(r => { r.label = X; });
   a.efficiency.months.forEach(m => { m.label = X; }); c.next.title = X; c.next.why = X; c.next.next_step = X; c.next.url = 'javascript:window.__pwned=1'; c.then.forEach(t => { t.title = X; }); });
+// a day with more to say than the left console of layout E holds at 1280 x 720: seven processes, three of them failed; two full groups of
+// links; a task whose every line is long
+const LONGDAY = () => DOCS(d => { const s = d.status[0], c = d.cred[0].next; s.by = 'an invented run that was started by hand';
+  s.processes = [PROC.failed, PROC.late, PROC.fine(), PROC.failed, PROC.fine(2), PROC.failed, PROC.demand].map((q, i) => Object.assign({}, q, { key: 'k' + i, label: 'Invented process ' + (i + 1) }));
+  s.pages = [1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ title: 'Invented billing page ' + i, url: 'https://example.org/b/' + i, group: 'billing' }))
+    .concat([1, 2, 3, 4, 5, 6].map(i => ({ title: 'Invented practice page ' + i, url: 'https://example.org/q/' + i, group: 'practice' })));
+  c.title = 'Send the invented form together with the two invented attestations'; c.why = 'Until it is sent, one payer holds its claims and the older ones cannot be sent again.';
+  c.next_step = 'Sign the form, add the invented copy and send all three to the invented office.'; });
 // ---- fixtures (end)
 
 // ---- the stand-in runtime, injected before the page's own script: window.claude.use('db') and a store that knows ONE query
@@ -222,7 +232,7 @@ async function open(cfg) {
       const sq = [...document.querySelectorAll('#sqs > article.sq')], one = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? box(e) : null; };
       // the quick links: layouts C and E lay the links out without a box of their own around them, so the box here is the one around the links themselves
       const all = s => { const b = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(box); return b.length ? [Math.min(...b.map(x => x[0])), Math.min(...b.map(x => x[1])), Math.max(...b.map(x => x[2])), Math.max(...b.map(x => x[3]))] : null; };
-      return { vw: de.clientWidth, vh: de.clientHeight, sw: de.scrollWidth, sh: de.scrollHeight, layout: de.getAttribute('data-layout'), ids: sq.map(e => e.id), sq: sq.map(box),
+      return { vw: de.clientWidth, vh: de.clientHeight, sw: de.scrollWidth, sh: de.scrollHeight, layout: de.getAttribute('data-layout'), fit: de.getAttribute('data-fit'), ids: sq.map(e => e.id), sq: sq.map(box),
         wide: sq.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.id),
         scrolls: [...document.querySelectorAll('#cock, #cock *')].filter(e => { const c = getComputedStyle(e); return (/auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 1) || (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 1); }).map(e => e.id || e.className),
         parts: { bar: one('#bar'), fin: one('#fin'), cred: one('#cred'), runs: one('#runs'), links: all('#links a.lk'), title: one('#bar h1'), fresh: one('#fresh'), refresh: one('#refresh') },
@@ -310,12 +320,30 @@ async function open(cfg) {
           Object.entries(g.marks).forEach(([k, b]) => inside(k === 'notes' ? 'the notes mark' : 'the "our records" mark of ' + k, b));
           if (g.wide.length) bad.push('wider than its square: ' + g.wide.join(','));
           if (g.scrolls.length) bad.push('scrolls inside the page: ' + g.scrolls.join(','));
+          if (g.fit !== null) bad.push('the console is tightened (step ' + g.fit + ') although everything fits');
           if (g.fin !== 8 || g.runs !== 5 || g.links !== 3) bad.push('financial cells ' + g.fin + ', back-end rows ' + g.runs + ', links ' + g.links);
           check('2. layout ' + lay.toUpperCase() + ' at ' + w + ' x ' + h + ': nine squares in order, 3 x 3, one page, every part and mark inside the window', bad.length === 0, [...new Set(bad)]);
         }
       }
       check('2. no script error in any layout', t.errors.length === 0, t.errors);
       await t.close();
+      // layout E keeps the bar, the eight numbers, the task, the back end and the links in one column: a day with more to say than the
+      // column holds is tightened a step at a time, never scrolled - and only for as long as it does not fit
+      const e = await open({ width: 1280, height: 720, docs: LONGDAY(), saved: { 'ehpa-dash-layout': 'e' } }), g = await e.geo(), bad = [];
+      const lines = await e.page.evaluate(() => ['.ct', '.cw', '.cn'].map(s => { const x = document.querySelector('#cred-body ' + s); return x ? [x.textContent, x.getAttribute('title') || ''] : null; }));
+      if (g.layout !== 'e') bad.push('layout is ' + g.layout);
+      if (g.fit === null) bad.push('the console was not tightened');
+      if (g.scrolls.length) bad.push('scrolls inside the page: ' + g.scrolls.join(','));
+      if (g.sh > g.vh || g.sw > g.vw) bad.push('the page scrolls: ' + g.sw + ' x ' + g.sh + ' in ' + g.vw + ' x ' + g.vh);
+      Object.entries(g.parts).forEach(([k, b]) => { if (!b) bad.push(k + ' is not shown'); else if (b[0] < -1 || b[1] < -1 || b[2] > g.vw + 1 || b[3] > g.vh + 1) bad.push(k + ' leaves the window: ' + b.join(',')); });
+      if (g.runs !== 7 || g.links !== 14) bad.push('back-end rows ' + g.runs + ', links ' + g.links);
+      if (!lines.every(l => l && l[1].indexOf(l[0].replace(/^Next: /, '')) >= 0)) bad.push('a line of the task has no title with its full text: ' + JSON.stringify(lines));
+      check('2. layout E at 1280 x 720 on a day with more to say than its console holds: tightened, not scrolled - every part inside the window, every line of the task with its full text as title', bad.length === 0, bad);
+      await e.size(1440, 900); const roomy = await e.geo();
+      check('2. ...and let out again in a window with room for all of it (1440 x 900)', roomy.fit === null && roomy.scrolls.length === 0 && roomy.sh <= roomy.vh, [roomy.fit, roomy.scrolls, roomy.sh, roomy.vh]);
+      await e.size(1280, 720); await e.press('lay', 'lay', 'a'); const inA = await e.geo(); await e.press('lay', 'lay', 'e'); const inE = await e.geo();
+      check('2. ...tightened again when the window is short again, in layout E only (A is left as it is)', inA.fit === null && inA.scrolls.length === 0 && inE.fit === g.fit && inE.scrolls.length === 0 && e.errors.length === 0, [inA.fit, inA.scrolls, inE.fit, g.fit, inE.scrolls, e.errors]);
+      await e.close();
     });
 
     // ---------- 3 + 4: the eight colour schemes; no status colours in any of them

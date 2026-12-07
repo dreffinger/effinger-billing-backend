@@ -11,8 +11,12 @@
 # Rules it uses: the copy is the file's own text, character for character (the white space around it trimmed). Before it copies or
 #   checks, it reads the file the way the page will: one JSON object; `order` lists plain lower-case names, each once, and not "all"
 #   (they are the tab links - #insurance, #denials, #questions - and "all" is the page's own fourth tab); `titles` names every list
-#   in `order`; `by_label`, `by_ask` and `default` send cards only to lists in `order`; `denial_id` and `label_pattern` are regular
-#   expressions (`label_pattern` with one group, the label). The text may not hold the characters that end a page's script early.
+#   in `order`; `by_label`, `by_ask` and `default` send cards only to lists in `order`. The text may not hold the characters that
+#   end a page's script early. A name or an ask is read from its first character to its last (one that ends in a line break is none).
+#   `denial_id` must be a plain pattern from its ^ to its $ - no backslash, no (? group, no {m,n}, no repeat of a repeat: Python and
+#   a browser each write those their own way - because the page and the dashboard both test a card's WHOLE id with it; and
+#   `label_pattern` must be exactly the text the dashboard reads a label with (LABEL_PATTERN below): with any other the page would
+#   file cards by labels the dashboard does not see. `top_labels` and `top_ask`, when the file has them, must be objects.
 #   Three more, because the page and the dashboard would otherwise part ways without a word (the page falls back to its built-in
 #   order or skips the step it cannot read, the dashboard's load_categories() refuses the whole file and shows no lists): `order`
 #   must name the list "denials" (the denial card id rule files its cards there); `rule_order`, when the file has one, must be
@@ -22,8 +26,9 @@
 #   in both), four patterns each with its flags ("" or "i"), and three whole numbers for the cut. Each of the four patterns must
 #   be PORTABLE: made only of what Python, a browser and PostgreSQL read the same way (letters, digits, blanks, #, \s, \b, [\s\S],
 #   a plain [...] class, groups, (?= ), | ^ $ and the repeats ? * + {m,n}), because the page, the dashboard and the dashboard's
-#   database question each read the same text. portable() below is kept word for word the same as the one in
-#   tools/db/main_dashboard.py (tools/selftest/test_main_dashboard.py fails when the two differ).
+#   database question each read the same text. The pieces that decide all this - the patterns, portable(), face_sheet_problem(),
+#   id_pattern_ok() and LABEL_PATTERN - are kept word for word the same as in tools/db/main_dashboard.py
+#   (tools/selftest/test_main_dashboard.py fails when the two differ).
 #   A file that fails any of these is refused in one line (ends 2) and the page is left exactly as it is.
 # Never touches: the category file (it only reads it), the page outside the two markers, AdvancedMD, Drive, the live board (the
 #   board is published by hand from the template), git.
@@ -43,6 +48,21 @@ ENDS_SCRIPT = ("</" + "script", "<!" + "--")          # written in two halves so
 STEPS = ("face_sheet", "by_ask", "by_label", "denial_id")   # the four questions of the rule; `rule_order` puts them in order
 ASK_WORD = re.compile(r"^[a-z][a-z0-9_-]*$")          # an ask as the face_sheet test compares it: a plain word in small letters
 PORTABLE_TOKEN = re.compile(r"\\[sb]|\[\\s\\S\]|\[\^?[A-Za-z0-9 .!?:#,/&]+\]|\(\?[:=]|[()|^$]|[?*+]\??|\{[0-9]{1,3}(?:,[0-9]{1,3})?\}\??|[A-Za-z0-9 #:,/&-]")
+ID_PATTERN = re.compile(r"\^[ -~]*\$")                # the denial_id pattern as every reader takes it: plain characters from its ^ to its $
+LABEL_PATTERN = r"^\s*([A-Z][A-Z0-9 '&/-]*?)\s*[(:]"
+
+
+def id_pattern_ok(p):
+    """True when `denial_id` is a pattern Python and a browser read the same way, from an id's first character to its last: it
+    starts with ^ and ends with $, holds no backslash, no (? group, no {m,n} repeat, no empty class and no repeat of a repeat
+    (each reader has its own writing for those), and compiles."""
+    if not (isinstance(p, str) and ID_PATTERN.fullmatch(p)) or re.search(r"\\|\(\?|\{|\[\^?\]|[*+?]\+", p):
+        return False
+    try:
+        re.compile(p)
+    except re.error:
+        return False
+    return True
 
 
 def portable(p):
@@ -89,7 +109,7 @@ def face_sheet_problem(fs, order):
     if not (isinstance(fs.get("label"), str) and 0 < len(fs["label"].strip()) <= 40):
         return "`face_sheet.label` must name the sub-group in 40 characters or fewer"
     yes, no = fs.get("ask_yes"), fs.get("ask_no")
-    if not (isinstance(yes, list) and isinstance(no, list) and all(isinstance(a, str) and ASK_WORD.match(a) for a in yes + no)
+    if not (isinstance(yes, list) and isinstance(no, list) and all(isinstance(a, str) and ASK_WORD.fullmatch(a) for a in yes + no)
             and not set(yes) & set(no)):
         return "`face_sheet.ask_yes` and `face_sheet.ask_no` must list plain small-letter words, none in both"
     head = fs.get("headline") if isinstance(fs.get("headline"), dict) else {}
@@ -100,8 +120,8 @@ def face_sheet_problem(fs, order):
     if re.compile(head["first_sentence"]["pattern"]).groups < 1:
         return "`face_sheet.headline.first_sentence` must have one group, the sentence"
     nums = [head.get(k) for k in ("cut_min", "cut_at", "max_len")]
-    if not (all(isinstance(n, int) and not isinstance(n, bool) for n in nums) and 0 <= nums[0] < nums[1] <= nums[2] and nums[0] < 255):
-        return "`face_sheet.headline` must give whole numbers with cut_min < cut_at <= max_len (and cut_min under 255)"
+    if not (all(isinstance(n, int) and not isinstance(n, bool) for n in nums) and 0 <= nums[0] < nums[1] <= nums[2] <= 10000 and nums[0] < 255):
+        return "`face_sheet.headline` must give whole numbers with cut_min < cut_at <= max_len (cut_min under 255, max_len 10000 at most)"
     return None
 
 
@@ -119,7 +139,7 @@ def problem(text):
     if not isinstance(j, dict):
         return "it is not one JSON object"
     order = j.get("order")
-    if not (isinstance(order, list) and order and all(isinstance(c, str) and PLAIN_NAME.match(c) and c != "all" for c in order)
+    if not (isinstance(order, list) and order and all(isinstance(c, str) and PLAIN_NAME.fullmatch(c) and c != "all" for c in order)
             and len(set(order)) == len(order)):
         return "`order` must list plain lower-case names, each once, and not 'all'"
     if "denials" not in order:
@@ -138,13 +158,14 @@ def problem(text):
     why = face_sheet_problem(j.get("face_sheet"), order)
     if why:
         return why
-    for key in ("denial_id", "label_pattern"):
-        try:
-            rx = re.compile(j[key]) if isinstance(j.get(key), str) else None
-        except re.error:
-            rx = None
-        if rx is None or (key == "label_pattern" and rx.groups < 1):
-            return "`%s` must be a regular expression%s" % (key, " with one group, the label" if key == "label_pattern" else "")
+    if not id_pattern_ok(j.get("denial_id")):
+        return ("`denial_id` must be a plain pattern from its ^ to its $ that Python and a browser read the same way "
+                "(no backslash, no (? group, no {m,n}, no repeat of a repeat)")
+    if j.get("label_pattern") != LABEL_PATTERN:
+        return "`label_pattern` must be exactly the text the dashboard reads a label with: " + LABEL_PATTERN
+    for key in ("top_labels", "top_ask"):
+        if j.get(key) is not None and not isinstance(j[key], dict):
+            return "`%s` must be an object (or be left out): the dashboard refuses the whole file otherwise" % key
     if any(s in text.lower() for s in ENDS_SCRIPT):
         return "its text holds characters that would end the page's script early"
     return None

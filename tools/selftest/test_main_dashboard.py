@@ -13,8 +13,11 @@
 #       written and never loses to a register row of the same check; a feed batch main has lost its register for is named;
 #   (5) the list rule, as the board page asks it: the card's own cat field first, then the file's rule_order - the face-sheet test
 #       (the evening e-mail's own kind_of(), pinned to scripts/helpers/facesheets_needed.py pattern for pattern and swept over
-#       invented cards), the other asks, every label of boards/templates/irb_categories.json, a denial card id last, the default -
-#       and the lists' counts, dollars, new cards and sub-groups ("Face sheet needed" is the e-mail's own count); the database's
+#       invented cards), the other asks, every label of boards/templates/irb_categories.json (looked for in the first 300
+#       characters of a card's words), a denial card id last (the pattern fitted to the WHOLE id), the default - and the lists'
+#       counts, dollars, new cards and sub-groups ("Face sheet needed" is the e-mail's own count and always shows, first); a file
+#       whose denial_id or label_pattern the board page would read another way gives no lists, and the tool that copies the file
+#       into the page refuses the very same files; the database's
 #       copy hands over ONE yes or no per card, worked out by an expression whose text is pinned here; lists from that copy are
 #       as of its newest finished copy run; a board read far shorter than the last full one is not used (and never measured
 #       against the run's own register); the run's own board file is applied to its read with the board's own rules, so its
@@ -23,10 +26,14 @@
 #   (6) the AdvancedMD stand-ins: 14 days of claim submissions, the efficiency cells, the financial rows and their month-over-month
 #       (without the one-time start-up load, without a span no visit can have, and never with an old open balance as today's);
 #   (7) the next credentialing task by William's rule, group by group: a hard cutoff of the calendar or one of the practice's own
-#       credentials within 14 days first (one list by date), then the payer that is not paying with the most live dollars, then the
-#       other overdue cards, the dated ones, the undated ones; the date on a payer-alert card is never a deadline; a "Dropped" card
-#       and the skip file's tasks are never picked; the card field `need` reaches no output; the strict scrub refuses every shape
-#       it names - in a card's name, in its dueNote and in a calendar title; the cutoffs are carried forward for 3 days and no
+#       credentials within 14 days first (one list by date), then the payer that is not paying with the most live dollars (with
+#       the database off: the cards that carry a payment alert, with no dollar figure and empty counts), then the other overdue
+#       cards, the dated ones, the undated ones; the date on a payer-alert card is never a deadline; a hard cutoff is tied to the
+#       card it names - by the card's whole name, or by ONE of the payers' names a not-paying card stands for; a card that stands
+#       for several payers says how many of them stopped; a "Dropped" card and the skip file's tasks are never picked (and a
+#       fixed note says when nothing could tell a dropped card); the card field `need` reaches no output; the strict scrub
+#       refuses every shape it names - in a card's name, in its dueNote and in a calendar title, also when a character nobody
+#       sees splits it - and no text costs more than a moment, however long; the cutoffs are carried forward for 3 days and no
 #       longer; the payer-to-card map is read from the real helper file; and a card list that is not this run's read (no turn on
 #       its cards, or older than 6 hours) is not used;
 #   (8) planted patient-like text (a LAST,FIRST name, a birth date, a Medicare number, a member id, chart and visit numbers) in card
@@ -36,7 +43,8 @@
 #       exit 0, the other sections and a fixed note; the default folder is named by the stamp as the run wrote it;
 #   (10) --no-neon, the canned answers of --neon-json, ONE failed database question turning the database off, ONE time budget for all
 #        the questions of a call, change detection (and that a document built from the database's older daily copy of a board never
-#        replaces one built from a newer read), byte-identical output for the same --now, the one stdout line - which names every
+#        replaces one built from a newer read - while a stored task that was itself built from that copy holds nothing back, and a
+#        stored copy nobody can read is no copy), byte-identical output for the same --now, the one stdout line - which names every
 #        handed-over input that was not used -, and a writes file whose entries have exactly four keys and point at files that exist;
 #   (11) the step imports the standard library only, asks the database read-only questions only, writes nothing into the clone, and
 #        the new files pass the repository's privacy gate unchanged;
@@ -50,7 +58,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools", "db"))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "helpers"))
 sys.path.insert(0, os.path.join(ROOT, "tools", "mirror"))
+sys.path.insert(0, os.path.join(ROOT, "boards"))
 import main_dashboard as md
+PAGE_URL = md.DASHBOARD_URL                                         # the page's link as shipped: check 10l looks at it, and at one call made as a command
+md.DASHBOARD_URL = ""                                               # every call made in this process runs without a page link unless it passes --url (the lines pinned below end "page url not set")
+import embed_categories as ec
 import weekly_scorecard as wsc
 import board_apply as ba
 import facesheets_needed as fn
@@ -79,8 +91,14 @@ NEXT_KEYS = ["due", "kind", "next_step", "tier", "title", "url", "usd_blocked", 
 THEN_KEYS = ["due", "tier", "title", "usd_blocked"]
 COUNT_KEYS = ["due_14", "not_paying", "open", "overdue", "usd_not_paying"]
 # The face-sheet test as ONE database expression - what md.fs_sql() makes of the category file as shipped -, pinned word for word.
-# It was proven equal to face_sheet() on a real PostgreSQL 16, over 24,251 invented cards (12/7/2026). ANY change of this text - a
-# changed pattern in the category file, a changed piece of fs_sql() - wants that sweep run again BEFORE this pin is moved.
+# It was proven equal to face_sheet() on a real PostgreSQL 16, over 24,251 invented cards, and again on the practice's own database
+# (PostgreSQL 18), handed over character for character, over 11,520 invented needs (both 12/7/2026): the same answer for every
+# need in plain characters (7,848 of them). The two differ only where a need holds a letter outside English that folds onto an
+# English one (long s, dotted capital I, dotless i, the Kelvin sign: 313 needs) or a raised 2 right after one of the words (33).
+# ANY change of this text - a changed pattern in the category file, a changed piece of fs_sql() - wants that sweep run again
+# BEFORE this pin is moved. (Typed into a tool, the \uXXXX spellings below may not arrive as written - most of them arrive as the
+# characters themselves, which reads the same: to run the text exactly as written, hand it over encoded and let the database
+# decode it.)
 # <SP> stands for the class of blanks below: every character Python's own \s and strip() take for a blank (the database's \s
 # changes with its locale, so the class is written out).
 SP = r"[\u0009-\u000D\u001C-\u0020\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]"
@@ -102,7 +120,16 @@ SHAPES = (("a LAST,FIRST name", NAME_S), ("six digits in a row", "ref " + "123" 
           ("security code", "Security" + " Code"), ("one-time", "one-" + "time"), ("one time", "One" + " time"), ("SSN", "SSN"), ("DOB", "dob"), ("MBI", "MBI"),
           ("member id", "mem" + "ber id"), ("member id in one word", "Mem" + "berID"), ("tax id", "tax" + " id"), ("tax id in one word", "TAX" + "ID"),
           ("member id with a hyphen", "mem" + "ber-ID"), ("tax id with an underscore", "tax" + "_id"), ("a link without its scheme", "fake.example" + "/x"), ("a bare .dev address", "fakeapp" + ".dev"),
-          ("a Medicare number", MBI_S), ("a birth date", "born " + DOB_S), ("a social security number", "123-" + "45-" + "6789"), ("a chart number", "chart " + CHART_S))
+          ("a Medicare number", MBI_S), ("a birth date", "born " + DOB_S), ("a social security number", "123-" + "45-" + "6789"), ("a chart number", "chart " + CHART_S),
+          # the sign-in and identity words in their other spellings - short forms, plurals, with a value after them (12/7/2026: each was known in one form only)
+          ("a pass phrase", "pass" + "-phrase"), ("the short sign-in word", "PW" + "D"), ("the shortest sign-in word", "P" + "W"), ("the sign-in word with a slash", "p" + "/w"),
+          ("OTP", "OT" + "P"), ("2FA", "2" + "FA"), ("MFA", "MF" + "A"), ("PINs", "PIN" + "s"), ("a pin with its digits", "pin" + "4071"),
+          ("security answer", "security" + " answer"), ("security question", "Security" + "-Question"), ("access code", "access" + " code"), ("verification code", "Verification" + "_code"),
+          ("user name", "user" + "name"), ("user id", "User" + " ID"), ("a sign-in with its value", "log" + "in: fakevalue"), ("a sign-in in two words with its value", "Log" + " in = fakevalue"),
+          ("SSNs", "SSN" + "s"), ("member ids", "mem" + "ber IDs"), ("tax ids", "tax" + "-ids"),
+          # ... and more shapes of a web address
+          ("a bare .org address", "fakeplan" + ".org"), ("a bare .net address", "fakeplan" + ".net"), ("a bare .health address", "fakeplan" + ".health"),
+          ("a host of three parts", "portal.fakeplan" + ".example"), ("an address in numbers", "10.20" + ".30.40"), ("another scheme", "ftp:" + "//fakehost"))
 SAFE = "Fake payer pinned an opinion: combine 12345 forms, then spin up the fake portal by 3 pm."     # nothing the scrub names: it must be shown
 WHEN = "2026-12-06 08:30:00+00"                                    # when the canned database copy of the Credentialing Board was last brought up to date
 
@@ -360,10 +387,11 @@ try:
     printed = [line, err]
     src = open(os.path.join(ROOT, "tools", "db", "main_dashboard.py"), encoding="utf-8").read(); parsed = ast.parse(src)
 
-    def cred(name, rows=None, db=None, payers=None, cal=None, cal_path=None, stored=None, repo_=None, now=NOW_S, stamp=STAMP, neon=True, age=1 / 3.0, cal_age=1 / 3.0):
+    def cred(name, rows=None, db=None, payers=None, cal=None, cal_path=None, stored=None, repo_=None, now=NOW_S, stamp=STAMP, neon=True, age=1 / 3.0, cal_age=1 / 3.0, force=True):
         """ONE call for the credentialing task, with invented inputs: a card list (--cred-rows), the database's copy of the cards, the live payer rows, a calendar read (--calendar)
-        and a stored cred document to carry cutoffs from. Every document is written (--force-all): these checks are about the rule, not about what is sent again."""
-        args = ["--force-all"]
+        and a stored cred document to carry cutoffs from. Every document is written (--force-all) unless a check asks otherwise: most of these checks are about the rule, not about
+        what is sent again."""
+        args = ["--force-all"] if force else []
         if rows is not None: p = os.path.join(ws, "c7_%s_rows.json" % name); put(p, rows); aged(p, age); args += ["--cred-rows", p]
         if cal is not None: cal_path = os.path.join(ws, "c7_%s_cal.json" % name); put(cal_path, cal); aged(cal_path, cal_age)
         if cal_path: args += ["--calendar", cal_path]
@@ -373,7 +401,8 @@ try:
         else: args.append("--no-neon")
         o = os.path.join(tmp, "out_c7_" + name); code, text, err = build(repo_ or repo, ws, o, *args, stamp=stamp, now=now); printed.extend([text, err])
         s = get(os.path.join(o, "summary.json")); d = docs(o, stamp)
-        return {"code": code, "line": text, "doc": d.get("cred"), "facts": s["headline"]["facts"].get("cred"), "notes": d["status"]["notes"], "remarks": s["remarks"], "out": o}
+        return {"code": code, "line": text, "doc": d.get("cred"), "facts": s["headline"]["facts"].get("cred"), "notes": d["status"]["notes"], "remarks": s["remarks"], "out": o,
+                "skipped": s["skipped"], "because": s["headline"]["facts"].get("written_because", {})}
 
     def pick_of(db, cal_file=None, payers=None):
         """the credentialing task of one call, built in this process from canned answers (and a calendar file): the document alone, nothing is written"""
@@ -658,15 +687,16 @@ try:
         for n in tree.body:
             if (isinstance(n, ast.FunctionDef) and n.name == name) or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets)): return ast.get_source_segment(text, n)
         return None
-    shared = [k for k in ("ASK_WORD", "PORTABLE_TOKEN", "portable", "face_sheet_problem") if not piece(src, parsed, k) or piece(src, parsed, k) != piece(emb, emb_ast, k)]
+    shared = [k for k in ("ASK_WORD", "PORTABLE_TOKEN", "ID_PATTERN", "LABEL_PATTERN", "portable", "face_sheet_problem", "id_pattern_ok")
+              if not piece(src, parsed, k) or piece(src, parsed, k) != piece(emb, emb_ast, k)]
     steps_emb = next((ast.literal_eval(n.value) for n in emb_ast.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "STEPS" for t in n.targets)), None)
     blanks = {chr(i) for i in range(0x110000) if chr(i).isspace()}
     in_class = {chr(i) for a, b in re.findall(r"\\u([0-9A-F]{4})(?:-\\u([0-9A-F]{4}))?", SP) for i in range(int(a, 16), int(b or a, 16) + 1)}
     stmt = md.SQL["items"] % FS_SQL
     check("5a4. the database's copy hands over ONE yes or no per card: the expression that works it out is made from the category file (fs_sql) and is, word for word, the text pinned at the top "
           "of this file - the text proven on PostgreSQL; its class of blanks is exactly Python's; with it the board question is still ONE read-only statement, and the card's words are named "
-          "only inside the database; the pieces the board page's tool shares with this step (what a pattern may hold, when the face_sheet object is refused, the steps of the rule) are the "
-          "same text in both files",
+          "only inside the database; the pieces the board page's tool shares with this step (what a pattern may hold, when the face_sheet object is refused, which denial_id is taken, the ONE "
+          "label pattern, the steps of the rule) are the same text in both files",
           cats["fs_sql"] == FS_SQL == md.fs_sql(fsf) and len(FS_SQL) == 1545 and SP == md.PG_SPACE and in_class == blanks and len(blanks) == 29
           and md.SQL["items"].count("%s") == 1 and "'fs', %s, " in md.SQL["items"] and md.SQL["items"].count("body->>'need'") == 1 and stmt.count("body->>'need'") == 2
           and re.match(r"^select\b", stmt) is not None and ";" not in stmt and "%" not in stmt and not shared and steps_emb is not None and tuple(steps_emb) == md.RULE_ORDER, (shared, steps_emb, len(FS_SQL)))
@@ -719,13 +749,20 @@ try:
           [wq(k) for k in ("AUTHORIZATION", "INSURANCE LOOK-UP", "WHICH SECONDARY", "PLAN IN FORCE", "PAST 12 MONTHS", "DENIAL")] == ["insurance", "insurance", "questions", "questions", "questions", "denials"]
           and where(DEN, "no label ($80.5, v1): fake text", "decision") == "denials", [wq(k) for k in ("AUTHORIZATION", "INSURANCE LOOK-UP", "WHICH SECONDARY", "PLAN IN FORCE", "PAST 12 MONTHS", "DENIAL")])
 
+    t0 = time.monotonic(); blanks5 = "A" + " " * 200000
+    crawl = [md.leading_label(blanks5 + "x"), where("fakecard-1", blanks5), where("fakecard-1", "DENIAL" + " " * 293 + ": x"), where("fakecard-1", "DENIAL" + " " * 294 + ": x")]; took5 = time.monotonic() - t0
+    check("5b3. a label is looked for in the first 300 characters of a card's words, as on the board page: one capital before 200,000 blanks costs no time (well under 2 seconds - it took "
+          "minutes), a label whose colon is the 300th character is read, one character later it is not",
+          crawl == ["", "questions", "denials", "questions"] and took5 < 2 and md.LABEL_MAX == 300, (crawl, round(took5, 2)))
+    changed5 = {}
+
     def cats_with(name, **change):
         """the category file with some keys changed (None takes a key away), as the step loads it from a clone of its own"""
         d = os.path.join(tmp, "cats_" + name); j = json.loads(json.dumps(cats_file))
         for k, v in change.items():
             if v is None: j.pop(k, None)
             else: j[k] = v
-        put(os.path.join(d, "boards", "templates", "irb_categories.json"), j); return md.load_categories(d)
+        put(os.path.join(d, "boards", "templates", "irb_categories.json"), j); changed5[name] = json.dumps(j); return md.load_categories(d)
     fs_with = lambda **change: dict(fsf, **change); head_with = lambda **change: dict(fsf, headline=dict(fsf["headline"], **change))
     alt = cats_with("alt", rule_order=["denial_id", "face_sheet", "by_ask", "by_label"]); norule = cats_with("norule", rule_order=None)
     refused = {"the three steps of the rule before": cats_with("old", rule_order=["by_label", "denial_id", "by_ask"]), "a step named twice": cats_with("twice", rule_order=["face_sheet", "face_sheet", "by_ask", "by_label"]),
@@ -744,13 +781,49 @@ try:
           and where("fakecard-1", "no label", "facesheet", c=alt) == "insurance" and where(DEN, "no label", c=alt) == "denials" and where(DEN, "DENIAL ($1): x", "facesheet") == "insurance"
           and norule is not None and norule["rule"] == list(md.RULE_ORDER) == ["face_sheet", "by_ask", "by_label", "denial_id"] and not [k for k, v in refused.items() if v is not None],
           [k for k, v in refused.items() if v is not None])
-    check("5d. the lists: William's cards by list with count, dollars (a number or the number a text starts with), the cards whose turn began in the last 24 hours, and the sub-groups largest first; "
+    DID = cats_file["denial_id"]; LP = md.LABEL_PATTERN; nl5 = "insurance\n"
+    damage = {"a denial_id that is no text": dict(denial_id=5), "one that does not compile": dict(denial_id="^(denial-[0-9x]+$"), "(?i) in front of it": dict(denial_id="(?i)" + DID),
+              "a named group": dict(denial_id="^(?P<q>denial-[0-9x]+-[0-9]+|.+-denials)$"), "\\Z for its end": dict(denial_id=DID[:-1] + "\\Z"), "a \\d": dict(denial_id=DID.replace("[0-9]+", "\\d+")),
+              "{,6}": dict(denial_id=DID.replace("[0-9x]+", "[0-9x]{,6}")), "a possessive repeat": dict(denial_id=DID.replace("[0-9x]+", "[0-9x]++")), "a comment group": dict(denial_id="(?#ids)" + DID),
+              "no $ at its end": dict(denial_id=DID[:-1]), "no ^ and no $": dict(denial_id=DID[2:-2]),
+              "a label_pattern that takes small letters": dict(label_pattern=LP.replace("[A-Z]", "[A-Za-z]")), "one that ends only at a colon": dict(label_pattern=LP.replace("[(:]", ":")),
+              "one with (?i) in front": dict(label_pattern="(?i)" + LP), "no label_pattern": dict(label_pattern=None),
+              "a list name that ends in a line break": dict(order=[nl5, "denials", "questions"], titles=dict(cats_file["titles"], **{nl5: "Insurance"}), by_ask={"carrier": nl5},
+                                                           by_label={k: (nl5 if v == "insurance" else v) for k, v in cats_file["by_label"].items()}, face_sheet=fs_with(list=nl5)),
+              "an ask that ends in a line break": dict(face_sheet=fs_with(ask_yes=["facesheet\n"])), "a headline longer than 10,000 characters": dict(face_sheet=head_with(max_len=10001)),
+              "sub-group names that are a list": dict(top_labels=["Denial"])}
+    refused2 = {k: cats_with("dmg%d" % i, **v) for i, (k, v) in enumerate(damage.items())}; tool5 = {k: ec.problem(changed5["dmg%d" % i]) for i, k in enumerate(damage)}
+    second = cats_with("second", denial_id="^denial-[0-9x]+-[0-9]+|.+-denials$"); longest = cats_with("longest", face_sheet=head_with(max_len=10000))
+    check("5c2. a file the board page would read another way gives no lists either, and the tool that copies the file into the page refuses the very same files, each in a few words that "
+          "name the key (%d files: %s). A denial_id whose $ stands only on its second choice is taken by both - and it is fitted to the WHOLE id, here as on the page: an id that goes on "
+          "after a denial id is none, one that ends -denials is; a headline of 10,000 characters is still taken" % (len(damage), ", ".join(damage)),
+          len(damage) == 19 and not [k for k, v in refused2.items() if v is not None] and not [k for k, v in tool5.items() if not v]
+          and all("denial_id" in tool5[k] for k in list(damage)[:11]) and all("label_pattern" in tool5[k] for k in list(damage)[11:15]) and "top_labels" in tool5["sub-group names that are a list"]
+          and second is not None and ec.problem(changed5["second"]) is None and longest is not None and ec.problem(changed5["longest"]) is None and ec.problem(json.dumps(cats_file)) is None
+          and md.denial_id("denial-1-2", second) and md.denial_id("denial-1-2-denials", second) and md.denial_id("x-denials", second) and not md.denial_id("denial-1-2zz", second)
+          and not md.denial_id("x-denialsz", second) and where("denial-1-2-denials", "", c=second) == "denials" and where("denial-1-2zz", "", c=second) == "questions"
+          and md.id_pattern_ok(DID) and not md.id_pattern_ok(None) and ec.LABEL_PATTERN == LP,
+          ([k for k, v in refused2.items() if v is not None], {k: v for k, v in tool5.items() if not v}))
+    check("5d. the lists: William's cards by list with count, dollars (a number or the number a text starts with), the cards whose turn began in the last 24 hours, and the sub-groups - "
+          "'Face sheet needed' first, then the most dollars first; "
           "the card that asks for a face sheet stands under 'Face sheet needed' whatever its label; the work queue's AUTHORIZATION card (a denial id, its ask a decision) counts under insurance",
           li["insurance"] == {"n": 3, "usd": 1531.0, "new": 1, "url": md.BOARD_URL + "#insurance",
-                              "top": [{"label": "Carrier needed", "n": 1, "usd": 1250.5}, {"label": "Face sheet needed", "n": 1, "usd": 200.0}, {"label": "Authorization", "n": 1, "usd": 80.5}]}
+                              "top": [{"label": "Face sheet needed", "n": 1, "usd": 200.0}, {"label": "Carrier needed", "n": 1, "usd": 1250.5}, {"label": "Authorization", "n": 1, "usd": 80.5}]}
           and li["denials"] == {"n": 1, "usd": 120.0, "new": 1, "url": md.BOARD_URL + "#denials", "top": [{"label": "Denial", "n": 1, "usd": 120.0}]}
           and li["questions"] == {"n": 3, "usd": 100.0, "new": 1, "url": md.BOARD_URL + "#questions",
                                   "top": [{"label": "One decision", "n": 1, "usd": 60.0}, {"label": "Decision", "n": 1, "usd": 40.0}, {"label": "Other", "n": 1, "usd": 0.0}]}, li)
+    crowd = {"fakecard-0401": card("william", "no label", ask="facesheet", state=ago(50)), "fakecard-0402": card("william", "no label", ask="facesheet", state=ago(50)),
+             "denial-4001-0403": card("william", "AUTHORIZATION ($80, v1): fake text", ask="decision", amount=80, state=ago(50)),
+             "fakecard-0404": card("william", "CARRIER NEEDED: fake text", ask="decision", amount=50, state=ago(50)),
+             "fakecard-0405": card("william", "INSURANCE LOOK-UP: fake text", ask="decision", amount=40, state=ago(50)),
+             "fakecard-0406": card("william", "EMPLOYER PLAN CARD NEEDED: fake text", ask="decision", amount=30, state=ago(50)),
+             "fakecard-0407": card("claude", "DENIAL: waiting on a run", amount=5, state=ago(50)), "fakecard-0408": card("done", "DENIAL: closed", amount=5, state=ago(50))}
+    cp5 = os.path.join(tmp, "items_crowd.json"); put(cp5, crowd); aged(cp5)
+    o = os.path.join(tmp, "out_crowd"); c2, l2, e2 = build(repo, ws, o, "--no-neon", "--board-items", cp5); printed += [l2, e2]; d2 = docs(o).get("lists") or {}
+    check("5d2. 'Face sheet needed' never drops out of the four sub-groups a list shows: two face-sheet cards with no dollars stand first, ahead of four sub-groups that each hold more "
+          "dollars (the least of those is the one left out) - so the e-mail's count and the list's stay one number",
+          c2 == 0 and (d2.get("insurance") or {}).get("n") == 6 and d2["insurance"]["top"] == [{"label": "Face sheet needed", "n": 2, "usd": 0.0}, {"label": "Authorization", "n": 1, "usd": 80.0},
+                                                                                               {"label": "Carrier needed", "n": 1, "usd": 50.0}, {"label": "Insurance look-up", "n": 1, "usd": 40.0}], (l2, d2.get("insurance")))
     summ = get(os.path.join(out1, "summary.json")); his = [c for c in cards().values() if c["status"] == "william"]
     check("5e. cards waiting on a run are only counted (claude), a done card is nowhere, and the summary keeps only COUNTS: the labels the map does not cover, and the face sheets among his "
           "cards - the very number the evening e-mail's kind_of() gives for the same cards, and the size of the sub-group 'Face sheet needed'",
@@ -816,7 +889,7 @@ try:
           "e-mail counts",
           c2 == 0 and d2["as_of"] == NOW_S == d2["at"] and md.NOTES["lists_file"] not in docs(o)["status"]["notes"] and "board file" not in l2
           and d2["insurance"] == {"n": 4, "usd": 1564.0, "new": 2, "url": md.BOARD_URL + "#insurance",
-                                  "top": [{"label": "Carrier needed", "n": 1, "usd": 1250.5}, {"label": "Face sheet needed", "n": 2, "usd": 233.0}, {"label": "Authorization", "n": 1, "usd": 80.5}]}
+                                  "top": [{"label": "Face sheet needed", "n": 2, "usd": 233.0}, {"label": "Carrier needed", "n": 1, "usd": 1250.5}, {"label": "Authorization", "n": 1, "usd": 80.5}]}
           and d2["denials"] == {"n": 3, "usd": 630.0, "new": 3, "url": md.BOARD_URL + "#denials", "top": [{"label": "Denial", "n": 2, "usd": 620.0}, {"label": "Ask the payer", "n": 1, "usd": 10.0}]}
           and d2["questions"] == li["questions"] and d2["claude"] == {"n": 0, "usd": 0.0}
           and f2 == {"source": "board read and this run's board file", "cards": 11, "unmapped_labels": 1, "face_sheets": 2, "board_file": {"ops": 4, "kept": 0, "stale": 1, "new": 1, "skipped": 1, "failed": 1}}
@@ -908,8 +981,9 @@ try:
 
     # ---- 7. the next credentialing task (the rule CRED-NEXT) ---------------------------------------------------------------------------
     nx = cr["next"]; cf = summ["headline"]["facts"]["cred"]
-    def nxt(g): return tuple(g["doc"]["next"][k] for k in ("tier", "title", "why", "usd_blocked", "due", "next_step", "url"))
-    def then(g): return [(t["tier"], t["title"], t["usd_blocked"], t["due"]) for t in g["doc"]["then"]]
+    # (a call that wrote no cred document, or one with no task, gives a row of None here: its check then FAILS, the test does not stop)
+    def nxt(g): n = (g.get("doc") or {}).get("next") or {}; return tuple(n.get(k) for k in ("tier", "title", "why", "usd_blocked", "due", "next_step", "url"))
+    def then(g): return [(t.get("tier"), t.get("title"), t.get("usd_blocked"), t.get("due")) for t in (g.get("doc") or {}).get("then") or []]
     check("7a. the full call (the cascade's card list, the database's copy for the dueNote, the live payer rows, no calendar): the payer that is not paying comes before the overdue errands - "
           "ONE sentence gives its claim runs, the live dollars and the last payment, the next step is the dueNote William wrote; the two tasks after it follow in the rule's order; a card "
           "whose name looks like patient data stays on the list under its id; Florida Community Care (the skip file) is neither picked nor counted; the date on the payer card counts nowhere",
@@ -952,7 +1026,7 @@ try:
     CAL = [entry("2026-12-12", "William - Fake plan window ENDS", kind="window")]
     rows7, cal7, seq, whole7, last7 = list(T), CAL, [], None, None
     for i in range(12):
-        g = cred("tier_%d" % i, rows=rows7, payers=PAY, cal=cal7); n7 = g["doc"]["next"]; whole7 = whole7 or g; last7 = g
+        g = cred("tier_%d" % i, rows=rows7, payers=PAY, cal=cal7); n7 = (g["doc"] or {}).get("next"); whole7 = whole7 or g; last7 = g
         if not n7: seq.append(None); break
         seq.append((n7["tier"], n7["kind"]) + nxt(g)[1:])
         if n7["tier"] == "1a": cal7 = None
@@ -993,21 +1067,28 @@ try:
           and nxt(a3) == ("1b", "Fake DEA renewal", "Your own credential is overdue by 30 days, due 11/7/2026.", None, "2026-11-07", md.NEXT_STEP_BOARD, md.CRED_URL)
           and then(a3) == [("2", "Fake Payer One is not paying", 900.0, None), ("2", "Fake Medicaid enrollment is not paying", 50.5, None)]
           and a3["doc"]["counts"] == {"overdue": 2, "due_14": 0, "open": 4, "not_paying": 2, "usd_not_paying": 950.5}, (a1["doc"], a3["doc"]))
-    a2 = cred("alert_off", rows=AL, neon=False); a4 = cred("alert_off2", rows=AL[:2], neon=False)
+    a2 = cred("alert_off", rows=AL, neon=False); a4 = cred("alert_off2", rows=AL[:2], neon=False); a5 = cred("alert_gone", rows=AL[:2], payers=PAY2[:1])
     z1 = cred("zero", rows=AL, payers=[payer("FK1", 0, "WARNING", 0, None, "2026-11-01"), payer("FK9", "0.00", "NEVER PAID", 0, None)])
     z2 = pick_of([dbc("pay-alert-fk9", "Fake Payer Nine", codes=["FK9"])], payers=[payer("FK9", 0, "NEVER PAID", 0, None)])
-    check("7e2. without the database there are no live dollars: the group of payers not paying stays empty (the amounts a card carries in its own alert are never used), a fixed note says so, "
-          "and a payer card - its date no deadline - reads 'No date on file.'; a payer on the live list with nothing unpaid 45+ days yet is still a payer not paying, with no dollar figure",
-          nxt(a2) == ("3", "Fake overdue errand", "Overdue by 70 days.", None, "2026-09-28", md.NEXT_STEP_BOARD, md.CRED_URL)
-          and then(a2) == [("5", "Fake Payer One", None, None), ("5", "Fake Medicaid enrollment", None, None)]
-          and a2["doc"]["counts"] == {"overdue": 1, "due_14": 0, "open": 3, "not_paying": 0, "usd_not_paying": 0.0}
+    check("7e2. without the database there are no live dollars - and still the cards that carry a payment alert ARE the payers not paying (the alert goes on a card when its payer stops and "
+          "comes off when it pays again): they keep their place ahead of the overdue errand, in the order of their ids, each with the ONE fixed sentence that says the dollars could not be "
+          "read, no dollar figure (the amounts a card carries in its own alert are never used) and the payer's fixed next step; the two counts of payers not paying are EMPTY, never 0, and "
+          "a fixed note says so. With the database on, an alert card the live list does not name is no payer not paying (a card with no date); a payer on the live list with nothing "
+          "unpaid 45+ days yet is still a payer not paying, with no dollar figure",
+          nxt(a2) == ("2", "Fake Payer One is not paying", md.WHY_PAYER_UNREAD, None, None, md.NEXT_STEP_PAYER, md.CRED_URL)
+          and then(a2) == [("2", "Fake Medicaid enrollment is not paying", None, None), ("3", "Fake overdue errand", None, "2026-09-28")]
+          and a2["doc"]["counts"] == {"overdue": 1, "due_14": 0, "open": 3, "not_paying": None, "usd_not_paying": None}
           and a2["doc"]["source"] == {"cards": "card list", "cards_as_of": "2026-12-07T06:19:00Z", "payers": None, "calendar": None}
           and md.NOTES["cred_payers"] in a2["notes"] and md.NOTES["cred_payers"] not in a1["notes"] and a2["facts"]["dollars"] == "not read"
-          and nxt(a4) == ("5", "Fake Payer One", "No date on file.", None, None, md.NEXT_STEP_BOARD, md.CRED_URL)
+          and a2["facts"]["pick"] == {"tier": "2", "kind": "payer", "oldest_unpaid": None} and a2["doc"]["next"]["kind"] == "payer"
+          and nxt(a4) == ("2", "Fake Payer One is not paying", md.WHY_PAYER_UNREAD, None, None, md.NEXT_STEP_PAYER, md.CRED_URL) and then(a4) == [("2", "Fake Medicaid enrollment is not paying", None, None)]
+          and md.WHY_PAYER_UNREAD == "Not paying; the dollars stuck could not be read this time." and "$" not in json.dumps(a2["doc"]) + json.dumps(a4["doc"])
+          and nxt(a5)[:4] == ("2", "Fake Payer One is not paying", "Not paying: 4 claim runs unpaid 45+ days, $900 billed; never paid.", 900.0)
+          and then(a5) == [("5", "Fake Medicaid enrollment", None, None)] and a5["doc"]["counts"] == {"overdue": 0, "due_14": 0, "open": 2, "not_paying": 1, "usd_not_paying": 900.0}
           and nxt(z1) == ("2", "Fake Payer One is not paying", "Not paying: nothing unpaid 45+ days yet; last paid 11/1/2026.", None, None, md.NEXT_STEP_PAYER, md.CRED_URL)
           and then(z1) == [("2", "Fake Medicaid enrollment is not paying", None, None), ("3", "Fake overdue errand", None, "2026-09-28")]
           and z1["doc"]["counts"] == {"overdue": 1, "due_14": 0, "open": 3, "not_paying": 2, "usd_not_paying": 0.0}
-          and z2["next"]["why"] == "Not paying: nothing unpaid 45+ days yet; never paid." and z2["next"]["usd_blocked"] is None, (a2["doc"], a4["doc"], z1["doc"], z2))
+          and z2["next"]["why"] == "Not paying: nothing unpaid 45+ days yet; never paid." and z2["next"]["usd_blocked"] is None, (a2["doc"], a4["doc"], a5["doc"], z1["doc"], z2))
     B = [{"id": "we-caqh", "name": "Fake CAQH attestation", "due": "2026-12-21", "turn": "william"}, {"id": "grp-oig", "name": "Fake OIG check", "due": "2026-12-22", "turn": "william"},
          {"id": "pay-alert-fk1", "name": "Fake Payer One", "due": "2026-12-01", "turn": "william", "payment_alert": {"FK1": "NEVER PAID fake reason"}}]
     b1 = cred("day14", rows=B, payers=PAY2[:1]); b2 = cred("day15", rows=B[1:], payers=PAY2[:1])
@@ -1061,24 +1142,58 @@ try:
           and ab2["doc"]["counts"]["due_14"] == 2
           and md.card_in_title("the fake payer b REVALIDATION ends", pool_u)["id"] == "b" and md.card_in_title("Fake Payer window", pool_u)["id"] == "a"
           and md.card_in_title("Fake Payers window ab", pool_u) is None and md.card_in_title("", pool_u) is None, (ab["doc"], ab2["doc"]))
+    # ... and a card that stands for several payers ("One / Two", "Group (One / Two)") is found by ONE of their names - only while its payer is not paying, and only by a name no other card carries
+    TWO = [{"id": "pay-two", "name": "Fakeone Health / Fakesprung", "due": "2026-12-09", "turn": "william", "payment_alert": {"FK5": "WARNING fake reason"}, "dueNote": "Ring the fake plan desk."},
+           {"id": "pay-brk", "name": "Fake Centene (Fakeshine / Fakecare)", "due": "", "turn": "william", "payment_alert": {"FK6": "NEVER PAID fake reason"}},
+           {"id": "fake-mcd", "name": "Fake Medicaid enrollment", "due": "2027-01-15", "turn": "william"},
+           {"id": "pay-mcd", "name": "Fake Medicaid / Fakeplan", "due": "", "turn": "william", "payment_alert": {"FK7": "WARNING fake reason"}},
+           {"id": "pay-paid", "name": "Fakepaid One / Fakepaid Two", "due": "2027-02-01", "turn": "william"}]
+    PAY3 = [payer("FK5", 700, "WARNING", 2, "2026-08-01", "2026-05-30"), payer("FK6", 90, "NEVER PAID", 1, "2026-09-01"), payer("FK7", 40)]
+    CAL3 = [entry("2026-12-10", "Fakesprung - LAST DAY to open the fake messages"), entry("2026-12-12", "Group - FAKESHINE - finish the two fake courses"),
+            entry("2026-12-14", "Fake Medicaid - provider agreement EXPIRES", kind="other"), entry("2026-12-16", "Fakepaid Two window ENDS", kind="window")]
+    tw = cred("two_names", rows=TWO, payers=PAY3, cal=CAL3); tw_off = cred("two_names_off", rows=TWO, cal=CAL3, neon=False)
+    pool_p = [{"id": "p1", "name": "Fakeone Health / Fakesprung"}, {"id": "p2", "name": "Fake Centene (Fakeshine / Fakecare)"}, {"id": "p3", "name": "Fake Medicaid enrollment"},
+              {"id": "p4", "name": "Fake Medicaid / Fakeplan"}, {"id": "p5", "name": "Abc / Fakelong"}]
+    all_p = {p["id"] for p in pool_p}
+    def tied(title, stopped=all_p): return (md.card_in_title(title, pool_p, stopped) or {}).get("id")
+    ties = [tied("Fakesprung LAST DAY"), tied("Fakesprung LAST DAY", ()), tied("Fakesprung LAST DAY", {"p2"}), (md.card_in_title("Fakesprung LAST DAY", pool_p) or {}).get("id"),
+            tied("the FAKECARE window ENDS"), tied("Fakeshine courses"), tied("Fake Centene ENDS"), tied("Fake Medicaid EXPIRES"), tied("Fakeplan EXPIRES"), tied("Abc window ENDS"),
+            tied("Fakelong window ENDS"), tied("Fakesprungs LAST DAY"), tied("XFakesprung LAST DAY"), tied("Fake Medicaid enrollment and Fakesprung ENDS"), tied("Fakeone Health and Fakecare ENDS")]
+    check("7h2. a card that stands for several payers is tied to a hard cutoff by ONE of the names it stands for - a piece of its name between '/', '(' and ')', of 4 characters or more, as "
+          "whole words, capitals aside - but only while its payer is not paying, and only when no other card's name holds that piece ('Fake Medicaid' stands in two names: no tie, the "
+          "cutoff stays a calendar item); the tied cutoff carries the card's live dollars and its dueNote and the card is not listed again; a paying card is never tied by a piece; a "
+          "whole name wins over a piece, and of two pieces the longer; with the database off the cards that carry a payment alert are tied the same way, with no dollar figure",
+          nxt(tw) == ("1a", "Fakesprung - LAST DAY to open the fake messages", "Hard cutoff in 3 days, Thu 12/10.", 700.0, "2026-12-10", "Ring the fake plan desk.", md.CRED_URL)
+          and then(tw) == [("1a", "Group - FAKESHINE - finish the two fake courses", 90.0, "2026-12-12"), ("1a", "Fake Medicaid - provider agreement EXPIRES", None, "2026-12-14")]
+          and tw["facts"]["listed"] == 7 and tw["doc"]["counts"] == {"overdue": 0, "due_14": 4, "open": 5, "not_paying": 3, "usd_not_paying": 830.0}
+          and nxt(tw_off) == ("1a", "Fakesprung - LAST DAY to open the fake messages", "Hard cutoff in 3 days, Thu 12/10.", None, "2026-12-10", "Ring the fake plan desk.", md.CRED_URL)
+          and then(tw_off) == [("1a", "Group - FAKESHINE - finish the two fake courses", None, "2026-12-12"), ("1a", "Fake Medicaid - provider agreement EXPIRES", None, "2026-12-14")]
+          and tw_off["facts"]["listed"] == 7 and tw_off["doc"]["counts"] == {"overdue": 0, "due_14": 4, "open": 5, "not_paying": None, "usd_not_paying": None}
+          and ties == ["p1", None, None, None, "p2", "p2", "p2", None, "p4", None, "p5", None, None, "p3", "p1"] and md.NAME_PIECE_MIN == 4, (tw["doc"], tw["facts"], tw_off["doc"], ties))
     # "Dropped" and the skip file
     DROP = [dbc("fake-drop1", "Fake dropped card", "  dropped 11/30 - no longer wanted", due="2026-12-01"), dbc("fake-drop2", "Fake dropped payer card", "DROPPED per the fake call", due="2026-11-01", codes=["FK1"]),
             dbc("fake-keep", "Fake kept card", "Not dropped: still wanted", due="2026-12-02"), dbc("fake-skip1", "FLORIDA Community Care fake task", due="2026-10-01"),
             dbc("fake florida community care id", "", due="2026-10-02"), dbc("fake-claude", "Fake Claude card", "Dropped", "claude", "2026-12-01")]
     as_list = lambda rows: [{"id": r[0], "name": r[1], "due": r[4], "turn": r[3], "need": "fake need " + PLANT} for r in rows]
     dr1 = cred("drop_copy", db=DROP, payers=PAY2); dr2 = cred("drop_list", rows=as_list(DROP), db=DROP, payers=PAY2); dr4 = cred("drop_off", rows=as_list(DROP), neon=False)
-    dr3 = cred("drop_own", db=DROP, rows=[{"id": "fake-keep", "name": "Fake kept card", "due": "2026-12-02", "turn": "william", "dueNote": "Dropped by the list itself"},
-                                          {"id": "fake-drop1", "name": "Fake dropped card", "due": "2026-12-01", "turn": "william", "dueNote": "Do the fake thing first"}])
+    own_notes = [{"id": "fake-keep", "name": "Fake kept card", "due": "2026-12-02", "turn": "william", "dueNote": "Dropped by the list itself"},
+                 {"id": "fake-drop1", "name": "Fake dropped card", "due": "2026-12-01", "turn": "william", "dueNote": "Do the fake thing first"}]
+    dr3 = cred("drop_own", db=DROP, rows=own_notes); dr5 = cred("drop_own_off", rows=own_notes, neon=False)
+    told_dropped = "card list used without its next-step notes (a dropped task may show)"
     kept_pick = ("3", "Fake kept card", "Overdue by 5 days.", None, "2026-12-02", "Not dropped: still wanted", md.CRED_URL)
     check("7i. a card whose dueNote starts with 'Dropped' (any capitals, blanks before it) is never picked and never counted - nor are its dollars -, and neither is a task the skip file names, "
           "by its name or, with no name, by its id: through the database's copy alone, and through a card list whose dueNotes come from that copy; a dueNote the list itself carries wins "
-          "over the copy's; with the database off a card list cannot tell a dropped card (the list carries no dueNote) - the skip file still holds",
+          "over the copy's; with the database off a card list cannot tell a dropped card (the list carries no dueNote) - the skip file still holds, and a fixed note and the printed "
+          "line say that a task he dropped may show; a list that carries its own dueNotes needs no database to tell (and no such note)",
           nxt(dr1) == kept_pick and then(dr1) == [] and dr1["doc"]["counts"] == {"overdue": 1, "due_14": 0, "open": 1, "not_paying": 0, "usd_not_paying": 0.0}
           and (dr1["facts"]["cards"], dr1["facts"]["pool"], dr1["facts"]["dropped"], dr1["facts"]["skipped_by_rule"], dr1["facts"]["cards_not_paying"], dr1["facts"]["codes_elsewhere"]) == (6, 1, 2, 2, 0, 2)
           and dr1["doc"]["source"]["cards"] == "database copy" and nxt(dr2) == kept_pick and dr2["doc"]["counts"] == dr1["doc"]["counts"] and dr2["doc"]["source"]["cards"] == "card list"
           and (dr2["facts"]["pool"], dr2["facts"]["dropped"], dr2["facts"]["skipped_by_rule"]) == (1, 2, 2)
           and nxt(dr3) == ("3", "Fake dropped card", "Overdue by 6 days.", None, "2026-12-01", "Do the fake thing first", md.CRED_URL) and (dr3["facts"]["pool"], dr3["facts"]["dropped"]) == (1, 1)
-          and (dr4["facts"]["pool"], dr4["facts"]["dropped"], dr4["facts"]["skipped_by_rule"]) == (3, 0, 2) and nxt(dr4)[:2] == ("3", "Fake dropped payer card"), (dr1["doc"], dr1["facts"], dr3["doc"], dr4["facts"]))
+          and (dr4["facts"]["pool"], dr4["facts"]["dropped"], dr4["facts"]["skipped_by_rule"]) == (3, 0, 2) and nxt(dr4)[:2] == ("3", "Fake dropped payer card")
+          and md.NOTES["cred_dropped"] in dr4["notes"] and dr4["remarks"] == [told_dropped] and " ; %s ; page url not set" % told_dropped in dr4["line"] and md.REMARKS["cred_notes"] == told_dropped
+          and not any(md.NOTES["cred_dropped"] in x["notes"] or x["remarks"] for x in (dr1, dr2, dr3, dr5, whole7))
+          and (dr5["facts"]["pool"], dr5["facts"]["dropped"]) == (1, 1) and nxt(dr5)[:2] == ("3", "Fake dropped card"), (dr1["doc"], dr1["facts"], dr3["doc"], dr4["facts"], dr4["remarks"], dr5["remarks"]))
     # the strict scrub: the only free texts a document takes are a card's name, its dueNote and a calendar title
     calp = os.path.join(ws, "scrub_cal.json"); passed = {}
     for what, s in SHAPES:
@@ -1095,12 +1210,37 @@ try:
           "title ('Calendar item'); a text with none of them is shown as written ('pinned', 'opinion' and 'combine' are no sign-in words, five digits are no identity number); a long "
           "dueNote is cut at a word within 200 characters and ends with the one-character dots; and with every shape planted on one board, none is in the document or the printed line"
           % (len(SHAPES), ", ".join(w for w, _s in SHAPES)),
-          not passed and len(SHAPES) == 32 and (okc["title"], okc["next_step"]) == ("Fake pinned card", SAFE) and okt["title"] == "Fake opinion window ENDS on a combined date" and not md.strict_unsafe(SAFE)
+          not passed and len(SHAPES) == 58 and (okc["title"], okc["next_step"]) == ("Fake pinned card", SAFE) and okt["title"] == "Fake opinion window ENDS on a combined date" and not md.strict_unsafe(SAFE)
           and cut_note == "Do the fake step " * 11 + "Do the fake" + DOTS and len(cut_note) == 199 and md.clip_words("a" * 190 + " - " + "b" * 30) == "a" * 190 + DOTS and md.clip_words("y" * 200) == "y" * 200 and md.clip_words("y" * 201) == "y" * 199 + DOTS
           and md.clip_words("word " * 39 + "tail-end words") == ("word " * 39).strip() + DOTS
           and sc["doc"]["next"]["title"] == "Calendar item" and {x["title"] for x in sc["doc"]["cutoffs"]} == {"Calendar item"} and len(sc["doc"]["cutoffs"]) == 12
-          and (sc["facts"]["pool"], sc["facts"]["withheld"]) == (32, 32) and not [w for w, s in SHAPES if s in sc_text] and all(len(x) <= 200 for x in (md.NEXT_STEP_BOARD, md.NEXT_STEP_PAYER, md.NEXT_STEP_CALENDAR)),
+          and (sc["facts"]["pool"], sc["facts"]["withheld"]) == (58, 58) and not [w for w, s in SHAPES if s in sc_text] and all(len(x) <= 200 for x in (md.NEXT_STEP_BOARD, md.NEXT_STEP_PAYER, md.NEXT_STEP_CALENDAR)),
           (passed, okc, okt, cut_note, [w for w, s in SHAPES if s in sc_text]))
+    # ... also when a character nobody sees splits the number or the word: such characters are taken out before the scrub reads - and before "Dropped" and the skip file's names are looked for
+    ZW, WJ, VS, CGJ, NUL, HALF = chr(0x200B), chr(0x2060), chr(0xFE0F), chr(0x34F), chr(0), chr(0xD800)
+    split = (("six digits split by a zero-width blank", "ref 123" + ZW + "456"), ("the sign-in word split by a word joiner", "pass" + WJ + "word"), ("six digits split by a variation mark", "ref 12" + VS + "3456"),
+             ("the sign-in word split by a joining mark", "pass" + CGJ + "code"), ("six digits split by a NUL", "ref 1234" + NUL + "56"), ("the sign-in word split by half a character", "pass" + HALF + "word"),
+             ("a LAST,FIRST name split by a zero-width blank", NAME_S.replace(",", ZW + ",")), ("a www address split by a zero-width blank", "www" + ZW + ".fake.example"))
+    unseen = {}
+    for what, s in split:
+        put(calp, [entry("2026-12-09", "Fake " + s + " window ENDS")]); aged(calp)
+        a = pick_of([dbc("fake-s", "Fake " + s + " card", "First do " + s + " then call", due="2026-12-01")]); b = pick_of(far, calp)
+        if not (a["next"]["title"] == "fake-s" and a["next"]["next_step"] == md.NEXT_STEP_BOARD and b["next"]["title"] == "Calendar item" and md.strict_unsafe(md.visible(s)) and not md.strict_unsafe(s)):
+            unseen[what] = (a["next"]["title"], a["next"]["next_step"], b["next"]["title"], md.strict_unsafe(s))
+    plain = pick_of([dbc("fake-s", "Fake" + ZW + " plain" + VS + " card", "Do the fake" + WJ + " thing" + HALF + " first", due="2026-12-01")])["next"]
+    put(calp, [entry("2026-12-09", "William - Fake" + ZW + " plain window" + NUL + " ENDS")]); aged(calp); plain_t = pick_of(far, calp)["next"]["title"]
+    gone = [pick_of([dbc("fake-s", "Fake card", "Dro" + ZW + "pped 11/30", due="2026-12-01")])["next"], pick_of([dbc("fake-s", "Florida Comm" + WJ + "unity Care fake task", due="2026-12-01")])["next"]]
+    def said(n, **kw): return pick_of([dbc("fake-s", "Fake card", n, due="2026-12-01")], **kw)["next"]["next_step"]
+    stock = [said("last approval date not on file"), said("Fake approval date NOT ON FILE."), said("The fake form is not on file with them yet: send it again"), said("Log in to PECOS and sign the fake form")]
+    stock_p = pick_of([dbc("pay-alert-fk1", "Fake Payer One", "last payment date not on file", codes=["FK1"])], payers=PAY2[:1])["next"]["next_step"]
+    check("7j2. a character nobody sees cannot split what the scrub looks for - %s: every text is read without the characters that show nothing (control characters, the marks that join, hide "
+          "or turn text around, half a character, a mark that takes no room), so the same three texts are refused; a harmless text simply loses them (none reaches a document), and "
+          "'Dropped' and the skip file's names are found behind them too; every kind of blank stays a blank. A dueNote that only says something is 'not on file' is the board's own stock "
+          "remark, not a next step (the fixed sentence stands in; the same words inside a sentence are shown); 'Log in to ...' is a next step and is shown" % ", ".join(w for w, _s in split),
+          not unseen and len(split) == 8 and (plain["title"], plain["next_step"]) == ("Fake plain card", "Do the fake thing first") and plain_t == "Fake plain window ENDS" and gone == [None, None]
+          and md.visible("a" + ZW + "b\tc\nd" + chr(0xA0) + "e" + chr(0x3000) + "f") == "ab\tc\nd" + chr(0xA0) + "e" + chr(0x3000) + "f"
+          and stock == [md.NEXT_STEP_BOARD, md.NEXT_STEP_BOARD, "The fake form is not on file with them yet: send it again", "Log in to PECOS and sign the fake form"] and stock_p == md.NEXT_STEP_PAYER,
+          (unseen, plain, plain_t, gone, stock, stock_p))
     # the cutoffs are carried forward from the stored copy of this document while the calendar read behind them is at most 3 days old
     cards9 = [dbc("fake-far", "Fake far card", due="2027-06-01"), dbc("fake-late", "Fake late card", due="2026-12-01")]
     c0 = cred("carry0", db=cards9, cal=CAL)                                                                                    # Monday 12/7, 06:39Z: the calendar is read (at 06:19Z)
@@ -1115,7 +1255,8 @@ try:
     one_stop = [{"date": "2026-12-12", "title": "Fake plan window ENDS", "kind": "window"}]
     check("7k. the hard cutoffs are carried forward: a call with no calendar takes them from the stored copy of this document - each tested again against today - and keeps the time of the "
           "ORIGINAL read; exactly 3 days after that read they are still carried, a minute later they are gone and a fixed note says the calendar was not read; a read time ahead of the "
-          "clock carries nothing; a carried title goes through the scrub again, a past day drops out; a calendar read handed over now always wins",
+          "clock carries nothing; a carried title goes through the scrub again, a past day drops out; a calendar read handed over now always wins; a kind with a line break after it is "
+          "no plain word (it reads 'other') and a day with one is no day",
           (c0["doc"]["cutoffs"], c0["doc"]["cutoffs_as_of"], c0["doc"]["source"]["calendar"], nxt(c0)[2]) == (one_stop, "2026-12-07T06:19:00Z", "read now", "Hard cutoff in 5 days, Sat 12/12.")
           and (c1["doc"]["cutoffs"], c1["doc"]["cutoffs_as_of"], c1["doc"]["source"]["calendar"], nxt(c1)[2]) == (one_stop, "2026-12-07T06:19:00Z", "carried", "Hard cutoff in 4 days, Sat 12/12.")
           and (c2["doc"]["cutoffs"], c2["doc"]["cutoffs_as_of"], c2["doc"]["source"]["calendar"], nxt(c2)[2]) == (one_stop, "2026-12-07T06:19:00Z", "carried", "Hard cutoff in 2 days, Sat 12/12.")
@@ -1126,6 +1267,9 @@ try:
           and c5["doc"]["cutoffs"] == [{"date": "2026-12-08", "title": "Fake kept stop", "kind": "window"}, {"date": "2026-12-09", "title": "Calendar item", "kind": "other"}]
           and (c5["doc"]["source"]["calendar"], c5["doc"]["cutoffs_as_of"], nxt(c5)[2]) == ("carried", "2026-12-07T06:19:00Z", "Hard cutoff tomorrow, Tue 12/8.")
           and (c6["doc"]["cutoffs"], c6["doc"]["source"]["calendar"]) == ([{"date": "2026-12-20", "title": "Fake other stop LAST DAY", "kind": "deadline"}], "read now")
+          and md.carried_stops({"cutoffs": [{"date": "2026-12-09", "title": "Fake stop", "kind": "window\n"}, {"date": "2026-12-09\n", "title": "Fake stop two", "kind": "window"}],
+                                "cutoffs_as_of": "2026-12-07T06:19:00Z"}, NOW, "2026-12-07")[0] == [{"date": "2026-12-09", "title": "Fake stop", "kind": "other"}]
+          and md.as_date("2026-12-09\n") is None and md.as_date("2026-12-09") == datetime.date(2026, 12, 9)
           and md.CUTOFFS_MAX_AGE == datetime.timedelta(days=3), [(x["doc"]["cutoffs"], x["doc"]["cutoffs_as_of"], x["doc"]["source"]["calendar"]) for x in (c0, c1, c2, c3, c4, c5, c6)])
     c7 = cred("carry_broken", db=cards9, stored=c0["doc"], cal="{ not a calendar " + PLANT); c8 = cred("cal_old", db=cards9, cal=CAL, cal_age=72.1); c9 = cred("cal_72", db=cards9, cal=CAL, cal_age=72)
     c10 = cred("cal_missing", db=cards9, cal_path=os.path.join(ws, "no_such_calendar")); c11 = cred("cal_unusable", db=cards9, cal=[{"title": 5, "date": "2026-12-09"}, {"title": "Fake no date ENDS"}, "x"])
@@ -1153,6 +1297,28 @@ try:
           all(v == ["Fake far stop LAST DAY", "Fake plan window ENDS"] for v in titles.values()) and len(titles) == 7 and md.read_calendar(os.path.join(ws, "no_such_calendar")) == ([], None)
           and fo["doc"]["cutoffs"] == [{"date": "2026-12-12", "title": "Fake plan window ENDS", "kind": "window"}, {"date": "2026-12-30", "title": "Fake far stop LAST DAY", "kind": "deadline"}]
           and (fo["doc"]["cutoffs_as_of"], fo["doc"]["source"]["calendar"], fo["doc"]["counts"]["due_14"]) == ("2026-12-07T06:19:00Z", "read now", 1), (titles, fo["doc"]))
+    # a file may say itself when the calendar was read ("read_at" beside "entries"): it is then as old as it says, whatever the file's own time
+    def cal_file(name, body, hours=1 / 3.0, mark=False):
+        p = os.path.join(ws, "cal_said_%s.json" % name)
+        with open(p, "w", encoding="utf-8-sig" if mark else "utf-8") as fh: fh.write(json.dumps(body))
+        return aged(p, hours)
+    def said_at(name, read_at, hours=1 / 3.0): return cred("read_at_" + name, db=cards9, cal_path=cal_file(name, {"read_at": read_at, "entries": CAL}, hours))
+    r_old = said_at("old", "2026-12-04T06:38:00Z"); r_new = said_at("new", "2026-12-07T05:39:00Z", 100); r_edge = said_at("edge", "2026-12-04T06:39:00Z", 0)
+    r_ahead = said_at("ahead", "2026-12-09T00:00:00Z"); r_odd = said_at("odd", "yesterday", 2)
+    r_bom = cred("cal_bom", db=cards9, cal_path=cal_file("bom", CAL, mark=True)); r_fut = cred("cal_future", db=cards9, cal=CAL, cal_age=-5); l_fut = cred("rows_future", rows=T, payers=PAY, age=-5)
+    rows_bom = os.path.join(ws, "cred_rows_bom.json")
+    with open(rows_bom, "w", encoding="utf-8-sig") as fh: fh.write(json.dumps(T))
+    def seen7(g): return (g["doc"]["cutoffs"], g["doc"]["cutoffs_as_of"], g["doc"]["source"]["calendar"], g["remarks"]) if g["doc"] else None
+    check("7l2. a calendar file may say itself when it was read ('read_at' beside 'entries') and is then as old as it says, whatever the file's own time: a fresh file that says 3 days and a "
+          "minute ago is not used (fixed words say so), a file four days old that says an hour ago is, exactly 3 days still is; a time ahead of the clock - said, or the file's own, on a "
+          "calendar file or a card list - counts as now; a said time nobody can read gives way to the file's; a byte-order mark in front of a calendar file or a card list is no part of it",
+          seen7(r_old) == ([], None, None, ["calendar read not used (older than 3 days)"]) and {md.NOTES["cred_calendar_old"], md.NOTES["cred_calendar"]} <= set(r_old["notes"])
+          and seen7(r_new) == (one_stop, "2026-12-07T05:39:00Z", "read now", []) and seen7(r_edge) == (one_stop, "2026-12-04T06:39:00Z", "read now", [])
+          and seen7(r_ahead) == (one_stop, NOW_S, "read now", []) and seen7(r_fut) == (one_stop, NOW_S, "read now", []) and seen7(r_odd) == (one_stop, "2026-12-07T04:39:00Z", "read now", [])
+          and seen7(r_bom) == (one_stop, "2026-12-07T06:19:00Z", "read now", []) and md.read_calendar(os.path.join(ws, "cal_said_new.json"))[1] == md.parse_time("2026-12-07T05:39:00Z")
+          and (l_fut["doc"]["source"]["cards"], l_fut["doc"]["source"]["cards_as_of"], l_fut["remarks"]) == ("card list", NOW_S, [])
+          and len(md.read_cred_rows(rows_bom)[0] or []) == len(T) == 8 and md.load(rows_bom) is not None,
+          [seen7(x) for x in (r_old, r_new, r_edge, r_ahead, r_fut, r_odd, r_bom)])
     # which card a payer code belongs to: CARD_FOR of scripts/helpers/run_alerts.py - the real file, read and never run
     rmap = copy_world(tmp, "realmap"); shutil.copy(os.path.join(ROOT, "scripts", "helpers", "run_alerts.py"), os.path.join(rmap, "scripts", "helpers", "run_alerts.py")); real = md.card_map(rmap)
     R = [dbc("pay-tricare", "Fake Tricare card", due="2026-12-01", codes=["TRI05"]), dbc("pay-cigna", "Fake Cigna card", due="2026-12-02", codes=["CIG09"]), dbc("pay-alert-zzz9", "Fake unlisted payer card"),
@@ -1162,11 +1328,12 @@ try:
     m1 = cred("realmap", db=R, payers=RP, repo_=rmap)
     check("7m. the payer-to-card map is read from the real helper file (never run, never imported): TRI05 belongs to pay-tricare and CIG09 to pay-cigna; two codes of one card add up (dollars "
           "and claim runs summed, the latest payment, the oldest unpaid day); a code the map does not list belongs to the card pay-alert-<code> (small letters and digits only); when no "
-          "card has that id, to the card that carries the code in its own alert; a code with no card anywhere adds nothing; a row of any other status and a row with no code are not counted",
+          "card has that id, to the card that carries the code in its own alert; a code with no card anywhere adds nothing; a row of any other status and a row with no code are not counted; "
+          "a card that stands for more payers than stopped says so (the real map gives pay-cigna two codes: '1 of its 2 payers is not paying')",
           real is not None and real.get("TRI05") == "pay-tricare" and real.get("CIG09") == "pay-cigna" and len(real) >= 20 and "run_alerts" not in sys.modules
           and md.card_map(repo) == {"FAKE1": "fake-e", "FLO99": "fake-c", "FAKE3": "fake-b"}
           and nxt(m1) == ("2", "Fake Tricare card is not paying", "Not paying: 8 claim runs unpaid 45+ days, $8,224 billed; last paid 4/18/2026.", 8223.65, None, md.NEXT_STEP_PAYER, md.CRED_URL)
-          and then(m1) == [("2", "Fake Cigna card is not paying", 500.0, None), ("2", "Fake unlisted payer card is not paying", 50.0, None)]
+          and then(m1) == [("2", "Fake Cigna card: 1 of its 2 payers is not paying", 500.0, None), ("2", "Fake unlisted payer card is not paying", 50.0, None)]
           and m1["doc"]["counts"] == {"overdue": 1, "due_14": 0, "open": 5, "not_paying": 4, "usd_not_paying": 8793.65}
           and (m1["facts"]["payer_codes"], m1["facts"]["cards_not_paying"], m1["facts"]["codes_elsewhere"], m1["facts"]["card_map"], m1["facts"]["pick"]["oldest_unpaid"]) == (6, 4, 1, len(real), "2026-05-01"),
           (real, m1["doc"], m1["facts"]))
@@ -1179,6 +1346,31 @@ try:
           md.card_map(nomap) is None and all(md.card_map(os.path.join(tmp, k)) is None for k in ("oddmap", "badmap", "emptymap", "othermap", "nowhere"))
           and m2["doc"]["next"] == nx and m2["doc"]["then"] == cr["then"] and m2["doc"]["counts"] == cr["counts"] and md.NOTES["cred_map"] in m2["notes"] and md.NOTES["cred_map"] not in st["notes"]
           and (m2["facts"]["card_map"], m2["facts"]["payer_codes"], m2["facts"]["cards_not_paying"], m2["facts"]["codes_elsewhere"]) == (0, 6, 1, 5), (m2["doc"], m2["facts"]))
+    # a card that stands for several payers of which only some stopped says so - in its title and in its ONE sentence (a map of its own, in a throwaway clone)
+    many = copy_world(tmp, "manymap"); put(os.path.join(many, "scripts", "helpers", "run_alerts.py"), "CARD_FOR = {'FKA': 'pay-many', 'FKB': 'pay-many', 'FKC': 'pay-many', 'FKD': 'pay-solo', 'FKM': 'we-medicaid'}\n")
+    MANY = [dbc("pay-many", "Fake Many Plans", codes=["FKA"]), dbc("pay-solo", "Fake Solo Plan", codes=["FKD"])]
+    q_a, q_b = payer("FKA", 500, "WARNING", 2, "2026-08-01", "2026-05-30"), payer("FKB", 50, "WARNING", 1, "2026-09-02", "2026-06-15")
+    q_c, q_d = payer("FKC", 100, "NEVER PAID", 1, "2026-09-01"), payer("FKD", 20, "NEVER PAID", 1, "2026-09-03")
+    k1 = cred("many1", db=MANY, payers=[q_a], repo_=many); k2 = cred("many2", db=MANY, payers=[q_a, q_c], repo_=many); k3 = cred("many3", db=MANY, payers=[q_a, q_b, q_c, q_d], repo_=many)
+    k4 = cred("many4", db=MANY, payers=[q_c], repo_=many)
+    own_pay = cred("own_and_payer", db=[dbc("we-medicaid", "Fake Medicaid enrollment", due="2026-12-12"), dbc("pay-solo", "Fake Solo Plan", codes=["FKD"])],
+                   payers=[payer("FKM", 333, "WARNING", 1, "2026-09-01", "2026-06-01"), q_d], repo_=many)
+    cap = cred("payer_cap", rows=AL[:2], payers=[payer("FK1", "1000000000.01", "NEVER PAID", 4, "2026-07-01"), payer("FK9", 1000000000, "WARNING", 2, "2026-08-01", "2026-06-02")])
+    check("7m3. a card that stands for several payers (three codes of the map lead to it) says how many of them stopped - '1 of its 3 payers is not paying', '2 of its 3 payers are not paying' "
+          "- and its ONE sentence says whose last payment it names ('that payer', 'those payers'); when all of them stopped it reads as any payer card. One of the practice's own "
+          "credentials that is due AND whose payer stopped stays a credential task: no dollar figure on its line, its dollars in the counts, and it is not listed a second time. Dollars no "
+          "payer can owe (more than a billion at ONE payer code) are a broken row: it is left out and a fixed note says a payer may be missing; a billion itself still counts",
+          nxt(k1) == ("2", "Fake Many Plans: 1 of its 3 payers is not paying", "Not paying: 2 claim runs unpaid 45+ days, $500 billed; that payer last paid 5/30/2026.", 500.0, None, md.NEXT_STEP_PAYER, md.CRED_URL)
+          and then(k1) == [("5", "Fake Solo Plan", None, None)]
+          and nxt(k2)[:4] == ("2", "Fake Many Plans: 2 of its 3 payers are not paying", "Not paying: 3 claim runs unpaid 45+ days, $600 billed; those payers last paid 5/30/2026.", 600.0)
+          and nxt(k3)[:4] == ("2", "Fake Many Plans is not paying", "Not paying: 4 claim runs unpaid 45+ days, $650 billed; last paid 6/15/2026.", 650.0) and then(k3) == [("2", "Fake Solo Plan is not paying", 20.0, None)]
+          and nxt(k4)[:4] == ("2", "Fake Many Plans: 1 of its 3 payers is not paying", "Not paying: 1 claim run unpaid 45+ days, $100 billed; that payer never paid.", 100.0)
+          and nxt(own_pay) == ("1b", "Fake Medicaid enrollment", "Your own credential is due in 5 days, 12/12/2026.", None, "2026-12-12", md.NEXT_STEP_PAYER, md.CRED_URL)
+          and then(own_pay) == [("2", "Fake Solo Plan is not paying", 20.0, None)] and own_pay["doc"]["counts"] == {"overdue": 0, "due_14": 1, "open": 2, "not_paying": 2, "usd_not_paying": 353.0}
+          and nxt(cap) == ("2", "Fake Medicaid enrollment is not paying", "Not paying: 2 claim runs unpaid 45+ days, $1,000,000,000 billed; last paid 6/2/2026.", 1000000000.0, None, md.NEXT_STEP_PAYER, md.CRED_URL)
+          and then(cap) == [("5", "Fake Payer One", None, None)] and cap["doc"]["counts"] == {"overdue": 0, "due_14": 0, "open": 2, "not_paying": 1, "usd_not_paying": 1000000000.0}
+          and md.NOTES["cred_payer_row"] in cap["notes"] and not any(md.NOTES["cred_payer_row"] in x["notes"] for x in (a1, k1, k3, own_pay)) and md.PAYER_USD_MAX == 1e9,
+          (k1["doc"], k2["doc"], k3["doc"], k4["doc"], own_pay["doc"], cap["doc"]))
     o = os.path.join(tmp, "out_cred_neon"); c2, l2, e2 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon.json")); printed += [l2, e2]; n3 = docs(o)["cred"]
     check("7n. without a card list the cards come from the database's copy alone: the practice's own credential due in 3 days is next (no dueNote on it: the fixed sentence), a done card and a "
           "card on Claude's step are not open, and the document says the cards are the copy's and of when it was last brought up to date",
@@ -1214,9 +1406,24 @@ try:
           "as none and is counted in summary.json",
           ab7["code"] == 0 and took < 5 and nxt(ab7)[:5] == ("3", "fake-l2", "Overdue by 17 days.", None, "2026-11-20")
           and then(ab7) == [("3", "patient x", None, "2026-12-01"), ("3", "Credentialing card", None, "2026-12-03")]
-          and ab7["doc"]["counts"] == {"overdue": 3, "due_14": 0, "open": 4, "not_paying": 0, "usd_not_paying": 0.0}
+          and ab7["doc"]["counts"] == {"overdue": 3, "due_14": 0, "open": 4, "not_paying": None, "usd_not_paying": None}
           and (ab7["facts"]["withheld"], ab7["facts"]["deadlines_unreadable"], ab7["facts"]["pool"], ab7["facts"]["listed"]) == (2, 1, 4, 4)
           and "y" * 50 not in all_text(ab7["out"]) and odd_id not in all_text(ab7["out"]) + ab7["line"] and md.CARD_NO_NAME == "Credentialing card", (took, ab7["doc"], ab7["facts"]))
+    # no text costs more than a moment, however long: a next step is scrubbed only up to NOTE_MAX characters, a name or a title up to 500, an id up to 80
+    t0 = time.monotonic()
+    big = pick_of([dbc("fake-big", "Fake big card", "A-" * 100000, due="2026-12-01")])["next"]
+    put(calp, [entry("2026-12-09", "FAKE-" * 40000 + "LAST DAY", kind="window")]); aged(calp); big_t = pick_of(far, calp)
+    took_big = time.monotonic() - t0
+    n2000 = ("Do the fake step " * 118)[:2000]; at_max = [said(n2000), said(n2000 + "s")]
+    id80 = "fake-" + "x" * 75; by_id = [pick_of([dbc(i, "Fake " + NAME_S, due="2026-12-01")])["next"]["title"] for i in (id80, id80 + "x", "fake-" + "x" * 195)]
+    turns = [(pick_of([dbc("fake-s", "Fake card", turn=t, due="2026-12-01")])["next"] or {}).get("title") for t in (" WILLIAM ", "William", "williams", "", None)]
+    check("7p2. no text costs more than a moment, however long: a next step of 200,000 characters and a calendar title as long are not shown and not scrubbed (well under 5 seconds for both); "
+          "a next step of exactly %d characters still is shown and one character more is not; a refused name gives way to the card's id only up to 80 characters; whose step a card is on "
+          "is read with blanks and capitals aside ('williams' is nobody's)" % md.NOTE_MAX,
+          took_big < 5 and (big["title"], big["next_step"]) == ("Fake big card", md.NEXT_STEP_BOARD) and big_t["next"]["title"] == "Calendar item"
+          and big_t["cutoffs"] == [{"date": "2026-12-09", "title": "Calendar item", "kind": "window"}]
+          and md.NOTE_MAX == 2000 and len(n2000) == 2000 and at_max == [cut_note, md.NEXT_STEP_BOARD]
+          and by_id == [id80, md.CARD_NO_NAME, md.CARD_NO_NAME] and len(id80) == 80 and turns == ["Fake card", "Fake card", None, None, None], (took_big, big, at_max, by_id, turns))
     sa = cred("same_a", rows=T, payers=PAY, cal=CAL); sb = cred("same_b", rows=T, payers=PAY, cal=CAL); raw7 = lambda x: open(os.path.join(x["out"], "docs", "cred", STAMP + ".json"), "rb").read()
     sn = cred("same_next_day", db=cards9, cal=CAL); sn2 = cred("same_next_day2", db=cards9, cal=CAL, now="2026-12-07T09:39:00Z", stamp="20261207T0939Z")
     check("7q. the same inputs and the same --now give a byte-identical cred document - card list, payer rows and calendar read included; the same inputs three hours later the same day differ "
@@ -1229,8 +1436,11 @@ try:
     text = "\n".join(all_text(o) for o in outs); leaks = sorted({s for s in SECRETS if s in text or any(s in p for p in printed)})
     check("8a. the planted name, birth date, Medicare number, member id, chart and visit numbers are in NO output file of any call above (%d folders) and in no printed line" % len(outs),
           len(outs) >= 14 and not leaks and PLANT not in text, leaks)
-    check("8b. every note in status.notes is one of the fixed sentences; no document carries a text that looks like patient data",
-          all(n in md.NOTES.values() for o in outs for n in (docs(o).get("status") or {}).get("notes", [])) and not any(md.unsafe_text(d) for o in outs for d in docs(o).values()))
+    check("8b. every note in status.notes is one of the fixed sentences; no document carries a text that looks like patient data - and that last look finds such a text at any depth, in an "
+          "object, a list or a pair",
+          all(n in md.NOTES.values() for o in outs for n in (docs(o).get("status") or {}).get("notes", [])) and not any(md.unsafe_text(d) for o in outs for d in docs(o).values())
+          and md.unsafe_text({"a": [{"b": ("x", {"c": NAME_S})}]}) and md.unsafe_text(["x", ("y", [MBI_S])]) and md.unsafe_text(("born " + DOB_S,))
+          and not md.unsafe_text({"a": [{"b": ("x", {"c": "Fake Payer B revalidation"})}], "n": 5, "z": None, "t": ()}))
     check("8c. the test for patient-like text is the Monday scorecard's own, pattern for pattern, and the planted text trips it",
           md.VOCAB == wsc.VOCAB and [r.pattern for r in md.PATIENT_LIKE] == [r.pattern for r in wsc.PATIENT_LIKE] and md.LASTFIRST.pattern == wsc.LASTFIRST.pattern
           and all(md.patient_like(s) == wsc.patient_like(s) for s in (PLANT, NAME_S, "born " + DOB_S, MBI_S, "chart " + CHART_S, "CAQH, PECOS and NPI", "Fake Payer B revalidation", ""))
@@ -1400,6 +1610,36 @@ try:
     check("10e6. stored copies that hold values no number can be (NaN, Infinity) never stop the call: they are compared as they are, found different, and all five documents are written",
           c2 == 0 and l2.startswith("main_dashboard: 5 document(s) [status, series, lists, amd, cred] -> ") and s2.get("headline", {}).get("facts", {}).get("written_because") == {k: "changed" for k in ("series", "lists", "amd", "cred")}
           and all(v in ("NaN", "Infinity", "-Infinity", "nan", "inf", "-inf") for v in (md.canon(float("nan")), md.canon(float("inf")), md.canon(-float("inf")))) and md.canon(2.0) == 2, (c2, l2))
+    # a stored task that was itself built from the database's copy is as new as that copy, not as the call that built it
+    cc = [dbc("we-dea", "Fake Neon credential", due="2026-12-10"), dbc("pay-alert-fk1", "Fake Payer One", codes=["FK1"])]
+    s0 = cred("copy_first", db=cc, payers=PAY2[:1]); kw2 = dict(db=cc, now=later, stamp="20261207T0739Z", force=False)
+    s1 = cred("copy_cal", payers=PAY2[:1], stored=s0["doc"], cal=[entry("2026-12-08", "Fake window LAST DAY")], **kw2)
+    s3 = cred("copy_usd", payers=[payer("FK1", 950, "NEVER PAID", 4, "2026-07-01")], stored=s0["doc"], **kw2); s4 = cred("copy_same", payers=PAY2[:1], stored=s0["doc"], **kw2)
+    check("10e7. a stored credentialing task that was itself built from the database's copy holds nothing back: a later call the same day from the same copy is written when it has something "
+          "new to say - a calendar read the run brought (its hard cutoff comes first), other live dollars at a payer - and skipped as unchanged when it has not; none is turned away as older",
+          s0["doc"]["source"] == {"cards": "database copy", "cards_as_of": "2026-12-06T08:30:00Z", "payers": "live", "calendar": None} and nxt(s0)[:2] == ("1b", "Fake Neon credential")
+          and s1["because"].get("cred") == "changed" and nxt(s1)[:3] == ("1a", "Fake window LAST DAY", "Hard cutoff tomorrow, Tue 12/8.") and s1["remarks"] == []
+          and s3["because"].get("cred") == "changed" and then(s3) == [("2", "Fake Payer One is not paying", 950.0, None)]
+          and s4["skipped"].get("cred") == "unchanged" and s4["doc"] is None and "cred (unchanged)" in s4["line"]
+          and not any("stored copy is newer" in x["line"] for x in (s1, s3, s4)), [(x["because"], x["skipped"], x["remarks"]) for x in (s1, s3, s4)])
+    n0 = cred("list_first", rows=T, db=cc, payers=PAY)
+    n1 = cred("list_then_cal", payers=PAY, stored=n0["doc"], cal=CAL, **kw2); n2 = cred("list_then_none", payers=PAY, stored=n0["doc"], **kw2)
+    n3 = cred("list_then_both", rows=T, payers=PAY, stored=n0["doc"], cal=CAL, **kw2); kept_not = "calendar read not kept (stored copy is newer)"
+    check("10e8. never back in time, said out loud: a task built today from a run's own card list is not replaced by a later call that has only the database's older copy of the cards - and "
+          "when that call brought a calendar read, the printed line and the summary say in fixed words that the read was not kept (a call that brought none says nothing); the same read "
+          "handed over WITH the card list is written, its hard cutoff first",
+          n0["doc"]["source"]["cards"] == "card list" and n1["skipped"].get("cred") == "stored copy is newer" and n1["doc"] is None and n1["remarks"] == [kept_not]
+          and " ; %s ; page url not set" % kept_not in n1["line"] and md.REMARKS["calendar_newer"] == kept_not
+          and n2["skipped"].get("cred") == "stored copy is newer" and n2["remarks"] == []
+          and n3["because"].get("cred") == "changed" and nxt(n3)[:2] == ("1a", "Fake plan window ENDS") and n3["remarks"] == [], [(x["because"], x["skipped"], x["remarks"]) for x in (n1, n2, n3)])
+    deep = "[" * 100000 + "]" * 100000
+    o = os.path.join(tmp, "out_deep"); c2, l2, e2 = build(repo, ws, o, "--neon-json", answers("neon_deep.json", [[k, deep] if k in ("series", "cred") else [k, b] for k, b in stored_from(out1)]), *args2,
+                                                          stamp="20261207T0739Z", now=later)
+    printed += [l2, e2]; s2 = get(os.path.join(o, "summary.json")) if os.path.isfile(os.path.join(o, "summary.json")) else {}
+    check("10e9. a stored copy nested deeper than any document is (100,000 brackets) is no copy at all: it is left out, never an error - the two documents it stood for are written as first "
+          "copies, the other two are compared as always",
+          c2 == 0 and l2.startswith("main_dashboard: 3 document(s) [status, series, cred] -> ") and "skipped lists (unchanged), amd (unchanged)" in l2
+          and s2.get("headline", {}).get("facts", {}).get("written_because") == {"series": "first copy", "cred": "first copy"}, (c2, l2))
     put(os.path.join(ws, "neon_bad.json"), dict(NEON, stored="not a row list")); o = os.path.join(tmp, "out_neon_bad")
     c2, l2, e2 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon_bad.json"), *args2); s2 = get(os.path.join(o, "summary.json")); d2 = docs(o); printed += [l2, e2]
     check("10f. ONE failed database question turns the database off for the whole call: nothing else is asked, everything that needs no database is still written (when in doubt, write), a fixed note says so",
@@ -1468,13 +1708,17 @@ try:
           and summ["neon_copy"] == "python3 tools/db/neon_db.py load-docs --src %s --source main_dashboard" % os.path.join(out1, "docs") and summ["headline"]["columns"]["exclusions"] == 4
           and summ["headline"]["facts"]["written_because"] == {k: "first copy" for k in ("series", "lists", "amd", "cred")}, (layout, summ["written"]))
     c2, l2, e2 = full(repo, ws, os.path.join(tmp, "out_url"), "--url", "https://claude.ai/artifact/FAKEFAKEFAKE"); printed += [l2, e2]
-    check("10l. the page's link is one constant (empty until the page is published) that --url overrides; the line and the summary name it",
-          md.DASHBOARD_URL == "" and l2.rstrip().endswith(" ; page https://claude.ai/artifact/FAKEFAKEFAKE") and get(os.path.join(tmp, "out_url", "summary.json"))["url"] == "https://claude.ai/artifact/FAKEFAKEFAKE", l2)
+    c3u, l3u, e3u = full(repo, ws, os.path.join(tmp, "out_url_off"), "--url", ""); printed += [l3u, e3u]
+    check("10l. the page's link is one constant - the published page's own https link - that --url overrides (an empty --url: no page write on that call); the line and the summary name it",
+          re.match(r"^https://claude\.ai/artifact/[A-Za-z0-9]{16,40}$", PAGE_URL) is not None and l2.rstrip().endswith(" ; page https://claude.ai/artifact/FAKEFAKEFAKE")
+          and get(os.path.join(tmp, "out_url", "summary.json"))["url"] == "https://claude.ai/artifact/FAKEFAKEFAKE"
+          and c3u == 0 and l3u.rstrip().endswith(" ; page url not set") and get(os.path.join(tmp, "out_url_off", "summary.json"))["url"] == "", (PAGE_URL, l2, l3u))
     p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "db", "main_dashboard.py"), "build", "--run", STAMP, "--repo", repo, "--ws", ws, "--out", os.path.join(tmp, "out_cli"), "--now", NOW_S, "--no-neon",
                         "--routine", "cascade", "--cred-rows", os.path.join(ws, "cred_board_rows.json")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
     q = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "db", "main_dashboard.py"), "build", "--run", STAMP, "--repo", repo, "--ws", ws, "--out", os.path.join(repo, "x")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
-    check("10m. as a command: exit 0 and exactly one line on stdout; a refused folder exits 2",
+    check("10m. as a command: exit 0 and exactly one line on stdout, which ends with the page's own link; a refused folder exits 2",
           p.returncode == 0 and p.stdout.decode().count("\n") == 1 and p.stdout.decode().startswith("main_dashboard: 4 document(s) [status, series, amd, cred] -> ") and q.returncode == 2
+          and p.stdout.decode().rstrip().endswith(" ; page " + PAGE_URL) and get(os.path.join(tmp, "out_cli", "summary.json"))["url"] == PAGE_URL
           and q.stdout.decode().startswith("main_dashboard: REFUSED - "), (p.returncode, p.stdout, p.stderr, q.returncode, q.stdout))
 
     # ---- 11. what the step is made of --------------------------------------------------------------------------------------------------
@@ -1519,10 +1763,12 @@ try:
             "`cd <the attached clone's own path> && NEON_CONNECT_TIMEOUT=5 NEON_HTTP_TIMEOUT=%d python3 tools/db/neon_db.py load-docs --src <the folder of the writes file the line named>/docs --source main_dashboard`" % md.Neon.QUESTION_S,
             "one try. Any error, refusal or request for an approval: no retry, no second call", "never retry, never debug, never let this step delay billing",
             "DASHBOARD_URL in the helper", "the FIRST batch write to the page is made in an attended session",
-            "`--calendar <a folder or a file>`", "Which run passes it is decided later", "loses nothing", "carried along for 3 days")
+            "`--calendar <a folder or a file>`", "Which run passes it is decided later", "loses nothing", "carried along for 3 days",
+            "EVERY entry that is not done, never a part of them", "which may say when it was read: \"read_at\"", "only a run that also adds `--cred-rows` should", "may not be kept; the line then says so")
     named = sorted(set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", book))); asked = re.search(r"--routine <([^>]*)>", book)
     check("11e2. the runbook's wording is pinned: the clone's folder first, --cred-rows for the cascade only, --board-items with --board-file only after a saved board, --calendar for a run's own "
-          "saved read of the calendar (no run is told to pass it yet, and a run that does not loses nothing), the two lines that mean no call, "
+          "saved read of the calendar (EVERY entry that is not done; no run is told to pass it yet, only a run that also passes the card list should, and a run that does not loses nothing), "
+          "the two lines that mean no call, "
           "the copy from the folder the line named with the helper's time limits, a request for an approval is a refusal, the first write attended; every flag it names is one the two tools take",
           not [s for s in pins if s not in book] and len(book.splitlines()) <= 17 and not re.search(r"\$\s?\d|\d{6,}", book)
           and named == ["--board-file", "--board-items", "--calendar", "--cred-rows", "--routine", "--run", "--source", "--src"] and all('"%s"' % f in src for f in named if f not in ("--src", "--source"))
@@ -1541,15 +1787,16 @@ try:
     # page's own name may hold one of them inside another word (the "CCM Documentation Hub").
     OURS = ("main", "register", "clone", "document", "collection", "schema", "null", "sync", "stale", "tracker", "stand-in")
     OURS_RE = re.compile(r"(?i)\b(?:main|register(?:s|ed)?|clone[sd]?|document(?:s|ed)?|collections?|schemas?|nulls?|sync\w*|stale|trackers?|stand-ins?)\b")
-    fixed = (list(md.NOTES.values()) + list(md.REMARKS.values()) + [md.NOTE_SUBS, md.NOTE_EFF, md.NOTE_FIN, md.NEXT_STEP_BOARD, md.NEXT_STEP_PAYER, md.NEXT_STEP_CALENDAR, md.CARD_NO_NAME,
+    fixed = (list(md.NOTES.values()) + list(md.REMARKS.values()) + [md.NOTE_SUBS, md.NOTE_EFF, md.NOTE_FIN, md.NEXT_STEP_BOARD, md.NEXT_STEP_PAYER, md.NEXT_STEP_CALENDAR, md.WHY_PAYER_UNREAD, md.CARD_NO_NAME,
              md.CUTOFF_NO_TITLE, md.KIND_NONE, md.KIND_OTHER] + [t for _rx, t in md.KINDS] + list(md.BY.values()) + [t for _k, t in md.FIN_LABELS] + list(md.TIER_KIND.values())
              + list(md.MONTHS) + list(md.WEEKDAYS) + list(cats_file["top_labels"].values()) + list(cats_file["top_ask"].values()) + [cats_file["top_other"], cats_file["face_sheet"]["label"]]
              + list(cats_file["titles"].values()))
     hits = sorted({(w, s) for s in fixed for w in OURS if w in s.lower()})
     check("12a. plain words: no fixed sentence that can reach the page holds one of our own words (%s), not even inside a longer word - the %d notes, the three longer notes under the "
-          "AdvancedMD boxes, the next-step sentences, the words that stand for a withheld name or title, the column reasons, who made the copy, the financial labels, the groups of the "
+          "AdvancedMD boxes, the next-step sentences, the sentence of a payer whose dollars could not be read, the words that stand for a withheld name or title, the column reasons, who "
+          "made the copy, the financial labels, the groups of the "
           "credentialing rule, and the list names and sub-group labels of the category file; nor does a fixed remark of the printed line" % (", ".join(OURS), len(md.NOTES)),
-          len(fixed) > 90 and all(isinstance(s, str) and s for s in fixed) and not hits and len(md.NOTES) == 31 and len(OURS) == 11, hits)
+          len(fixed) > 90 and all(isinstance(s, str) and s for s in fixed) and not hits and len(md.NOTES) == 33 and len(md.REMARKS) == 10 and len(OURS) == 11, hits)
 
     def texts(v):
         """every text VALUE of a document, at any depth (a key is the contract's, not a sentence)"""
