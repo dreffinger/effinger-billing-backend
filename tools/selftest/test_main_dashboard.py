@@ -11,6 +11,9 @@
 #   (4) each back-end process shows its last proven time, and the routine that has just run is timed now; tonight's face-sheets
 #       register is found while it still lies in the workspace; the run's own feed-check row is found whichever way the stamp is
 #       written and never loses to a register row of the same check; a feed batch main has lost its register for is named;
+#       the routine that has just run is NOT ok when the AdvancedMD login lock lies in its workspace (the columns run, the cascade,
+#       the Billing Button: one fixed headline says it did not log in) or when its own report says failed (the columns run, the
+#       Billing Button) - a row built for another routine, and an ordinary night, read as before (12/7/2026);
 #   (5) the list rule, as the board page asks it: the card's own cat field first, then the file's rule_order - the face-sheet test
 #       (the evening e-mail's own kind_of(), pinned to scripts/helpers/facesheets_needed.py pattern for pattern and swept over
 #       invented cards), the other asks, every label of boards/templates/irb_categories.json (looked for in the first 300
@@ -48,6 +51,8 @@
 #        handed-over input that was not used -, and a writes file whose entries have exactly four keys and point at files that exist;
 #   (11) the step imports the standard library only, asks the database read-only questions only, writes nothing into the clone, and
 #        the new files pass the repository's privacy gate unchanged;
+#        each of the four run texts (nightly/live/) carries ONE paragraph for this step - its command, the pointer to the runbook
+#        and the rule, word for word - and each paragraph is, whole, what it was on 12/7/2026 and stands where it stood;
 #   (12) every fixed sentence that can reach the page is in a physician-owner's words: none of our own words for a file, a branch
 #        or a part of a database.
 #   Run: python3 tools/selftest/test_main_dashboard.py
@@ -578,6 +583,117 @@ try:
           and seen[("button", False)][1]["headline"] == "7 / 7 / 7 / 7 after the press" and seen[("button", True)][1]["headline"] == "finished just now"
           and [seen[k][2] for k in (("columns", True), ("cascade", True), ("feed", True), ("button", True))] == ["columns run", "nightly cascade", "feed check", "Billing Button"],
           {k: (v[1]["last_at"], v[1]["headline"]) for k, v in seen.items()})
+    # 12/7/2026 - the light must tell the truth about its own run. Until then the columns run, the cascade and the Billing Button named by
+    # --routine were written as ok whatever had happened to them. Two wrong nights: a login to AdvancedMD that failed (relogin() of
+    # scripts/helpers/amd.py leaves its lock file in the workspace, and refuses to try again while the file lies there), and a run whose own
+    # report says failed. One call per light, without the database.
+    LOCKED = "did not log in to AdvancedMD (login lock)"
+    lock_text = "attempt in progress %s\n" % NOW.strftime("%m/%d/%Y %I:%M:%S %p")     # what amd.py's relogin() writes into the file before its one try
+
+    def light(world_, ws_, name, routine, stamp=STAMP, now=NOW_S):
+        """ONE call for the run lights, without the database: (exit code, the process rows by key, the status notes)"""
+        o_ = os.path.join(tmp, "out_light_" + name); code_, text_, err_ = build(world_, ws_, o_, "--no-neon", "--routine", routine, stamp=stamp, now=now); printed.extend([text_, err_])
+        d_ = docs(o_, stamp)["status"]
+        return code_, {x["key"]: x for x in d_["processes"]}, d_["notes"]
+
+    def rows_but(key=None, **new):
+        """the process rows the files alone give (check 4a's, without the database's scorecard) - ONE of them changed"""
+        return {k: (dict(v, **new) if k == key else v) for k, v in P.items() if k != "scorecard"}
+
+    def brief(p): return p and (p["last_at"], p["last_ok"], p["headline"])
+
+    ws_lock = os.path.join(tmp, "ws_lock"); put(os.path.join(ws_lock, ".amd_login_lock"), lock_text)
+    PAIRS = (("columns", "20261206T1839Z"), ("columns", STAMP), ("cascade", "20261205T0535Z"), ("cascade", STAMP), ("button", "20261203T1500Z"), ("button", STAMP))   # check 4c's calls: the run's own record on hand, and not
+    lk = {(r, s == STAMP): light(repo, ws_lock, "lock_%s_%s" % (r, s), r, s) for r, s in PAIRS + (("feed", STAMP), ("manual", STAMP))}
+    check("4c2. the AdvancedMD login lock in the run's workspace (.amd_login_lock - amd.py's relogin() leaves it when its one login try fails, and refuses to try again while it lies there): the "
+          "columns run, the cascade and the Billing Button named by --routine are NOT ok and say so in the one fixed headline, in place of their numbers and of 'finished just now' - with the run's "
+          "own record on hand or not; every row built for another routine, also under the feed check and under no routine at all, is what it is without the lock; no row and no note is lost",
+          all(v[0] == 0 and md.NOTES["processes"] not in v[2] for v in lk.values())
+          and all(lk[(r, s == STAMP)][1] == rows_but(r, last_at=NOW_S, last_ok=False, headline=LOCKED) for r, s in PAIRS)
+          and lk[("feed", True)][1] == rows_but("feed", last_at=NOW_S) and lk[("manual", True)][1] == rows_but(),
+          {k: [brief(v[1].get(x)) for x in ("columns", "cascade", "button")] for k, v in lk.items()})
+    ws_calm = os.path.join(tmp, "ws_calm"); os.makedirs(ws_calm); RUN_S, ENDED_S = "2026-12-07T0639Z", "2026-12-07T06:38:00Z"     # a workspace without the lock; this run's stamp as its own report writes it, and when it ended
+    READ = "finished just now; last reading 0 / 1 / 2 / 4"            # a columns run's own call when its own report holds no reading: the last reading on hand is the evening's
+    # per report: the routine, the four columns it read (or none), its trigger, the headline on the run's own call, the headline on a call that is not the run's own (None: the files do not show the report)
+    OWN = {"press": ("button", cols(3, 0, 1, 2), md.BUTTON_TRIGGER, "3 / 0 / 1 / 2 after the press", "3 / 0 / 1 / 2 after the press"),            # a press that read the four columns
+           "press_bare": ("button", None, md.BUTTON_TRIGGER, "finished just now", "press finished; no column reading recorded"),                # a press that read none
+           "run": ("columns", cols(3, 0, 1, 2), None, "3 / 0 / 1 / 2 after the run", "3 / 0 / 1 / 2 after the run"),                             # a columns run's own report, with its reading
+           "run_bare": ("columns", None, None, READ, None)}       # ... and with none - the one shape in which the engine says failed (tools/button/run_all.py: its bootstrap failed, or every step did): no reading, so no later call sees it
+    ownrep, ownworld, other = {}, {}, {}                               # per report and what it says: (the run's own call, a call that is not the run's own - the files alone)
+    for knd, (r_, after_, trig_, _h1, _h2) in OWN.items():
+        for stat in ("failed", "warn", "ok"):
+            w_ = ownworld[(knd, stat)] = copy_world(tmp, "own_%s_%s" % (knd, stat)); put(os.path.join(w_, "reports", "button", RUN_S + ".json"), report(RUN_S, ENDED_S, after_, trigger=trig_, status=stat))
+            ownrep[(knd, stat)] = (light(w_, ws_calm, "own_%s_%s" % (knd, stat), r_), light(w_, ws_calm, "own_%s_%s_files" % (knd, stat), "manual"))
+        # the failed report once more, with ANOTHER run's newer report beside it (no press, no reading - as the cascade's engine report is): the newest report on hand is then not this run's
+        w_ = copy_world(tmp, "own_%s_failed_other" % knd); put(os.path.join(w_, "reports", "button", RUN_S + ".json"), report(RUN_S, ENDED_S, after_, trigger=trig_, status="failed"))
+        put(os.path.join(w_, "reports", "button", "2026-12-07T0635Z.json"), report("2026-12-07T0635Z", "2026-12-07T06:38:30Z", None)); other[knd] = light(w_, ws_calm, "own_%s_failed_other" % knd, r_)
+    own_says = lambda stat, ok: all(ownrep[(knd, stat)][0][1] == rows_but(r_, last_at=NOW_S, last_ok=ok, headline=h_own)
+                                    and ownrep[(knd, stat)][1][1] == (rows_but(r_, last_at=ENDED_S, last_ok=ok, headline=h_files) if h_files else rows_but())
+                                    for knd, (r_, _a, _t, h_own, h_files) in OWN.items())
+    casc_eng = light(ownworld[("run_bare", "failed")], ws_calm, "own_engine_failed_cascade", "cascade")     # a cascade night under the same stamp: that report is then the cascade's own engine report
+    check("4c3. a run whose OWN report says failed is not ok on its own call: the Billing Button's press - with the four numbers it read, or 'finished just now' when it read none - and a columns "
+          "run - with the reading its own report holds, or with none (the one shape in which the engine says failed) - also when another run's newer report lies beside it; a call that is not the "
+          "run's own reads the files as it always did: a failed press and a failed report with a reading the same (that light does not turn with the next call), a failed report without a reading "
+          "not at all (the last reading stands); the cascade does not follow its engine report (its ERA step's alone - cascade.txt STEP 3)",
+          all(a[0] == 0 and b[0] == 0 and md.NOTES["processes"] not in a[2] + b[2] for a, b in ownrep.values()) and own_says("failed", False)
+          and all(v[0] == 0 and v[1] == ownrep[(knd, "failed")][0][1] for knd, v in other.items())
+          and casc_eng[0] == 0 and casc_eng[1] == dict(rows_but(), cascade=seen[("cascade", True)][1]),
+          ({k: [brief(v[i][1].get(OWN[k[0]][0])) for i in (0, 1)] for k, v in ownrep.items() if k[1] == "failed"}, {k: brief(v[1].get(OWN[k][0])) for k, v in other.items()}, brief(casc_eng[1].get("cascade"))))
+    calm = {(r, s == STAMP): light(repo, ws_calm, "calm_%s_%s" % (r, s), r, s) for r, s in PAIRS}
+    LATER_S, LATER_NOW = "20261207T1239Z", "2026-12-07T12:39:00Z"     # the next run of the same routine, six hours on, its own report not on hand: the newest report on file is the failed one of the run before
+    nextrun = {knd: light(ownworld[(knd, "failed")], ws_calm, "own_%s_failed_later" % knd, r_, LATER_S, LATER_NOW)[1] for knd, (r_, _a, _t, _h1, _h2) in OWN.items()}
+    ws_swing = os.path.join(tmp, "ws_swing"); os.makedirs(ws_swing); swing = []
+    for phase in ("before", "locked", "after"):
+        if phase == "locked": put(os.path.join(ws_swing, ".amd_login_lock"), lock_text)
+        if phase == "after": os.remove(os.path.join(ws_swing, ".amd_login_lock"))     # what amd.py does once a login worked
+        swing.append(light(repo, ws_swing, "swing_" + phase, "columns")[1].get("columns"))
+    check("4c4. an ordinary night reads as before - no lock, and the run's own report says ok or warn: ok, with its own numbers; no own report: ok, with the headlines of 4c - also when the "
+          "newest report on file is the FAILED one of the run before (another run's report is not this run's) - and the light follows the lock: the night the lock lies in the workspace the "
+          "run is not ok, and once a login that worked has removed it the same call is ok again, word for word as before",
+          own_says("ok", True) and own_says("warn", True) and all(v[0] == 0 and v[1] == dict(rows_but(), **{k[0]: seen[k][1]}) for k, v in calm.items())
+          and nextrun["press"] == nextrun["press_bare"] == rows_but("button", last_at=LATER_NOW, headline="finished just now")
+          and nextrun["run"] == rows_but("columns", last_at=LATER_NOW, headline="finished just now; last reading 3 / 0 / 1 / 2") and nextrun["run_bare"] == rows_but("columns", last_at=LATER_NOW, headline=READ)
+          and swing[0] == swing[2] == seen[("columns", True)][1] and swing[1] == dict(swing[0], last_ok=False, headline=LOCKED),
+          ([brief(x) for x in swing], {k: brief(v[1].get(k[0])) for k, v in calm.items()}, {k: brief(v.get(OWN[k][0])) for k, v in nextrun.items()}))
+
+    def ws_with(name, make):
+        """a new workspace into which `make` puts one thing"""
+        w_ = os.path.join(tmp, "ws_" + name); os.makedirs(w_); make(w_)
+        return w_
+    shapes = {"folder": lambda w_: os.makedirs(os.path.join(w_, ".amd_login_lock", "x")),                                          # a FOLDER of the lock's name, and not an empty one
+              "like": lambda w_: [put(os.path.join(w_, n), lock_text) for n in (".amd_login_lock.old", "amd_login_lock", ".columns_run.lock", "registers/.amd_login_lock", "outbox/.amd_login_lock")],
+              "link": lambda w_: os.symlink(os.path.join(w_, "gone"), os.path.join(w_, ".amd_login_lock"))}                        # a link of the lock's name that leads nowhere
+    put(os.path.join(tmp, "ws_file"), "a file where the workspace should be\n")
+    places = dict({name: ws_with("lock_" + name, make) for name, make in shapes.items()}, file=os.path.join(tmp, "ws_file"), none=os.path.join(tmp, "ws_none"))
+    sh = {(name, r): light(repo, w_, "lock_%s_%s" % (name, r), r) for name, w_ in places.items() for r in ("columns", "cascade", "button")}     # each shape under each of the three routines that look for the lock
+    amd_src = open(os.path.join(ROOT, "scripts", "helpers", "amd.py"), encoding="utf-8").read(); amd_lock = re.search(r'(?m)^LOCK = "([^"\n]+)"', amd_src)
+    check("4c5. the lock is looked for where amd.py keeps it and the way amd.py asks for it (its LOCK is this very file of the default workspace, and its test is os.path.exists) - by the columns "
+          "run, the cascade and the Billing Button alike: a FOLDER of that name is the lock all the same; a file of a like name, the name in another folder of the workspace, a link of that name "
+          "that leads nowhere, a workspace that is a file or is not there at all: no lock - and none of them costs a row, a note or the exit code",
+          amd_lock is not None and amd_lock.group(1) == os.path.join(md.DEFAULT_WS, ".amd_login_lock") and "if os.path.exists(LOCK):" in amd_src
+          and all(v[0] == 0 and md.NOTES["processes"] not in v[2] for v in sh.values())
+          and all(sh[("folder", r)][1] == rows_but(r, last_at=NOW_S, last_ok=False, headline=LOCKED) for r in ("columns", "cascade", "button"))
+          and all(sh[(k, r)][1] == dict(rows_but(), **{r: seen[(r, True)][1]}) for k in ("like", "link", "file", "none") for r in ("columns", "cascade", "button")),
+          {"%s/%s" % k: (v[0], brief(v[1].get(k[1]))) for k, v in sh.items()})
+    # TWO reports under ONE stamp - <stamp>.json and, ended 40 seconds after it, <stamp>-engine.json (reports/button/ holds both kinds of name).
+    # Per pair: the first report and the second (the columns it read or none, its trigger, what it says), the routine named, whether its light is ok, its headline
+    ENDED2_S = "2026-12-07T06:38:40Z"; RAN, PRESSED = "3 / 0 / 1 / 2 after the run", "3 / 0 / 1 / 2 after the press"
+    TWO = {"second_try": ((None, None, "failed"), (cols(3, 0, 1, 2), None, "ok"), "columns", True, RAN),                     # a first try that failed outright, a second that read the columns
+           "then_failed": ((cols(3, 0, 1, 2), None, "ok"), (None, None, "failed"), "columns", False, RAN),                   # the columns read, then a report that says failed
+           "reading_failed": ((cols(3, 0, 1, 2), None, "failed"), (None, None, "ok"), "columns", False, RAN),                # the run's own reading says failed: a later report without a reading does not mend it
+           "press_beside": ((cols(3, 0, 1, 2), None, "ok"), (None, md.BUTTON_TRIGGER, "failed"), "columns", True, RAN),      # a failed press under the same stamp is the Button's, not the columns run's
+           "run_beside": ((cols(3, 0, 1, 2), md.BUTTON_TRIGGER, "ok"), (None, None, "failed"), "button", True, PRESSED)}     # a failed run report under the same stamp is not the press's
+    two = {}
+    for name, (first, second, r_, _ok, _h) in TWO.items():
+        w_ = copy_world(tmp, "two_" + name)
+        for tail, ended, (after_, trig_, stat) in ((".json", ENDED_S, first), ("-engine.json", ENDED2_S, second)):
+            put(os.path.join(w_, "reports", "button", RUN_S + tail), report(RUN_S, ended, after_, trigger=trig_, status=stat))
+        two[name] = (light(w_, ws_calm, "two_" + name, r_), light(w_, ws_calm, "two_%s_files" % name, "manual"))     # the run's own call, and what the files alone give
+    check("4c6. two reports under the run's own stamp: the columns run is not ok when the NEWEST of its reports (no press) says failed, or its own column reading does - a first try that failed "
+          "and a second that read the columns: ok; the columns read and then a report that says failed: not ok; a reading that says failed and then a report that says ok: not ok - and a press "
+          "under the same stamp is the Button's, a run's report under the same stamp is not the press's: each light follows its own; every other row is what the files alone give",
+          all(a[0] == 0 and b[0] == 0 and a[1] == dict(b[1], **{r_: dict(P[r_], last_at=NOW_S, last_ok=ok, headline=h)}) for (a, b), (_f, _s, r_, ok, h) in zip(two.values(), TWO.values())),
+          {k: brief(v[0][1].get(TWO[k][2])) for k, v in two.items()})
     put(os.path.join(ws, "outbox", "practice_db", STAMP, "docs", "feed_checks__%s.json" % STAMP), {"schema": "practice-feed-check/1", "stamp": STAMP, "at": ago(0.1), "result": "blocked", "line": PLANT})
     o = os.path.join(tmp, "out_blocked"); c2, l2, e2 = full(repo, ws, o, "--routine", "feed"); printed += [l2, e2]; d2 = docs(o)["status"]; pf = {p["key"]: p for p in d2["processes"]}["feed"]
     shutil.rmtree(os.path.join(ws, "outbox", "practice_db"))
@@ -1776,6 +1892,60 @@ try:
           and named == ["--board-file", "--board-items", "--calendar", "--cred-rows", "--routine", "--run", "--source", "--src"] and all('"%s"' % f in src for f in named if f not in ("--src", "--source"))
           and asked is not None and sorted(asked.group(1).split(" | ")) == sorted(set(md.ROUTINES) - {"manual"}) and summ["neon_copy"].split(" --src ")[0] in book,
           ([s for s in pins if s not in book], len(book.splitlines()), named))
+    live = {n: open(os.path.join(ROOT, "nightly", "live", n + ".txt"), encoding="utf-8").read() for n in ("columns", "cascade", "feed_daily", "billing_button")}
+    RULE = ("THE RULE: one try - any error, refusal or request for an approval: no retry, no debugging, one line in the digest and go on - and this step never delays, "
+            "repeats or changes any step above it and is skipped without a word when the helper file is missing.")
+    CMD = "`cd /home/claude/effinger-billing-backend && python3 tools/db/main_dashboard.py build --run <stamp> --routine "
+    TAIL = {"columns": "columns`", "cascade": "cascade --cred-rows /home/claude/unbilled/cred_board_rows.json --calendar /home/claude/unbilled/calendar_entries.json`", "feed_daily": "feed`", "billing_button": "button`"}
+    BOARD = "`--board-items <scratchpad>/board_items --board-file /home/claude/unbilled/outbox/board_updates_<stamp>.json`"
+    POINT = {n: "Then as nightly/main_dashboard_step.md says (read it from the clone): at most ONE ArtifactData batch call%s and ONE Neon copy." % (" (not a board: allowed)" if n in ("columns", "billing_button") else "") for n in live}
+    SHAPE = ('{"read_at": "<the UTC time of the read, as YYYY-MM-DDTHH:MM:SSZ>", "entries": [{id,date,title,kind,who,done}, ...]} - no other field',
+             "one line in the digest, write no file, and the command goes without --calendar")
+    wired = {n: [l for l in t.split("\n") if "main_dashboard" in l] for n, t in live.items()}
+    check("11e3. each of the four run texts carries ONE paragraph for this step - ONE line, and no other line of the text names the helper, its outbox folder or the runbook (a further mention "
+          "would be a second instruction for this step: it fails here until somebody has looked at it): its one command with its own routine name, the pointer to the runbook and the rule word "
+          "for word; the board options in the columns and Button texts only, as the runbook writes them; the card list and the calendar in the cascade only, the calendar file's shape and the "
+          "failed read as the runbook writes them",
+          all(len(p) == 1 and (CMD + TAIL[n]) in p[0] and p[0].count("main_dashboard.py") == 1 and POINT[n] in p[0] and RULE in p[0]
+              and (BOARD in p[0]) == (n in ("columns", "billing_button")) and ("--board-" in p[0]) == (n in ("columns", "billing_button"))
+              and ("--cred-rows /home/claude" in p[0]) == (n == "cascade") and ("--calendar /home/claude" in p[0]) == (n == "cascade")
+              and all((s in p[0]) == (n == "cascade") for s in SHAPE)
+              for n, p in wired.items()) and BOARD in book and RULE in book and all(s in book for s in SHAPE),
+          {n: len(p) for n, p in wired.items()})
+    # Each paragraph pinned WHOLE (12/7/2026): its own words around the pieces 11e3 names, and its place - the line of its text it stands before, and the runbook's own sentence of
+    # the four places. The four texts are what the runs follow, so an edit of ANY word of a paragraph, or a paragraph moved, fails here on purpose: a paragraph that is reworded
+    # is reworded here in the same change.
+    SAID = '(William 12/7/2026: "ehpa main dashboard the first thing i look at to monitor practice performance"). '
+    STAMPED = "ONE command, with this run's stamp as the run writes it"
+    SAVED = "ONLY a run that already saved the whole board for the face-sheets email (%s) adds " + BOARD + ". Never read or save the board for this step%s. "
+    WORDS = {   # per text: (its words before the command, between the command and the pointer, after the rule, the first words of the line of the text that follows the paragraph)
+        "columns": ("MAIN DASHBOARD STEP - EVERY RUN, the last thing before the mirror step " + SAID + STAMPED + " (e.g. 2026-12-07T0639Z): ",
+                    ". " + SAVED % ("the evening run, in its step (c)", " (BOARD ACCESS RULE)"), "", "TRIPLE MIRROR STEP - EVERY RUN, after st"),
+        "cascade": ("STEP 5d - MAIN DASHBOARD (EVERY night, after STEP 5b, on Mondays after STEP 5c, before STEP 6; " + SAID[1:] + "First read the Enrollment and Contracts Calendar inline, ONE query (read_db, url "
+                    + md.CALENDAR_URL + ', db_op query, collection entries, query.where [["done","==",false]], query.limit 200, page with next_cursor; no out_dir): EVERY entry that is not done, whatever its date, '
+                    "never a part of them. Then write /home/claude/unbilled/calendar_entries.json yourself with the Write tool as " + SHAPE[0] + ". A read that failed, missed a page or asked for an approval: " + SHAPE[1]
+                    + " (the last read's hard cutoffs are carried along for 3 days). Only the file THIS run wrote after THIS read is ever passed. Then " + STAMPED + ": ",
+                    " (the clone of STEP 5b). ", "", "STEP 6 - Mirror (END of every run): with"),
+        "feed_daily": ("PHASE D - MAIN DASHBOARD - EVERY firing, right after PHASE C: on a nothing-new run inside A5, before its digest; after an ingest between B5b and B6 " + SAID + STAMPED
+                       + " (the dashed run stamp of A1, the one practice_db.py build got): ",
+                       ". ", " That one line stands right after the PHASE C line and is no reason for a PushNotification.", "STANDING FLAGS: never a group number on "),
+        "billing_button": ("MAIN DASHBOARD STEP - EVERY run, dry or live, after the report file, before the mirror " + SAID + STAMPED + ": ",
+                           " (never --cred-rows: step 8's card list of that name carries no turn). " + SAVED % ("a live run, in step 11", ""), "", "TRIPLE MIRROR STEP - EVERY LIVE RUN, aft"),
+    }
+    PLACES = ("Its place, in each text's own words: columns.txt - MAIN DASHBOARD STEP, EVERY RUN, the last thing before the mirror step; cascade.txt - STEP 5d, EVERY night, after STEP 5b, on Mondays "
+              "after STEP 5c, before STEP 6; feed_daily.txt - PHASE D, EVERY firing, right after PHASE C: on a nothing-new run inside A5, before its digest; after an ingest between B5b and B6; "
+              "billing_button.txt - MAIN DASHBOARD STEP, EVERY run, dry or live, after the report file, before the mirror.")
+    UNREAD = ("it is run ONCE, never a second time from here", "It logs in nowhere, edits no register and writes only under /home/claude/unbilled/outbox/main_dashboard/<stamp>/.",
+              "then the run writes /home/claude/unbilled/calendar_entries.json itself",
+              "the evening columns run in its step (c), a live Billing Button run in its step 11")     # four sentences of the runbook that no check above reads
+    whole = {n: a + CMD + TAIL[n] + b + POINT[n] + " " + RULE + c for n, (a, b, c, _nx) in WORDS.items()}
+    after = {n: next((l for l in t.split("\n")[t.split("\n").index(wired[n][0]) + 1:] if l.strip()), "") if len(wired[n]) == 1 else None for n, t in live.items()}
+    check("11e4. each of the four paragraphs is pinned WHOLE, word for word - its own words around the command, the pointer and the rule of 11e3 - and stands where it stood: before the same line "
+          "of its text, and as the runbook's own sentence of the four places says; four more sentences of the runbook are pinned too: the command is run once, it logs in nowhere, edits no "
+          "register and writes only under its own outbox folder, the cascade writes its calendar file itself, and which two runs hand over a saved board",
+          all(wired[n] == [whole[n]] and str(after[n]).startswith(WORDS[n][3]) for n in live) and PLACES in book and not [s for s in UNREAD if s not in book],
+          ({n: (next((i for i, (x, y) in enumerate(zip(wired[n][0], whole[n])) if x != y), min(len(wired[n][0]), len(whole[n]))) if wired[n] and wired[n][0] != whole[n] else None, after[n] and after[n][:30]) for n in live},
+           PLACES in book, [s for s in UNREAD if s not in book]))
     printed += [x.decode("utf-8", "replace") for x in (p.stdout, p.stderr, q.stdout, q.stderr)]
     outs = [os.path.join(tmp, d) for d in sorted(os.listdir(tmp)) if d.startswith("out")] + [os.path.join(ws, "outbox")]
     text = "\n".join(all_text(o) for o in outs); leaks = sorted({s for s in SECRETS if s in text or any(s in x for x in printed)})

@@ -40,7 +40,13 @@
 #     add up to its count AFTER the run. A column the run cleared, or that grew, shows no line - the report does not say which
 #     kinds are left, and a line must never contradict the count above it.
 #   - A process is listed only when a file on main (or Neon's run log) proves when it last ran; the routine named by --routine has just
-#     run, so its time is now. A process with no proof is left out rather than guessed. The face-sheets register of the run that is
+#     run, so its time is now. Named so, the columns run, the cascade and the Billing Button are ok unless (12/7/2026) the AdvancedMD
+#     login lock lies in the run's workspace (.amd_login_lock: amd.py's relogin() leaves it when its one login try fails and refuses
+#     to try again while it lies there - the line then reads "did not log in to AdvancedMD (login lock)") or, for the columns run and
+#     the Billing Button, the run's own report says failed (own: it carries this run's stamp - for the columns run the newest such
+#     report that is no press, or the newest column reading that is no press; for the Button the newest press) - on the run's own
+#     call only: a later call of another routine builds the row from the files on main again.
+#     A process with no proof is left out rather than guessed. The face-sheets register of the run that is
 #     still running lies in its workspace (it reaches main with the run's commit): both folders are read, the newer one counts.
 #   - A board card is William's when its status says so (the board's own turnOf). Its list is the one the board page's own catOf()
 #     gives it (boards/templates/tracker.html - the two are kept in step): first the card's own `cat` field when it names one of the
@@ -163,7 +169,7 @@
 #                  "cred_cards": [...], "payer_stuck": [...], "scorecard": [...]} - each value the row list neon_db.py sql would print
 import argparse, ast, datetime, glob, importlib.util, json, os, re, subprocess, sys, tempfile, time
 
-VERSION = "2026-12-07.5"
+VERSION = "2026-12-07.6"
 DASHBOARD_URL = "https://claude.ai/artifact/FrmDAQ4bN6VtKBJJtmCv3J"         # the ehpa Main Dashboard page (--url overrides it; --url "" = no page write on this call)
 BOARD_URL = "https://claude.ai/artifact/NXKjnsha2dTyGHsiB4k6zg"    # the Insurance Refresh Board
 CRED_URL = "https://claude.ai/artifact/CmAo5e3hAouWyFEqwbdo4M"     # the Credentialing Board
@@ -1019,8 +1025,11 @@ def p_columns(c):
     if not last and not just: return None
     if just:
         own = bool(last) and last["stamp"] == c.stamp
+        mine = [r for r in c.reports if not r["press"] and r["stamp"] == c.stamp]     # this run's own report, column reading or not: the engine (tools/button/run_all.py) says failed when its bootstrap failed or every step did, and such a report holds no reading
+        locked = os.path.exists(os.path.join(c.ws, ".amd_login_lock"))     # amd.py's own test of its LOCK: relogin() leaves the file when its one login try fails, and refuses to try again while it lies there
         head = (four(last["vals"]) + " after the run") if own else ("finished just now" + ("; last reading " + four(last["vals"]) if last else ""))
-        return proc("columns", "Billing run (four columns)", "every 6 hours", 6, c.now, True, head)
+        return proc("columns", "Billing run (four columns)", "every 6 hours", 6, c.now, not locked and not (own and last["failed"]) and not (mine and mine[-1]["failed"]),
+                    "did not log in to AdvancedMD (login lock)" if locked else head)
     return proc("columns", "Billing run (four columns)", "every 6 hours", 6, last["t"], not last["failed"], four(last["vals"]) + " after the run")
 
 
@@ -1033,7 +1042,9 @@ def p_cascade(c):
     head = "%s checked, %s changed" % (count(whole(best[2].get("checked")) or 0), count(whole(best[2].get("changed")) or 0)) if best else ""
     if just:
         own = bool(best) and norm_stamp(best[1]) == c.stamp
-        return proc("cascade", "Nightly insurance cascade", "daily", 24, c.now, True, head if own else "finished just now" + ("; last night on record: " + head if head else ""))
+        locked = os.path.exists(os.path.join(c.ws, ".amd_login_lock"))     # the cascade logs in through the same amd.py; its engine report is its ERA step's alone (cascade.txt STEP 3) and does not count here
+        return proc("cascade", "Nightly insurance cascade", "daily", 24, c.now, not locked,
+                    "did not log in to AdvancedMD (login lock)" if locked else (head if own else "finished just now" + ("; last night on record: " + head if head else "")))
     return proc("cascade", "Nightly insurance cascade", "daily", 24, best[0], True, head)
 
 
@@ -1087,7 +1098,9 @@ def p_button(c):
     head = (four(cols["vals"]) + " after the press") if cols else "press finished; no column reading recorded"
     if just:
         own = bool(last) and last["stamp"] == c.stamp
-        return proc("button", "Billing Button", "on demand", None, c.now, True, head if own and cols else "finished just now")
+        locked = os.path.exists(os.path.join(c.ws, ".amd_login_lock"))     # as for the columns run
+        return proc("button", "Billing Button", "on demand", None, c.now, not locked and not (own and last["failed"]),
+                    "did not log in to AdvancedMD (login lock)" if locked else (head if own and cols else "finished just now"))
     return proc("button", "Billing Button", "on demand", None, last["t"], not last["failed"], head)
 
 
