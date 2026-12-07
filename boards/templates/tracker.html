@@ -604,10 +604,12 @@ const IRB_CATEGORIES={
     return {h, rest};
   }
   // New for William = it is his turn and Claude (a run or a chat) added a note after his last note on the row, or he has never touched it.
+  // (12/7/2026) A note that is not an object is skipped: a null note used to throw here and blank the whole board, and a note that is a
+  // plain text or a list has a built-in .at (a function), which read as a time later than every date and kept the card New for ever.
   function newness(it){
     if(turnOf(it)!=='william') return false;
     let lastW='', lastC='';
-    for(const n of (Array.isArray(it.notes)?it.notes:[])){ const a=String(n.at||''); if(n.who==='William'){ if(a>lastW) lastW=a; } else if(a>lastC) lastC=a; }
+    for(const n of (Array.isArray(it.notes)?it.notes:[])){ if(!n||typeof n!=='object'||Array.isArray(n)) continue; const a=String(n.at||''); if(n.who==='William'){ if(a>lastW) lastW=a; } else if(a>lastC) lastC=a; }
     if(!lastW) return true;
     return lastC>lastW;
   }

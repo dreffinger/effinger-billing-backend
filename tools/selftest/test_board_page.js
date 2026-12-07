@@ -1011,6 +1011,25 @@ async function open(cfg) {
         !!down && down.top < 0 && !!back && back.top >= 0 && back.top <= 120 && back.hit && back.clear && focus === 'tab-insurance' && t.errors.length === 0, { down, back, focus });
       await t.close();
     }
+    // ---------- 20: a note that is not an object (12/7/2026). Until then one null note threw in the "new" rule and the whole board stayed
+    // blank, and a note that is a plain text or a list has a built-in .at (a function) that read as later than every date: New for ever.
+    {
+      const said = (who, msAgo) => ({ who, text: 'invented', at: iso(msAgo) });
+      const docs = { 'meta/drive_sync': REG0,
+        'items/n1': into('insurance', { status: 'william', notes: [said('Claude', 3 * D), said('William', 2 * D), null] }),             // his word is the latest real note: not new
+        'items/n2': into('insurance', { status: 'william', notes: [said('Claude', 3 * D), said('William', 2 * D), 'a plain text'] }),   // the same
+        'items/n3': into('insurance', { status: 'william', notes: [said('Claude', 3 * D), said('William', 2 * D), ['a', 'list']] }),    // the same
+        'items/n4': into('insurance', { status: 'william', notes: [said('William', 3 * D), null, said('Claude', 1 * D)] }),             // Claude spoke after him: new
+        'items/n5': into('insurance', { status: 'william', notes: [null, 'a plain text'] }) };                                          // no real note at all: he never touched it, new
+      const t = await open({ docs, files: [], pageSize: 5 });
+      const came = await t.ready(5);
+      await t.tab('insurance'); await t.chip('william'); const mine = (await t.shown()).join(' ');
+      await t.chip('new'); const fresh = (await t.shown()).join(' ');
+      check('20. cards whose notes hold a null, a plain text or a list are drawn like any other card (a null note used to blank the whole board)',
+        came && mine === 'n1 n2 n3 n4 n5' && t.errors.length === 0, [came, mine, t.errors]);
+      check('20. ... and each is New for you by its real notes alone (a text or a list note used to keep a card new for ever)', fresh === 'n4 n5', fresh);
+      await t.close();
+    }
   } finally { await browser.close(); }
   console.log(FAILS.length ? '\n' + FAILS.length + ' of ' + N + ' checks FAILED' : '\nall ' + N + ' checks passed');
   process.exit(FAILS.length ? 1 : 0);

@@ -169,7 +169,7 @@
 #                  "cred_cards": [...], "payer_stuck": [...], "scorecard": [...]} - each value the row list neon_db.py sql would print
 import argparse, ast, datetime, glob, importlib.util, json, os, re, subprocess, sys, tempfile, time
 
-VERSION = "2026-12-07.6"
+VERSION = "2026-12-07.7"
 DASHBOARD_URL = "https://claude.ai/artifact/FrmDAQ4bN6VtKBJJtmCv3J"         # the ehpa Main Dashboard page (--url overrides it; --url "" = no page write on this call)
 BOARD_URL = "https://claude.ai/artifact/NXKjnsha2dTyGHsiB4k6zg"    # the Insurance Refresh Board
 CRED_URL = "https://claude.ai/artifact/CmAo5e3hAouWyFEqwbdo4M"     # the Credentialing Board
@@ -561,8 +561,11 @@ def compact(obj): return json.dumps(obj, sort_keys=True, separators=(",", ":"), 
 
 # ---- Neon, read only, through tools/db/neon_db.py --------------------------------------------------------------------------------------
 SQL = {
+    # the newest stored document of each collection, as the website picks it (apps/ehpadb/src/maindash.ts): by its own time, a text;
+    # (12/7/2026) a time that is not a text - a number, a list: a hand edit, this helper writes a text - counts as no time and comes last
     "stored": "select distinct on (collection) collection, body::text from raw.documents where source = 'main_dashboard' "
-              "and collection in ('series','lists','amd','cred') order by collection, (body->>'at') desc nulls last, doc_id desc",
+              "and collection in ('series','lists','amd','cred') "
+              "order by collection, (case when jsonb_typeof(body->'at') = 'string' then body->>'at' end) desc nulls last, doc_id desc",
     "claim_runs": "select run_at::date::text, count(*), coalesce(sum(sent), 0), coalesce(sum(amount), 0), max(last_seen)::text "
                   "from amd.claim_runs where run_at >= '%s'::date group by 1 order by 1",
     # only what the list rule needs leaves the database: the id, the status, the ask, the amount, the leading label, the card's own list
