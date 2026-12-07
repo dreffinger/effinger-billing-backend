@@ -7,47 +7,42 @@
 <title>ehpa Main Dashboard</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <script>
-/* before first paint: the viewer's saved palette (the same key the Practice Database page keeps; Light by default, William 11/12/2026)
+/* before first paint: the viewer's saved palette (the same key the Practice Database page keeps; Light by default)
    and the saved cockpit layout (A by default) */
 (function(){ var d=document.documentElement, p=null, l=null; try{ p=localStorage.getItem('ehpa-feed-palette'); l=localStorage.getItem('ehpa-dash-layout'); }catch(e){}
   d.setAttribute('data-ehpa',/^(lapis|midnight|navy|plum|light)$/.test(p||'')?p:'light'); d.setAttribute('data-layout',/^[a-e]$/.test(l||'')?l:'a'); })();
 </script>
 <style>
 /* ehpa Main Dashboard - the first page of the day, as a one-page cockpit: is the back end running, is revenue coming.
-   Parts: BAR (logo, title, freshness, the switches), NINE SQUARES in William's order of looking (3 x 3), FIN (financial health),
+   Parts: BAR (logo, title, freshness, the switches), NINE SQUARES in the owner's order of looking (3 x 3), FIN (financial health),
    CRED (next credentialing task), RUNS (back end), LINKS (quick links). Five arrangements of the same DOM, picked with the A-E switch
    (root attribute data-layout): A strips, B side rails, C link rails, D bottom dock, E left console. Under 1000 px wide every layout is
    the same stacked page.
    Squares 1-3 are the three graphs of the Practice Database page ("Census inputs"), drawn by ports of its drawDays / drawCascade:
    same series colours, bar shape, gridlines, ticks and labels; only the size comes from the square.
-   Colour: the five ehpa palettes exactly as the Practice Database page has them, Light by default, on this page's pale light-blue
-   ground. No status colours anywhere: numbers are ordinary ink; the only colours are the graphs' series and the accent of links and
-   switches. Thresholds appear only as faint dashed guide lines.
+   Colour: the five ehpa palettes with the Practice Database page's values (only the tokens this page uses), Light by default, on
+   this page's pale light-blue ground. No status colours anywhere: numbers are ordinary ink; the only colours are the graphs'
+   series and the accent of links and switches. Thresholds appear only as faint dashed guide lines.
    Type: Quicksand for words, JetBrains Mono for every number.
    Data: the page's own database (the db capability), five small collections - the contract is at the top of the script.
    Source: tools/db/main_dashboard_page.html on main. */
 :root{--font:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--pill:999px;
-  /* Light, verbatim from the Practice Database page - the default here */
-  --bg:#ffffff;--bg-deep:#f4f5f8;--surface:#ffffff;--surface-2:#f2f2f2;--line:#d7d8da;--line-strong:#bfbfbf;--ink:#082f35;--ink-2:#222428;--muted:#636469;--dim:#737478;
-  --accent:#0054e9;--on-accent:#ffffff;--accent-soft:#e0f4fd;--accent-2:#b4169e;--ok:#1b8037;--ok-soft:#dcfae6;--warn:#917005;--warn-soft:#fff3c4;--bad:#c5000f;--bad-soft:#fbdcdf;
-  --pulled:#4e8f6e;--grad:linear-gradient(135deg,#0054e9 0%,#70d6f8 100%);--grid:rgba(8,47,53,.08);color-scheme:light;
+  /* Light, the Practice Database page's values for the tokens this page uses - the default here */
+  --bg:#ffffff;--bg-deep:#f4f5f8;--surface:#ffffff;--line:#d7d8da;--line-strong:#bfbfbf;--ink:#082f35;--ink-2:#222428;--muted:#636469;--dim:#737478;
+  --accent:#0054e9;--on-accent:#ffffff;--accent-soft:#e0f4fd;--accent-2:#b4169e;--warn:#917005;--pulled:#4e8f6e;--grid:rgba(8,47,53,.08);color-scheme:light;
   --cascade:#ddd2f8;--cascade-2:#b49cee;--cascade-edge:#9a80e0;
   /* this page's own tokens: the light-blue ground (from --accent-soft #e0f4fd and the sky blue #70d6f8), the sky series of the
      claims-submitted chart, hairlines, and the logo */
   --ground:#e0f4fd;--ground-grid:rgba(255,255,255,.62);--card-line:#b7e2f6;--rule:#e3e6ea;--sub:#70d6f8;--sub-edge:#2a9fd0;--tile:#e9f6fe;
   --mark-bg:linear-gradient(135deg,#f6fcff 0%,#c3e9fb 100%);--mark-line:#a8dcf4;--mark-ring:#b49cee;--mark-cross:#ddd2f8;--mark-edge:#9a80e0}
-:root[data-ehpa="lapis"]{--bg:#0b1f4d;--bg-deep:#071538;--surface:#132c66;--surface-2:#1a387d;--line:#23418a;--line-strong:#3b5fae;--ink:#f2f5ff;--ink-2:#dde5fb;--muted:#b9c6ea;--dim:#8ea1d2;
-  --accent:#cf9544;--on-accent:#0b1f4d;--accent-soft:rgba(207,149,68,.18);--accent-2:#79a6ff;--ok:#5fd394;--ok-soft:rgba(95,211,148,.16);--warn:#f5b84d;--warn-soft:rgba(245,184,77,.16);
-  --bad:#ff7b8a;--bad-soft:rgba(255,123,138,.16);--pulled:#8fc7a6;--grad:linear-gradient(135deg,#cf9544 0%,#79a6ff 100%);--grid:rgba(255,255,255,.06);color-scheme:dark}
-:root[data-ehpa="midnight"]{--bg:#082f35;--bg-deep:#07292f;--surface:#214449;--surface-2:#2d5057;--line:#1d4b53;--line-strong:#3c6169;--ink:#f4f5f7;--ink-2:#dee2e6;--muted:#cacaca;--dim:#9da8b4;
-  --accent:#70d6f8;--on-accent:#082f35;--accent-soft:#1f5a68;--accent-2:#f841e0;--ok:#3dd475;--ok-soft:#164a41;--warn:#ffc409;--warn-soft:#3d4020;--bad:#df7079;--bad-soft:#3d1b22;
-  --pulled:#7fbfa0;--grad:linear-gradient(135deg,#70d6f8 0%,#f841e0 100%);--grid:rgba(255,255,255,.06);color-scheme:dark}
-:root[data-ehpa="navy"]{--bg:#253e59;--bg-deep:#21374e;--surface:#304861;--surface-2:#3b516a;--line:#1f3450;--line-strong:#465b72;--ink:#ffffff;--ink-2:#dee2e6;--muted:#cacaca;--dim:#989aa2;
-  --accent:#70d6f8;--on-accent:#082f35;--accent-soft:#2a4f68;--accent-2:#f841e0;--ok:#3dd475;--ok-soft:#1f4a3c;--warn:#ffc409;--warn-soft:#4a4020;--bad:#e58f95;--bad-soft:#4d1f2a;
-  --pulled:#86c3a4;--grad:linear-gradient(135deg,#70d6f8 0%,#f841e0 100%);--grid:rgba(255,255,255,.07);color-scheme:dark}
-:root[data-ehpa="plum"]{--bg:#181924;--bg-deep:#1d122e;--surface:#2c2933;--surface-2:#232529;--line:#3c3941;--line-strong:#626468;--ink:#ffffff;--ink-2:#d1d2d3;--muted:#adaeaf;--dim:#77787a;
-  --accent:#9be8e2;--on-accent:#19171d;--accent-soft:#243a3f;--accent-2:#f841e0;--ok:#50ef73;--ok-soft:#173a1d;--warn:#ffd442;--warn-soft:#3d3616;--bad:#ff877a;--bad-soft:#3f1f22;
-  --pulled:#8ccaa8;--grad:linear-gradient(135deg,#9be8e2 0%,#f841e0 100%);--grid:rgba(255,255,255,.07);color-scheme:dark}
+:root[data-ehpa="lapis"]{--bg:#0b1f4d;--bg-deep:#071538;--surface:#132c66;--line:#23418a;--line-strong:#3b5fae;--ink:#f2f5ff;--ink-2:#dde5fb;--muted:#b9c6ea;--dim:#8ea1d2;
+  --accent:#cf9544;--on-accent:#0b1f4d;--accent-soft:rgba(207,149,68,.18);--accent-2:#79a6ff;--warn:#f5b84d;--pulled:#8fc7a6;--grid:rgba(255,255,255,.06);color-scheme:dark}
+:root[data-ehpa="midnight"]{--bg:#082f35;--bg-deep:#07292f;--surface:#214449;--line:#1d4b53;--line-strong:#3c6169;--ink:#f4f5f7;--ink-2:#dee2e6;--muted:#cacaca;--dim:#9da8b4;
+  --accent:#70d6f8;--on-accent:#082f35;--accent-soft:#1f5a68;--accent-2:#f841e0;--warn:#ffc409;--pulled:#7fbfa0;--grid:rgba(255,255,255,.06);color-scheme:dark}
+:root[data-ehpa="navy"]{--bg:#253e59;--bg-deep:#21374e;--surface:#304861;--line:#1f3450;--line-strong:#465b72;--ink:#ffffff;--ink-2:#dee2e6;--muted:#cacaca;--dim:#989aa2;
+  --accent:#70d6f8;--on-accent:#082f35;--accent-soft:#2a4f68;--accent-2:#f841e0;--warn:#ffc409;--pulled:#86c3a4;--grid:rgba(255,255,255,.07);color-scheme:dark}
+:root[data-ehpa="plum"]{--bg:#181924;--bg-deep:#1d122e;--surface:#2c2933;--line:#3c3941;--line-strong:#626468;--ink:#ffffff;--ink-2:#d1d2d3;--muted:#adaeaf;--dim:#77787a;
+  --accent:#9be8e2;--on-accent:#19171d;--accent-soft:#243a3f;--accent-2:#f841e0;--warn:#ffd442;--pulled:#8ccaa8;--grid:rgba(255,255,255,.07);color-scheme:dark}
 /* the four dark palettes: this page's tokens (cascade purples as on the Practice Database page; the mark sits on a deep tile) */
 :root[data-ehpa="lapis"],:root[data-ehpa="midnight"],:root[data-ehpa="navy"],:root[data-ehpa="plum"]{
   --cascade:#d9ccfa;--cascade-2:#b9a2f2;--cascade-edge:transparent;--ground:var(--bg);--ground-grid:var(--grid);--card-line:var(--line);--rule:rgba(255,255,255,.13);
@@ -67,7 +62,7 @@ a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
 
 /* ---- the cockpit: one grid. Under 1000 px a plain stacked page; from 1000 px the root's data-layout arranges the same parts */
 .cock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
-.sqs,.aux,.side{display:contents}
+.sqs,.aux,.side,.low{display:contents}
 .sq,.fin,.cred,.runs,.links{background:var(--surface);border:1px solid var(--card-line);border-radius:12px;min-width:0}
 
 /* ---- BAR */
@@ -125,7 +120,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 
 /* square 4: the four Claim Center columns */
 .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 auto;min-height:0}
-.col{display:flex;flex-direction:column;min-width:0;padding:0 0 0 9px;border-left:1px solid var(--rule)}
+.col{display:flex;flex-direction:column;min-width:0;padding:0 5px 0 9px;border-left:1px solid var(--rule)}
 .col:first-child{border-left:0;padding-left:0}
 .col .k{font-size:10px;line-height:1.2;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col .v{font:600 clamp(20px,13cqh,30px)/1.15 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -221,7 +216,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
 @container sq (max-width:370px){ .w-long{display:none} .w-short{display:inline} }
 @container sq (max-width:315px){ .w-mid{display:none} }
 @container sq (max-width:350px){ .col .k{white-space:normal;height:2.4em;display:flex;align-items:flex-end} }
-@container sq (max-width:330px){ .hx .pre,.hx .tz{display:none} .col{padding-left:6px} }
+@container sq (max-width:330px){ .hx .pre,.hx .tz{display:none} .col{padding-left:6px;padding-right:4px} }
 @container sq (max-width:300px){ .eff .c>span{flex-direction:column;align-items:center} }
 @container sq (max-width:232px){ .cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2px} .col:nth-child(odd){border-left:0;padding-left:0}
   .col .k{white-space:nowrap;height:auto;display:block} .col .v{font-size:clamp(18px,9cqh,26px)} .spark{min-height:10px} }
@@ -261,21 +256,28 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   @container sq (max-height:157px){ .g .foot{display:none} }             /* a short square drops the legend line */
   @container sq (max-height:165px){ #sq-sub .cap{height:1.35em} }        /* ...and keeps one caption line */
 
-  /* strips (A, C, D): CRED and RUNS as short one-line rows */
+  /* strips (A, C, D): CRED and RUNS in a few short lines. A and C: the task and the back end side by side under the squares */
+  :root:is([data-layout="a"],[data-layout="c"]) .low{display:grid;gap:8px;grid-row:low/span 1;min-width:0}
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sh{flex-wrap:nowrap}
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sub{order:0;flex:0 1 auto}
   @container cred (max-width:345px){ :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cred .sub{display:none} }
-  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .ct{display:block;white-space:nowrap;text-overflow:ellipsis}
-  :root[data-layout="a"] .crl{display:flex;gap:12px}
-  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cf{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cn{display:block;flex:1 1 0;min-width:0;white-space:nowrap;text-overflow:ellipsis}
-  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .runs-in{display:grid;grid-template-rows:repeat(var(--run-rows,3),auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:18px;align-items:center}
+  :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .cf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+  :root:is([data-layout="a"],[data-layout="c"]) :is(.ct,.cn){display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+  /* A: three lines - the title and its facts share one (the longer of the two gives way), the next step has the last to itself */
+  :root[data-layout="a"] #cred-body{display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto) minmax(0,1fr);column-gap:12px;align-items:baseline}
+  :root[data-layout="a"] .crl{display:contents}
+  :root[data-layout="a"] .cf{grid-area:1/2}
+  :root[data-layout="a"] :is(.cn,.cred .none){grid-column:1/-1}
+  :root:is([data-layout="a"],[data-layout="c"]) .runs-in{display:grid;grid-template-rows:repeat(var(--run-rows,3),auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:18px;align-items:center}
+  :root[data-layout="c"] .runs{--run-rows:4}
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .run{min-height:15px}
   :root:is([data-layout="a"],[data-layout="c"],[data-layout="d"]) .runs .sh{min-height:15px;align-items:center}
-  :root:is([data-layout="c"],[data-layout="d"]) .runs{--run-rows:4}
 
-  /* rails (B, E): every row takes an equal share of the height that is left */
+  /* rails (B, E): every row takes an equal share of the height that is left, up to 36 px a row (the max-heights are the rows at
+     their tallest plus the section's label and padding, so what is left over stays at the foot of the rail) */
   :root:is([data-layout="b"],[data-layout="e"]) :is(.fin,.runs){display:flex;flex-direction:column;justify-content:flex-start;flex:var(--n,7) var(--n,7) auto;border:0;border-radius:0;background:none;padding:8px 0}
+  :root:is([data-layout="b"],[data-layout="e"]) .fin{max-height:calc(var(--n,8)*36px + 46px)}
+  :root[data-layout="b"] .runs{max-height:calc(var(--n,7)*38px + 31px)} :root[data-layout="e"] .runs{max-height:calc(var(--n,7)*36px + 32px)}
   :root:is([data-layout="b"],[data-layout="e"]) .cred{flex:none;border:0;border-radius:0;background:none;padding:8px 0}
   :root:is([data-layout="b"],[data-layout="e"]) :is(.cred,.runs){border-top:1px solid var(--rule)}
   :root:is([data-layout="b"],[data-layout="e"]) :is(.fin-in,.runs-in){flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:2px}
@@ -284,11 +286,10 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root:is([data-layout="b"],[data-layout="e"]) .sh{padding-bottom:2px}
 
   /* A - Strips */
-  :root[data-layout="a"] .cock{grid-template-columns:[c1] repeat(4,minmax(0,1fr)) [c2] minmax(0,1fr) [mid] repeat(3,minmax(0,1fr)) [c3] repeat(4,minmax(0,1fr)) [c4];
+  :root[data-layout="a"] .cock{grid-template-columns:[c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4];
     grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [fin] auto [r3] var(--sq3) [low] auto [lnk] auto}
   :root[data-layout="a"] .fin{grid-column:1/-1;grid-row:fin/span 1}
-  :root[data-layout="a"] .cred{grid-column:c1/mid;grid-row:low/span 1}
-  :root[data-layout="a"] .runs{grid-column:mid/c4;grid-row:low/span 1}
+  :root[data-layout="a"] .low{grid-column:1/-1;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
   :root[data-layout="a"] .links{grid-column:1/-1;grid-row:lnk/span 1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:1px 26px;padding:0 3px;background:none;border:0;border-radius:0}
   :root[data-layout="a"] .lg{align-items:baseline;gap:1px 14px}
   :root[data-layout="a"] .lh{flex:none}
@@ -296,16 +297,15 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root[data-layout="a"] .mg{display:none}
 
   /* B - Side rails */
-  :root[data-layout="b"] .cock{grid-template-columns:[lr] 164px [c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4] 226px [rr];grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [r3] var(--sq3) [bot]}
+  :root[data-layout="b"] .cock{grid-template-columns:[lr] 164px [c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4] 234px [rr];grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [r3] var(--sq3) [bot]}
   :root[data-layout="b"] .links{grid-column:lr/c1;grid-row:r1/bot;contain:size;overflow:hidden auto;padding:8px 7px;gap:8px;flex-wrap:nowrap}
   :root[data-layout="b"] .side{display:flex;flex-direction:column;grid-column:c4/rr;grid-row:r1/bot;contain:size;overflow:hidden auto;padding:1px 12px;background:var(--surface);border:1px solid var(--card-line);border-radius:12px;min-width:0}
 
   /* C - Link rails */
-  :root[data-layout="c"] .cock{grid-template-columns:[lr] 150px [c1] repeat(4,minmax(0,1fr)) [c2] minmax(0,1fr) [mid] repeat(3,minmax(0,1fr)) [c3] repeat(4,minmax(0,1fr)) [c4] 150px [rr];
+  :root[data-layout="c"] .cock{grid-template-columns:[lr] 150px [c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4] 150px [rr];
     grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [fin] auto [r3] var(--sq3) [low] auto [bot]}
   :root[data-layout="c"] .fin{grid-column:c1/c4;grid-row:fin/span 1}
-  :root[data-layout="c"] .cred{grid-column:c1/mid;grid-row:low/span 1}
-  :root[data-layout="c"] .runs{grid-column:mid/c4;grid-row:low/span 1}
+  :root[data-layout="c"] .low{grid-column:c1/c4;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   :root[data-layout="c"] .links{display:contents}
   :root[data-layout="c"] .lg{grid-row:r1/bot;contain:size;overflow:hidden auto;padding:8px 7px;background:var(--surface);border:1px solid var(--card-line);border-radius:12px}
   :root[data-layout="c"] #lg-1{grid-column:lr/c1} :root[data-layout="c"] #lg-2{grid-column:c4/rr;display:flex}
@@ -316,29 +316,33 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root:is([data-layout="b"],[data-layout="c"],[data-layout="e"]) .lh{flex:none;padding:0 5px 1px}
   :root:is([data-layout="b"],[data-layout="c"],[data-layout="e"]) .lk{flex:1 1 24px;max-height:60px;border:0;border-radius:8px;padding:2px 5px;gap:7px}
   :root:is([data-layout="b"],[data-layout="c"],[data-layout="e"]) .lk:hover{background:var(--tile)}
+  :root[data-layout="b"] .lg{max-height:calc(var(--n,6)*62px + 16px)}     /* its keys at their tallest, and its label */
   :root:is([data-layout="b"],[data-layout="c"]) .mg{width:24px;height:20px;line-height:20px;border-radius:6px}
   :root:is([data-layout="b"],[data-layout="c"]) .lt{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
   :root[data-layout="c"] .lk{max-height:none;flex-direction:column;justify-content:center;gap:5px;text-align:center;padding:4px 6px;font-size:11.5px}
   :root[data-layout="c"] .mg{width:34px;height:24px;line-height:24px;border-radius:8px;font-size:11px}
 
-  /* D - Bottom dock */
+  /* D - Bottom dock: FIN across the top; under it the task, the back end and the links, six short rows tall. The links run down
+     columns as wide as their titles; the task's title and next step may take two lines each */
   :root[data-layout="d"] .cock{grid-template-columns:[c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4];grid-template-rows:auto var(--nt) [r1] var(--sq) [r2] var(--sq) [r3] var(--sq3) [dock] auto}
-  :root[data-layout="d"] .aux{display:grid;grid-column:1/-1;grid-row:dock/span 1;grid-template-columns:minmax(0,23fr) minmax(0,34fr) minmax(0,43fr);grid-template-areas:"fin fin fin" "cred runs links";
+  :root[data-layout="d"] .aux{display:grid;grid-column:1/-1;grid-row:dock/span 1;grid-template-columns:minmax(0,23fr) minmax(0,37fr) minmax(0,40fr);grid-template-areas:"fin fin fin" "cred runs links";
     padding:5px 12px 6px;background:var(--surface);border:1px solid var(--card-line);border-radius:12px;min-width:0}
   :root[data-layout="d"] :is(.fin,.cred,.runs,.links){border:0;border-radius:0;background:none}
   :root[data-layout="d"] .fin{grid-area:fin;padding:0 0 5px;border-bottom:1px solid var(--rule)}
   :root[data-layout="d"] .cred{grid-area:cred;padding:5px 12px 0 0}
-  :root[data-layout="d"] .runs{grid-area:runs;padding:5px 12px 0;border-left:1px solid var(--rule)}
-  :root[data-layout="d"] .runs-in{column-gap:14px}
+  :root[data-layout="d"] :is(.ct,.cn){-webkit-line-clamp:2}
+  :root[data-layout="d"] .runs{grid-area:runs;padding:5px 12px 0;border-left:1px solid var(--rule);display:flex;flex-direction:column}
+  :root[data-layout="d"] .runs-in{flex:1 1 auto;display:grid;grid-template-columns:repeat(var(--rc,2),minmax(0,1fr));grid-template-rows:auto repeat(4,minmax(15px,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:14px;align-items:center}
+  :root[data-layout="d"] .runs .sh{grid-column:1/-1}
   :root[data-layout="d"] .links{grid-area:links;padding:5px 0 0 12px;border-left:1px solid var(--rule);flex-direction:row;gap:0 10px}
-  :root[data-layout="d"] .lg{flex:var(--c4,1) 1 0;display:grid;grid-template-rows:repeat(4,15px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 9px;align-items:center}
+  :root[data-layout="d"] .lg{flex:1 1 auto;display:grid;grid-template-rows:repeat(6,15px);grid-auto-flow:column;grid-auto-columns:minmax(0,auto);gap:0 9px;align-items:center}
   :root[data-layout="d"] .lg+.lg{padding-left:10px;border-left:1px solid var(--rule)}
   :root[data-layout="d"] .lh{display:none}
   :root[data-layout="d"] .lk{border:0;padding:0;gap:5px;border-radius:4px;font-size:10.5px;line-height:15px}
   :root[data-layout="d"] .mg{width:18px;height:13px;line-height:13px}
 
   /* E - Left console */
-  :root[data-layout="e"] .cock{grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:0}
+  :root[data-layout="e"] .cock{grid-template-columns:clamp(256px,23.5vw,300px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:0}
   :root[data-layout="e"] .bar{grid-area:1/1/2/2;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:7px;padding:10px 12px 9px;background:var(--surface);border:1px solid var(--card-line);border-bottom:0;border-radius:12px 12px 0 0}
   :root[data-layout="e"] .fresh{flex:none;white-space:normal}
   :root[data-layout="e"] .notice{grid-row:1/span 1}
@@ -347,9 +351,15 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root[data-layout="e"] .fin{border-top:1px solid var(--rule)}
   :root[data-layout="e"] .links{flex:var(--n,14) var(--n,14) auto;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;padding:8px 0 4px;gap:6px;flex-wrap:nowrap}
   :root[data-layout="e"] .lk{padding:1px 0;gap:6px;max-height:34px;flex-basis:16px}
+  :root[data-layout="e"] .lg{max-height:calc(var(--n,6)*34px + 18px)}
   :root[data-layout="e"] :is(.fin-in,.runs-in,.ll){gap:0}
   :root[data-layout="e"] .lh{padding:0 0 1px}
   :root[data-layout="e"] .sqs{display:grid;grid-area:1/2/3/3;gap:8px;grid-template-columns:[c1] minmax(0,1fr) [c2] minmax(0,1fr) [c3] minmax(0,1fr) [c4];grid-template-rows:var(--nt) [r1] var(--sq) [r2] var(--sq) [r3] var(--sq3)}
+}
+/* D under 1400 px wide: a small mark in place of the monogram, so the titles keep their room */
+@media (min-width:1000px) and (max-width:1399px){
+  :root[data-layout="d"] .mg{display:none}
+  :root[data-layout="d"] .lk::before{content:"";flex:none;width:4px;height:4px;border-radius:2px;background:var(--accent);opacity:.5}
 }
 /* E on a screen under 940 px tall: tighter, and the two groups of links side by side (one grid, so their rows line up) with a small
    mark in place of the monogram */
@@ -359,7 +369,7 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
   :root[data-layout="e"] .cred .sub{display:none}
   :root[data-layout="e"] :is(.ct,.cn){-webkit-line-clamp:2}
   :root[data-layout="e"] :is(.fc,.run){flex-basis:14px;min-height:14px;padding:0}
-  :root[data-layout="e"] .links{flex:calc(var(--m,8) + 1) calc(var(--m,8) + 1) auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:dense;grid-auto-rows:minmax(14px,1fr);gap:0 8px;padding:6px 0 2px}
+  :root[data-layout="e"] .links{flex:calc(var(--m,8) + 1) calc(var(--m,8) + 1) auto;display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto);grid-auto-flow:dense;grid-auto-rows:minmax(14px,1fr);gap:0 8px;padding:6px 0 2px}
   :root[data-layout="e"] :is(.lg,.ll){display:contents}
   :root[data-layout="e"] #lg-1>*,:root[data-layout="e"] #lg-1 .ll>*{grid-column:1}
   :root[data-layout="e"] #lg-2>*,:root[data-layout="e"] #lg-2 .ll>*{grid-column:2}
@@ -448,12 +458,14 @@ h1{font:700 16px/1.15 var(--font);white-space:nowrap}
       <section class="fin" id="fin" aria-labelledby="h-fin">
         <div class="fin-in"><div class="sh"><h2 id="h-fin">Financial health</h2><span class="sub" id="fin-note"></span></div><div class="fcs" id="fin-cells"><p class="none">Reading the database…</p></div></div>
       </section>
-      <section class="cred" id="cred" aria-labelledby="h-cred">
-        <div class="cred-in"><div class="sh"><h2 id="h-cred">Next credentialing task</h2><span class="sub" id="cred-sub"></span><span class="hx" id="cred-open"></span></div><div id="cred-body"><p class="none">Reading the database…</p></div></div>
-      </section>
-      <section class="runs" id="runs" aria-labelledby="h-runs">
-        <div class="runs-in" id="runs-in"><div class="sh"><h2 id="h-runs">Back end</h2><span class="sub" id="runs-sub"></span></div><p class="none">Reading the database…</p></div>
-      </section>
+      <div class="low" id="low">
+        <section class="cred" id="cred" aria-labelledby="h-cred">
+          <div class="cred-in"><div class="sh"><h2 id="h-cred">Next credentialing task</h2><span class="sub" id="cred-sub"></span><span class="hx" id="cred-open"></span></div><div id="cred-body"><p class="none">Reading the database…</p></div></div>
+        </section>
+        <section class="runs" id="runs" aria-labelledby="h-runs">
+          <div class="runs-in" id="runs-in"><div class="sh"><h2 id="h-runs">Back end</h2><span class="sub" id="runs-sub"></span></div><p class="none">Reading the database…</p></div>
+        </section>
+      </div>
     </div>
     <nav class="links" id="links" aria-label="Quick links">
       <div class="lg" id="lg-1"><h2 class="lh">Billing</h2><div class="ll"><p class="none">Reading the database…</p></div></div>
@@ -517,8 +529,10 @@ function add(e,kids){ (Array.isArray(kids)?kids:[kids]).forEach(function(k){ if(
 function el(tag,attrs,kids){ var e=document.createElement(tag); if(attrs){ Object.keys(attrs).forEach(function(k){ var v=attrs[k]; if(v==null||v===false) return; if(k==='class') e.className=v; else if(k==='text') e.textContent=v; else e.setAttribute(k,v===true?'':String(v)); }); } if(kids!=null) add(e,kids); return e; }
 function fill(e,kids){ e.textContent=''; if(kids!=null) add(e,kids); return e; }
 function clear(e){ e.removeAttribute('title'); return fill(e,null); }
-function row(e,kids){ var out=[]; kids.forEach(function(k){ if(k==null||k===false) return; if(out.length) out.push(' '); out.push(k); }); fill(e,out);   // fragments, with a space between them;
-  var t=e.textContent.replace(/\s+/g,' ').trim(); if(t&&!e.hasAttribute('data-big')&&!e.classList.contains('bigrow')&&!e.hasAttribute('data-cap')) e.title=t; return e; }   // a foot line says all of itself in its title
+// a line of whole fragments with a space between them (.foot, .bigrow, .cap.frs: a fragment that does not fit is cut away whole). A foot
+// line therefore says all of itself in its title; a big row and its caption are given their titles by their square
+function row(e,kids){ var out=[]; kids.forEach(function(k){ if(k==null||k===false) return; if(out.length) out.push(' '); out.push(k); }); fill(e,out);
+  if(e.classList.contains('foot')){ var t=e.textContent.replace(/\s+/g,' ').trim(); if(t) e.title=t; else e.removeAttribute('title'); } return e; }
 function sv(tag,attrs,text){ var e=document.createElementNS(NS,tag); if(attrs){ Object.keys(attrs).forEach(function(k){ if(attrs[k]!=null) e.setAttribute(k,String(attrs[k])); }); } if(text!=null) e.textContent=String(text); return e; }
 var ICONS={ext:['M6.6 3.6H3.6v8.8h8.8V9.4','M9.3 3.6h3.1v3.1','M12.2 3.8L7.4 8.6'],up:['M8 3.2l5.2 9.4H2.8z'],down:['M8 12.8L2.8 3.4h10.4z']};
 function icon(name){ var s=sv('svg',{viewBox:'0 0 16 16','class':'ic'+(name==='ext'?'':' tri'),'aria-hidden':'true'}); ICONS[name].forEach(function(d){ s.appendChild(sv('path',{d:d})); }); return s; }
@@ -627,14 +641,15 @@ function chart(box,sig,draw){ box._draw=function(){ var W=Math.round(box.clientW
 function noChart(box,names){ box._draw=null; box._sig=''; box._hide=null; box.onkeydown=null; box.onblur=null; box.removeAttribute('tabindex'); fill(box,none(names)); }
 function ticksOf(max){ return [0,Math.ceil(max/2),max].filter(function(t,i,a){ return a.indexOf(t)===i; }); }
 function grid(s,ts,max,tick,L,R,W,T,ph){ ts.forEach(function(t){ var y=T+ph*(1-t/max); s.appendChild(sv('line',{'class':'gl',x1:L,x2:W-R,y1:f1(y),y2:f1(y)})); s.appendChild(sv('text',{'class':'ax',x:L-8,y:f1(y+4),'text-anchor':'end'},tick(t))); }); }
-// date labels as on the Practice Database page (every day up to 14 days, then about ten; the last day always), thinned further only when
-// the square is too narrow for them: no label may touch another or run off the edge
-function xLabels(s,days,cx,W,y,step,L){ var n=days.length, labs=days.map(function(d){ return fdate(d.date); }), wid=function(i){ return CH*labs[i].length; };
-  var need=Math.max.apply(null,labs.map(function(t,i){ return wid(i); }))+7, every=n>14?Math.ceil(n/10):1; if(step*every<need) every=Math.ceil(need/step);
-  var last=n-1, endA=cx(last)+wid(last)/2>W-1, lastLeft=endA?W-1-wid(last):cx(last)-wid(last)/2, right=-1e9;
-  for(var i=0;i<last;i++){ if(i%every!==0) continue; var w=wid(i), early=cx(i)-w/2<L-6, x0=early?L-6:cx(i)-w/2;   // early: it would run under the axis numbers, so it starts at the plot edge
-    if(x0<right+6||x0+w+6>lastLeft) continue; right=x0+w; s.appendChild(sv('text',{'class':'ax',x:f1(early?x0:cx(i)),y:y,'text-anchor':early?'start':'middle'},labs[i])); }
-  s.appendChild(sv('text',{'class':'ax',x:f1(endA?W-1:cx(last)),y:y,'text-anchor':endA?'end':'middle'},labs[last])); }
+// date labels as on the Practice Database page (every day up to 14 days, then about ten; the last day always). A square too narrow for
+// that rhythm gets fewer, counted back from the last day so they stay evenly spaced. No label may touch another or run off the edge
+function xLabels(s,days,cx,W,y,step,L){ var n=days.length, last=n-1, labs=days.map(function(d){ return fdate(d.date); }), wid=function(i){ return CH*labs[i].length; }, out=[];
+  var need=Math.max.apply(null,labs.map(function(t,i){ return wid(i); }))+7, every=n>14?Math.ceil(n/10):1, thin=step*every<need;
+  if(thin) every=Math.ceil((need+Math.max(0,cx(last)+wid(last)/2-(W-1)))/step);
+  for(var i=last,left=1e9;i>=0;i--){ if(i!==last&&(thin?last-i:i)%every!==0) continue; var w=wid(i), x=cx(i), x0=x-w/2, a='middle';
+    if(x0+w>W-1){ x=W-1; x0=x-w; a='end'; } else if(x0<L-6){ x=x0=L-6; a='start'; }   // the last label ends at the edge; one that would run under the axis numbers starts at the plot edge
+    if(x0+w+6>left) continue; left=x0; out.push(sv('text',{'class':'ax',x:f1(x),y:y,'text-anchor':a},labs[i])); }
+  out.reverse().forEach(function(t){ s.appendChild(t); }); }
 // one tooltip per chart: hover, tap, or the arrow keys
 function wire(box,s,W,H,n,at,linesOf,wide){ fill(box,s); box.setAttribute('tabindex','0'); var tip=el('div',{'class':'tip',role:'tooltip',style:wide?'white-space:normal;width:max-content;max-width:260px':null}); box.appendChild(tip); var cur=-1;
   function show(i){ if(!(i>=0&&i<n)) return; cur=i; fill(tip,linesOf(i).filter(Boolean).map(function(ln){ return el('div',null,ln.map(function(p){ return typeof p==='string'?p:el('b',{text:p.b}); })); }));
@@ -833,12 +848,12 @@ function renderCred(v){ var C=v.cred, box=$('#cred-body'), open=$('#cred-open'),
 // ---- RUNS: is the back end running. Late = the last run failed, or it is older than 1.5 x its cadence
 function renderRuns(v){ var box=$('#runs-in'), sub=$('#runs-sub'), head=$('.sh',box), list=v.st?arr(v.st.processes).map(obj).filter(Boolean):[];
   while(box.lastChild&&box.lastChild!==head) box.removeChild(box.lastChild);
-  if(!list.length){ say(sub,''); box.appendChild(none(['status'])); $('#runs').style.removeProperty('--n'); return; }
+  var st=$('#runs').style; if(!list.length){ say(sub,''); box.appendChild(none(['status'])); st.removeProperty('--n'); st.removeProperty('--rc'); return; }
   var late=0; list.forEach(function(p){ var every=num(p.expect_every_h), lim=num(p.late_after_h), last=ms(p.last_at), label=txt(p.label)||txt(p.key)||'Process', cad=txt(p.cadence), head2=txt(p.headline);
     var isLate=p.last_ok===false||(last!=null&&(lim>0||every>0)&&(v.now-last)/36e5>(lim>0?lim:every*1.5)); if(isLate) late++;
     box.appendChild(el('div',{'class':'run'+(isLate?' late':last==null?' idle':''),title:label+(cad?' - '+cad:'')+(last!=null?' - last run '+clock(last,v.now)+' ET ('+ago(last,v.now)+')':' - no run recorded')+(p.last_ok===false?' - the last run failed':'')+(head2?' - '+head2:'')},
       [el('i',{'class':'dot','aria-hidden':'true'}),el('span',{'class':'rn',text:label}),isLate?el('b',{'class':'rw',text:'late'}):null,el('span',{'class':'ra'},rich(last==null?'no run yet':ago(last,v.now)))])); });
-  $('#runs').style.setProperty('--n',list.length);
+  st.setProperty('--n',list.length); st.setProperty('--rc',Math.ceil(list.length/4));   // --rc: the columns of four the dock lays them in
   fill(sub,late?el('b',null,rich(fmt(late)+' late')):rich(fmt(list.length)+' on time')); sub.title=late?late+' of '+list.length+' late':'all '+list.length+' on time'; }
 
 // ---- LINKS: quick links to the sibling pages, in two groups (billing, practice); without groups the list is split in half
@@ -849,7 +864,7 @@ function renderLinks(v){ var raw=v.st?arr(v.st.pages).map(obj).filter(Boolean):[
   var grouped=g[0].length+g[1].length>0;
   if(!grouped){ var half=Math.ceil(loose.length/2); g=[loose.slice(0,half),loose.slice(half)]; } else loose.forEach(function(it){ (g[1].length<g[0].length?g[1]:g[0]).push(it); });
   [0,1].forEach(function(i){ var lg=$('#lg-'+(i+1)), n=g[i].length; $('.lh',lg).textContent=grouped||!loose.length?(i?'Practice':'Billing'):(i?'More pages':'Pages'); lg.classList.toggle('empty',!n);
-    lg.style.setProperty('--n',Math.max(1,n)); lg.style.setProperty('--c4',Math.max(1,Math.ceil(n/4)));
+    lg.style.setProperty('--n',Math.max(1,n));
     fill($('.ll',lg),n?g[i].map(function(it){ return el('a',{'class':'lk',href:it.url,target:'_blank',rel:'noopener noreferrer',title:it.t},[el('i',{'class':'mg','aria-hidden':'true',text:monogram(it.t)}),el('span',{'class':'lt',text:it.t})]); })
       :none(['status'])); });
   var links=$('#links'); links.style.setProperty('--n',Math.max(2,g[0].length+g[1].length)); links.style.setProperty('--m',Math.max(1,g[0].length,g[1].length)); }

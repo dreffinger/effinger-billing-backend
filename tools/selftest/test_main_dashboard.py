@@ -10,19 +10,22 @@
 #   (5) the list rule: every label of boards/templates/irb_categories.json, the denial card id, the ask, the default - and the lists'
 #       counts, dollars, new cards and sub-groups; a board read far shorter than the last full one is not used;
 #   (6) the AdvancedMD stand-ins: 14 days of claim submissions, the efficiency cells, the financial rows and their month-over-month;
-#   (7) the next credentialing task by William's rule, the skip file, and a card with patient-like text never shown;
+#   (7) the next credentialing task by William's rule (a deadline within 14 days first, else the most dollars blocked at the live payer
+#       tracker), the skip file, a card whose name looks like patient data never shown, and a card's own step text never copied;
 #   (8) planted patient-like text (a LAST,FIRST name, a birth date, a Medicare number, a member id, chart and visit numbers) in card
 #       texts, run headlines, cascade notes and registers reaches NO output file and no printed line;
 #   (9) an output folder inside a git checkout is refused (exit 2), a usage error exits 2, and nothing else ever exits non-zero:
 #       each input removed or broken in turn still gives exit 0, the other sections and a fixed note;
-#   (10) --no-neon, the canned answers of --neon-json, ONE failed database question turning the database off, change detection,
+#   (10) --no-neon, the canned answers of --neon-json, ONE failed database question turning the database off, change detection (and
+#        that a document built from the database's older daily copy of a board never replaces one built from a newer read),
 #        byte-identical output for the same --now, the one stdout line, and a writes file whose entries have exactly four keys and
 #        point at files that exist;
 #   (11) the step imports the standard library only, asks the database read-only questions only, writes nothing into the clone, and
 #        the new files pass the repository's privacy gate unchanged.
 #   Run: python3 tools/selftest/test_main_dashboard.py
-import contextlib, datetime, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile
+import ast, contextlib, datetime, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile
 
+sys.dont_write_bytecode = True                                      # this test leaves nothing behind in the clone, not even a cache folder
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools", "db"))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "helpers"))
@@ -116,26 +119,28 @@ def cards():
     }
 
 
-CRED_ROWS = [
-    {"id": "fake-a", "name": "Fake Payer A enrollment", "due": "2026-12-20", "turn": "claude", "need": "Send the fake form.", "holder": "Fake Holder", "contacts": "nobody"},
+CRED_ROWS = [      # the cascade's export of the Credentialing Board: id, name, due, cycle, turn, need, contacts, holder, payment_alert
+    {"id": "fake-a", "name": "Fake Payer A enrollment", "due": "2026-12-20", "turn": "claude", "need": "Send the fake form.", "holder": "Fake Holder", "contacts": "nobody",
+     "payment_alert": {"FAKE4": "NEVER PAID fake reason"}},
     {"id": "fake-b", "name": "Fake Payer B revalidation", "due": "2026-11-30", "turn": "william",
-     "need": "Call the fake line and confirm the fake number. " + "Then read the fake letter and file the fake reply with the fake office before the fake week ends. " * 3},
+     "need": "Call the fake line about " + PLANT + " and confirm the fake number. " + "Then read the fake letter and file the fake reply with the fake office. " * 3},
     {"id": "fake-c", "name": "Florida Community Care join network", "due": "2026-11-01", "turn": "william", "need": "Fake step."},
-    {"id": "fake-d", "name": "Fake card with patient text", "due": "2026-10-01", "turn": "william", "need": "fake " + PLANT},
+    {"id": "fake-d", "name": "Fake card " + NAME_S, "due": "2026-10-01", "turn": "william", "need": "fake " + PLANT},
     {"id": "fake-e", "name": "Fake Payer E", "due": "2027-03-01", "turn": "claude", "need": "Fake far step."},
     {"id": "fake-f", "name": "Fake done card", "due": "2026-11-15", "turn": "done", "need": "Fake."},
     {"id": "fake-g", "name": "Fake no-date card", "due": "TBD", "turn": "william", "need": "Fake undated step."},
 ]
 NEON = {
     "stored": [],
-    "claim_runs": [["2026-11-20", "1", "10", "1000.00", "2026-12-05 05:46:00+00"], ["2026-11-27", 2, 139, 25575.5, "2026-12-06 05:46:00+00"],
-                   ["2026-12-04", "1", "35", "6947.00", "2026-12-07 05:46:52.123456+00"]],
+    "claim_runs": [["2026-11-20", "1", "10", "1000.00", "2026-12-05 05:40:00+00"], ["2026-11-27", 2, 120, 20000.5, "2026-12-06 05:40:00+00"],
+                   ["2026-12-04", "1", "30", "6000.00", "2026-12-07 05:40:00.123456+00"]],
     "items": [[json.dumps([{"id": "denial-55555-000001", "status": "william", "ask": None, "amount": 75, "label": "DENIAL (", "stateAt": ago(1), "updated": ago(1), "syncAt": ago(1), "created": ago(9), "w": None},
                            {"id": "fakecard-0100", "status": "claude", "ask": "facesheet", "amount": "12.50", "label": None, "stateAt": ago(1), "updated": ago(1), "syncAt": ago(1), "created": ago(9), "w": None}]),
-               "2026-12-06 08:42:00.5+00", "2"]],
-    "cred_cards": [["fake-n1", "Fake Neon card one", "2026-12-10", "claude", "Fake Neon step."], ["fake-n2", "Fake Neon card two", "", "done", "Fake."]],
-    "cred_tasks": [["Fake dollar task UHX", "5000.00", "2027-06-01"], ["Fake Florida Community Care ERA", "9000", "2026-11-20"], ["Fake dollar task ZZ", "100", None]],
-    "scorecard": [["20261207T0000Z", "2026-12-07 05:51:57.948271+00", "ok", "2026-11-30", "2026-12-06"]],
+               "2026-12-06 08:30:00.5+00", "2"]],
+    "cred_cards": [["fake-n1", "Fake Neon card one", "2026-12-10", "claude", "2026-12-06 08:30:00.5+00"], ["fake-n2", "Fake Neon card two", "", "done", "2026-12-05 08:30:00+00"]],
+    "payer_stuck": [["FAKE1", "5000.00", "NEVER PAID"], ["FLO99", "9000", "WARNING"], ["FAKE2", 100, "WARNING"], ["FAKE3", "260.75", "WARNING"], ["FAKE4", "70", "NEVER PAID"],
+                    ["FAKE6", "0", "WARNING"]],
+    "scorecard": [["20261207T0000Z", "2026-12-07 05:50:00.123456+00", "ok", "2026-11-30", "2026-12-06"]],
 }
 
 
@@ -145,6 +150,8 @@ def world(base):
     os.makedirs(os.path.join(repo, ".git")); os.makedirs(ws)
     for rel in ("boards/templates/irb_categories.json", "practices/ehpa/dashboard_skip.json"):
         os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True); shutil.copy(os.path.join(ROOT, rel), os.path.join(repo, rel))
+    put(os.path.join(repo, "scripts", "helpers", "run_alerts.py"), "raise SystemExit('this helper is only ever READ by the step - it was run')\n"
+        "CARD_FOR = {'FAKE1': 'fake-e', 'FLO99': 'fake-c',\n            'FAKE3': 'fake-b'}\n")
     reg = os.path.join(repo, "practices", "ehpa", "registers"); rb = os.path.join(repo, "reports", "button")
     # --- the feed: five batches built to try every rule of the Census inputs page
     put(os.path.join(reg, "feed_recon_20261201T0312Z.json"), {"schema": "fake", "built": "2026-12-01T03:20:00Z", "counts": {"entered": 2}, "rows": [   # 10:20 PM Eastern the evening BEFORE
@@ -179,7 +186,7 @@ def world(base):
     put(os.path.join(cr, "2026-12-02T0329Z.json"), {"at": "2026-12-02T03:29:00Z", "checked": 5, "changed": 1, "dollars": 160, "finished": "2026-12-02T03:50:00Z", "done": PLANT, "note": PLANT})
     put(os.path.join(cr, "2026-12-03T0535Z.json"), {"at": "2026-12-03T05:35:00Z", "date": "2026-12-03", "checked": 9, "changed": 9, "dollars": 9, "finished": "2026-12-03T06:00:00Z", "done": PLANT})
     put(os.path.join(cr, "2026-12-03T0730Z.json"), {"at": "2026-12-03T07:30:00Z", "date": "2026-12-03", "checked": 26, "changed": 0, "dollars": 0, "finished": "2026-12-03T07:50:00Z", "done": PLANT})
-    put(os.path.join(cr, "2026-12-04T0535Z.json"), {"at": "2026-12-04T05:35:00Z", "date": "2026-12-04", "checked": 20, "changed": 3, "dollars": 480, "finished": "2026-12-04T06:10:00Z", "done": PLANT})
+    put(os.path.join(cr, "2026-12-04T0535Z.json"), {"at": "2026-12-04T05:35:00Z", "date": "2026-12-04", "checked": 20, "changed": 3, "dollars": 470, "finished": "2026-12-04T06:10:00Z", "done": PLANT})
     put(os.path.join(cr, "2026-12-05T0535Z.json"), {"at": "2026-12-05T05:35:00Z", "date": "2026-12-05", "checked": 0, "changed": 0, "dollars": 0, "finished": "2026-12-05T06:00:00Z", "done": PLANT})
     # --- the run reports
     lines = [{"column": "unbilled", "kind": "Insurance order is missing on visit", "visits": 2, "ids": [VISIT_S, CHART_S]},
@@ -326,10 +333,10 @@ try:
     casc = lambda day: (col("casc_checked", day), col("casc_changed", day), col("casc_dollars", day))
     check("2e. cascade: a night with no document is null, a recorded zero is 0, the later of two documents of one night wins, a document without a date takes the Eastern day of its time",
           (casc("2026-12-01"), casc("2026-12-02"), casc("2026-12-03"), casc("2026-12-04"), casc("2026-12-05"), casc("2026-12-06"), casc("2026-12-07"))
-          == ((5, 1, 160), (None, None, None), (26, 0, 0), (20, 3, 480), (0, 0, 0), (None, None, None), (None, None, None)), [casc(d) for d in days["d"][-8:]])
+          == ((5, 1, 160), (None, None, None), (26, 0, 0), (20, 3, 470), (0, 0, 0), (None, None, None), (None, None, None)), [casc(d) for d in days["d"][-8:]])
     check("2f. claims submitted come from the claim runs by day: a number on a day with a listed run, null on every other day",
           (col("sub_n", "2026-11-20"), col("sub_usd", "2026-11-20"), col("sub_n", "2026-11-27"), col("sub_usd", "2026-11-27"), col("sub_n", "2026-12-04"), col("sub_usd", "2026-12-04"), col("sub_n", "2026-12-05"))
-          == (10, 1000.0, 139, 25575.5, 35, 6947.0, None) and sum(1 for v in days["sub_n"] if v is not None) == 3, days["sub_n"])
+          == (10, 1000.0, 120, 20000.5, 30, 6000.0, None) and sum(1 for v in days["sub_n"] if v is not None) == 3, days["sub_n"])
     rows5 = md.encounters(md.read_batches(repo)[0])
     check("2g. the rules themselves: 15 feed rows are 12 encounters; the page's day of a time text (a bare date is the evening before, no zone is the day as written, summer time is 4 hours)",
           len(rows5) == 12 and md.page_day("2026-12-07") == "2026-12-06" and md.page_day("2026-12-07T05:51:57") == "2026-12-07" and md.page_day("2026-12-07T03:00:00Z") == "2026-12-06"
@@ -379,7 +386,7 @@ try:
           and (P["feed"]["last_at"], P["feed"]["headline"], P["feed"]["last_ok"]) == ("2026-12-07T01:35:40Z", "nothing new; newest file 12/06", True)
           and (P["db_copy"]["last_at"], P["db_copy"]["headline"]) == ("2026-12-06T08:39:49Z", "2 pages checked, 1 changed")
           and (P["facesheets"]["last_at"], P["facesheets"]["headline"]) == ("2026-12-07T01:02:00Z", "6 cards on your turn: 2 face sheets, 4 decisions")
-          and (P["scorecard"]["last_at"], P["scorecard"]["headline"], P["scorecard"]["expect_every_h"]) == ("2026-12-07T05:51:57Z", "week of 11/30 to 12/06", 168)
+          and (P["scorecard"]["last_at"], P["scorecard"]["headline"], P["scorecard"]["expect_every_h"]) == ("2026-12-07T05:50:00Z", "week of 11/30 to 12/06", 168)
           and (P["button"]["last_at"], P["button"]["headline"], P["button"]["expect_every_h"]) == ("2026-12-03T15:40:00Z", "7 / 7 / 7 / 7 after the press", None)
           and all(p["last_ok"] is True for p in P.values()), st["processes"])
     f4 = st["feed"]
@@ -435,12 +442,12 @@ try:
           li["claude"] == {"n": 2, "usd": 510.0} and summ["headline"]["facts"]["lists"] == {"source": "board read", "cards": 10, "unmapped_labels": 1}, (li["claude"], summ["headline"]["facts"]))
     o = os.path.join(tmp, "out_neon_items"); c2, l2, e2 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon.json")); printed += [l2, e2]; d2 = docs(o)
     check("5f. without a board read the newest copy in the database is used: as_of is the time of that copy",
-          c2 == 0 and d2["lists"]["as_of"] == "2026-12-06T08:42:00Z" and (d2["lists"]["denials"]["n"], d2["lists"]["denials"]["usd"], d2["lists"]["denials"]["new"]) == (1, 75.0, 1)
+          c2 == 0 and d2["lists"]["as_of"] == "2026-12-06T08:30:00Z" and (d2["lists"]["denials"]["n"], d2["lists"]["denials"]["usd"], d2["lists"]["denials"]["new"]) == (1, 75.0, 1)
           and d2["lists"]["claude"] == {"n": 1, "usd": 12.5} and d2["lists"]["insurance"]["n"] == 0, d2.get("lists"))
     r2 = copy_world(tmp, "short"); bt = os.path.join(r2, "practices", "ehpa", "registers", "board_turn_2026-12-07T0039Z.json"); j = get(bt); j["cards_read"] = 100; put(bt, j)
     o = os.path.join(tmp, "out_short"); c2, l2, e2 = full(r2, ws, o); printed += [l2, e2]; d2 = docs(o)
     check("5g. a board read far shorter than the last full one (10 cards against 100) is not used: the database copy is, and a fixed note says so",
-          c2 == 0 and d2["lists"]["as_of"] == "2026-12-06T08:42:00Z" and md.NOTES["lists_short"] in d2["status"]["notes"], (d2.get("lists"), d2["status"]["notes"]))
+          c2 == 0 and d2["lists"]["as_of"] == "2026-12-06T08:30:00Z" and md.NOTES["lists_short"] in d2["status"]["notes"], (d2.get("lists"), d2["status"]["notes"]))
     one = os.path.join(tmp, "items_one.json"); put(one, {"items": cards()}); lst = os.path.join(tmp, "items_list.json"); put(lst, [dict(c, id=k) for k, c in cards().items()])
     ids = lambda path: sorted(c["id"] for c in md.read_board_files(path)[0])
     check("5h. a board read is taken in the shapes facesheets_needed.py takes: a folder (or its items/ sub-folder), {card id: card}, {'items': ...}, a list of cards with an id",
@@ -449,8 +456,8 @@ try:
 
     # ---- 6. the AdvancedMD stand-ins ---------------------------------------------------------------------------------------------------
     check("6a. submissions: the last 14 Eastern days, a number per day with a listed run and null otherwise, the totals, half of the dollars as expected, what the runs posted in the same days",
-          (sub["from"], sub["to"], len(sub["days"]["d"]), sub["claims"], sub["dollars"], sub["expected"], sub["posted"], sub["as_of"]) == ("2026-11-24", "2026-12-07", 14, 174, 32522.5, 16261.25, 175.0, "2026-12-07T05:46:52Z")
-          and sub["days"]["n"] == [None, None, None, 139, None, None, None, None, None, None, 35, None, None, None] and sub["days"]["usd"][3] == 25575.5 and sub["days"]["usd"][10] == 6947.0, sub)
+          (sub["from"], sub["to"], len(sub["days"]["d"]), sub["claims"], sub["dollars"], sub["expected"], sub["posted"], sub["as_of"]) == ("2026-11-24", "2026-12-07", 14, 150, 26000.5, 13000.25, 175.0, "2026-12-07T05:40:00Z")
+          and sub["days"]["n"] == [None, None, None, 120, None, None, None, None, None, None, 30, None, None, None] and sub["days"]["usd"][3] == 20000.5 and sub["days"]["usd"][10] == 6000.0, sub)
     check("6b. efficiency: the previous and the current month by the month a visit was entered; only the cells our records can give (service to feed file, service to entered, feed file to entered)",
           eff["months"] == [{"label": "Nov", "service_received": 2.0, "service_posted": 2.0, "service_billed": None, "received_posted": 0.0, "posted_billed": None},
                             {"label": "Dec", "service_received": 2.0, "service_posted": 2.2, "service_billed": None, "received_posted": 0.7, "posted_billed": None}]
@@ -465,26 +472,45 @@ try:
           == ["2026-11-07", "2026-02-28", "2028-02-29", "2026-12-15", "2026-09-30"])
 
     # ---- 7. the next credentialing task ------------------------------------------------------------------------------------------------
-    nx = cr["next"]
-    check("7a. William's rule: a task due within 14 days or overdue jumps ahead, earliest deadline first - but never one the skip file names (Florida Community Care) and never a card whose text looks like patient data",
-          (nx["title"], nx["due"], nx["usd_blocked"], nx["why"]) == ("Fake Payer B revalidation", "2026-11-30", None, "Overdue by 7 days (due 11/30/2026). William's turn.")
-          and cr["counts"] == {"overdue": 3, "due_14": 1, "open": 6} and summ["headline"]["facts"]["cred"]["withheld"] == 1 and summ["headline"]["facts"]["cred"]["skipped_by_rule"] == 2, cr)
-    check("7b. the next step is the card's own, on one line, clipped to 160 characters at a word",
-          len(nx["next_step"]) <= 160 and nx["next_step"].startswith("Call the fake line and confirm the fake number. Then read") and nx["next_step"].endswith("...") and len(nx["why"]) <= 160 and len(nx["title"]) <= 160, nx)
-    put(os.path.join(ws, "cred_far.json"), [r for r in CRED_ROWS if r["id"] in ("fake-e", "fake-g")])
+    nx = cr["next"]; cf = summ["headline"]["facts"]["cred"]
+    check("7a. William's rule: a task due within 14 days or overdue jumps ahead, earliest deadline first - but never one the skip file names, Florida Community Care today, and never a card whose name looks like patient data",
+          (nx["title"], nx["due"], nx["usd_blocked"], nx["why"]) == ("Fake Payer B revalidation", "2026-11-30", 260.75, "Overdue by 7 days (due 11/30/2026). $261 billed and unpaid for 45 days or more. William's turn.")
+          and cr["counts"] == {"overdue": 3, "due_14": 1, "open": 6} and (cf["withheld"], cf["skipped_by_rule"], cf["source"], cf["dollars"]) == (1, 1, "card list", "payer tracker"), (cr, cf))
+    check("7b. a card's own step text is NEVER copied (on the live board it holds names and sign-in hints): the next step is one of two fixed sentences, each within 160 characters",
+          nx["next_step"] == md.NEXT_STEP_PAYER and len(md.NEXT_STEP_PAYER) <= 160 and len(md.NEXT_STEP_BOARD) <= 160 and len(nx["why"]) <= 160 and len(nx["title"]) <= 160
+          and "fake line" not in all_text(out1) and "fake form" not in all_text(out1) and "need" not in md.SQL["cred_cards"], nx)
+    check("7c. dollars blocked come from the live payer tracker through the card of each payer code: CARD_FOR of run_alerts.py (read, never run), else the card that carries the code itself; "
+          "a payer with no card and a payer with nothing unpaid add nothing",
+          (cf["payer_codes"], cf["card_map"], cf["cards_with_dollars"], cf["codes_without_card"]) == (6, 3, 4, 1) and "run_alerts" not in sys.modules
+          and md.card_map(repo) == {"FAKE1": "fake-e", "FLO99": "fake-c", "FAKE3": "fake-b"} and len(md.card_map(ROOT)) >= 20 and md.card_map(os.path.join(tmp, "nowhere")) == {}, cf)
+    put(os.path.join(ws, "cred_far.json"), [r for r in CRED_ROWS if r["id"] in ("fake-e", "fake-g")] + [{"id": "fake-c", "name": "Florida Community Care ERA", "due": "2027-01-15", "turn": "william"},
+                                                                                                         {"id": "fake-h", "name": "Fake Payer H", "due": "2027-01-10", "turn": "william"}])
     o = os.path.join(tmp, "out_cred_far"); c2, l2, e2 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon.json"), "--cred-rows", os.path.join(ws, "cred_far.json")); printed += [l2, e2]; n2 = docs(o)["cred"]
-    check("7c. with no deadline within 14 days the most dollars blocked comes first (the skipped task's larger dollars do not count)",
+    check("7d. with no deadline within 14 days the most dollars blocked comes first - before a nearer deadline with no dollars, and never the skipped card with its larger dollars",
           c2 == 0 and (n2["next"]["title"], n2["next"]["usd_blocked"], n2["next"]["due"], n2["next"]["why"], n2["next"]["next_step"])
-          == ("Fake dollar task UHX", 5000.0, "2027-06-01", "The most dollars blocked; no deadline within 14 days. $5,000 blocked.", md.NEXT_STEP_BOARD) and n2["counts"] == {"overdue": 0, "due_14": 0, "open": 2}, n2)
+          == ("Fake Payer E", 5000.0, "2027-03-01", "The most dollars blocked; no deadline within 14 days. $5,000 billed and unpaid for 45 days or more. Claude's turn.", md.NEXT_STEP_PAYER)
+          and n2["counts"] == {"overdue": 0, "due_14": 0, "open": 4}, n2)
     o = os.path.join(tmp, "out_cred_neon"); c2, l2, e2 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon.json")); printed += [l2, e2]; n3 = docs(o)["cred"]
-    check("7d. without the cascade's rows the cards come from the database: the card due in 3 days is next; a done card is not open",
-          c2 == 0 and (n3["next"]["title"], n3["next"]["due"], n3["next"]["why"]) == ("Fake Neon card one", "2026-12-10", "Due in 3 days (12/10/2026). Claude's turn.") and n3["counts"] == {"overdue": 0, "due_14": 1, "open": 1}, n3)
-    tie = [{"id": "t1", "name": "Fake tie B", "due": "2026-12-09", "turn": "claude", "need": "x"}, {"id": "t2", "name": "Fake tie A", "due": "2026-12-09", "turn": "claude", "need": "y"},
-           {"id": "t3", "name": "Fake today", "due": "2026-12-21", "turn": "william", "need": "z"}, {"id": "t4", "name": "Fake past the 14 days", "due": "2026-12-22", "turn": "william", "need": "z"}]
-    put(os.path.join(ws, "cred_tie.json"), {"rows": tie}); o = os.path.join(tmp, "out_cred_tie")
-    c2, l2, e2 = build(repo, ws, o, "--no-neon", "--cred-rows", os.path.join(ws, "cred_tie.json")); printed += [l2, e2]; n4 = docs(o)["cred"]
-    check("7e. the same deadline twice: the title decides, so the pick never flips between two calls; day 14 still counts as within 14 days, day 15 does not",
-          c2 == 0 and n4["next"]["title"] == "Fake tie A" and n4["next"]["why"] == "Due in 2 days (12/9/2026). Claude's turn." and n4["counts"] == {"overdue": 0, "due_14": 3, "open": 4}, n4)
+    check("7e. without the cascade's rows the cards come from the database: the card due in 3 days is next; a done card is not open; a card with no payer alert gets the plain sentence",
+          c2 == 0 and (n3["next"]["title"], n3["next"]["due"], n3["next"]["usd_blocked"], n3["next"]["why"], n3["next"]["next_step"])
+          == ("Fake Neon card one", "2026-12-10", None, "Due in 3 days (12/10/2026). Claude's turn.", md.NEXT_STEP_BOARD) and n3["counts"] == {"overdue": 0, "due_14": 1, "open": 1}, n3)
+    tie = [{"id": "t1", "name": "Fake tie B", "due": "2026-12-09", "turn": "claude", "need": "x", "payment_alert": {"FAKE5": "WARNING fake reason"}}, {"id": "t2", "name": "Fake tie A", "due": "2026-12-09", "turn": "claude", "need": "y"},
+           {"id": "t3", "name": "Fake day fourteen", "due": "2026-12-21", "turn": "william", "need": "z"}, {"id": "t4", "name": "Fake day fifteen", "due": "2026-12-22", "turn": "william", "need": "z"}]
+    put(os.path.join(ws, "cred_tie.json"), {"rows": tie}); put(os.path.join(ws, "neon_tie.json"), dict(NEON, payer_stuck=[["FAKE5", "300", "WARNING"]]))
+    o = os.path.join(tmp, "out_cred_tie"); c2, l2, e2 = build(repo, ws, o, "--no-neon", "--cred-rows", os.path.join(ws, "cred_tie.json")); printed += [l2, e2]; n4 = docs(o)["cred"]
+    o = os.path.join(tmp, "out_cred_tie2"); c3, l3, e3 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon_tie.json"), "--cred-rows", os.path.join(ws, "cred_tie.json")); printed += [l3, e3]; n5 = docs(o)["cred"]
+    check("7f. the same deadline twice: the most dollars blocked goes first; with no dollars on record (the database not asked) the title decides, so the pick never flips between two calls; "
+          "day 14 still counts as within 14 days, day 15 does not",
+          (c2, c3) == (0, 0) and (n4["next"]["title"], n4["next"]["usd_blocked"], n4["next"]["why"]) == ("Fake tie A", None, "Due in 2 days (12/9/2026). Claude's turn.")
+          and n4["counts"] == {"overdue": 0, "due_14": 3, "open": 4} and n4["next"]["next_step"] == md.NEXT_STEP_BOARD
+          and (n5["next"]["title"], n5["next"]["usd_blocked"], n5["next"]["why"]) == ("Fake tie B", 300.0, "Due in 2 days (12/9/2026). $300 billed and unpaid for 45 days or more. Claude's turn."), (n4, n5))
+    r2 = copy_world(tmp, "nomap"); os.unlink(os.path.join(r2, "scripts", "helpers", "run_alerts.py")); o = os.path.join(tmp, "out_cred_nomap"); c2, l2, e2 = full(r2, ws, o); printed += [l2, e2]
+    n6 = docs(o)["cred"]; f6 = get(os.path.join(o, "summary.json"))["headline"]["facts"]["cred"]
+    put(os.path.join(tmp, "oddmap", "scripts", "helpers", "run_alerts.py"), "import os\nCARD_FOR = dict(FAKE1=os.sep)\n")
+    check("7g. without the card map (the helper missing, or its table not a plain one) the task is still picked by its deadline; dollars then reach only a card that carries the payer code itself",
+          c2 == 0 and (n6["next"]["title"], n6["next"]["usd_blocked"], n6["next"]["why"], n6["next"]["next_step"])
+          == ("Fake Payer B revalidation", None, "Overdue by 7 days (due 11/30/2026). William's turn.", md.NEXT_STEP_BOARD)
+          and (f6["card_map"], f6["cards_with_dollars"], f6["codes_without_card"]) == (0, 1, 4) and md.card_map(os.path.join(tmp, "oddmap")) == {}, (n6, f6))
 
     # ---- 8. no patient data anywhere ---------------------------------------------------------------------------------------------------
     outs = [os.path.join(tmp, d) for d in os.listdir(tmp) if d.startswith("out")]
@@ -565,7 +591,7 @@ try:
     check("9j. nothing to read at all: still exit 0 - status with its links, targets and notes; lists and the credentialing task from what the run handed over; the series skipped by name",
           sorted(sa) == ["amd", "cred", "lists", "status"] and "skipped series (could not be built)" in soft["all"][1] and len(sa["status"]["pages"]) == 14 and sa["status"]["targets"]["column_max"] == 20
           and {md.NOTES["feed"], md.NOTES["columns"], md.NOTES["series_feed"], md.NOTES["series_cascade"], md.NOTES["amd_part"]} <= set(notes["all"])
-          and [p["key"] for p in sa["status"]["processes"]] == ["scorecard"] and sa["amd"]["efficiency"] is None and sa["amd"]["submissions"]["claims"] == 174, (soft["all"][1], notes["all"]))
+          and [p["key"] for p in sa["status"]["processes"]] == ["scorecard"] and sa["amd"]["efficiency"] is None and sa["amd"]["submissions"]["claims"] == 150, (soft["all"][1], notes["all"]))
     keep = md.read_inputs; md.read_inputs = lambda c: 1 / 0
     try: c2, l2, e2 = full(repo, ws, os.path.join(tmp, "out_crash"))
     finally: md.read_inputs = keep
@@ -608,6 +634,22 @@ try:
     o2 = os.path.join(tmp, "out_force"); c3, l3, e3 = build(repo, ws, o2, "--neon-json", answers("neon_same.json", stored_from(out1)), "--force-all", *args2, stamp="20261207T0739Z", now=later); printed += [l3, e3]
     check("10e. a stored copy older than 24 hours is written again even when nothing changed, and --force-all writes everything",
           c2 == 0 and c3 == 0 and l2.startswith("main_dashboard: 5 document(s)") and l3.startswith("main_dashboard: 5 document(s)") and "skipped" not in l2 + l3, (l2, l3))
+    o = os.path.join(tmp, "out_back"); c2, l2, e2 = build(repo, ws, o, "--neon-json", answers("neon_same.json", stored_from(out1)), stamp="20261207T0739Z", now=later); printed += [l2, e2]
+    check("10e2. never back in time: a call with no board read of its own would take the database's older daily copy - the stored lists (built from a newer read) and the stored credentialing task "
+          "(built today from the cascade's own rows) are left alone, and the line says why",
+          c2 == 0 and l2.startswith("main_dashboard: 1 document(s) [status] -> ") and "skipped series (unchanged), lists (stored copy is newer), amd (unchanged), cred (stored copy is newer)" in l2
+          and sorted(os.listdir(os.path.join(o, "docs"))) == ["status"], l2)
+    older = [[k, json.dumps(dict(json.loads(b), as_of="2026-12-05T00:00:00Z"))] if k == "lists" else [k, b] for k, b in stored_from(out1)]
+    put(os.path.join(ws, "neon_fwd.json"), dict(NEON, stored=older, cred_cards=[[r[0], r[1], r[2], r[3], "2026-12-07 07:00:00+00"] for r in NEON["cred_cards"]]))
+    o = os.path.join(tmp, "out_fwd"); c2, l2, e2 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon_fwd.json"), stamp="20261207T0739Z", now=later); printed += [l2, e2]; d2 = docs(o, "20261207T0739Z")
+    check("10e3. ... and forward it goes: a database copy NEWER than what the stored document was built from is used and written",
+          c2 == 0 and l2.startswith("main_dashboard: 3 document(s) [status, lists, cred] -> ") and "skipped series (unchanged), amd (unchanged)" in l2
+          and d2["lists"]["as_of"] == "2026-12-06T08:30:00Z" and d2["cred"]["next"]["title"] == "Fake Neon card one", l2)
+    o = os.path.join(tmp, "out_dayroll"); c2, l2, e2 = build(repo, ws, o, "--neon-json", answers("neon_same.json", stored_from(out1)), stamp="20261208T0600Z", now="2026-12-08T06:00:00Z"); printed += [l2, e2]
+    d2 = docs(o, "20261208T0600Z")
+    check("10e4. the credentialing task counts days, so a stored one from YESTERDAY (Eastern) is rebuilt from the database copy all the same; the lists still never go back",
+          c2 == 0 and l2.startswith("main_dashboard: 4 document(s) [status, series, amd, cred] -> ") and "skipped lists (stored copy is newer)" in l2
+          and d2["cred"]["next"]["why"] == "Due in 2 days (12/10/2026). Claude's turn." and d2["series"]["days"]["d"][-1] == "2026-12-08", l2)
     put(os.path.join(ws, "neon_bad.json"), dict(NEON, stored="not a row list")); o = os.path.join(tmp, "out_neon_bad")
     c2, l2, e2 = build(repo, ws, o, "--neon-json", os.path.join(ws, "neon_bad.json"), *args2); s2 = get(os.path.join(o, "summary.json")); d2 = docs(o); printed += [l2, e2]
     check("10f. ONE failed database question turns the database off for the whole call: nothing else is asked, everything that needs no database is still written (when in doubt, write), a fixed note says so",
@@ -658,10 +700,11 @@ try:
     # ---- 11. what the step is made of --------------------------------------------------------------------------------------------------
     check("11a. after every call above the clone is byte for byte what it was: the step writes nothing into a repository", tree(repo) == before, sorted(set(tree(repo)) ^ set(before)))
     src = open(os.path.join(ROOT, "tools", "db", "main_dashboard.py"), encoding="utf-8").read()
-    imports = sorted(set(re.findall(r"^\s*(?:import|from)\s+([a-z_]+)", "\n".join(ln for ln in src.splitlines() if not ln.lstrip().startswith("#")), re.M)))
+    parsed = ast.parse(src)
+    imports = sorted({a.name.split(".")[0] for n in ast.walk(parsed) if isinstance(n, ast.Import) for a in n.names} | {n.module.split(".")[0] for n in ast.walk(parsed) if isinstance(n, ast.ImportFrom) and n.module})
     code_only = "\n".join(ln.split("  #")[0] for ln in src.splitlines() if not ln.lstrip().startswith("#"))
     check("11b. standard library only, no web or mail module, one place that starts another program (the database tool), no connection string read anywhere",
-          imports == ["argparse", "datetime", "glob", "json", "os", "re", "subprocess", "sys", "tempfile", "zoneinfo"] and code_only.count("subprocess.run(") == 1
+          imports == ["argparse", "ast", "datetime", "glob", "json", "os", "re", "subprocess", "sys", "tempfile", "zoneinfo"] and code_only.count("subprocess.run(") == 1
           and not re.search(r"urllib|http\.client|requests|socket|smtplib|NEON_DATABASE_URL|DATABASE_URL|password", code_only), imports)
     check("11c. every database question is ONE read-only statement neon_db.py's sql accepts (it starts with select, has no semicolon), and the board question fetches no name, note or free text",
           all(re.match(r"^(select|with)\b", q, re.I) and ";" not in q and not re.search(r"\b(insert|update|delete|drop|alter|create|truncate|grant)\b", q, re.I) for q in md.SQL.values())
@@ -682,6 +725,11 @@ try:
           [x["match"] for x in skipf["cred_skip"]] == ["florida community care"] and all("why" in x for x in skipf["cred_skip"]) and md.load_skips(ROOT) == ["florida community care"]
           and all(s in open(os.path.join(ROOT, "nightly", "main_dashboard_step.md"), encoding="utf-8").read()
                   for s in ("tools/db/main_dashboard.py build --run", "ArtifactData", "batch", "load-docs --src", "--source main_dashboard", "never retry")))
+    printed += [x.decode("utf-8", "replace") for x in (p.stdout, p.stderr, q.stdout, q.stderr)]
+    outs = [os.path.join(tmp, d) for d in sorted(os.listdir(tmp)) if d.startswith("out")] + [os.path.join(ws, "outbox")]
+    text = "\n".join(all_text(o) for o in outs); leaks = sorted({s for s in SECRETS if s in text or any(s in x for x in printed)})
+    check("11f. and once more at the very end: the planted patient-like text is in NO output file of ANY call of this test (%d folders, %d printed texts)" % (len(outs), len(printed)),
+          len(outs) >= 30 and len(printed) >= 60 and not leaks and "fake line" not in text and PLANT not in text, leaks)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

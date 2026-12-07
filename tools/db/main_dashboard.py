@@ -29,13 +29,20 @@
 #   - A board card is William's when its status says so (the board's own turnOf). Its list: a denial card id -> Denials; else the
 #     leading capitals of its 'need' through boards/templates/irb_categories.json; else its 'ask'; else Billing Questions.
 #   - The next credentialing task (William's rule): the most dollars blocked comes first, EXCEPT that a task due within 14 days or
-#     overdue jumps ahead, earliest deadline first. practices/ehpa/dashboard_skip.json names tasks never to pick.
+#     overdue jumps ahead, earliest deadline first. The tasks are the open cards of the Credentialing Board; a card's dollars blocked
+#     are what Neon's live payer tracker shows billed and unpaid 45 days or more at the payers of that card that stopped or never
+#     paid (the card of a payer code is read - never run - from CARD_FOR in scripts/helpers/run_alerts.py).
+#     practices/ehpa/dashboard_skip.json names tasks never to pick.
 #   - No patient data in any document: counts, dollars, dates, fixed labels and sentences this code composes from numbers. Free text of
-#     a board card, a run headline or a run log is NEVER copied. The one text taken from a card is a credentialing card's name and next
-#     step (payers and enrollments, not patients): a card whose text looks like patient data is skipped, not shown, and the text is
-#     clipped to 160 characters - the Monday scorecard's own test.
+#     a board card, a run headline or a run log is NEVER copied. The ONE text taken from a card is a credentialing card's NAME (a payer
+#     or an enrollment, not a patient): a card whose name looks like patient data is skipped, not shown (the Monday scorecard's own
+#     test), and the name is clipped to 160 characters. A card's next step is NOT copied - on the live board that text holds names
+#     and sign-in hints - the page gets a fixed sentence and the link to the card's board.
 #   - series, lists, amd and cred are written only when they differ from the newest copy Neon holds, when that copy is older than 24
-#     hours, when Neon cannot be asked, or with --force-all. When in doubt it writes.
+#     hours, when Neon cannot be asked, or with --force-all. When in doubt it writes - with ONE exception, so that the page never goes
+#     back in time: a run that has no board read of its own takes Neon's daily copy of the board, and a document built from that copy
+#     does not replace a stored one built from a NEWER read (the lists by their as_of; the credentialing task while the stored one is
+#     of today). The line then says "stored copy is newer".
 #   - Same inputs and the same --now give byte-identical files: one clock reading, sorted keys.
 # Writes (into the WORKSPACE outbox; it REFUSES a folder inside a git checkout - the repository is public and carries no revenue totals):
 #   <out>/docs/<collection>/<run stamp>.json   one compact JSON per document it decided to write - the layout
@@ -58,8 +65,8 @@
 #                  sub-folder), or one JSON file {card id: card} / {"items": ...} / a list of cards with an id
 #   --cred-rows    the cred_board_rows.json the cascade saves in its STEP 4b
 #   --neon-json    a file of canned answers in place of Neon (the self-test): {"stored": [...], "claim_runs": [...], "items": [...],
-#                  "cred_cards": [...], "cred_tasks": [...], "scorecard": [...]} - each value the row list neon_db.py sql would print
-import argparse, datetime, glob, json, os, re, subprocess, sys, tempfile
+#                  "cred_cards": [...], "payer_stuck": [...], "scorecard": [...]} - each value the row list neon_db.py sql would print
+import argparse, ast, datetime, glob, json, os, re, subprocess, sys, tempfile
 
 VERSION = "2026-12-07.1"
 DASHBOARD_URL = ""                                                  # the ehpa Main Dashboard page - not published yet: put its https link HERE (--url overrides it)
@@ -147,7 +154,8 @@ NOTES = {
 NOTE_SUBS = "Claims and dollars AdvancedMD lists as sent in its claim runs, by the date it stamps on each run; the list can be incomplete and a day with no listed run is left empty."
 NOTE_EFF = "Average days for the visits entered in AdvancedMD in each month, from the Claimocity feed: service to feed file, service to entered, feed file to entered; the billed columns are not in our records."
 NOTE_FIN = "Stand-ins from our own records, not AdvancedMD's tiles: the open insurance balance the runs record, the two column counts, feed visits entered and their fees, payments the runs posted; adjustments are not recorded."
-NEXT_STEP_BOARD = "Open the Credentialing Board for the next step."
+NEXT_STEP_BOARD = "Open this card on the Credentialing Board: its next step is written there."
+NEXT_STEP_PAYER = "This payer stopped paying or never paid: check enrollment and network status, where its ERA and EFT go, and the unpaid claims. Details are on its card."
 
 # ---- the Monday scorecard's test for card text that looks like patient data (scripts/helpers/weekly_scorecard.py - the self-test proves the two agree)
 VOCAB = {"NPI", "CAQH", "PECOS", "DEA", "OIG", "LEIE", "CMS", "NPPES", "PTAN", "EFT", "ERA", "MD", "DO", "ARNP", "APRN", "PA", "LLC", "FL",
@@ -355,8 +363,11 @@ SQL = {
              "jsonb_typeof(body->'notes') = 'array' then body->'notes' else '[]'::jsonb end) n where n->>'who' = 'William')))::text, '[]'), "
              "max(loaded_at)::text, count(*) from raw.documents where source = 'insurance_refresh_board' and collection = 'items' "
              "and (body->>'status') is distinct from 'done'",
-    "cred_cards": "select doc_id, name, due, turn, left(need, 400) from ehpa.credentialing_items",
-    "cred_tasks": "select title, usd_at_stake, due_date::text from public.cred_todo_ranked where lane = 'cred'",
+    # the credentialing cards: id, name, deadline and whose step - never the card's free text
+    "cred_cards": "select doc_id, name, due, turn, (select max(loaded_at)::text from raw.documents where source = 'credentialing_board' "
+                  "and collection = 'cred') from ehpa.credentialing_items",
+    # the live payer tracker: what is billed and unpaid 45+ days at each payer that stopped or never paid
+    "payer_stuck": "select carrier_code, coalesce(unpaid_due_billed, 0)::text, status from amd.payer_tracker where status in ('WARNING', 'NEVER PAID')",
     "scorecard": "select stamp, finished_at::text, status, summary->>'period_from', summary->>'period_to' from ops.routine_runs "
                  "where routine = 'scorecard' order by finished_at desc nulls last limit 1",
 }
@@ -580,6 +591,7 @@ class Call:
         self.today = et_day(now); self.today_d = as_date(self.today)
         self.reg = os.path.join(repo, "practices", "ehpa", "registers")
         self.notes = []; self.facts = {}
+        self.basis = {}                                             # lists / cred: the time of the board read each was built from
 
     def note(self, key):
         if NOTES[key] not in self.notes: self.notes.append(NOTES[key])
@@ -941,6 +953,7 @@ def build_lists(c, board_items):
         began = turn_began(card); w = parse_time(card.get("w"))
         if began and c.now - datetime.timedelta(hours=24) <= began <= c.now + datetime.timedelta(minutes=5) and not (w and w >= began): g["new"] += 1
     doc = {"schema": "ehpa-dashboard-lists/1", "as_of": iso(as_of), "claude": {"n": claude["n"], "usd": round(claude["usd"], 2)}}
+    if as_of: c.basis["lists"] = as_of
     for k in cats["order"]:
         g = groups[k]; top = sorted(g["top"].items(), key=lambda kv: (-kv[1][1], -kv[1][0], kv[0]))[:4]
         doc[k] = {"n": g["n"], "usd": round(g["usd"], 2), "new": g["new"], "url": BOARD_URL + "#" + k,
@@ -1068,43 +1081,72 @@ def read_cred_rows(path):
     return [r for r in j if isinstance(r, dict)] if isinstance(j, list) else None
 
 
+def card_map(repo):
+    """payer code -> Credentialing Board card id: CARD_FOR of scripts/helpers/run_alerts.py, READ as text (the helper is never run or
+    imported); {} when it cannot be read - then only a payer's own alert card and the codes a card carries itself are known"""
+    try:
+        with open(os.path.join(repo, "scripts", "helpers", "run_alerts.py"), encoding="utf-8") as fh: tree = ast.parse(fh.read())
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "CARD_FOR" for t in node.targets):
+                m = ast.literal_eval(node.value)
+                return {str(k): str(v) for k, v in m.items()} if isinstance(m, dict) else {}
+    except (OSError, ValueError, SyntaxError, RecursionError, MemoryError): pass
+    return {}
+
+
+def stuck_by_card(c, cards):
+    """{card id: dollars billed and unpaid 45+ days at its payers that stopped or never paid} from Neon's live payer tracker; None when
+    Neon cannot say. A payer code belongs to the card run_alerts.py gives it (CARD_FOR, else pay-alert-<code>); when that card is not
+    among the cards, to the card that carries the code in its own payment_alert."""
+    rows = c.neon.ask("payer_stuck")
+    if rows is None: return None
+    cmap = card_map(c.repo); ids = {str(r.get("id") or "") for r in cards}; own = {}
+    for r in cards:
+        if isinstance(r.get("payment_alert"), dict):
+            for code in r["payment_alert"]: own.setdefault(str(code), str(r.get("id") or ""))
+    out, lost = {}, 0
+    for r in rows:
+        code = str(r[0] if r else "").strip(); usd = dollars(r[1]) if len(r) > 1 else None
+        if not code or not usd or usd <= 0: continue
+        cid = cmap.get(code) or "pay-alert-" + re.sub(r"[^a-z0-9]", "", code.lower())
+        if cid not in ids: cid = own.get(code, cid)
+        if cid not in ids: lost += 1; continue
+        out[cid] = round(out.get(cid, 0.0) + usd, 2)
+    c.facts["cred_dollars"] = {"payer_codes": len(rows), "cards_with_dollars": len(out), "codes_without_card": lost, "card_map": len(cmap)}
+    return out
+
+
 def build_cred(c, cred_rows):
     skips = load_skips(c.repo)
     if skips is None: c.note("cred_skip"); return None, "could not be built"
-    cards, source = None, None
+    cards, source, copied = None, None, None
     if cred_rows:
-        cards = c.guard("the credentialing rows", lambda: read_cred_rows(cred_rows), None)
-        if cards is not None: source = "card list"
-    if cards is None:
+        cards = c.guard("the credentialing rows", lambda: read_cred_rows(cred_rows), None) or None
+        if cards: source = "card list"
+    if not cards:
         rows = c.neon.ask("cred_cards")
-        if rows: cards, source = [{"id": r[0], "name": r[1], "due": r[2], "turn": r[3], "need": r[4]} for r in rows if len(r) >= 5], "database copy"
-    tasks = c.neon.ask("cred_tasks") or []
-    if cards is None and not tasks:
+        cards = [{"id": r[0], "name": r[1], "due": r[2], "turn": r[3]} for r in rows or [] if len(r) >= 4] or None
+        if cards: source = "database copy"; copied = max([t for t in (parse_time(r[4]) for r in rows if len(r) > 4) if t], default=None)
+    if not cards:
         c.note("cred_none"); return None, ("database not reachable" if c.neon.failed and not cred_rows else "no source")
+    basis = c.now if source == "card list" else copied            # the run's own read is of now; Neon's copy is as old as its newest card
+    if basis: c.basis["cred"] = basis
+    stuck = c.guard("the payer tracker", lambda: stuck_by_card(c, cards), None)
     cands, withheld, skipped = [], 0, 0; counts = {"overdue": 0, "due_14": 0, "open": 0}; soon = (c.today_d + 14 * DAY).isoformat()
-
-    def tally(due):
+    for r in cards:
+        turn = str(r.get("turn") or "").strip().lower(); turn = turn if turn in ("william", "done") else "claude"
+        if turn == "done": continue                                 # only open tasks
+        due = str(r.get("due") or "").strip(); due = due if as_date(due) else None
         counts["open"] += 1
         if due and due < c.today: counts["overdue"] += 1
         elif due and due <= soon: counts["due_14"] += 1
-
-    def offer(title, need, due, usd, turn):
-        nonlocal withheld, skipped
-        if patient_like(title) or patient_like(need): withheld += 1; return     # a card whose text looks like patient data is skipped, not shown
+        title = r.get("name") or r.get("id")
+        if patient_like(title): withheld += 1; continue             # a card whose name looks like patient data is skipped, not shown
         title = clip(title)
-        if not title: return
-        if any(s in title.lower() for s in skips): skipped += 1; return         # William's skip list: never picked
-        cands.append({"title": title, "need": clip(need), "due": due, "usd": usd, "turn": turn})
-    for r in cards or []:
-        turn = str(r.get("turn") or "").strip().lower(); turn = turn if turn in ("william", "done") else "claude"
-        if turn == "done": continue
-        due = str(r.get("due") or "").strip(); due = due if as_date(due) else None
-        tally(due); offer(r.get("name") or r.get("id"), r.get("need"), due, None, turn)
-    for r in tasks:
-        if len(r) < 3: continue
-        due = str(r[2] or "").strip(); due = due if as_date(due) else None
-        if cards is None: tally(due)
-        offer(r[0], "", due, dollars(r[1]), None)
+        if not title: continue
+        if any(x in title.lower() for x in skips): skipped += 1; continue      # William's skip list: never picked
+        usd = (stuck or {}).get(str(r.get("id") or "")) or None
+        cands.append({"title": title, "due": due, "usd": usd, "turn": turn, "payer": bool(usd) or bool(isinstance(r.get("payment_alert"), dict) and r["payment_alert"])})
     urgent = [x for x in cands if x["due"] and x["due"] <= soon]
     pick = (min(urgent, key=lambda x: (x["due"], -(x["usd"] or 0), x["title"].lower())) if urgent else
             min(cands, key=lambda x: (-(x["usd"] or 0), x["due"] or "9999", x["title"].lower())) if cands else None)
@@ -1115,11 +1157,13 @@ def build_cred(c, cred_rows):
         elif left == 0: why.append("Due today.")
         elif left is not None and left <= 14: why.append("Due in %s (%s)." % (plural(left, "day"), us_day(due)))
         elif pick["usd"]: why.append("The most dollars blocked; no deadline within 14 days.")
-        else: why.append("No deadline within 14 days and no dollars recorded; first on the list.")
-        if pick["usd"]: why.append("%s blocked." % money(pick["usd"]))
-        if pick["turn"]: why.append("William's turn." if pick["turn"] == "william" else "Claude's turn.")
-        nxt = {"title": pick["title"], "why": clip(" ".join(why)), "usd_blocked": pick["usd"], "due": pick["due"], "next_step": pick["need"] or NEXT_STEP_BOARD, "url": CRED_URL}
-    c.facts["cred"] = {"source": source or "dollar tasks", "candidates": len(cands), "withheld": withheld, "skipped_by_rule": skipped, "dollar_tasks": len(tasks)}
+        else: why.append("No deadline within 14 days and no dollars blocked on record; first on the list.")
+        if pick["usd"]: why.append("%s billed and unpaid for 45 days or more." % money(pick["usd"]))
+        why.append("William's turn." if pick["turn"] == "william" else "Claude's turn.")
+        nxt = {"title": pick["title"], "why": clip(" ".join(why)), "usd_blocked": pick["usd"], "due": pick["due"],
+               "next_step": NEXT_STEP_PAYER if pick["payer"] else NEXT_STEP_BOARD, "url": CRED_URL}
+    c.facts["cred"] = dict({"source": source, "candidates": len(cands), "withheld": withheld, "skipped_by_rule": skipped,
+                            "dollars": "payer tracker" if stuck is not None else "not read"}, **c.facts.pop("cred_dollars", {}))
     return {"schema": "ehpa-dashboard-cred/1", "next": nxt, "counts": counts}, None
 
 
@@ -1149,15 +1193,23 @@ def read_stored(c):
     return out
 
 
+SKIP_SAME, SKIP_NEWER = "unchanged", "stored copy is newer"
+
+
 def why_write(c, name, doc, stored, force):
-    """'' when the document may be skipped as unchanged; otherwise why it is written. When in doubt, it is written."""
+    """why a document is written - or one of the two reasons it is skipped (SKIP_SAME, SKIP_NEWER). When in doubt, it is written."""
     if force: return "forced"
     if stored is None: return "no comparison"
     old = stored.get(name)
     if not old: return "first copy"
     t = parse_time(old.get("at"))
-    if not t or c.now - t > datetime.timedelta(hours=24) or t > c.now: return "older than 24 hours"
-    return "" if content(doc) == content(old) else "changed"
+    if not t or t > c.now: return "no comparison"
+    basis = c.basis.get(name)                                       # the time of the board read this document was built from (lists, cred)
+    if basis is not None:
+        seen = parse_time(old.get("as_of")) or t                    # ... and of the read the stored copy was built from: its as_of, else when it was built
+        if seen > basis and (name != "cred" or et_day(t) == c.today): return SKIP_NEWER     # never back in time (the credentialing task counts days, so only within one day)
+    if c.now - t > datetime.timedelta(hours=24): return "older than 24 hours"
+    return SKIP_SAME if content(doc) == content(old) else "changed"
 
 
 # ---- the command -----------------------------------------------------------------------------------------------------------------------
@@ -1209,8 +1261,8 @@ def build(a):
         if doc is None: skipped[name] = why or "could not be built"; continue
         if unsafe_text(doc): c.note("unsafe"); skipped[name] = "could not be built"; continue
         reason = why_write(c, name, doc, stored, a.force_all)
-        if reason: docs[name] = doc; c.facts.setdefault("written_because", {})[name] = reason
-        else: skipped[name] = "unchanged"
+        if reason in (SKIP_SAME, SKIP_NEWER): skipped[name] = reason
+        else: docs[name] = doc; c.facts.setdefault("written_because", {})[name] = reason
     if neon.failed: c.note("neon_off")
     elif neon.mode == "off": c.note("neon_unused")
     status = {"schema": "ehpa-dashboard-status/1", "by": BY[a.routine], "today": c.today, "feed": feed, "columns": cols, "processes": procs,
@@ -1228,7 +1280,7 @@ def build(a):
     if written: write_text(wfile, json.dumps(entries, indent=0))
     last = c.readings[-1] if c.readings else None
     summary = {"schema": "ehpa-dashboard-summary/1", "version": VERSION, "stamp": stamp, "at": iso(now), "routine": a.routine, "today": c.today, "url": url,
-               "out": out, "written": written, "skipped": skipped, "notes": list(c.notes), "neon": {"state": neon.state(), "reads": dict(neon.reads)},
+               "out": out, "written": written, "skipped": skipped, "notes": list(c.notes), "neon": {"state": neon.state(), "reads": {k: neon.reads.get(k, "not asked") for k in SQL}},
                "writes_file": wfile if written else None, "neon_copy": "python3 tools/db/neon_db.py load-docs --src %s --source %s" % (os.path.join(out, "docs"), NEON_SOURCE),
                "headline": {"columns": dict(last["vals"], at=iso(last["t"])) if last else None, "feed": feed, "processes": [p["key"] for p in procs],
                             "series_days": len(series["days"]["d"]) if series else 0,
