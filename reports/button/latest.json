@@ -1,13 +1,13 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-07T1843Z",
+ "stamp": "2026-12-08T0039Z",
  "mode": "live",
  "status": "ok",
  "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 1 checks $0.00 -> 0 checks $0.00; recovered this week $0.00 on 0 claims",
- "note": "",
+ "note": "six-hourly columns run 7:39 PM ET",
  "run_url": "",
- "started": "2026-12-07T18:43:40Z",
- "ended": "2026-12-07T18:53:51Z",
+ "started": "2026-12-08T00:44:43Z",
+ "ended": "2026-12-08T00:53:49Z",
  "summary": {
   "columns": {
    "before": {
@@ -57,15 +57,15 @@
    "visits": 2823,
    "charts": 515,
    "over_365": {
-    "n": 520,
-    "dollars": 24887.2
+    "n": 521,
+    "dollars": 25020.2
    }
   },
   "denials": {
    "visits": 7891,
    "actionable": 81,
    "actionable_amt": 14730.0,
-   "asof": "2026-12-07 18:53 UTC",
+   "asof": "2026-12-08 00:53 UTC",
    "recovered": {
     "week": "2026-12-07..2026-12-13",
     "recovered": 0.0,
@@ -86,14 +86,13 @@
    "counts": {
     "helpers copied": 1579,
     "registers": 2232,
-    "python": "/usr/local/bin/python3",
-    "stedi key": "from the network proxy"
+    "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-07T18:43:40Z",
-   "ended": "2026-12-07T18:43:41Z"
+   "started": "2026-12-08T00:44:43Z",
+   "ended": "2026-12-08T00:44:43Z"
   },
   {
    "name": "columns",
@@ -159,8 +158,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-07T18:43:41Z",
-   "ended": "2026-12-07T18:47:05Z"
+   "started": "2026-12-08T00:44:43Z",
+   "ended": "2026-12-08T00:47:50Z"
   },
   {
    "name": "era",
@@ -173,7 +172,7 @@
     "fallback posted": 0,
     "checks dismissed": 1,
     "checks held": 0,
-    "denial lines recorded": 56
+    "denial lines recorded": 1
    },
    "dollars": {
     "unposted before": 0.0,
@@ -182,17 +181,17 @@
    },
    "lines": [
     {
-     "check": 1053780,
-     "payer": "FLORIDA MEDICARE",
-     "checknumber": "073246826",
+     "check": 1053781,
+     "payer": "HUMANA",
+     "checknumber": "NO-PAY-202612060003624",
      "amount": 0.0,
      "unposted": 0.0,
      "stage": "before"
     }
    ],
    "errors": [],
-   "started": "2026-12-07T18:47:05Z",
-   "ended": "2026-12-07T18:47:16Z"
+   "started": "2026-12-08T00:47:50Z",
+   "ended": "2026-12-08T00:47:57Z"
   },
   {
    "name": "packages",
@@ -203,22 +202,22 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-07T18:47:16Z",
-   "ended": "2026-12-07T18:47:16Z"
+   "started": "2026-12-08T00:47:57Z",
+   "ended": "2026-12-08T00:47:57Z"
   },
   {
    "name": "outstanding",
    "title": "Outstanding claims summary",
    "status": "ok",
-   "summary": "2823 visits on 515 charts, $361039.97 open; 520 over a year ($24887.20)",
+   "summary": "2823 visits on 515 charts, $361039.97 open; 521 over a year ($25020.20)",
    "counts": {
     "visits": 2823,
     "charts": 515,
-    "over 365 days": 520
+    "over 365 days": 521
    },
    "dollars": {
     "open insurance balance": 361039.97,
-    "over 365 days": 24887.2
+    "over 365 days": 25020.2
    },
    "lines": [
     {
@@ -226,89 +225,89 @@
      "name": "[name]",
      "visits": 1281,
      "dollars": 163617.51,
-     "oldest_days": 1050
+     "oldest_days": 1051
     },
     {
      "carrier": "UNI20",
      "name": "[name]",
      "visits": 294,
      "dollars": 57559.58,
-     "oldest_days": 1214
+     "oldest_days": 1215
     },
     {
      "carrier": "FLO99",
      "name": "[name]",
      "visits": 181,
      "dollars": 31863.76,
-     "oldest_days": 455
+     "oldest_days": 456
     },
     {
      "carrier": "UHCMA",
      "name": "[name]",
      "visits": 109,
      "dollars": 22646.4,
-     "oldest_days": 1187
+     "oldest_days": 1188
     },
     {
      "carrier": "BCBS",
      "name": "[name]",
      "visits": 343,
      "dollars": 21302.86,
-     "oldest_days": 1085
+     "oldest_days": 1086
     },
     {
      "carrier": "HUM01",
      "name": "[name]",
      "visits": 84,
      "dollars": 13718.4,
-     "oldest_days": 691
+     "oldest_days": 692
     },
     {
      "carrier": "CAP07",
      "name": "[name]",
      "visits": 41,
      "dollars": 9045.0,
-     "oldest_days": 304
+     "oldest_days": 305
     },
     {
      "carrier": "SIM01",
      "name": "[name]",
      "visits": 28,
      "dollars": 6023.0,
-     "oldest_days": 78
+     "oldest_days": 79
     },
     {
      "carrier": "MCAD",
      "name": "[name]",
      "visits": 71,
      "dollars": 5818.91,
-     "oldest_days": 339
+     "oldest_days": 340
     },
     {
      "carrier": "SUN01",
      "name": "[name]",
      "visits": 39,
      "dollars": 4183.17,
-     "oldest_days": 283
+     "oldest_days": 284
     },
     {
      "carrier": "CIG09",
      "name": "CIGNA HEALTH PLANS HMO/PPO/O",
      "visits": 28,
      "dollars": 4078.02,
-     "oldest_days": 836
+     "oldest_days": 837
     },
     {
      "carrier": "TRI05",
      "name": "[name]",
      "visits": 82,
      "dollars": 2854.58,
-     "oldest_days": 828
+     "oldest_days": 829
     }
    ],
    "errors": [],
-   "started": "2026-12-07T18:47:16Z",
-   "ended": "2026-12-07T18:47:18Z"
+   "started": "2026-12-08T00:47:57Z",
+   "ended": "2026-12-08T00:47:59Z"
   },
   {
    "name": "denials",
@@ -403,8 +402,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-07T18:47:18Z",
-   "ended": "2026-12-07T18:53:51Z"
+   "started": "2026-12-08T00:47:59Z",
+   "ended": "2026-12-08T00:53:49Z"
   }
  ],
  "packages": [],
