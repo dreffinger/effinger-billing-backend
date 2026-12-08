@@ -1,7 +1,7 @@
 {
  "what": "read-only payment monitor of the inpatient-rehab visits at place of service 61 (pos61_monitor.py): chart ids, visit ids, dates of service, codes, carrier codes, reason codes and dollars - no name, no birth date and no member number is ever written here",
  "version": "2026-11-25.4",
- "at": "2026-12-08T00:44:27Z",
+ "at": "2026-12-08T06:43:39Z",
  "today": "12/08/2026",
  "mode": "read only - nothing is ever sent to AdvancedMD; --dry and --live are the same run",
  "baseline_21": {
@@ -113,7 +113,7 @@
  },
  "reads": 23,
  "ended": "",
- "memory": "12/07/2026",
+ "memory": "12/08/2026",
  "unreadable_registers": [],
  "lines": [
   "REHAB AT 61: no inpatient-rehab visit has been entered at place of service 61 yet (at 21 the average was $138.67 on 95 paid of 121 sent)",
