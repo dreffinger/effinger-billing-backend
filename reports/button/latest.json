@@ -1,32 +1,32 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-09T0639Z",
+ "stamp": "2026-12-09T1239Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns 0/0/21/4 -> 0/0/3/4; ERA 0 checks $0.00 -> 0 checks $0.00",
- "note": "columns routine 6h",
+ "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 1 checks $0.00 -> 0 checks $0.00",
+ "note": "6-hourly columns run",
  "run_url": "",
- "started": "2026-12-09T06:45:58Z",
- "ended": "2026-12-09T06:49:54Z",
+ "started": "2026-12-09T13:09:31Z",
+ "ended": "2026-12-09T13:13:02Z",
  "summary": {
   "columns": {
    "before": {
     "charge_review": 0,
     "claim_inspector": 0,
-    "unbilled": 21,
+    "unbilled": 2,
     "exclusions": 4
    },
    "after": {
     "charge_review": 0,
     "claim_inspector": 0,
-    "unbilled": 3,
+    "unbilled": 2,
     "exclusions": 4
    }
   },
   "era": {
    "before": {
-    "checks": 0,
-    "unposted": 0
+    "checks": 1,
+    "unposted": 0.0
    },
    "after": {
     "checks": 0,
@@ -61,32 +61,32 @@
    "summary": "1579 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1579,
-    "registers": 2244,
+    "registers": 2246,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-09T06:45:58Z",
-   "ended": "2026-12-09T06:45:58Z"
+   "started": "2026-12-09T13:09:31Z",
+   "ended": "2026-12-09T13:09:32Z"
   },
   {
    "name": "columns",
    "title": "Claims Center columns",
    "status": "ok",
-   "summary": "CR 0->0, CI 0->0, Unbilled 21->3, Exclusions 4->4",
+   "summary": "CR 0->0, CI 0->0, Unbilled 2->2, Exclusions 4->4",
    "counts": {
     "charge review": 0,
     "claim inspector": 0,
-    "unbilled": 21,
+    "unbilled": 2,
     "exclusions": 4,
     "inspector advisories to bypass": 0,
     "inspector held (not advisory)": 0,
     "inspector bypasses sent": 0,
     "unbilled reason-code rows": 0,
-    "unbilled prior-payor rows": 16,
-    "unbilled rows left alone": 3,
-    "unbilled released": 16,
+    "unbilled prior-payor rows": 0,
+    "unbilled rows left alone": 2,
+    "unbilled released": 0,
     "exclusions dup run 1700294": 0,
     "exclusions crossover run 1700294": "see log",
     "exclusions dup run 1700415": 0,
@@ -98,18 +98,6 @@
    "lines": [
     {
      "column": "unbilled",
-     "kind": "A payment from the prior payor is required before another claim can be",
-     "visits": 16,
-     "ids": "v19389211 v19392347 v19452223 v19453682 v19455351 v19455362 v19455872 v19455895 v19455907 v19455935 v19455951 v19461773 v19461774 v19461781 v19461782 v19462776"
-    },
-    {
-     "column": "unbilled",
-     "kind": "?",
-     "visits": 2,
-     "ids": "v19392347 v19452223"
-    },
-    {
-     "column": "unbilled",
      "kind": "One or more charges within this visit have errors. Charges with errors",
      "visits": 1,
      "ids": "v19448810"
@@ -119,12 +107,6 @@
      "kind": "Insurance order is missing on visit",
      "visits": 1,
      "ids": "v19462480"
-    },
-    {
-     "column": "unbilled",
-     "kind": "When billing Medicare as the non-primary carrier, the MSP Code on the ",
-     "visits": 1,
-     "ids": "v19463803"
     },
     {
      "column": "exclusions run 1700294",
@@ -152,43 +134,40 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-09T06:45:58Z",
-   "ended": "2026-12-09T06:49:51Z"
+   "started": "2026-12-09T13:09:32Z",
+   "ended": "2026-12-09T13:12:53Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "0 checks / $0.00 -> 0 checks / $0.00",
+   "summary": "1 checks / $0.00 -> 0 checks / $0.00",
    "counts": {
     "era_post lines": 0,
     "checks the Post button posted or was offered": 0,
     "fallback posted": 0,
-    "checks dismissed": 0,
+    "checks dismissed": 1,
     "checks held": 0,
-    "denial lines recorded": 0
+    "denial lines recorded": 3
    },
    "dollars": {
-    "unposted before": 0,
+    "unposted before": 0.0,
     "unposted after": 0,
     "posted this run": 0.0
    },
-   "lines": [],
+   "lines": [
+    {
+     "check": 1053800,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "350302695",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    }
+   ],
    "errors": [],
-   "started": "2026-12-09T06:49:51Z",
-   "ended": "2026-12-09T06:49:54Z"
-  },
-  {
-   "name": "packages",
-   "title": "Approval packages",
-   "status": "ok",
-   "summary": "no approved package in the register",
-   "counts": {},
-   "dollars": {},
-   "lines": [],
-   "errors": [],
-   "started": "2026-12-09T06:49:54Z",
-   "ended": "2026-12-09T06:49:54Z"
+   "started": "2026-12-09T13:12:53Z",
+   "ended": "2026-12-09T13:13:02Z"
   }
  ],
  "packages": [],
