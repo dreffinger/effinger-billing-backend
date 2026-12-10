@@ -5,9 +5,13 @@
   "description": "ehpa Practice Database app: a Neon Function that serves William's sign-in page and the ehpa.* views from the practice's Neon Postgres",
   "scripts": {
     "build:client": "node scripts/bundle-client.mjs",
-    "dev": "npm run build:client && neon dev",
-    "deploy": "npm run build:client && neon deploy",
-    "typecheck": "tsc --noEmit"
+    "build:dashboard": "node scripts/bundle-dashboard.mjs",
+    "build": "npm run build:client && npm run build:dashboard",
+    "dev": "npm run build && neon dev",
+    "deploy": "npm run build && npm run test:deploy && neon deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/selftest.mjs && node scripts/test-maindash.mjs && node scripts/test-boardview.mjs",
+    "test:deploy": "node scripts/selftest.mjs && node scripts/test-maindash.mjs --need-browser && node scripts/test-boardview.mjs --need-browser"
   },
   "dependencies": {
     "@neon/config": "^1.13.0",
