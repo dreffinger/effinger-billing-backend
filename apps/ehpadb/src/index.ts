@@ -9,6 +9,8 @@
 // INSERTs into ops.app_access_log, and UPDATEs one thing: the status and note of a work-list row (upo.ts). The CCM routes carry
 // patient names and birth dates, so they exist only behind that gate; nothing a patient owns is in "/", /theme.js or /app.js.
 // The function's native URL is public by design; auth is the gate.
+// One add-on page has its own shell: the ehpa Main Dashboard at /dashboard (maindash.ts) - the page's html and scripts are public
+// and hold no figures; its documents come from /api/dash, behind the same gate as everything else.
 // One dashboard view carries patient identifiers: the Insurance Refresh Board (board.ts). Its list comes with
 // /api/view/insurance_refresh; one card's notes and lookup trail come from POST /api/board/item - the card id travels in the body,
 // never in the address, and the access trail records the chart number that was opened (for a card without one, a short one-way
@@ -27,6 +29,7 @@ import { boardItem } from "./board";
 import { registerUpo } from "./upo";
 import { registerPdb } from "./pdb";
 import { registerCcm } from "./ccm";
+import { registerMainDash } from "./maindash";
 import { HEADER_LINKS } from "./links";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
@@ -66,7 +69,9 @@ app.get("/theme.js", (c) => c.body(THEME_JS, 200, { "content-type": "text/javasc
 // Who is asking. The account row is the authority for the address and for whether its owner has confirmed it. A token by itself only
 // proves which address was typed at sign-up, and sign-up is open, so an account that never confirmed its address does not pass even
 // when the address is on the allowed list. (Google sign-in arrives confirmed.) Answers are kept for a minute to spare the database.
-type Account = { email: string; verified: boolean; at: number };
+// (12/07/2026) A lookup that fails is no answer about the account: the request ends as a failed query does (500, the fixed sentence)
+// and nothing is kept. Until then it was refused as "not confirmed" (403): a database that failed looked like an unconfirmed address.
+type Account = { email: string; verified: boolean; at: number; failed?: true };
 const accounts = new Map<string, Account>();
 async function accountOf(payload: Record<string, unknown>): Promise<Account> {
   const sub = typeof payload.sub === "string" ? payload.sub : "";
@@ -85,7 +90,7 @@ async function accountOf(payload: Record<string, unknown>): Promise<Account> {
     return out;
   } catch (e) {
     console.error("account lookup:", sqlState(e));   // the SQLSTATE only: a message could quote the address or id asked for (sql.ts)
-    return none;
+    return { ...none, failed: true };
   }
 }
 
@@ -111,6 +116,7 @@ app.use("/api/*", async (c, next) => {
     return c.json({ error: "session is not valid; sign in again" }, 401);
   }
   const account = await accountOf(payload); const email = account.email;
+  if (account.failed) return c.json({ error: "the database answered with an error for the sign-in check" }, 500);   // nobody is let in; nobody is told "not allowed" or "not confirmed"
   if (!email || !ALLOWED.includes(email)) {
     console.warn("forbidden email", email || "(none)");
     return c.json({ error: "this account is not allowed to see the practice data" }, 403);
@@ -164,6 +170,7 @@ registerUpo(app, pool, PRACTICE);
 app.get("/api/links", (c) => c.json(HEADER_LINKS));
 registerPdb(app, pool);   // the Practice Database page's views, from ehpa.* / ops.* / raw.* (source practice_db)
 registerCcm(app, pool);   // the CCM notes, from ccm.* - patient names and birth dates, so only ever behind this gate
+registerMainDash(app, pool, { authUrl: AUTH_BASE, idleMinutes: IDLE });   // the Main Dashboard: /dashboard (public shell, no figures) and /api/dash (its documents, behind this gate)
 
 app.notFound((c) => c.text("not found", 404));
 export default app;

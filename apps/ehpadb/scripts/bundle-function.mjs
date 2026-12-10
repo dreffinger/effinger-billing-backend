@@ -3,11 +3,19 @@
 // the same bundle `neon deploy` builds; it exists so a deploy can be made with the Neon API alone, from a container that has
 // no neon CLI session (scripts/deploy-api.sh). The banner restores require / __filename / __dirname for the CommonJS packages
 // inside the bundle (pg uses them); without it the runtime fails with "Dynamic require of ... is not supported".
+// (12/07/2026) src/index.ts carries the Main Dashboard page as well (src/generated/dashboard-bundle.ts, which
+// scripts/bundle-dashboard.mjs makes from tools/db/main_dashboard_page.html). Before anything is built this file asks that the
+// generated copy is there, whole, and made from the page as it is now; if not it stops with one sentence and writes nothing,
+// so the site can never be shipped with /dashboard missing or out of date. Run `npm run build` first (deploy-api.sh does).
 import { build } from "esbuild";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync, crc32 } from "node:zlib";
+import { builtProblem } from "./bundle-dashboard.mjs";
+
+const unbuilt = builtProblem();
+if (unbuilt) { console.error("bundle-function: " + unbuilt); process.exit(1); }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = resolve(root, "dist/index.mjs");

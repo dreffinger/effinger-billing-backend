@@ -178,7 +178,7 @@ function render(v: View) {
   if (board) parts.push(board);
   parts.push(sectionsHtml(v.sections));
   parts.push(board
-    ? `<p class="foot">Generated ${esc(new Date(v.generated_at).toLocaleString("en-US"))} from the practice's Neon Postgres (ehpa.insurance_refresh_cards). This page shows patient names, dates of birth and insurance ids, and is served only to the signed-in account.</p>`
+    ? `<p class="foot">Read ${esc(new Date(v.generated_at).toLocaleString("en-US"))} from the practice's own copy of the board. This page shows patient names, dates of birth and insurance ids, and is served only to the signed-in account.</p>`
     : `<p class="foot">Generated ${esc(new Date(v.generated_at).toLocaleString("en-US"))} from the practice's Neon Postgres (ehpa.* views). Chart ids, dates of service, codes and dollars only.</p>`);
   main.innerHTML = parts.join("");
 }

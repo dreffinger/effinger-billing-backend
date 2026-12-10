@@ -7,6 +7,7 @@
 // Routes are the part of the address after "#": home | upo/... | practice/... | db/<view> | ccm/... | learn/.... The
 // dashboard's old links ("#overview", "#ar", "#insurance_refresh", ...) still work.
 import { $, esc, auth, say, cached, clearCache, forgetToken, nextPage, pageNow, IDLE_MINUTES, PRACTICE, usdK, range, plural, safeUrl } from "./client/core";
+import { pending, tabs, endSession, tellActive } from "./client/session";
 import { showDashboard, dashboardViews, forgetDashboard } from "./client/dashboard";
 import { forgetBoard } from "./client/board";
 import { showUpo, UPO_NAV } from "./client/upo";
@@ -26,10 +27,11 @@ const APPS: [string, string][] = [["home", "Home"], ["upo", "Universal Practice 
 type CcmTotals = { totals?: { notes: number; ready: number; flagged: number; signed: number; patients: number } };
 
 // ---- the header buttons: the practice's pages on claude.ai, asked for after sign-in so the public page names none of them ------
-// A button whose address is a page of this site (a "#..." address) opens it in place; a claude.ai page opens in a new tab - every
+// A button whose address is a page of this site opens it in place, in the same tab: a "#..." address is a page of the hub, a
+// "/..." address a page with its own shell (the Main Dashboard, /dashboard). A claude.ai page opens in a new tab - every other
 // button /api/links serves today, the Insurance Refresh Board's included (the board itself; its read-only page here is in the Practice
 // Database rail). An answer that comes back after a sign-out is not drawn (the sign-in page shows no buttons).
-const SITE_PAGE = /^#[a-z0-9_]+(\/[a-z0-9_-]+)*$/;
+const SITE_PAGE = /^(#[a-z0-9_]+(\/[a-z0-9_-]+)*|\/[a-z0-9_-]+)$/;
 async function showLinks() {
   const box = $("#links");
   try {
@@ -46,6 +48,9 @@ async function showLinks() {
 // ---- idle sign-out (HIPAA asks for a session timeout) ------------------------------------------------------------------------
 // The limit is counted on the wall clock as well as by a timer: a sleeping laptop or a background tab can hold a timer back for
 // hours, so the first activity after the limit has passed (or the tab coming back into view) signs out instead of starting a new count.
+// (12/07/2026) Activity is shared between the open tabs of the site (./client/session): this page says "seen" when it is used and
+// counts the "seen" of another tab - the Main Dashboard page, or a second hub tab - as activity of its own. So the limit means "no
+// activity in any tab of the site in this browser", and a tab left open in the background does not sign out the one in use.
 let idleTimer: number | undefined;
 let lastActive = Date.now();
 const IDLE_MS = IDLE_MINUTES * 60_000;
@@ -56,7 +61,7 @@ function armIdle() {
   idleTimer = window.setTimeout(idleOut, IDLE_MS);
 }
 const idleFor = () => Date.now() - lastActive;
-["click", "keydown", "mousemove", "scroll", "touchstart"].forEach((ev) => addEventListener(ev, () => { if ($("#app").hidden) return; if (idleFor() > IDLE_MS) idleOut(); else armIdle(); }, { passive: true }));
+["click", "keydown", "mousemove", "scroll", "touchstart"].forEach((ev) => addEventListener(ev, () => { if ($("#app").hidden) return; if (idleFor() > IDLE_MS) idleOut(); else { armIdle(); tellActive(); } }, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#app").hidden && idleFor() > IDLE_MS) idleOut(); });
 
 // ---- signing out -------------------------------------------------------------------------------------------------------------------
@@ -64,12 +69,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && !$
 // hangs (a dropped VPN, Wi-Fi coming back after sleep). When the service does not confirm, the browser may still hold the session,
 // so that is said out loud and remembered in a flag (the word "1" - nothing a page showed): the next load, the next sign-in or
 // the connection coming back finishes the sign-out before anything else happens. Other open tabs of the app clear themselves too.
-const PENDING = "ehpa-signout-pending";
-const pending = {
-  get: () => { try { return localStorage.getItem(PENDING) === "1"; } catch { return false; } },
-  set: (on: boolean) => { try { if (on) localStorage.setItem(PENDING, "1"); else localStorage.removeItem(PENDING); } catch { /* storage is off: the page is cleared all the same */ } },
-};
-const tabs: BroadcastChannel | null = typeof BroadcastChannel === "function" ? new BroadcastChannel("ehpa-session") : null;
+// The flag (pending), the channel to the other tabs (tabs) and the call that ends the session at the sign-in service (endSession)
+// are in ./client/session, shared with the Main Dashboard page (/dashboard), which ends its page on the same signals.
 
 function clearPage(msg?: string) {
   nextPage();   // an answer still on its way belongs to the session that just ended
@@ -77,24 +78,17 @@ function clearPage(msg?: string) {
   forgetToken(); clearCache(); forgetDashboard(); forgetBoard(true);
   showSignIn(msg);   // which also puts the page's own title back (a CCM page's heading is a patient's name)
 }
-async function endSession(): Promise<boolean> {
-  let ended = false;
-  try {
-    // the service gets ten seconds: a request that hangs counts as not confirmed, so it is said out loud and remembered like a refusal
-    const r: any = await Promise.race([auth.signOut(), new Promise((res) => window.setTimeout(() => res({ error: "no answer" }), 10_000))]);
-    ended = !r?.error;
-  } catch { /* offline, or the sign-in service refused */ }
-  forgetToken();   // a token that was on its way while the page was being cleared is not kept
-  pending.set(!ended);
-  return ended;
-}
 async function signOut(reason?: string) {
   clearPage(reason);
   pending.set(true);
   try { tabs?.postMessage("out"); } catch { /* no other tab to tell */ }
   if (!(await endSession()) && $("#app").hidden) say("This page is cleared, but the sign-in service did not confirm the sign-out, so this browser may still hold the session. It is closed as soon as the service can be reached. Close the browser if you are leaving this computer.", "err");
 }
-tabs?.addEventListener("message", (ev) => { if (ev.data === "out" && !$("#app").hidden) clearPage("Signed out in another tab."); });
+tabs?.addEventListener("message", (ev) => {
+  if ($("#app").hidden) return;   // signed out: nothing to clear, nothing to count
+  if (ev.data === "out") clearPage("Signed out in another tab.");
+  else if (ev.data === "seen") armIdle();   // someone is using another tab of the site: that counts here too
+});
 addEventListener("online", () => { if ($("#app").hidden && pending.get()) void endSession().then((ok) => { if (ok && $("#app").hidden) say("Signed out.", ""); }); });
 // a sign-out the service never confirmed is finished before a new sign-in starts (otherwise the return from Google would be signed out again)
 async function settled(): Promise<boolean> {

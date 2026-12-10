@@ -162,8 +162,21 @@ pre.json .k{color:var(--accent-2)}pre.json .s{color:var(--ok)}pre.json .nn{color
    five schemes like every other page. Its Stedi lookups and API results share --accent-2, as on the board they share one blue
    (--cascade is a pale chart fill on Light and does not read as text there) */
 .rb-asof{font-size:13px;color:var(--muted);max-width:90ch;margin:0 0 12px}.rb-asof.stale{color:var(--warn)}
-.rb-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.rb-tools input{flex:1 1 260px;border-radius:999px;padding:9px 14px;font-size:16px;-webkit-appearance:none;appearance:none}.rb-tools input::placeholder{color:var(--muted)}
+.rb-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.rb-tools input{flex:1 1 340px;border-radius:999px;padding:9px 14px;font-size:16px;-webkit-appearance:none;appearance:none}.rb-tools input::placeholder{color:var(--muted)}
 .rb-count{font-size:12.5px;color:var(--dim);margin:0 0 8px}.rb-empty{color:var(--muted);padding:18px 4px}
+/* (12/07/2026) the board's three lists, then All: a row of buttons right above the cards that picks which list shows (the filters
+   above go on working inside it). The list in use looks like the site's other chosen rows (.doclist): soft accent ground, accent
+   edge. The number on a list is the site's chip, in the Your turn tile's colour while the list has cards on William's turn. */
+.rb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.rb-tab{display:inline-flex;align-items:center;gap:6px 10px;min-width:0;min-height:44px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--muted);font:700 14px/1.2 var(--font);text-align:left;cursor:pointer}
+.rb-tab:hover{border-color:var(--accent);color:var(--ink)}
+.rb-tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.rb-tl{overflow-wrap:anywhere}.rb-tn{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent);border-color:var(--accent)}
+.rb-tab.zero .rb-tn{color:var(--muted);border-color:var(--line);background:transparent}
+.rb-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rb-keeps{font-size:13px;color:var(--muted);max-width:90ch;margin:-2px 0 10px}
+.rb-else{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rb-else .chipbtn{min-height:44px;padding:8px 14px;color:var(--accent);border-color:var(--accent)}
+.rb-up{margin:14px 0 0}.rb-up .btn{min-height:44px}
 .rb-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(240px,2fr) 84px 132px;gap:12px 18px;align-items:start}
 .rb-card>*{min-width:0}.rb-card.t-done{opacity:.8}.rb-card.is-new{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}.rb-wide{grid-column:1/-1}
 .rb-who{font-weight:700;font-size:16px;overflow-wrap:anywhere}
@@ -194,20 +207,27 @@ pre.json .k{color:var(--accent-2)}pre.json .s{color:var(--ok)}pre.json .nn{color
 .rb-api .ab{background:var(--bg-deep);border:1px solid var(--line);border-left:4px solid var(--accent-2);border-radius:8px;padding:8px 12px}
 .rb-api .ah{display:flex;justify-content:space-between;gap:10px;font:700 12px var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--accent-2);margin-bottom:3px}
 .rb-api .ax{font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;word-break:break-word;color:var(--ink-2)}
-@media (max-width:860px){.rb-card{grid-template-columns:1fr}.rb-amt{text-align:left}}
+@media (max-width:860px){.rb-card{grid-template-columns:1fr}.rb-amt{text-align:left}
+  .rb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.rb-tab{flex-direction:column;align-items:flex-start;padding:8px 12px}
+  .rb-tn{white-space:normal}}
+/* two lists to a line up to 640 px: with four to a line a large total did not fit its button there. And in the narrow layouts the
+   number may break at a blank ("17 ·" over the dollars) instead of running past its button */
+@media (max-width:640px){.rb-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.rb-trail .tr{grid-template-columns:16px 1fr}.rb-trail .res{grid-column:2}}
+/* the narrowest phones (320 px): the search box's hint in smaller letters, so that it can be read whole; what is typed keeps its 16 px */
+@media (max-width:359px){.rb-tools input::placeholder{font-size:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div><div class="brand"><a href="#home">ehpa · Practice Applications</a></div><div class="note">Runs inside the practice's Neon project · sign-in required</div></div>
+    <div><div class="brand"><a href="#home">ehpa · Practice Applications</a></div><div class="note">Runs on the practice's own database · sign-in required</div></div>
     <div class="tools">
       <div class="pal" role="group" aria-label="Color scheme" id="pal">${pal}</div>
       <div id="session" hidden style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="who" class="note"></span><button class="btn" id="refresh" type="button">Refresh</button><button class="btn" id="signout" type="button">Sign out</button></div>
     </div>
   </header>
-  <nav class="links" id="links" aria-label="The practice's pages on claude.ai" hidden></nav>
+  <nav class="links" id="links" aria-label="The practice's pages" hidden></nav>
   <nav class="appbar" id="appbar" aria-label="Applications" hidden></nav>
   <div class="status" id="status" role="status" aria-live="polite"></div>
 

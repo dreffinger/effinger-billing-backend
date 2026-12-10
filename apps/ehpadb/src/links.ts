@@ -16,8 +16,11 @@ export const CCM_HUB_BUILD = art("Fsc6yZZLxuumAiJG9FAp8K");
 export const APPROVALS_PAGE = art("HuYd2bSm2NxkFgYRqra7wR");
 
 // the header buttons (William 11/12/2026: "add a button that goes to the insurance refresh board"; the CCM pages and the
-// Practice Database page beside it)
+// Practice Database page beside it). The first one is a page of this site, not of claude.ai: the Main Dashboard (/dashboard,
+// maindash.ts) - a "/..." address opens in the same tab. (Someone can still open the two in two tabs: the tabs of the site share
+// their activity - src/client/session.ts - so the one left in the background does not sign out the one in use.)
 export const HEADER_LINKS: Link[] = [
+  { key: "dash", label: "Main Dashboard", url: "/dashboard", note: "The first page of the day, on this site: the nine squares, financial health, credentialing and the back-end runs" },
   { key: "pdb", label: "Practice Database", url: PRACTICE_DB_PAGE, note: "The Practice Database page on claude.ai: its own database, the census inputs, every billing run" },
   { key: "irb", label: "Insurance Refresh Board", url: INSURANCE_REFRESH_BOARD, note: "Patients whose coverage is being resolved, refreshed daily" },
   { key: "ccm", label: "CCM Documentation Hub", url: CCM_HUB, note: "Read and sign the CCM late-entry notes (signing happens there)" },

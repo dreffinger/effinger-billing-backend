@@ -4,7 +4,8 @@ PLAIN ENGLISH: William's own page over the practice's permanent store, live at h
 project** (ehpa-database, `steep-rain-79347575`) as a Neon Function, next to the Postgres that holds every board, run, register
 and report (`tools/db/neon_db.py`, `tools/db/neon_schema.sql`, `tools/db/ccm_schema.sql`). Nothing is hosted anywhere else, so the
 Neon BAA covers it. One sign-in opens the hub: Universal Practice Optimization, My practice, the **ehpa Practice Database** (the
-billing dashboard and the Practice Database page's views), the **CCM notes** and Learn.
+billing dashboard and the Practice Database page's views), the **CCM notes** and Learn. One add-on page has an address of its
+own: the **ehpa Main Dashboard** at `/dashboard` (its section is below).
 
 - **Sign-in:** Neon Auth (Managed Better Auth) on the branch, Google or email + password. The browser gets a 15-minute JWT and sends
   it as `Authorization: Bearer` on every `/api` call; the function verifies it against the branch's JWKS, then checks that the
@@ -17,7 +18,8 @@ billing dashboard and the Practice Database page's views), the **CCM notes** and
   arrives after the page moved on or the session ended is dropped, never drawn - on the dashboard and the Insurance Refresh Board,
   the Practice Database page's views and the CCM notes alike (and the header buttons are not put back on the sign-in page).
 - **Public answers (no data):** `/` (the shell), `/theme.js` (applies the remembered color scheme before the first paint), `/app.js`
-  (the bundled client), `/health`. None of them names a claude.ai page or carries a patient's data.
+  (the bundled client), `/health`, and the Main Dashboard's shell and scripts (`/dashboard`, `/dashboard/shim.js`,
+  `/dashboard/page-<n>.js`). None of them names a claude.ai page or carries a patient's data or a figure of the practice.
 - **Data - every route below is behind that gate, and every request is written to `ops.app_access_log`:**
   - `/api/views`, `/api/view/<name>`: the generic views (`src/views.ts`) over `ehpa.*` and `ops.*`; one of them,
     `insurance_refresh`, is the Insurance Refresh Board (below).
@@ -36,17 +38,70 @@ billing dashboard and the Practice Database page's views), the **CCM notes** and
     routes need no schema change. Merge that branch (and draft PR #28, whose copy of this folder this branch starts from) before
     this one; once the file is here, `tools/selftest/test_ehpadb_app.py` checks that it builds every view `src/ccm.ts` reads.
   - `/api/upo/...` (`src/upo.ts`): Universal Practice Optimization; its work-list POST is the app's one write.
-  - `/api/links`: the header buttons - Practice Database page, Insurance Refresh Board, CCM Documentation Hub, CCM Hub Build
-    (`src/links.ts`). Each opens its claude.ai page in a new tab; the Insurance Refresh Board button opens the board itself,
-    where notes are posted (the board's read-only page on this site is in the Practice Database rail, `#db/insurance_refresh`).
+  - `/api/links`: the header buttons - Main Dashboard, Practice Database page, Insurance Refresh Board, CCM Documentation Hub,
+    CCM Hub Build (`src/links.ts`). Main Dashboard is a page of this site and opens in the same tab (`/dashboard`); each of the
+    other four opens its claude.ai page in a new tab; the Insurance Refresh Board button opens the board itself, where notes
+    are posted (the board's read-only page on this site is in the Practice Database rail, `#db/insurance_refresh`).
+  - `/api/dash` (`src/maindash.ts`): the Main Dashboard's five documents - counts, dollars, dates and fixed labels, no patient
+    names. Read-only.
 - **The Insurance Refresh Board** (`#db/insurance_refresh`) is the one dashboard page that shows patients: the board's cards
   from `ehpa.insurance_refresh_cards` (names, dates of birth, insurance ids), read-only, as fresh as the last nightly copy
   (`nightly/practice_db_sync_prompt_v1.txt`). `src/board.ts` reads it, `src/boardview.ts` draws the cards with the board's own
-  rules (ported from `boards/templates/tracker.html`; `npm test` runs both side by side and fails when they differ) and
-  `src/client/board.ts` keeps the filters and the search. The list comes with the view; one card's notes and lookup trail
-  come from `POST /api/board/item` with the card id in the body, so an id never sits in an address. Nothing of it is written
-  to the browser's storage, and signing out empties the page. Posting a note or handing a patient to Claude stays on the board
-  on claude.ai, which the page links to. It is drawn with the palette tokens, so it follows the five color schemes.
+  rules (carried over from `boards/templates/tracker.html`; `npm test` runs both side by side and fails when they differ) and
+  `src/client/board.ts` keeps the chosen list, the filters and the search. The list comes with the view; one card's notes and
+  lookup trail come from `POST /api/board/item` with the card id in the body, so an id never sits in an address. Nothing of it
+  is written to the browser's storage, and signing out empties the page. Posting a note or handing a patient to Claude stays on
+  the board on claude.ai, which the page links to. It is drawn with the palette tokens, so it follows the five color schemes.
+  - **The three lists (12/07/2026).** The view has the board's three lists - **Insurance**, **Denials**, **Billing
+    Questions** - and then **All**, as a row of buttons right above the cards: the board's lists, in the board's order, with
+    the board's names. A list picks the cards, and the filters (Your turn, New for you, Open, Claude's turn, Done,
+    Everything) work inside it. The number on a list is the cards on your turn in that list, with their dollars. The view
+    opens on Insurance. Billing Questions also keeps every card that fits no other list, and says so. A list with nothing
+    to show under the chosen filter names the lists that do have cards, as buttons. A search looks through every card of
+    every list. Under a list of three cards or more a button, **Back to the lists**, brings the row of lists back into view
+    (a long list on a phone ends far below it).
+  - **"Also on this chart"** (the board's line of 11/02/2026, carried 12/07/2026): a card says which other cards carry the
+    same AMD chart number and where each one stands - "your turn", "open", or "done" with the day - because the answer being
+    asked for may already be on one of them. The server works the line out from all the cards at once and sends only the
+    finished line. Cards that tie on name and dollars also come out the same way round as on the board page: the server hands
+    the cards over in the order of their ids, the order the board page gets them in.
+  - **Which list a card belongs to is the board's own file**, `boards/templates/irb_categories.json` - the file the board page
+    carries a copy of and the Main Dashboard's nightly step reads. The site has no second copy of that rule:
+    `src/boardview.ts` reads the file when the site is built (`catOf`), the server asks it for every card (`cardOf` in
+    `src/board.ts`) and sends each card with the name of its list. For that, the list of cards reads nine stored fields of
+    each card next to the view (`raw.documents`, joined by the card's id): the card's id, whether its need is text, `ask`,
+    `cat`, the amount, where its charge was seen, and the chart numbers that last one is checked against. No view of the
+    database changed. Only four things made from them reach the browser: the list's name, the amount read the way the
+    board reads it, the facility the card's charge came from when it still belongs to the card (the board's rule of
+    11/12/2026), and the "Also on this chart" line. `ask`, `cat` and the stored chart numbers read for those never leave the
+    server (a card's chart number comes from the view, as before). Both facility badges - the one of the card's charge and
+    the older one of the chart's newest visit - leave cut down to what the card shows: name, kind, date, where the patient
+    lives, and for the charge the visit, its code, how it was found and the other places billed.
+  - **What keeps the two pages the same:** `scripts/test-boardview.mjs` cuts the board page's own code out of
+    `boards/templates/tracker.html` and runs it next to the site's over made-up cards. It fails when the two would put a card
+    in a different list, show different cards, count or add up differently, order or word anything differently, or when the
+    file the site was built with is not the one the board page carries. Since the review of 12/07/2026 it also runs the
+    page's whole drawing of a card and holds every card against the site's piece by piece (the mark for the turn and for New,
+    the facility badge, the name, the id line, the lead words, the first sentence, every line under it, the amount, the
+    pills, how many lookups and notes); it runs the page's own code for the line under the row of lists and for "Back to the
+    lists"; and it asks both sides again with made-up files of the lists put into both (every step of the rule leading to a
+    list of its own, the steps in each of their 24 orders, a title with `&`, `<` and quotes). What cannot be run next to each
+    other is pinned by two short codes over the page's text - whose turn a card is and whether it is new (the database
+    answers those on the site), and what a press does on the board page. When the board page changes any of it the test
+    fails until the site is brought along; the test's own lines above each code say how.
+  - **The same test presses the site's view in a real browser** (Playwright's Chromium; where it is not installed the test
+    says SKIPPED and the rest decides, and with `--need-browser`, which a deploy gives, it fails instead). The site's own
+    browser code is put into the site's own page with the site's own styles, with a stand-in for its one call to the server,
+    and pressed: every list with every filter on eight made-up boards, a list that an empty list offers, a search and the two
+    ways out of it, signing out, a button whose name is no list, a card's notes, "Back to the lists", and the row of lists
+    at nineteen widths from 320 px to 1440 px with very large made-up totals. After each press what the browser shows is held
+    against what the board page's own code shows for the same cards.
+  - **Where the site is knowingly not the board page** (each is named in the test, with its reason): the site prints the
+    lines under a card's first sentence on the card, where the board page folds them under "Details" (whether the site should
+    fold them too is William's to decide); the site shows a card's newest note on the card and its notes, lookups and API
+    results when the card is opened; a card with no facility at all says "facility not on file yet" on the site also when
+    its chart number is kept under `pid` (the board page says it only for `amdid`); and on a malformed card - a list where a
+    badge's name belongs, a last-change date that is not text - the site drops the value where the board page prints it.
 - **Audit:** every allowed `/api` request is written to `ops.app_access_log` (email, route, status, milliseconds); opening a
   card's notes records the chart number with the route (for a card without a chart number, a short one-way tag of its id).
 - **Color schemes:** the five ehpa schemes of the Practice Database page (Lapis, Midnight, Navy, Plum, Light), its tokens word for
@@ -54,9 +109,102 @@ billing dashboard and the Practice Database page's views), the **CCM notes** and
   `ehpa-palette`).
 - **Tests:** `npm test` runs `scripts/selftest.mjs` (the real Function built with stand-ins, every `/api` route asked with no
   session, a forged token, a not-allowed email, an unconfirmed email and as the owner; the real browser code with a stand-in
-  document) and `scripts/test-boardview.mjs` (the board's rules: the port in `src/boardview.ts` against
-  `boards/templates/tracker.html`, made-up cards only); `python3 tools/selftest/test_ehpadb_app.py` runs the first, plus the
-  palette and header-button checks against the source.
+  document), `scripts/test-maindash.mjs` (the Main Dashboard add-on, below) and `scripts/test-boardview.mjs` (the board's
+  rules and its three lists: the site's side in `src/boardview.ts` and `src/board.ts` against `boards/templates/tracker.html`,
+  and the site's view pressed in a real browser where one is installed; made-up cards only; `--part rules` or `--part
+  browser` runs one half); `python3 tools/selftest/test_ehpadb_app.py` runs all three, plus the palette, header-button,
+  three-lists and build-order checks against the source.
+- **Idle limit, all tabs together (12/07/2026):** activity is shared between the open tabs of the site in one browser. A tab
+  in use says so to the others (at most every 15 seconds; nothing but the word "seen" travels), so `SESSION_IDLE_MINUTES`
+  now means "no activity in ANY tab of the site". Before, each tab counted alone, and a tab left in the background signed out
+  the tab someone was working in. Sign-out itself is unchanged: it ends every tab.
+
+## The ehpa Main Dashboard at `/dashboard` (add-on, 12/07/2026)
+
+PLAIN ENGLISH: the first page of the day - the nine squares, financial health, the three work lists, credentialing and the
+back-end runs - as a page of this site. It is **the same page** as the ehpa Main Dashboard on claude.ai: one file,
+`tools/db/main_dashboard_page.html`. The site keeps no copy of it: `scripts/bundle-dashboard.mjs` reads that file when the site
+is built and hands it to the Function (`src/maindash.ts`). So the site shows the page as it was at its last deploy: after the
+page file changes, the claude.ai page is republished and this site is deployed again.
+
+- **Where its numbers come from:** the practice's Neon Postgres - `raw.documents`, the rows with `source = 'main_dashboard'`.
+  They are the same five documents the claude.ai page reads from its own database (status, series, lists, amd, cred); a
+  billing run copies them to Neon with `python3 tools/db/neon_db.py load-docs --src <folder>/docs --source main_dashboard`.
+  The page always shows the newest one of each. Until the first copy it says "Nothing has been reported here yet" - the
+  normal empty state, not an error.
+- **Who sees them:** `/dashboard` itself is public and holds only the page's layout - no figure and no claude.ai address
+  (its links arrive with the documents). The figures come from `GET /api/dash`, behind the same sign-in as every other `/api`
+  route, and each request is written to `ops.app_access_log`. With no session the page shows "Sign in to see the Main
+  Dashboard" and a link to the home page. The page has no Sign out button of its own: signing out is done on the home page.
+  When the session ends - a sign-out there (in this tab or another), an expired sign-in, an account that is not on the
+  site's list, or `SESSION_IDLE_MINUTES` without activity in any tab of the site, which signs the browser out just as it
+  does on the home page - the figures are taken off the screen and one notice stands in their place. Working on the home
+  page in another tab counts as activity for this page too, and the other way round. So it is not a page to leave on a wall
+  display: with nobody at the browser, it signs out.
+- **It changes nothing.** The add-on asks the database one question, a SELECT; it writes to no table. Nothing of the figures
+  is kept in the browser (the page remembers only its own display choices there: color scheme, layout, time window).
+- **The way in and back:** signed in on the home page, the first header button, **Main Dashboard**, opens `/dashboard` in
+  the same tab; the browser's Back button returns to the home page (the page itself carries only the links its documents
+  list).
+- **What the site does to the page:** it moves the page's scripts into files of the site (the site's policy refuses inline
+  scripts), takes out the Google Fonts tags (the site loads nothing from other sites, so the page shows in its fallback
+  fonts) and adds two scripts of its own: before the page's scripts `src/client/dashshim.ts`, which answers the page's one
+  database call from `/api/dash`, and after them `src/client/dashguard.ts`. When one of the page's files does not arrive (a
+  deploy in flight, a weak connection) the page says "The page did not load completely" with a link that opens it again -
+  never the page's own "Open this page inside claude.ai", and never a page that waits for ever.
+- **What the page may and may not do (the bundler's rules).** The bundler refuses a page it could not serve unchanged, and
+  names the line: an inline event handler, an outside resource (also one set by a script or named in `image-set()`), a
+  database call of another shape, a collection the site does not serve, an answer read in a way the site's answer does not
+  offer, a name that belongs to the site (its storage keys, the session's channel), a `<script>` a browser and the bundler
+  could read differently (a commented-out script counts: delete it), an address that is not `https://` in a link, and - the
+  page is public - a claude.ai address, an e-mail address or a dollar figure written into the page. WHICH collections the
+  site serves is written in one place, `COLLECTIONS` in `scripts/bundle-dashboard.mjs`: a new collection of the page is added
+  there (and loaded into Neon), nowhere else.
+- **Fonts.** The site ships no web fonts, so the page shows in the fallback fonts it names, which are a little wider. Where a
+  block is too small the page leaves a whole line out, and with the wider fonts that happens to two footer lines that fit in
+  the page's own fonts (the footer of "Pulled into AdvancedMD" on a 1440x900 screen with 30 days or All chosen, the footer of
+  the cascade graph on a 1280x720 screen). The test holds every line the page leaves out against a written list
+  (`LEAVES_OUT` in `scripts/maindash-fixture.mjs`), in every layout and window at both screen sizes; given the page's font
+  files (`--fonts <folder>`, they are not in the repository) it also draws the page in its own fonts and names the lines
+  only the fallback fonts lose. Serving the two font families from the site itself would end the difference; that is William's
+  decision.
+- **Build and test:** `npm run build` makes both bundles (`npm run build:dashboard` this one alone); `npm test` includes
+  `scripts/test-maindash.mjs`: the bundler on the real page and on spoiled pages, the site's script, and - where Playwright's
+  Chromium is installed (it is not a package of this folder; node finds it through `NODE_PATH`), otherwise it says SKIPPED -
+  the real page in a real browser against the real Function on this computer, with invented numbers. `node
+  scripts/test-maindash.mjs --page <another copy of the page> --shots <a folder outside the repository>` tests another copy
+  and keeps screenshots; `--need-browser` turns the SKIPPED into a failure (a deploy uses it). The test's expected texts and
+  its list of left-out lines follow the page: when the page's design changes what is shown, the test stops and names it.
+- **Deploying it is William's decision.** Nothing here deploys by itself. When he says so: `scripts/deploy-api.sh preview`,
+  look at the preview, then `scripts/deploy-api.sh prod`. The page shows figures only once the documents are in Neon (the
+  `load-docs` line above). **A deploy runs the tests first** - `scripts/selftest.mjs`, `scripts/test-maindash.mjs
+  --need-browser` and `scripts/test-boardview.mjs --need-browser`, after the bundles are made and before anything is uploaded
+  (`npm run deploy` does the same through `npm run test:deploy`). So the deploy computer needs Playwright and its Chromium
+  where node finds them - the ehpa cloud environment has both; elsewhere, once, in this folder: `npm install --no-save
+  playwright && npx playwright install chromium`. Without them the deploy stops, on purpose: a page nobody has opened in a
+  browser does not go out.
+- **When the page is refused.** The page file is edited for the claude.ai page too. If an edit makes the bundler refuse it, or
+  makes its test fail, EVERY deploy of the site stops - the home page's fixes included - until the page is repaired. The way
+  out when the site must go out today is to deploy with the last page that worked:
+  `git show <last good commit>:tools/db/main_dashboard_page.html > /tmp/page.html`, then
+  `DASH_PAGE=/tmp/page.html scripts/deploy-api.sh prod` (the bundlers and the two tests that read the page honour
+  `DASH_PAGE`).
+- **When the board page changed.** The third test of a deploy holds the site's Insurance Refresh view against the board page,
+  `boards/templates/tracker.html`, and against the file of the three lists. So a change to the board page's rules, to how it
+  draws a card or to what a press does there stops EVERY deploy of the site until the same change is carried into the site
+  (`src/boardview.ts`, `src/board.ts`, `src/client/board.ts`) - the failing line of `scripts/test-boardview.mjs` says what
+  changed and where it goes. There is no switch around it, on purpose: the two pages are to show the same thing. When the
+  site must go out before the change can be carried, deploy from the last commit where the test passed.
+- **What it costs.** The Function grows from about 0.99 MB to 1.73 MB (`dist/function.zip` from about 250 KB to 422 KB,
+  measured 12/07/2026 with `node scripts/bundle-function.mjs`). Nearly all of it is a second copy of the Neon Auth client
+  inside `/dashboard/shim.js`: the page and the home page share ONE piece of session code (`src/client/session.ts`) on
+  purpose, so there is one way to sign out, not two. Check the archive against Neon's Function size limit on the preview
+  branch before production. And each read of `/api/dash` is one row in `ops.app_access_log` - about twelve an hour while the
+  page is open and in view - so the Routines page's "App sign-ins and requests" (the newest 50) fills with them.
+- **Besides the shared idle limit, two changes reach the home page**, both deliberate: its script no longer raises one policy violation per page load (the
+  sign-in client's schema library is told not to try building code from text, `src/client/nojit.ts`), and a copy of the home
+  page that the browser kept in its Back/Forward memory is hidden and read anew when it is put back, as the Main Dashboard's
+  is (`src/client/session.ts`).
 
 ## Work on it
 
@@ -64,11 +212,15 @@ billing dashboard and the Practice Database page's views), the **CCM notes** and
 cd apps/ehpadb
 npm ci
 neon link --project-id steep-rain-79347575 --org-id org-sparkling-silence-16346164 -y --no-env-pull   # once; writes .neon (git-ignored)
-npm run build:client        # src/client.ts -> src/generated/client-bundle.ts (served as /app.js)
-npx tsc --noEmit && npm test    # scripts/selftest.mjs, then scripts/test-boardview.mjs (the board's rules, made-up cards only)
-neon dev                    # local loop with DATABASE_URL and the Auth URLs injected
-npm run deploy              # build the client, then `neon deploy` (applies neon.ts: Auth + the function)
-#   or, from a container with no neon CLI session: scripts/deploy-api.sh prod   (Neon API; keeps the deployed environment)
+npm run build               # both bundles: src/client.ts -> src/generated/client-bundle.ts (served as /app.js), and
+                            # tools/db/main_dashboard_page.html -> src/generated/dashboard-bundle.ts (served as /dashboard)
+npx tsc --noEmit && npm test    # scripts/selftest.mjs, scripts/test-maindash.mjs, then scripts/test-boardview.mjs
+                            # (the last two also open a real browser when Playwright's Chromium is installed)
+neon dev                    # local loop with DATABASE_URL and the Auth URLs injected (`npm run dev` builds first)
+npm run deploy              # build both bundles, run the three tests with the browser required (npm run test:deploy), then
+                            # `neon deploy` (applies neon.ts: Auth + the function) - a bare `neon deploy` skips the build
+                            # and the tests and ships whatever src/generated holds
+#   or, from a container with no neon CLI session: scripts/deploy-api.sh prod   (Neon API; builds and tests first; keeps the deployed environment)
 neon functions get ehpadb   # the invocation_url
 neon neon-auth domain add https://<that url>     # the Auth server only redirects to trusted origins
 neon logs query --source function --since 1h     # the function's logs
@@ -76,9 +228,12 @@ neon logs query --source function --since 1h     # the function's logs
 
 After a deploy, check: `curl -s https://app.ehpa.dev/health` says ok; `/` has `data-ehpa="light"` and loads `/theme.js`;
 `curl -s -o /dev/null -w '%{http_code}' https://app.ehpa.dev/api/ccm/summary` (and `/api/pdb/overview`, `/api/links`) answers
-401 without a session; `/app.js` contains no `claude.ai/artifact`; signed in, the four header buttons show (each opens its
-claude.ai page in a new tab, Insurance Refresh Board the board itself), a picked scheme survives a reload, every Practice Database
-view, the board (`#db/insurance_refresh`) and the CCM notes open, and the requests appear in `ops.app_access_log`.
+401 without a session; `/app.js` contains no `claude.ai/artifact`; signed in, the five header buttons show (Main Dashboard
+opens `/dashboard` in the same tab, each of the other four its claude.ai page in a new tab, Insurance Refresh Board the board
+itself), a picked scheme survives a reload, every Practice Database view, the board (`#db/insurance_refresh`) and the CCM notes
+open, and the requests appear in `ops.app_access_log`. For the Main Dashboard: `/api/dash` answers 401 without a session;
+`/dashboard` opened without a session shows the sign-in notice and no figure; signed in, it shows the squares (or "Nothing has
+been reported here yet" until the documents are loaded), and its requests appear in `ops.app_access_log` as `/api/dash`.
 
 Custom domain: `neon functions domains register app.ehpa.dev --slug ehpadb --output json` prints the CNAME target; create
 the CNAME (DNS only, no proxy), then `neon functions domains list` until `active`, and add `https://app.ehpa.dev` as a trusted

@@ -1,37 +1,15 @@
 // Shared browser helpers for the ehpa applications: the Neon Auth client, the short-lived token every /api call carries, safe
 // HTML building (every value from the server is escaped before it reaches the page), number and date formatting, and the small
 // set of display pieces (chips, tiles, lists, tables, content blocks) the application pages are built from.
-import { createAuthClient } from "@neon/auth";
+// The Auth client and the token live in ./session (shared with the Main Dashboard page, /dashboard); they are passed on from here
+// under the names the application pages have always imported.
+import { AUTH_URL, IDLE_MINUTES, auth, token, forgetToken, dropToken } from "./session";
+export { AUTH_URL, IDLE_MINUTES, auth, forgetToken };
 
-const root = document.documentElement;
-export const AUTH_URL = root.getAttribute("data-auth-url") || "";
-export const IDLE_MINUTES = Number(root.getAttribute("data-idle-minutes") || "30");
-export const PRACTICE = root.getAttribute("data-practice") || "ehpa";
-export const auth: any = createAuthClient(AUTH_URL);
+export const PRACTICE = document.documentElement.getAttribute("data-practice") || "ehpa";
 
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
-
-// ---- the session token ----------------------------------------------------------------------------------------------------------
-let tokenCache: { token: string; at: number } | null = null;
-let tokenEra = 0;   // goes up at every sign-out and sign-in: a token asked for under an older number serves its one request and is never kept
-export function forgetToken() { tokenCache = null; tokenEra++; }
-async function token(): Promise<string> {
-  if (tokenCache && Date.now() - tokenCache.at < 9 * 60_000) return tokenCache.token;
-  const era = tokenEra;
-  let t: string | undefined;
-  if (typeof auth.token === "function") {
-    const r = await auth.token();
-    t = r?.data?.token;
-  }
-  if (!t) {
-    const r = await fetch(AUTH_URL.replace(/\/$/, "") + "/token", { credentials: "include" });
-    if (r.ok) t = (await r.json())?.token;
-  }
-  if (!t) throw new Error("Could not get a session token; sign in again.");
-  if (era === tokenEra) tokenCache = { token: t, at: Date.now() };
-  return t;
-}
 
 // ---- which page is wanted ---------------------------------------------------------------------------------------------------------
 // Goes up with every page the router starts and with every sign-out. A page that waits for the server remembers the number it
@@ -41,7 +19,7 @@ export const nextPage = () => ++pageSeq;
 export const pageNow = () => pageSeq;
 
 async function answer<T>(r: Response): Promise<T> {
-  if (r.status === 401) { tokenCache = null; throw new Error("Session expired - sign in again."); }
+  if (r.status === 401) { dropToken(); throw new Error("Session expired - sign in again."); }
   if (r.status === 403) {   // the server says which gate refused: an address that is not on the list, or one that was never confirmed
     let why = "";
     try { why = String((await r.json())?.error || ""); } catch { /* not JSON */ }
