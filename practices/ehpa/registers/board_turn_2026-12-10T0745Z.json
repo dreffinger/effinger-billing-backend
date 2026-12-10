@@ -1,0 +1,154 @@
+{
+ "what": "face sheets needed (facesheets_needed.py 2026-12-10.1) - chart numbers, kinds, dollars, item numbers, problem keys and the work queue's own card ids only",
+ "stamp": "2026-12-10T0745Z",
+ "at": "2026-12-10T09:08:27Z",
+ "asof": "2026-12-10T09:08:00Z",
+ "cards_read": 840,
+ "your_turn": 6,
+ "dollars": 2737.0,
+ "items_n": 6,
+ "next_item": 207,
+ "facesheet": {
+  "n": 2,
+  "dollars": 1263.0,
+  "items": 2
+ },
+ "decision": {
+  "n": 4,
+  "dollars": 1474.0,
+  "items": 4
+ },
+ "left": {
+  "n": 0,
+  "dollars": 0.0,
+  "claude": 0,
+  "done": 0
+ },
+ "rows": [
+  {
+   "charts": [
+    "17476089"
+   ],
+   "kind": "facesheet",
+   "amount": 842.0,
+   "new": true,
+   "item": 201
+  },
+  {
+   "charts": [
+    "17477057"
+   ],
+   "kind": "facesheet",
+   "amount": 421.0,
+   "new": true,
+   "item": 202
+  },
+  {
+   "charts": [
+    "17475362"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": true,
+   "item": 203
+  },
+  {
+   "charts": [
+    "17478200"
+   ],
+   "kind": "decision",
+   "amount": 421.0,
+   "new": true,
+   "item": 204
+  },
+  {
+   "charts": [
+    "17477773"
+   ],
+   "kind": "decision",
+   "amount": 532.0,
+   "new": true,
+   "item": 205
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true,
+   "item": 206
+  }
+ ],
+ "items": [
+  {
+   "item": 201,
+   "kind": "facesheet",
+   "cards": 1,
+   "dollars": 842.0,
+   "charts": [
+    "17476089"
+   ]
+  },
+  {
+   "item": 202,
+   "kind": "facesheet",
+   "cards": 1,
+   "dollars": 421.0,
+   "charts": [
+    "17477057"
+   ]
+  },
+  {
+   "item": 203,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 206.0,
+   "charts": [
+    "17475362"
+   ]
+  },
+  {
+   "item": 204,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 421.0,
+   "charts": [
+    "17478200"
+   ]
+  },
+  {
+   "item": 205,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 532.0,
+   "charts": [
+    "17477773"
+   ]
+  },
+  {
+   "item": 206,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 315.0,
+   "charts": [
+    "48449"
+   ]
+  }
+ ],
+ "file": {
+  "ops": 72,
+  "kept": 0,
+  "stale": 0,
+  "new": 2,
+  "failed": 0
+ },
+ "checks": {
+  "unanswered": [],
+  "sweep_missing": [],
+  "nothing_waiting": [],
+  "short_read": [],
+  "grouping": [],
+  "all_note": []
+ }
+}

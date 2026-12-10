@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-04T1839Z",
+ "checkid": "1053762",
+ "checknumber": "823844910",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17473431",
+   "vid": "19439780",
+   "cid": "23347424",
+   "cpt": "99349",
+   "paid": 88.61,
+   "co": 86.79,
+   "pr": 22.6,
+   "before": {
+    "fee": 198.0,
+    "paid": 175.4,
+    "insbalance": 22.6,
+    "patbalance": 0.0,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

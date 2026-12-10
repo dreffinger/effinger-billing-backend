@@ -1,0 +1,584 @@
+{
+ "run": "2026-12-10T0831Z",
+ "live": false,
+ "rows": [
+  {
+   "run": "1700294",
+   "visit": "19455937",
+   "claimid": "19455937B",
+   "pid": "24750",
+   "carrier": "AET12",
+   "rule": "LEAVE carrier record (William's master files)",
+   "errors": [
+    "CH FH  PREF0288:INVALID PAYER ID/CPID    ######941",
+    "CH FH  PREF0264:MISS/INVD PAYER DOC CONTRL NUM"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23367411",
+     "cpt": "99487",
+     "dos": "09/20/2026",
+     "insbal": 28.6,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 65.31,
+     "costshare": 28.6,
+     "other_pr": 0,
+     "wos": 65.31,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    },
+    {
+     "cid": "23367412",
+     "cpt": "99489",
+     "dos": "09/20/2026",
+     "insbal": 15.49,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 32.77,
+     "costshare": 15.49,
+     "other_pr": 0,
+     "wos": 32.77,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "carrier record (William's master files)"
+  },
+  {
+   "run": "1700408",
+   "visit": "19459188",
+   "claimid": "19459188A",
+   "pid": "17478200",
+   "carrier": "DET01",
+   "rule": "LEAVE carrier record (William's master files)",
+   "errors": [
+    "CH EC  MISSING PAYER CITY",
+    "CH G2  L2010BB.N4..2.0.1:missing state code"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23371598",
+     "cpt": "99223",
+     "dos": "10/14/2026",
+     "insbal": 310.0,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": false
+    }
+   ],
+   "outcome": "left",
+   "why": "carrier record (William's master files)"
+  },
+  {
+   "run": "1700408",
+   "visit": "19459194",
+   "claimid": "19459194A",
+   "pid": "17478200",
+   "carrier": "DET01",
+   "rule": "LEAVE carrier record (William's master files)",
+   "errors": [
+    "CH EC  MISSING PAYER CITY",
+    "CH G2  L2010BB.N4..2.0.1:missing state code"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23371604",
+     "cpt": "99232",
+     "dos": "10/15/2026",
+     "insbal": 111.0,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": false
+    }
+   ],
+   "outcome": "left",
+   "why": "carrier record (William's master files)"
+  },
+  {
+   "run": "1700415",
+   "visit": "19369637",
+   "claimid": "19369637D",
+   "pid": "42200",
+   "carrier": "CIGFS",
+   "rule": "LEAVE wrong member - cascade (AMD 271, Stedi)",
+   "errors": [
+    "PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HAS BEEN ACCEPTD INTO ADJUDICATION SYS.^ACCEPTED FOR PROCESSING.",
+    "PA ACKNOWLEDGEMENT OF CLAIM/ENCOUNTER. ACCEPTED FOR PROCESSING. X12 INFO- 2300-CLMA2-20.CLAIM HAS BEEN ACCEPTED INTO ADJUDICATION. ACCEPTED FOR PROCESSING",
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.^PATIENT ELIGIBILITY NOT FOUND WITH ENTITY.^PATIENT",
+    "PA PATIENT ELIGIBILITY NOT FOUND BASED ON SUBMITTED INFORMATION. VERIFY THAT THE PATIENT INFORMATION ON THE CLAIM AND ELECTRONIC PAYER ID MATCHES THE MEMBER'S I"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "22437855",
+     "cpt": "99349",
+     "dos": "11/15/2023",
+     "insbal": 21.76,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 90.3,
+     "costshare": 21.76,
+     "other_pr": 0,
+     "wos": 90.3,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "wrong member - cascade (AMD 271, Stedi)"
+  },
+  {
+   "run": "1700435",
+   "visit": "19462421",
+   "claimid": "19462421B",
+   "pid": "48449",
+   "carrier": "BCBS",
+   "rule": "LEAVE PREF0283 that is not a crossover-wait",
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23375541",
+     "cpt": "99487",
+     "dos": "11/24/2026",
+     "insbal": 206.0,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 206.0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "charge 23375541: Medicare denial PR 206.00"
+  },
+  {
+   "run": "1700441",
+   "visit": "19463365",
+   "claimid": "19463365A",
+   "pid": "17472491",
+   "carrier": "SIM01",
+   "rule": "LEAVE other",
+   "errors": [
+    "PA ( REPOSITORY NUMBER: #########800 )",
+    "PA R^^CATEGORY: ACKNOWLEDGEMENT/REJECTED FOR INVALID INFORMATION - THE CLAIM/ENCOUNTER HAS INVALID INFORMATION AS SPECIFIED IN THE STATUS DETAILS AND HAS BEEN R",
+    "PA F AN ENTITY CODE. ENTITY: RENDERING PROVIDER^^^\\\\R^^RENDERING PROVIDER NPI MUST BE REGISTERED WITH THE STATE^^^",
+    "PA  ACK,REJCTD FOR INVAL [name] HAS INVAL INFO AS SPCFIED IN STATUS DTAILS AND BEEN REJCTD.:ENTITY'S NATIONAL PROVIDER IDENTIFIER - NPI:RENDERING PRO",
+    "PA RENDERING PROVIDER NPI MUST BE REGISTERED WITH THE STATE"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23376783",
+     "cpt": "99309",
+     "dos": "11/30/2026",
+     "insbal": 141.0,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": false
+    }
+   ],
+   "outcome": "left",
+   "why": "other"
+  },
+  {
+   "run": "1700444",
+   "visit": "19388474",
+   "claimid": "19388474F",
+   "pid": "17472043",
+   "carrier": "CIG09",
+   "rule": "LEAVE other",
+   "errors": [
+    "PA  ACK,REJCTD FOR INVAL [name] HAS INVAL INFO AS SPCFIED IN STATUS DTAILS AND BEEN REJCTD.:ENTITY NOT ELIGIBLE FOR BENEFITS FOR SUBMITTED DATES OF S"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "22458956",
+     "cpt": "99233",
+     "dos": "08/23/2024",
+     "insbal": 23.62,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 43.8,
+     "costshare": 23.62,
+     "other_pr": 0,
+     "wos": 43.8,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    },
+    {
+     "cid": "22458957",
+     "cpt": "G0316",
+     "dos": "08/23/2024",
+     "insbal": 6.02,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 1.37,
+     "costshare": 6.02,
+     "other_pr": 0,
+     "wos": 1.37,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "other"
+  },
+  {
+   "run": "1700446",
+   "visit": "19415416",
+   "claimid": "19415416E",
+   "pid": "17471204",
+   "carrier": "AET07",
+   "rule": "LEAVE other",
+   "errors": [
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:ENTITY NOT ELIGIBLE FOR BENEFITS FOR SUBMITTED DATES OF SERVI"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23318839",
+     "cpt": "99232",
+     "dos": "09/03/2025",
+     "insbal": 15.21,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 50.16,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "other"
+  }
+ ],
+ "left": [
+  {
+   "run": "1700294",
+   "visit": "19455937",
+   "claimid": "19455937B",
+   "pid": "24750",
+   "carrier": "AET12",
+   "rule": "LEAVE carrier record (William's master files)",
+   "errors": [
+    "CH FH  PREF0288:INVALID PAYER ID/CPID    ######941",
+    "CH FH  PREF0264:MISS/INVD PAYER DOC CONTRL NUM"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23367411",
+     "cpt": "99487",
+     "dos": "09/20/2026",
+     "insbal": 28.6,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 65.31,
+     "costshare": 28.6,
+     "other_pr": 0,
+     "wos": 65.31,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    },
+    {
+     "cid": "23367412",
+     "cpt": "99489",
+     "dos": "09/20/2026",
+     "insbal": 15.49,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 32.77,
+     "costshare": 15.49,
+     "other_pr": 0,
+     "wos": 32.77,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "carrier record (William's master files)"
+  },
+  {
+   "run": "1700408",
+   "visit": "19459188",
+   "claimid": "19459188A",
+   "pid": "17478200",
+   "carrier": "DET01",
+   "rule": "LEAVE carrier record (William's master files)",
+   "errors": [
+    "CH EC  MISSING PAYER CITY",
+    "CH G2  L2010BB.N4..2.0.1:missing state code"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23371598",
+     "cpt": "99223",
+     "dos": "10/14/2026",
+     "insbal": 310.0,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": false
+    }
+   ],
+   "outcome": "left",
+   "why": "carrier record (William's master files)"
+  },
+  {
+   "run": "1700408",
+   "visit": "19459194",
+   "claimid": "19459194A",
+   "pid": "17478200",
+   "carrier": "DET01",
+   "rule": "LEAVE carrier record (William's master files)",
+   "errors": [
+    "CH EC  MISSING PAYER CITY",
+    "CH G2  L2010BB.N4..2.0.1:missing state code"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23371604",
+     "cpt": "99232",
+     "dos": "10/15/2026",
+     "insbal": 111.0,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": false
+    }
+   ],
+   "outcome": "left",
+   "why": "carrier record (William's master files)"
+  },
+  {
+   "run": "1700415",
+   "visit": "19369637",
+   "claimid": "19369637D",
+   "pid": "42200",
+   "carrier": "CIGFS",
+   "rule": "LEAVE wrong member - cascade (AMD 271, Stedi)",
+   "errors": [
+    "PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HAS BEEN ACCEPTD INTO ADJUDICATION SYS.^ACCEPTED FOR PROCESSING.",
+    "PA ACKNOWLEDGEMENT OF CLAIM/ENCOUNTER. ACCEPTED FOR PROCESSING. X12 INFO- 2300-CLMA2-20.CLAIM HAS BEEN ACCEPTED INTO ADJUDICATION. ACCEPTED FOR PROCESSING",
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.^PATIENT ELIGIBILITY NOT FOUND WITH ENTITY.^PATIENT",
+    "PA PATIENT ELIGIBILITY NOT FOUND BASED ON SUBMITTED INFORMATION. VERIFY THAT THE PATIENT INFORMATION ON THE CLAIM AND ELECTRONIC PAYER ID MATCHES THE MEMBER'S I"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "22437855",
+     "cpt": "99349",
+     "dos": "11/15/2023",
+     "insbal": 21.76,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 90.3,
+     "costshare": 21.76,
+     "other_pr": 0,
+     "wos": 90.3,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "wrong member - cascade (AMD 271, Stedi)"
+  },
+  {
+   "run": "1700435",
+   "visit": "19462421",
+   "claimid": "19462421B",
+   "pid": "48449",
+   "carrier": "BCBS",
+   "rule": "LEAVE PREF0283 that is not a crossover-wait",
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23375541",
+     "cpt": "99487",
+     "dos": "11/24/2026",
+     "insbal": 206.0,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 206.0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "charge 23375541: Medicare denial PR 206.00"
+  },
+  {
+   "run": "1700441",
+   "visit": "19463365",
+   "claimid": "19463365A",
+   "pid": "17472491",
+   "carrier": "SIM01",
+   "rule": "LEAVE other",
+   "errors": [
+    "PA ( REPOSITORY NUMBER: #########800 )",
+    "PA R^^CATEGORY: ACKNOWLEDGEMENT/REJECTED FOR INVALID INFORMATION - THE CLAIM/ENCOUNTER HAS INVALID INFORMATION AS SPECIFIED IN THE STATUS DETAILS AND HAS BEEN R",
+    "PA F AN ENTITY CODE. ENTITY: RENDERING PROVIDER^^^\\\\R^^RENDERING PROVIDER NPI MUST BE REGISTERED WITH THE STATE^^^",
+    "PA  ACK,REJCTD FOR INVAL [name] HAS INVAL INFO AS SPCFIED IN STATUS DTAILS AND BEEN REJCTD.:ENTITY'S NATIONAL PROVIDER IDENTIFIER - NPI:RENDERING PRO",
+    "PA RENDERING PROVIDER NPI MUST BE REGISTERED WITH THE STATE"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23376783",
+     "cpt": "99309",
+     "dos": "11/30/2026",
+     "insbal": 141.0,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 0,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": false
+    }
+   ],
+   "outcome": "left",
+   "why": "other"
+  },
+  {
+   "run": "1700444",
+   "visit": "19388474",
+   "claimid": "19388474F",
+   "pid": "17472043",
+   "carrier": "CIG09",
+   "rule": "LEAVE other",
+   "errors": [
+    "PA  ACK,REJCTD FOR INVAL [name] HAS INVAL INFO AS SPCFIED IN STATUS DTAILS AND BEEN REJCTD.:ENTITY NOT ELIGIBLE FOR BENEFITS FOR SUBMITTED DATES OF S"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "22458956",
+     "cpt": "99233",
+     "dos": "08/23/2024",
+     "insbal": 23.62,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 43.8,
+     "costshare": 23.62,
+     "other_pr": 0,
+     "wos": 43.8,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    },
+    {
+     "cid": "22458957",
+     "cpt": "G0316",
+     "dos": "08/23/2024",
+     "insbal": 6.02,
+     "patbal": 0.0,
+     "answered": true,
+     "contractual": 1.37,
+     "costshare": 6.02,
+     "other_pr": 0,
+     "wos": 1.37,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "other"
+  },
+  {
+   "run": "1700446",
+   "visit": "19415416",
+   "claimid": "19415416E",
+   "pid": "17471204",
+   "carrier": "AET07",
+   "rule": "LEAVE other",
+   "errors": [
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:ENTITY NOT ELIGIBLE FOR BENEFITS FOR SUBMITTED DATES OF SERVI"
+   ],
+   "steps": [],
+   "charges": [
+    {
+     "cid": "23318839",
+     "cpt": "99232",
+     "dos": "09/03/2025",
+     "insbal": 15.21,
+     "patbal": 0.0,
+     "answered": false,
+     "contractual": 0,
+     "costshare": 0,
+     "other_pr": 0,
+     "wos": 50.16,
+     "missing_contractual": 0.0,
+     "bcbs_paid": 0,
+     "any_payment": true
+    }
+   ],
+   "outcome": "left",
+   "why": "other"
+  }
+ ]
+}

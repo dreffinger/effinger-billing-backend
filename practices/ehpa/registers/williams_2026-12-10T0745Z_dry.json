@@ -1,0 +1,44 @@
+[
+ {
+  "task": 1,
+  "charge": "23362986",
+  "void": "0",
+  "money_payments": [],
+  "zero_payments": [
+   [
+    "pay24595103",
+    "0.00"
+   ]
+  ],
+  "writeoffs": [
+   [
+    "wo22433375",
+    "206.00"
+   ]
+  ]
+ },
+ {
+  "task": 1,
+  "result": "DRY - would void write-off, $0 posting and the charge"
+ },
+ {
+  "task": 2,
+  "result": "DRY - would add BCBS1 XJPH48584469 04/01/2026-07/29/2026"
+ },
+ {
+  "task": 2,
+  "co24_restore": "DRY 19445391 06/18/2026 99344 pay 24583302"
+ },
+ {
+  "task": 2,
+  "co24_restore": "DRY 19445391 06/18/2026 99497 pay 24583303"
+ },
+ {
+  "task": 2,
+  "co24_restore": "DRY 19446155 06/25/2026 99487 pay 24584011"
+ },
+ {
+  "task": 2,
+  "co24_restore": "DRY 19446155 06/25/2026 99489 pay 24584012"
+ }
+]

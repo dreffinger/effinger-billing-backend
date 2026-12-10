@@ -1,0 +1,18 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17478628",
+  "carrier": "car6085",
+  "begin": "10/01/2026",
+  "insid": "[member id]",
+  "seq": "1",
+  "card": "[name]-17478628"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17478628",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan 20240401,20261001 | A 20240401 B 20261001 | others  | death - | addr [address] QUITMAN GA 316436001 | aaa []",
+  "card": "[name]-17478628"
+ }
+]

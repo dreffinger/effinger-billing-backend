@@ -425,8 +425,8 @@ try:
           and sorted(st["columns"]) == sorted(list(md.COLS) + ["at", "trend", "lines"]) and sorted(st["columns"]["trend"]) == sorted(list(md.COLS) + ["at"])
           and all(sorted(p) == PROC_KEYS for p in st["processes"]) and all(sorted(p) == ["group", "title", "url"] for p in st["pages"])
           and all(sorted(x) == ["column", "text", "visits"] for x in st["columns"]["lines"]) and st["today"] == "2026-12-07" and st["by"] == "manual run", st)
-    check("1d. the quick links and the targets are the fixed lists: 8 billing and 6 practice pages, every link https, the contract's 8 targets",
-          [p["group"] for p in st["pages"]] == ["billing"] * 8 + ["practice"] * 6 and all(p["url"].startswith("https://") for p in st["pages"])
+    check("1d. the quick links and the targets are the fixed lists: 9 billing and 6 practice pages, every link https, the contract's 8 targets",
+          [p["group"] for p in st["pages"]] == ["billing"] * 9 + ["practice"] * 6 and all(p["url"].startswith("https://") for p in st["pages"])
           and st["targets"] == {"column_max": 20, "hospital_min": 15, "hospital_max": 20, "expected_share": 0.5, "feed_stale_days": 2, "snapshot_amber_hours": 3,
                                 "snapshot_red_hours": 6, "efficiency_watch_days": 2}, (st["pages"], st["targets"]))
     days = se["days"]
@@ -1640,7 +1640,7 @@ try:
           and {p["key"]: p for p in si["status"]["processes"]}["facesheets"]["last_at"] == "2026-12-05T01:02:00Z" and si["amd"]["financial"]["rows"][1]["cur"] == 1100.0, (si["status"]["feed"], si["status"]["processes"]))
     sa = soft["all"][2]
     check("9j. nothing to read at all: still exit 0 - status with its links, targets and notes; lists and the credentialing task from what the run handed over; the series skipped by name",
-          sorted(sa) == ["amd", "cred", "lists", "status"] and "skipped series (could not be built)" in soft["all"][1] and len(sa["status"]["pages"]) == 14 and sa["status"]["targets"]["column_max"] == 20
+          sorted(sa) == ["amd", "cred", "lists", "status"] and "skipped series (could not be built)" in soft["all"][1] and len(sa["status"]["pages"]) == 15 and sa["status"]["targets"]["column_max"] == 20
           and {md.NOTES["feed"], md.NOTES["columns"], md.NOTES["series_feed"], md.NOTES["series_cascade"], md.NOTES["amd_part"]} <= set(notes["all"])
           and [p["key"] for p in sa["status"]["processes"]] == ["scorecard"] and sa["amd"]["efficiency"] is None and sa["amd"]["submissions"]["claims"] == 150, (soft["all"][1], notes["all"]))
     keep = md.read_inputs; md.read_inputs = lambda c: 1 / 0

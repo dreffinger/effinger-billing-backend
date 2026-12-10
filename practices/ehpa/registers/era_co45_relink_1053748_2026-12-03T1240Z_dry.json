@@ -1,0 +1,1283 @@
+{
+ "stamp": "2026-12-03T1240Z",
+ "checkid": "1053748",
+ "checknumber": "820292192",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17477851",
+   "vid": "19461627",
+   "cid": "23374546",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17469591",
+   "vid": "19445707",
+   "cid": "23354575",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 14.38,
+    "patbalance": 0.0,
+    "carrier": "TRI05"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17469591",
+   "vid": "19445849",
+   "cid": "23354718",
+   "cpt": "99239",
+   "paid": 84.62,
+   "co": 56.79,
+   "pr": 21.59,
+   "before": {
+    "fee": 163.0,
+    "paid": 141.41,
+    "insbalance": 21.59,
+    "patbalance": 0.0,
+    "carrier": "TRI05"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17469591",
+   "vid": "19445385",
+   "cid": "23354205",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 14.38,
+    "patbalance": 0.0,
+    "carrier": "TRI05"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17469591",
+   "vid": "19445451",
+   "cid": "23354318",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 14.38,
+    "patbalance": 0.0,
+    "carrier": "TRI05"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17469591",
+   "vid": "19445489",
+   "cid": "23354364",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 14.38,
+    "patbalance": 0.0,
+    "carrier": "TRI05"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17477945",
+   "vid": "19461621",
+   "cid": "23374540",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17477945",
+   "vid": "19461837",
+   "cid": "23374864",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "47039",
+   "vid": "19461611",
+   "cid": "23374530",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "MCAD"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "47039",
+   "vid": "19461634",
+   "cid": "23374553",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "MCAD"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "47039",
+   "vid": "19461859",
+   "cid": "23374888",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "MCAD"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19448935",
+   "cid": "23358473",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19448935",
+   "cid": "23358474",
+   "cpt": "99489",
+   "paid": 34.95,
+   "co": 65.13,
+   "pr": 8.92,
+   "before": {
+    "fee": 109.0,
+    "paid": 100.08,
+    "insbalance": 8.92,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19451947",
+   "cid": "23362037",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17469591",
+   "vid": "19445699",
+   "cid": "23354567",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 14.38,
+    "patbalance": 0.0,
+    "carrier": "TRI05"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19455827",
+   "cid": "23367285",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19432956",
+   "cid": "23339576",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19433947",
+   "cid": "23340771",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19433947",
+   "cid": "23340772",
+   "cpt": "99489",
+   "paid": 34.95,
+   "co": 65.13,
+   "pr": 8.92,
+   "before": {
+    "fee": 109.0,
+    "paid": 100.08,
+    "insbalance": 8.92,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19435815",
+   "cid": "23342785",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19438579",
+   "cid": "23345754",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19438579",
+   "cid": "23345755",
+   "cpt": "99489",
+   "paid": 34.95,
+   "co": 65.13,
+   "pr": 8.92,
+   "before": {
+    "fee": 109.0,
+    "paid": 100.08,
+    "insbalance": 8.92,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19438691",
+   "cid": "23345957",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19427002",
+   "cid": "23333196",
+   "cpt": "99309",
+   "paid": 69.21,
+   "co": 54.14,
+   "pr": 17.65,
+   "before": {
+    "fee": 141.0,
+    "paid": 123.35,
+    "insbalance": 17.65,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19427257",
+   "cid": "23333642",
+   "cpt": "99487",
+   "paid": 68.62,
+   "co": 119.88,
+   "pr": 17.5,
+   "before": {
+    "fee": 206.0,
+    "paid": 188.5,
+    "insbalance": 17.5,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19427257",
+   "cid": "23333643",
+   "cpt": "99489",
+   "paid": 37.13,
+   "co": 62.4,
+   "pr": 9.47,
+   "before": {
+    "fee": 109.0,
+    "paid": 99.53,
+    "insbalance": 9.47,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19446242",
+   "cid": "23355252",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19446242",
+   "cid": "23355253",
+   "cpt": "99489",
+   "paid": 34.95,
+   "co": 65.13,
+   "pr": 8.92,
+   "before": {
+    "fee": 109.0,
+    "paid": 100.08,
+    "insbalance": 8.92,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19448271",
+   "cid": "23357531",
+   "cpt": "99308",
+   "paid": 45.44,
+   "co": 49.97,
+   "pr": 11.59,
+   "before": {
+    "fee": 107.0,
+    "paid": 95.41,
+    "insbalance": 11.59,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19448451",
+   "cid": "23357753",
+   "cpt": "G0439",
+   "paid": 134.01,
+   "co": 69.99,
+   "pr": 0,
+   "before": {
+    "fee": 204.0,
+    "paid": 204.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19439603",
+   "cid": "23347160",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19439603",
+   "cid": "23347161",
+   "cpt": "99489",
+   "paid": 34.95,
+   "co": 65.13,
+   "pr": 8.92,
+   "before": {
+    "fee": 109.0,
+    "paid": 100.08,
+    "insbalance": 8.92,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19441906",
+   "cid": "23349866",
+   "cpt": "99308",
+   "paid": 45.44,
+   "co": 49.97,
+   "pr": 11.59,
+   "before": {
+    "fee": 107.0,
+    "paid": 95.41,
+    "insbalance": 11.59,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19442349",
+   "cid": "23350396",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19455911",
+   "cid": "23367380",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22075",
+   "vid": "19445306",
+   "cid": "23354114",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "25541",
+   "vid": "19461841",
+   "cid": "23374869",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "25541",
+   "vid": "19461639",
+   "cid": "23374559",
+   "cpt": "99223",
+   "paid": 125.2,
+   "co": 152.86,
+   "pr": 31.94,
+   "before": {
+    "fee": 310.0,
+    "paid": 278.06,
+    "insbalance": 31.94,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "25541",
+   "vid": "19461639",
+   "cid": "23374560",
+   "cpt": "99497",
+   "paid": 52.33,
+   "co": 67.32,
+   "pr": 13.35,
+   "before": {
+    "fee": 133.0,
+    "paid": 119.65,
+    "insbalance": 13.35,
+    "patbalance": 0.0,
+    "carrier": "FLO99"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17477405",
+   "vid": "19461842",
+   "cid": "23374870",
+   "cpt": "99223",
+   "paid": 125.2,
+   "co": 152.86,
+   "pr": 31.94,
+   "before": {
+    "fee": 310.0,
+    "paid": 278.06,
+    "insbalance": 31.94,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17477405",
+   "vid": "19461842",
+   "cid": "23374871",
+   "cpt": "99497",
+   "paid": 52.33,
+   "co": 67.32,
+   "pr": 13.35,
+   "before": {
+    "fee": 133.0,
+    "paid": 119.65,
+    "insbalance": 13.35,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474826",
+   "vid": "19430832",
+   "cid": "23337402",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474826",
+   "vid": "19430832",
+   "cid": "23337403",
+   "cpt": "99489",
+   "paid": 34.95,
+   "co": 65.13,
+   "pr": 8.92,
+   "before": {
+    "fee": 109.0,
+    "paid": 100.08,
+    "insbalance": 8.92,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474826",
+   "vid": "19425236",
+   "cid": "23331204",
+   "cpt": "99306",
+   "paid": 137.46,
+   "co": 83.47,
+   "pr": 35.07,
+   "before": {
+    "fee": 256.0,
+    "paid": 220.93,
+    "insbalance": 35.07,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474826",
+   "vid": "19425236",
+   "cid": "23331205",
+   "cpt": "99497",
+   "paid": 57.02,
+   "co": 61.44,
+   "pr": 14.54,
+   "before": {
+    "fee": 133.0,
+    "paid": 118.46,
+    "insbalance": 14.54,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474826",
+   "vid": "19427545",
+   "cid": "23334039",
+   "cpt": "99309",
+   "paid": 69.21,
+   "co": 54.14,
+   "pr": 17.65,
+   "before": {
+    "fee": 141.0,
+    "paid": 123.35,
+    "insbalance": 17.65,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478472",
+   "vid": "19461862",
+   "cid": "23374893",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 14.38,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478472",
+   "vid": "19461863",
+   "cid": "23374894",
+   "cpt": "99223",
+   "paid": 125.2,
+   "co": 152.86,
+   "pr": 31.94,
+   "before": {
+    "fee": 310.0,
+    "paid": 278.06,
+    "insbalance": 31.94,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478264",
+   "vid": "19459716",
+   "cid": "23372320",
+   "cpt": "99223",
+   "paid": 125.2,
+   "co": 152.86,
+   "pr": 31.94,
+   "before": {
+    "fee": 310.0,
+    "paid": 278.06,
+    "insbalance": 0.0,
+    "patbalance": 31.94,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478264",
+   "vid": "19459724",
+   "cid": "23372328",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 0.0,
+    "patbalance": 14.38,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22322",
+   "vid": "19461839",
+   "cid": "23374866",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474336",
+   "vid": "19446035",
+   "cid": "23354932",
+   "cpt": "99223",
+   "paid": 125.2,
+   "co": 152.86,
+   "pr": 31.94,
+   "before": {
+    "fee": 310.0,
+    "paid": 278.06,
+    "insbalance": 31.94,
+    "patbalance": 0.0,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474336",
+   "vid": "19446047",
+   "cid": "23354944",
+   "cpt": "99232",
+   "paid": 56.37,
+   "co": 40.25,
+   "pr": 14.38,
+   "before": {
+    "fee": 111.0,
+    "paid": 96.62,
+    "insbalance": 14.38,
+    "patbalance": 0.0,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478210",
+   "vid": "19459212",
+   "cid": "23371622",
+   "cpt": "99344",
+   "paid": 115.5,
+   "co": 155.04,
+   "pr": 29.46,
+   "before": {
+    "fee": 300.0,
+    "paid": 270.54,
+    "insbalance": 29.46,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478210",
+   "vid": "19459212",
+   "cid": "23371623",
+   "cpt": "99497",
+   "paid": 68.11,
+   "co": 47.52,
+   "pr": 17.37,
+   "before": {
+    "fee": 133.0,
+    "paid": 115.63,
+    "insbalance": 17.37,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "21839",
+   "vid": "19429860",
+   "cid": "23336333",
+   "cpt": "99308",
+   "paid": 45.44,
+   "co": 49.97,
+   "pr": 11.59,
+   "before": {
+    "fee": 107.0,
+    "paid": 95.41,
+    "insbalance": 11.59,
+    "patbalance": 0.0,
+    "carrier": "SENTSEC"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "25541",
+   "vid": "19461832",
+   "cid": "23374859",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "21839",
+   "vid": "19430760",
+   "cid": "23337258",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "SENTSEC"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "21839",
+   "vid": "19430760",
+   "cid": "23337259",
+   "cpt": "99489",
+   "paid": 34.95,
+   "co": 65.13,
+   "pr": 8.92,
+   "before": {
+    "fee": 109.0,
+    "paid": 100.08,
+    "insbalance": 8.92,
+    "patbalance": 0.0,
+    "carrier": "SENTSEC"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "21839",
+   "vid": "19427275",
+   "cid": "23333678",
+   "cpt": "99487",
+   "paid": 68.62,
+   "co": 119.88,
+   "pr": 17.5,
+   "before": {
+    "fee": 206.0,
+    "paid": 188.5,
+    "insbalance": 17.5,
+    "patbalance": 0.0,
+    "carrier": "SENTSEC"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "21839",
+   "vid": "19427275",
+   "cid": "23333679",
+   "cpt": "99489",
+   "paid": 37.13,
+   "co": 62.4,
+   "pr": 9.47,
+   "before": {
+    "fee": 109.0,
+    "paid": 99.53,
+    "insbalance": 9.47,
+    "patbalance": 0.0,
+    "carrier": "SENTSEC"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17475638",
+   "vid": "19461625",
+   "cid": "23374544",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "HUM01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17475638",
+   "vid": "19461851",
+   "cid": "23374880",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "HUM01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19451782",
+   "cid": "23361863",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19452344",
+   "cid": "23362528",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19455841",
+   "cid": "23367304",
+   "cpt": "99487",
+   "paid": 63.28,
+   "co": 126.58,
+   "pr": 16.14,
+   "before": {
+    "fee": 206.0,
+    "paid": 189.86,
+    "insbalance": 16.14,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19455921",
+   "cid": "23367390",
+   "cpt": "99309",
+   "paid": 66.36,
+   "co": 57.71,
+   "pr": 16.93,
+   "before": {
+    "fee": 141.0,
+    "paid": 124.07,
+    "insbalance": 16.93,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19448294",
+   "cid": "23357554",
+   "cpt": "99487",
+   "paid": 53.78,
+   "co": 138.5,
+   "pr": 13.72,
+   "before": {
+    "fee": 206.0,
+    "paid": 192.28,
+    "insbalance": 13.72,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17476583",
+   "vid": "19461624",
+   "cid": "23374543",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "MCAD"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17476583",
+   "vid": "19461849",
+   "cid": "23374878",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "MCAD"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17473197",
+   "vid": "19461612",
+   "cid": "23374531",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17473197",
+   "vid": "19461615",
+   "cid": "23374534",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17473197",
+   "vid": "19461843",
+   "cid": "23374872",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "21839",
+   "vid": "19427005",
+   "cid": "23333199",
+   "cpt": "99309",
+   "paid": 69.21,
+   "co": 54.14,
+   "pr": 17.65,
+   "before": {
+    "fee": 141.0,
+    "paid": 123.35,
+    "insbalance": 17.65,
+    "patbalance": 0.0,
+    "carrier": "SENTSEC"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478316",
+   "vid": "19460207",
+   "cid": "23372836",
+   "cpt": "99223",
+   "paid": 125.2,
+   "co": 152.86,
+   "pr": 31.94,
+   "before": {
+    "fee": 310.0,
+    "paid": 278.06,
+    "insbalance": 0.0,
+    "patbalance": 31.94,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

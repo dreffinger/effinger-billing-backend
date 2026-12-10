@@ -1,0 +1,18 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17478571",
+  "carrier": "car41826",
+  "begin": "12/01/2022",
+  "insid": "[member id]",
+  "seq": "1",
+  "card": "[name]-17478571"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17478571",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan  | A  B  | others  | death - | addr 7887 REYNOLDS CT TALLAHASSEE FL 32312 | aaa []",
+  "card": "[name]-17478571"
+ }
+]

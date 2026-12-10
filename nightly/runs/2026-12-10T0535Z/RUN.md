@@ -1,0 +1,11 @@
+# nightly cascade 2026-12-10T0535Z (Thursday)
+- FAULT: AdvancedMD API user POI0712 has no role tonight - getdemographic refused on every chart (-2147218419 'view patient information', 'This privilege has not been given to this user', rolename blank). Login and the unpaid-list search work. William notified by push at ~05:38Z.
+- census: 333 charts, 19 on hospice (census 2026-12-05) - nothing held.
+- precheck --days 3 --max 120: 21 pairs, 6 new lookups (0 priced), 7 flagged - 5 'no <payer> plan on chart' (false: chart read refused), 1 Medicare check HTTP 400 (no number readable), 1 CAP07 error 42 (not a verdict). No AdvancedMD change.
+- STEP 2/2a skipped (not Sunday). void_rules: 1 open, no VOID.
+- ERA step: 1 check 44.09 unposted -> 1 check 44.09 (FLO02 213616535 held; fallback found no live charge because the chart read is refused). 0 posted.
+- board: no IRB file (nothing actionable); no drops; trashed 9 inbox files the board applied 12/10 03:28Z (yesterday's waiting-file fault cleared).
+- cred: NPPES 0 changes, revalidation TBD x3, LEIE 84,224 rows 0 matches; no 4b file. payer tracker 0 ops (no file).
+- payers: 23 green, 9 warning, 12 never paid, 1 waiting; run_alerts pull hit the 400-call cap (1 skipped).
+- money ledger v94 (unpaid 371,609). practice db 7 docs + Neon 7 new, run logged ok. main dashboard 4 docs + Neon 4.
+- Stedi 0 priced calls, 0.00 dollars list.

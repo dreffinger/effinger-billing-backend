@@ -1,0 +1,262 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17478598",
+  "carrier": "car41826",
+  "begin": "08/01/2026",
+  "dry": true,
+  "card": "[name]-17478598"
+ },
+ {
+  "step": "add plan",
+  "pid": "17478600",
+  "carrier": "car41826",
+  "begin": "01/01/2021",
+  "dry": true,
+  "card": "[name]-17478600"
+ },
+ {
+  "step": "add plan",
+  "pid": "17478571",
+  "carrier": "car41826",
+  "begin": "12/01/2022",
+  "dry": true,
+  "card": "[name]-17478571"
+ },
+ {
+  "step": "add plan",
+  "pid": "17478628",
+  "carrier": "car6085",
+  "begin": "10/01/2026",
+  "dry": true,
+  "card": "[name]-17478628"
+ },
+ {
+  "step": "add plan",
+  "pid": "17478572",
+  "carrier": "car6285",
+  "begin": "01/01/2026",
+  "dry": true,
+  "card": "[name]-17478572"
+ },
+ {
+  "step": "add plan",
+  "pid": "17478572",
+  "carrier": "car6085",
+  "begin": "01/01/2026",
+  "dry": true,
+  "card": "[name]-17478572"
+ },
+ {
+  "step": "add plan",
+  "pid": "17471619",
+  "carrier": "car6515",
+  "begin": "01/01/2025",
+  "dry": true,
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463497",
+  "charge": "23376916",
+  "order": "<anthem>,2",
+  "dry": true,
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463518",
+  "charge": "23376937",
+  "order": "<anthem>,2",
+  "dry": true,
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463600",
+  "charge": "23377087",
+  "order": "<anthem>,2",
+  "dry": true,
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "add plan",
+  "pid": "17478516",
+  "carrier": "car6515",
+  "begin": "01/01/2025",
+  "dry": true,
+  "card": "[name]-17478516"
+ },
+ {
+  "step": "reroute",
+  "visit": "19462690",
+  "charge": "23376013",
+  "order": "<anthem>,1",
+  "dry": true,
+  "card": "[name]-17478516"
+ },
+ {
+  "step": "reroute",
+  "visit": "19462733",
+  "charge": "23376058",
+  "order": "<anthem>,1",
+  "dry": true,
+  "card": "[name]-17478516"
+ },
+ {
+  "step": "plan",
+  "fl": "ins9521173",
+  "bc": "ins9521172",
+  "order": "2,1",
+  "dry": true,
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move+send",
+  "visit": "19460342",
+  "charge": "23373012",
+  "patbal": "111.00",
+  "dry": true,
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move+send",
+  "visit": "19460349",
+  "charge": "23373023",
+  "patbal": "310.00",
+  "dry": true,
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move+send",
+  "visit": "19460404",
+  "charge": "23373086",
+  "patbal": "111.00",
+  "dry": true,
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move+send",
+  "visit": "19460528",
+  "charge": "23373234",
+  "patbal": "111.00",
+  "dry": true,
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "Sunshine plan already carries 9480863171",
+  "card": "[name]-17475222-medicaid-id-1127"
+ },
+ {
+  "step": "AMD 271 Sunshine",
+  "answer": "dry",
+  "card": "[name]-17475222-medicaid-id-1127"
+ },
+ {
+  "step": "add plan",
+  "pid": "17472397",
+  "carrier": "car6085",
+  "begin": "11/01/2026",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19461786",
+  "charge": "23374764",
+  "dos": "11/04/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19462590",
+  "charge": "23375819",
+  "dos": "11/24/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19462590",
+  "charge": "23375820",
+  "dos": "11/24/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463326",
+  "charge": "23376742",
+  "dos": "12/02/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463364",
+  "charge": "23376781",
+  "dos": "12/01/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463364",
+  "charge": "23376782",
+  "dos": "12/01/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463509",
+  "charge": "23376928",
+  "dos": "12/03/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463585",
+  "charge": "23377072",
+  "dos": "12/05/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463597",
+  "charge": "23377084",
+  "dos": "12/04/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463762",
+  "charge": "23377257",
+  "dos": "12/06/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "visit": "19463949",
+  "charge": "23377445",
+  "dos": "12/07/2026",
+  "order": "<medicare>,1",
+  "dry": true,
+  "card": "group-17472397-humana-records-1210"
+ }
+]

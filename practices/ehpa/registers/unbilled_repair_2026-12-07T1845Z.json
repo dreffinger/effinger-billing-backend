@@ -1,0 +1,18 @@
+{
+ "run": "2026-12-07T1845Z",
+ "live": true,
+ "reason_rows": [],
+ "prior_rows": [],
+ "left": [
+  {
+   "pid": "48449",
+   "vid": "19448810",
+   "err": "One or more charges within this visit have errors. Charges with errors will be l"
+  },
+  {
+   "pid": "17478219",
+   "vid": "19462480",
+   "err": "Insurance order is missing on visit"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "checkid": "1053805",
+  "checkclaimid": 15451500,
+  "visitid": 19459222,
+  "pid": 17478216,
+  "cpt": "99487",
+  "dos": "10/22/2026",
+  "era_paid": 28.6,
+  "carrier": "FLO02",
+  "checkno": "213616535",
+  "when": "2026-12-10T0039Z",
+  "chargedetailid": -1,
+  "linekey": "99487@none0",
+  "outcome": "orphan",
+  "why": "no free live charge with CPT 99487 on 10/22/2026 for this line (live: [])"
+ },
+ {
+  "checkid": "1053805",
+  "checkclaimid": 15451500,
+  "visitid": 19459222,
+  "pid": 17478216,
+  "cpt": "99489",
+  "dos": "10/22/2026",
+  "era_paid": 15.49,
+  "carrier": "FLO02",
+  "checkno": "213616535",
+  "when": "2026-12-10T0039Z",
+  "chargedetailid": -1,
+  "linekey": "99489@none1",
+  "outcome": "orphan",
+  "why": "no free live charge with CPT 99489 on 10/22/2026 for this line (live: [])"
+ }
+]

@@ -1,0 +1,16 @@
+{
+ "stamp": "2026-12-10T0745Z",
+ "run": "1700415",
+ "live": true,
+ "why": "William 12/9 (card [name]-17476789-va-icn): VA never billed behind Original Medicare - no re-send; cost-share follows the cost-share rule",
+ "rows": [
+  [
+   "19444459",
+   "19444459C"
+  ]
+ ],
+ "hide_result": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-f5png\" lst=\"12/10/2026 00:23:31\"><Results success=\"1\" /><Error /></PPMDResults>",
+ "relist_visits": [
+  "19369637"
+ ]
+}

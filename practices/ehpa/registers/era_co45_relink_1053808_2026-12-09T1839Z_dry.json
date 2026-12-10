@@ -1,0 +1,59 @@
+{
+ "stamp": "2026-12-09T1839Z",
+ "checkid": "1053808",
+ "checknumber": "823874053",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17473431",
+   "vid": "19462430",
+   "cid": "23375552",
+   "cpt": "99487",
+   "paid": 112.09,
+   "co": 65.31,
+   "pr": 28.6,
+   "before": {
+    "fee": 206.0,
+    "paid": 177.4,
+    "insbalance": 28.6,
+    "patbalance": 0.0,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17472491",
+   "vid": "19461997",
+   "cid": "23375026",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "SIM01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17472491",
+   "vid": "19462053",
+   "cid": "23375067",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "SIM01"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "stamp": "2026-12-02T1252Z",
+ "checkid": "1053725",
+ "checknumber": "1008894670",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17476739",
+   "vid": "19462632",
+   "cid": "23375901",
+   "cpt": "99487",
+   "paid": 140.12,
+   "co": 65.88,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "WEL04"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17476739",
+   "vid": "19462632",
+   "cid": "23375902",
+   "cpt": "99489",
+   "paid": 75.92,
+   "co": 33.08,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "WEL04"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "12182947",
+   "vid": "19462730",
+   "cid": "23376054",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "WEL04"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "12182947",
+   "vid": "19462712",
+   "cid": "23376035",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "WEL04"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

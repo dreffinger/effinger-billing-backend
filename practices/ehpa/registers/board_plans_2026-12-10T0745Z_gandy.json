@@ -1,0 +1,23 @@
+[
+ {
+  "step": "Medicare plan: number [MBI], end date off, begin 04/01/2017",
+  "result": "(True, 'c-f5png\" lst=\"12/10/2026 00:12:35\"><Results success=\"1\"><patient insorder=\"\" /></Results><Error /></PPMDResults>')",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "suffix JR on the name (REST PATCH)",
+  "http": 200,
+  "text": "{\"licensekey\":152563,\"licensename\":\"North Florida Senior Care\",\"id\":17478331,\"conversionid\":null,\"chartnumber\":\"F261106-01\",\"mrn\":\"6AEB11200FA618B2ED637CB6\",\"ss",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "AMD 271 Medicare",
+  "answer": "REJECTED   | plan  | A  B  | others  | death - | addr  | aaa [{'ConditionOrResponseCode': 'N', 'RejectReasonCode': '73', 'FollowUpActionCode': 'C'}]",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "STOP",
+  "why": "AdvancedMD's 271 does not answer ACTIVE on the Medicare plan - card back to William",
+  "card": "denial-17478331-19460349"
+ }
+]

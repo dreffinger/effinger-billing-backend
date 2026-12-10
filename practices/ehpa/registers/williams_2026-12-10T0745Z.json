@@ -1,0 +1,70 @@
+[
+ {
+  "task": 1,
+  "charge": "23362986",
+  "void": "0",
+  "money_payments": [],
+  "zero_payments": [
+   [
+    "pay24595103",
+    "0.00"
+   ]
+  ],
+  "writeoffs": [
+   [
+    "wo22433375",
+    "206.00"
+   ]
+  ]
+ },
+ {
+  "task": 1,
+  "void_writeoff": "wo22433375",
+  "result": "(True, 'c-dwcgb\" lst=\"12/10/2026 00:22:38\"><Results success=\"1\" /><Error /></PPMDResults>')"
+ },
+ {
+  "task": 1,
+  "void_payment": "pay24595103",
+  "result": "(True, 'c-f5png\" lst=\"12/10/2026 00:22:39\"><Results success=\"1\" /><Error /></PPMDResults>')"
+ },
+ {
+  "task": 1,
+  "void_charge": "23362986",
+  "result": "(True, 'c-dwcgb\" lst=\"12/10/2026 00:22:40\"><Results success=\"1\" /><Error /></PPMDResults>')",
+  "read_back_void": "1"
+ },
+ {
+  "task": 2,
+  "add plan BCBS1 XJPH48584469 begin 04/01/2026": true,
+  "insid": "[member id]",
+  "seq": "2"
+ },
+ {
+  "task": 2,
+  "end date 07/29/2026 (date of death)": "(True, 'c-dwcgb\" lst=\"12/10/2026 00:22:45\"><Results success=\"1\"><patient insorder=\"\" /></Results><Error /></PPMDResults> | field edit cleared insorder \\'1,2\\' -"
+ },
+ {
+  "task": 2,
+  "co24_restore": "19445391 06/18/2026 99344 pay-void True insbal 300.00"
+ },
+ {
+  "task": 2,
+  "co24_restore": "19445391 06/18/2026 99497 pay-void True insbal 133.00"
+ },
+ {
+  "task": 2,
+  "co24_restore": "19446155 06/25/2026 99487 pay-void True insbal 206.00"
+ },
+ {
+  "task": 2,
+  "co24_restore": "19446155 06/25/2026 99489 pay-void True insbal 109.00"
+ },
+ {
+  "task": 2,
+  "co24_restore": "19445391 -> moved 0.00 -> {'patbalance': '0.00', 'insbalance': '133.00', 'insorder': '2'} rebill seq 2 (sent to 2) -> 204"
+ },
+ {
+  "task": 2,
+  "co24_restore": "19446155 -> moved 0.00 -> {'patbalance': '0.00', 'insbalance': '109.00', 'insorder': '2'} rebill seq 2 (sent to 2) -> 204"
+ }
+]

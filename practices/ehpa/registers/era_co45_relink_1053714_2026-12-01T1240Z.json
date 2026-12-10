@@ -1,0 +1,317 @@
+{
+ "stamp": "2026-12-01T1240Z",
+ "checkid": "1053714",
+ "checknumber": "3009840871",
+ "live": true,
+ "lines": [
+  {
+   "pid": "17475970",
+   "vid": "19461269",
+   "cid": "23374158",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675599",
+   "void": [
+    true,
+    "c-dqmnt\" lst=\"12/01/2026 05:04:46\"><Results success=\"1\" /><Error /></PPMDResults>"
+   ],
+   "move_back": "moved 51.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'}",
+   "post": [
+    true,
+    "10180820",
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-dqmnt\" lst=\"12/01/2026 05:04:55\"><Results success=\"1\" paym"
+   ],
+   "after": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "pays": [
+     [
+      "24674480",
+      0.0,
+      "350232857",
+      [
+       [
+        "PR27",
+        160.0
+       ]
+      ]
+     ],
+     [
+      "24675605",
+      109.0,
+      "3009840871",
+      [
+       [
+        "CO45",
+        51.0
+       ]
+      ]
+     ]
+    ],
+    "wos": [
+     [
+      "WOINS",
+      51.0
+     ]
+    ]
+   },
+   "result": "corrected"
+  },
+  {
+   "pid": "17475970",
+   "vid": "19461295",
+   "cid": "23374214",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675600",
+   "void": [
+    true,
+    "c-lxfxw\" lst=\"12/01/2026 05:04:59\"><Results success=\"1\" /><Error /></PPMDResults>"
+   ],
+   "move_back": "moved 51.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'}",
+   "post": [
+    true,
+    "10180822",
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lxfxw\" lst=\"12/01/2026 05:05:07\"><Results success=\"1\" paym"
+   ],
+   "after": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "pays": [
+     [
+      "24674534",
+      0.0,
+      "350239508",
+      [
+       [
+        "PR27",
+        160.0
+       ]
+      ]
+     ],
+     [
+      "24675607",
+      109.0,
+      "3009840871",
+      [
+       [
+        "CO45",
+        51.0
+       ]
+      ]
+     ]
+    ],
+    "wos": [
+     [
+      "WOINS",
+      51.0
+     ]
+    ]
+   },
+   "result": "corrected"
+  },
+  {
+   "pid": "17475970",
+   "vid": "19461085",
+   "cid": "23373905",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675601",
+   "void": [
+    true,
+    "c-dqmnt\" lst=\"12/01/2026 05:05:11\"><Results success=\"1\" /><Error /></PPMDResults>"
+   ],
+   "move_back": "moved 51.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'}",
+   "post": [
+    true,
+    "10180824",
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lxfxw\" lst=\"12/01/2026 05:05:20\"><Results success=\"1\" paym"
+   ],
+   "after": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "pays": [
+     [
+      "24674332",
+      0.0,
+      "350226450",
+      [
+       [
+        "PR27",
+        160.0
+       ]
+      ]
+     ],
+     [
+      "24675609",
+      109.0,
+      "3009840871",
+      [
+       [
+        "CO45",
+        51.0
+       ]
+      ]
+     ]
+    ],
+    "wos": [
+     [
+      "WOINS",
+      51.0
+     ]
+    ]
+   },
+   "result": "corrected"
+  },
+  {
+   "pid": "17475970",
+   "vid": "19461242",
+   "cid": "23374131",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675602",
+   "void": [
+    true,
+    "c-dqmnt\" lst=\"12/01/2026 05:05:24\"><Results success=\"1\" /><Error /></PPMDResults>"
+   ],
+   "move_back": "moved 51.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'}",
+   "post": [
+    true,
+    "10180826",
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-dqmnt\" lst=\"12/01/2026 05:05:33\"><Results success=\"1\" paym"
+   ],
+   "after": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "pays": [
+     [
+      "24674478",
+      0.0,
+      "350232857",
+      [
+       [
+        "PR27",
+        160.0
+       ]
+      ]
+     ],
+     [
+      "24675611",
+      109.0,
+      "3009840871",
+      [
+       [
+        "CO45",
+        51.0
+       ]
+      ]
+     ]
+    ],
+    "wos": [
+     [
+      "WOINS",
+      51.0
+     ]
+    ]
+   },
+   "result": "corrected"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457281",
+   "cid": "23369138",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675603",
+   "void": [
+    true,
+    "c-lxfxw\" lst=\"12/01/2026 05:05:36\"><Results success=\"1\" /><Error /></PPMDResults>"
+   ],
+   "move_back": "moved 51.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'}",
+   "post": [
+    true,
+    "10180828",
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lxfxw\" lst=\"12/01/2026 05:05:45\"><Results success=\"1\" paym"
+   ],
+   "after": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "pays": [
+     [
+      "24675613",
+      109.0,
+      "3009840871",
+      [
+       [
+        "CO45",
+        51.0
+       ]
+      ]
+     ]
+    ],
+    "wos": [
+     [
+      "WOINS",
+      51.0
+     ]
+    ]
+   },
+   "result": "corrected"
+  }
+ ]
+}

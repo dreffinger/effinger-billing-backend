@@ -1,0 +1,193 @@
+{
+ "stamp": "2026-11-27T1300Z",
+ "live": true,
+ "source": "scan_2026-11-27T1259Z/summary_before.json",
+ "held": [],
+ "done": [
+  {
+   "batch": "1",
+   "vid": "19462781",
+   "pid": "17477190",
+   "errids": [
+    "398932"
+   ],
+   "patterns": [
+    "11256"
+   ],
+   "lat": [
+    "H9190"
+   ],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:00:52\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114175",
+   "vid": "19402238",
+   "pid": "17471333",
+   "errids": [
+    "398915"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/27/2026 05:00:53\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114233",
+   "vid": "19404184",
+   "pid": "17472396",
+   "errids": [
+    "398917"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:00:54\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114266",
+   "vid": "19405204",
+   "pid": "17471333",
+   "errids": [
+    "398918"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:00:54\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114276",
+   "vid": "19405521",
+   "pid": "44997",
+   "errids": [
+    "398922"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:00:55\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114289",
+   "vid": "19405942",
+   "pid": "17472396",
+   "errids": [
+    "398924"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:00:56\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114289",
+   "vid": "19405966",
+   "pid": "17471333",
+   "errids": [
+    "398925"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/27/2026 05:00:57\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114289",
+   "vid": "19406052",
+   "pid": "20407",
+   "errids": [
+    "398926"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:00:58\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114296",
+   "vid": "19406334",
+   "pid": "17473302",
+   "errids": [
+    "398914"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/27/2026 05:00:59\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "125303",
+   "vid": "19418040",
+   "pid": "17471333",
+   "errids": [
+    "398919"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/27/2026 05:01:00\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "125423",
+   "vid": "19419580",
+   "pid": "17471333",
+   "errids": [
+    "398920"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:01:01\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "125618",
+   "vid": "19422661",
+   "pid": "20407",
+   "errids": [
+    "398921"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/27/2026 05:01:01\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "125618",
+   "vid": "19422668",
+   "pid": "44997",
+   "errids": [
+    "398923"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/27/2026 05:01:02\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113257",
+   "vid": "19369637",
+   "pid": "42200",
+   "errids": [
+    "398916"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/27/2026 05:01:03\"><Results retval=\"0\" /><Er"
+  }
+ ],
+ "failed": []
+}

@@ -27,6 +27,16 @@
 #     OWNER / FOLLOW_UP - one card per visit (outbox/work_queue_cards_<stamp>.json; with --live and --board-file the ops go into this
 #                  run's board file through board_ops / facesheets_needed.handback_op) and, where an appeal fits, an APPEAL line with the
 #                  facts the run needs to draft the letter (a Google Doc in Drive 'appeals' + a Gmail draft to William - never in git)
+#                  12/10/2026: a row without a chart number has it read from its charge first, as every other step does - a card without it can never be grouped or handed back
+#   --stale-cards (12/10/2026; William 12/9/2026: the queue takes back the cards it no longer needs him for) = the EVENING HAND-BACK. It does
+#     not act on the plan. It reads the board as the run saved it and, in this run's board file, hands back every open work-queue card on
+#     William's turn whose visit the CURRENT plan no longer gives to him: to Claude's turn with one sentence naming the back-end step, or to
+#     done on PROOF that nothing is owed - the queue's own write-off, the denials list's written-off-with-no-balance, or (with --proofs) a
+#     read of the visit in AdvancedMD that shows no balance. A list that is merely silent closes nothing. It never touches a card that is
+#     not the queue's, a card he wrote on last, a card his ALL note is about to answer, a card this run's own file already handed to him
+#     or replied on, a card newer than the plan, a card the actor itself made under the planned step, or a visit the plan holds or
+#     gives to him. Each hand-back is a CARD-BACK line in the act register: it ends the open-card hold, so a rule
+#     that needs him again makes the card again. Safe to start twice. Nothing is written in AdvancedMD (--proofs only reads).
 #   Every rebill goes through amd.rebill_charge inside those helpers (the deceased guard, one per visit per run, rebill_log.jsonl).
 # Rules it uses: no action without a rule id; no write-off outside the named codes; never two rebills of one visit inside 30 days;
 #   at most --max actions a run (default 25: a live pass stays inside the Bash limit); safe to start twice the same day - its own register
@@ -46,6 +56,7 @@
 #   python3 work_queue_act.py [--stamp <run stamp>] [--queue registers/work_queue.json] [--max 25] [--max-cards 50] [--max-cards-day 15] [--max-cascade 10]
 #       [--treasury work/deposits_ledger.csv[,availity_remit_recon_<stamp>.csv]] [--board-file outbox/board_updates_<stamp>.json
 #        --items-dir <the board read>] [--reroute <visit>=<order> ...] [--no-plan <visit>[,...]] [--only <visit>[,...]] [--live]
+#   python3 work_queue_act.py --stale-cards [--proofs] [--max-proof 40] [--live] --stamp <stamp> --board-file outbox/board_updates_<stamp>.json --items-dir <the board read> --asof <iso time the board was read>
 import argparse, collections, datetime, glob, json, os, re, sys, time
 import xml.etree.ElementTree as ET
 
@@ -95,12 +106,52 @@ def cut(text):
     """A helper's answer as a register or report line may carry it: everything from VERIFY-FAILED / FAULT / FAILED on is AdvancedMD's own text
     (a fault can name the patient) and is dropped - the whole answer is in the workspace-only log (the independent review of 11/26/2026, finding 9)."""
     return re.sub(r"(VERIFY-FAILED|FAULT|FAILED).*", r"\1", str(text), flags=re.I | re.S)
+def clean_result(text):
+    """A register line's `result` as record() keeps it: cut(), the characters a register may carry, 160 at most. The stale-card sweep puts its
+    sentence through this BEFORE it writes the card's note, so the note and the register line hold the same text (12/10/2026)."""
+    return re.sub(r"[^\w .:;,=$/()+#-]", "", cut(text))[:160]
 
 
 # the ONE code each standing write-off rule names (the independent review of 11/26/2026, finding 8); WO-OLD-1102 takes the code of the aging rule
 # that decided the row (work_queue.code_for of its 'aging_rule' text, which the planner writes beside it)
 RULE_CODE = {"WO-CCM-HOSPICE-1015": "WONCS", "WO-CCM-MEDICAID-0911": "WONCS", "WO-CROSSOVER-0911": "WOCAID2ND", "WO-PAID-NOT-POSTED-1102": "WOINSBANK",
              "WO-COSTSHARE-1205": "WOCLTREQ"}      # William 12/5/2026 (answer 4): no payer behind Medicare for VA / an Advantage plan - the usual cost-share rule
+# William 12/9/2026: the evening hand-back (--stale-cards). The William cards the ACTOR itself makes while it works a row whose plan step is
+# not OWNER (the self-test reads them out of this file's source) - such a card is never 'stale' just because the plan names a back-end step.
+CASCADE_CARDS = frozenset({"OWNER-NO-RULE", "OWNER-LOOKUP-NONE-1205", "OWNER-PAID-LEFT-OUT-1205"})
+ACTOR_CARDS = {"FIX_DX": frozenset({"OWNER-NO-ICN", "OWNER-CORRECT"}), "HOSPICE_GV": frozenset({"OWNER-HOSPICE-GV-1205"}) | CASCADE_CARDS,
+               "REDATE": frozenset({"OWNER-REDATE-1004"}), "RESEND": CASCADE_CARDS, "SECONDARY": CASCADE_CARDS, "CASCADE": CASCADE_CARDS}
+SWEEP_NEVER = frozenset({"OWNER-REDATE-1004", "OWNER-PAID-LEFT-OUT-1205"})      # he checks a chart the back end could not finish - never handed back
+BACK_DEFAULT = "the back end has the next step on this visit"
+BACK_WORDS = {      # one sentence per back-end rule, written so that record()'s cleaning leaves it as it is (no apostrophe, no quote, 160 at most)
+    "WO-OLD-1102": "the run writes this balance off under the 12-month rule",
+    "WO-CCM-HOSPICE-1015": "the run writes this care-management line off with WONCS (hospice denial)",
+    "WO-CCM-MEDICAID-0911": "the run writes this care-management line off with WONCS (straight Medicaid never pays it)",
+    "WO-CROSSOVER-0911": "the run writes the cost-share off with WOCAID2ND (the Medicaid plan answered $0 as secondary)",
+    "WO-PAID-NOT-POSTED-1102": "the payer says paid: the run posts WOINSBANK once the check matches a Treasury deposit",
+    "WO-COSTSHARE-1205": "no plan behind Medicare was found and the visit is a year old: the run writes the cost-share off with WOCLTREQ",
+    "FIX-DX-0914": "the run corrects the primary diagnosis and sends the corrected claim",
+    "FIX-HOSPICE-0920": "the run adds modifier GV and sends the claim to Medicare once",
+    "FIX-REDATE-1004": "the run re-dates the care-management claim to the last day of its month",
+    "COB-WRONG-PAYER": "the nightly insurance look-up finds the plan in force and the run re-routes the claim",
+    "BILL-SECONDARY-1015": "the primary paid: the run bills the secondary once",
+    "BILL-SECONDARY-NOTFOUND-1205": "the secondary has no record of the crossover: the run sends it one claim",
+    "RESEND-NOT-ON-FILE-1110": "the payer has no record of the claim: the run sends it again once",
+    "RESEND-NEVER-SENT": "the claim never went out: the run sends it",
+    "RESEND-SILENT-NOROUTE-1015": "the payer stayed silent: the run does the free checks and sends the claim again once",
+    "STATUS-BY-NEED-1110": "the Sunday claim status asks the payer and the run acts on its answer",
+    "STATUS-CROSSOVER-1127": "the Sunday claim status asks the secondary about this held crossover",
+    "STATUS-SECONDARY-1205": "the Sunday claim status asks the secondary itself about the held claim",
+    "WAIT-PENDING-1110": "the payer says pending: the run waits and asks again",
+    "WAIT-SILENT": "the claim is inside the payer normal answer time: the run waits",
+    "HOLD-CROSSOVER-1127": "the secondary already holds this claim: the run waits for its answer",
+    "WAIT-CROSSOVER-0921": "the secondary already holds the claim: its answer is awaited 61 days, never a second claim",
+    "WAIT-COSTSHARE-12M": "the primary paid and no secondary is on the chart: the run writes the cost-share off with WOCLTREQ at 12 months",
+    "WAIT-ACTED-30D": "a run acted on this visit after the card was made: the payer answer is awaited",
+    "LOOKUP-DEAD-SECONDARY-1205": "the secondary said no coverage: the nightly insurance look-up finds the plan in force",
+    "LOOKUP-TWO-SECONDARIES-1205": "the nightly insurance look-up checks which secondary was in force on the date of service and bills it",
+    "LOOKUP-SEC-VA-MA-1205": "the nightly insurance look-up looks for a Medicaid or supplement plan behind Medicare",
+    "ADJUDICATING": "the claim was sent again and is with the payer: the ageing list waits for its answer"}
 
 
 CCM_HOSPICE_RULE = "CCM denied on a hospice patient"      # the ageing page's rule text of the hospice write-off (aging_refresh.py) - the planner reads the same words
@@ -122,6 +173,43 @@ def guard_writeoff(code, rule, carrier, treasury_ok=False, aging_rule=None, code
     if codes is not None and (rule == "WO-CCM-HOSPICE-1015" or (rule == "WO-OLD-1102" and str(aging_rule or "").startswith(CCM_HOSPICE_RULE))) \
             and not any(str(c_).strip().upper().endswith("B9") for c_ in codes):
         raise Refused("a care-management line is written off only on a hospice denial, CO-B9 (William 12/5/2026) - this row's denial codes: %s" % ("/".join(str(c_) for c_ in codes) or "none"))
+
+
+def sweep_verdict(card_rule, card_at, row, planned, ev):
+    """The stale-card verdict for ONE queue card on William's turn. -> ("keep", why) | ("claude", now, sentence) | ("done", "SETTLED", sentence).
+    card_rule / card_at: the newest CARD line of the visit that still stands. row: the plan's row of the visit, or None. planned: the plan's time.
+    ev: {"today": date, "later": [the visit's live ok lines written after that CARD line], "rebilled": the rebill log's last day or None,
+         "proof": {"at", "insbal", "patbal", "charges"} of the newest PROOF read after the card, or None,
+         "aging": {"ok": bool, "day": date or None, "row": the ageing row or None}, "denials": {"day": date or None, "status": str or None}}"""
+    day = wq._date(card_at)
+    wo = [e for e in ev["later"] if e.get("action") in ("WRITE_OFF", "WOINSBANK")]
+    wrote_off = lambda: ("done", "SETTLED", "the run wrote this visit off on %s%s" % (wq._date(wo[-1].get("at")), (" (%s)" % wo[-1]["code"]) if wo[-1].get("code") else ""))
+    if card_rule in SWEEP_NEVER: return ("keep", "NEVER")
+    if row is not None:
+        rule = row.get("rule")
+        if rule not in wq.RULES: return ("keep", "UNKNOWN RULE")
+        if card_at >= str(planned or ""): return ("keep", "CARD AFTER PLAN")
+        if row.get("turn") in ("william", "hold") or row.get("step") in ("OWNER", "HOLD", "FOLLOW_UP", "LIST"): return ("keep", "STILL HIS")
+        steps = {wq.RULES[r][0] for r in (rule, row.get("was")) if r in wq.RULES}      # the row's step, and the one it had before a wait wrapped it
+        if any(card_rule in ACTOR_CARDS.get(s, ()) for s in steps): return ("keep", "ACTOR CARD")
+        if rule == "WAIT-ACTED-30D":
+            if wo: return wrote_off()
+            acted = [e for e in ev["later"] if e.get("action") in wq.COUNTING or e.get("wrote")]
+            if not acted and not (ev.get("rebilled") and day and ev["rebilled"] > day): return ("keep", "ACTED BEFORE CARD")
+        return ("claude", rule, BACK_WORDS.get(rule, BACK_DEFAULT))
+    if wo: return wrote_off()
+    p = ev.get("proof")
+    if p:
+        if not p.get("charges"): return ("keep", "NOT FOUND")
+        if abs(_f(p.get("insbal"))) >= 0.005: return ("keep", "OWED")
+        if abs(_f(p.get("patbal"))) >= 0.005: return ("keep", "PATIENT BALANCE")
+        return ("done", "SETTLED", "AdvancedMD shows no balance on this visit (read %s)" % wq._date(p.get("at")))
+    ag, dn = ev["aging"], ev["denials"]
+    if dn.get("status") == "WRITTEN-OFF" and dn.get("day") and day and dn["day"] > day and ag.get("ok") and ag.get("row") is None:
+        return ("done", "SETTLED", "the denials list shows it written off with no balance (read %s)" % dn["day"])
+    if ag.get("ok") and ag.get("row") is not None and ag.get("day") and day and ag["day"] > day and ag["row"].get("rec") == "WAIT" and dn.get("status") != "OPEN":
+        return ("claude", "ADJUDICATING", BACK_WORDS["ADJUDICATING"])
+    return ("keep", "NO PROOF")
 
 
 # ------------------------------------------------------------------------------------------------------------------ the AdvancedMD door
@@ -241,10 +329,11 @@ class Actor:
         self.queue = q; self.planned = wq._date(q.get("planned")) or self.today
         dirs = [d for d in (self.regs, os.path.join(a.repo, "practices", "ehpa", "registers") if a.repo else None) if d and os.path.isdir(d)]
         self.dirs = dirs
-        self.acted = wq.last_actions(wq.act_lines(dirs))
+        self.lines = wq.act_lines(dirs); self.acted = wq.last_actions(self.lines)      # 12/10/2026: the lines are read once and kept (the evening hand-back reads them too)
         # William 11/26/2026 (his answer): at most 15 NEW cards a day across all runs, biggest dollars first (the run's order puts the largest
-        # first). A card counts once it went into a board file (last_actions), so the day's runs share the 15; --max-cards still caps one run.
-        self.cards_today = sum(1 for s_ in self.acted.values() for d_ in (s_.get("card") or {}).values() if d_ == self.today)
+        # first). A card counts once it went into a board file (the day's ok CARD lines), so the day's runs share the 15; --max-cards still caps one run.
+        # 12/10/2026: a card handed back the same day still counts toward the 15
+        self.cards_today = len({(str(e.get("visit")), e.get("rule")) for e in self.lines if e.get("action") == "CARD" and e.get("ok") and wq._date(e.get("at")) == self.today})
         self.card_room = max(0, min(a.max_cards, a.max_cards_day - self.cards_today))
         self.deaths = []      # this start's HOLD-DEATH visits: the date-of-death rule's list (outbox/work_queue_death_<stamp>.json, ids only)
         # AdvancedMD's own answers (fault texts can name a patient) go ONLY into this workspace log - never into a register (the independent review of
@@ -261,7 +350,9 @@ class Actor:
         self.chart_cache = {}                                          # pid -> page 1 of the chart's history (the secondary's coverage answers)
         self.ended = {}                                                # (pid, carrier code) -> the end date this start wrote (rule 3: once per chart)
         # chart -> the visit whose INSURANCE LOOK-UP card is up (William 12/5/2026: ONE card per chart - its other look-up visits wait on the same answer)
-        self.lookup_cards = {str(e.get("pid")): str(e.get("visit")) for e in wq.act_lines(dirs) if e.get("action") == "CARD" and e.get("rule") == "OWNER-LOOKUP-NONE-1205" and e.get("ok")}
+        _back = wq.card_backs(self.lines)      # 12/10/2026: a look-up card the evening hand-back took back no longer stands for its chart
+        self.lookup_cards = {str(e.get("pid")): str(e.get("visit")) for e in self.lines if e.get("action") == "CARD" and e.get("rule") == "OWNER-LOOKUP-NONE-1205" and e.get("ok")
+                             and (str(e.get("visit")), e.get("rule")) not in _back}
         self.reroute = dict(x.split("=", 1) for x in (a.reroute or []) if "=" in x)      # each --reroute is ONE visit=order (an order holds commas)
         self.reroute = {_d(k): v.strip() for k, v in self.reroute.items() if _d(k) and re.fullmatch(r"\d+(,\d+)*", v.strip())}
         self.no_plan = {_d(x) for x in (a.no_plan or "").split(",") if _d(x)}
@@ -278,7 +369,7 @@ class Actor:
     def record(self, row, action, dollars, result, ok, code=None, extra=None):
         self.full_log(row, action, result)
         e = {"at": _now().strftime("%Y-%m-%dT%H:%M:%SZ"), "stamp": self.stamp, "visit": str(row["visitid"]), "pid": str(row.get("pid") or ""),
-             "action": action, "rule": row["rule"], "dollars": round(_f(dollars), 2), "result": re.sub(r"[^\w .:;,=$/()+#-]", "", cut(result))[:160],
+             "action": action, "rule": row["rule"], "dollars": round(_f(dollars), 2), "result": clean_result(result),
              "ok": bool(ok), "live": self.live}
         if code: e["code"] = code
         if extra: e.update(extra)
@@ -291,6 +382,7 @@ class Actor:
         if e.get("new_visit"): s["new_visit"] = str(e["new_visit"])
         if action == "HOLD-DEATH": s["death"] = self.today
         if action == "CARD": s["card"][row["rule"]] = self.today
+        if action == "CARD-BACK": s["card"].pop(row["rule"], None)      # 12/10/2026: the evening hand-back ends the open-card hold
         return e
 
     def skip(self, row, why):
@@ -1044,6 +1136,7 @@ class Actor:
             return self.skip(row, "the card is already on William's turn")
         if len(self.cards) >= self.card_room:
             self.skips["the day's card cap (William 11/26/2026: 15 a day, biggest first)"] += 1; return None
+        if not row.get("pid"): row["pid"] = self.resolve_pid(row)      # 12/10/2026: a card made without its chart number (denial-x-<visit>) can never be grouped, twinned or handed back
         if row["step"] == "FOLLOW_UP":
             v = v or self.precheck_soft(row)
             if v is not None and v.payments_since(wq._date(row.get("appeal_sent"))):
@@ -1183,6 +1276,210 @@ class Actor:
             self.reg_path if (acts or self.cards or self.deaths or self.counts.get("NOPLAN")) else "no register lines"))
         return 0
 
+    # ---- the evening hand-back (William 12/9/2026): --stale-cards. It does not act on the plan and writes nothing in AdvancedMD.
+    def stale_cards(self):
+        """The EVENING HAND-BACK (the PLAIN ENGLISH header's --stale-cards paragraph): each open work-queue card on William's turn whose visit the
+        current plan no longer gives to him goes to Claude's turn, or to done on proof that nothing is owed - ONE op per card in this run's board
+        file, then one CARD-BACK line per open rule in the act register. -> 0, or 4 when a guard stopped the start (nothing written)."""
+        import board_apply as ba, board_ops
+        from facesheets_needed import parse_need, WQ_ID, SWEEP_BACK, SWEEP_DONE, TWIN_NOTE, last_note, all_note, all_targets
+        a = self.a; now = _now().strftime("%Y-%m-%dT%H:%M:%SZ")
+        def nothing(why):
+            self.say("RESULT stale_cards %s: NOTHING DONE - %s" % (self.stamp, why)); return 4
+        # the guards: each ends the start with one line, nothing written
+        if self.live and not a.board_file: return nothing("--live without --board-file")
+        items = load_items(a.items_dir, a.items)
+        if not items: return nothing("BOARD NOT READ")
+        doc = wq._load(a.board_file) if (a.board_file and os.path.exists(a.board_file)) else None      # as write_board_file reads it
+        doc = doc or {"schema": "irb-board-updates/1", "source": "work queue %s" % self.stamp, "created": now, "ops": []}
+        if a.asof: doc["asof"] = a.asof
+        asof = doc.get("asof")
+        if ba.tms(asof) == 0: return nothing("no --asof")
+        planned = self.queue.get("planned")
+        if not planned or abs(ba.tms(planned) - ba.tms(asof)) > 6 * 3600 * 1000: return nothing("PLAN TOO OLD - run work_queue.py first")
+        # the board as it will be once this run's file is applied, and the plan by visit
+        before = {str(x["id"]): x for x in items}
+        after = json.loads(json.dumps(before)); ba.apply_file(after, doc, now)
+        plan = {str(r["visitid"]): r for r in self.queue.get("rows") or [] if isinstance(r, dict)}
+        # the evidence: the two list snapshots exactly as work_queue.gather loads them, and the register's own lines
+        ws = a.ws or "."
+        _, ag = wq._newest([os.path.join(ws, "aging_latest.json"), os.path.join(a.repo, "reports", "button", "aging_latest.json") if a.repo else None])
+        _, wd = wq._newest([os.path.join(ws, "working_denials_latest.json"), os.path.join(a.repo, "reports", "button", "working_denials_latest.json") if a.repo else None])
+        ag = ag or {}; wd = wd or {}
+        ag_day = wq._date(ag.get("asof")); wd_day = wq._date(wd.get("asof"))
+        ag_ok = bool(ag.get("rows")) and not ag.get("errors") and ag_day is not None and (self.today - ag_day).days <= 10
+        ag_rows = {}      # a visit can stand twice in the ageing list: the first row whose rec is not WAIT, so that WAIT means every row of the visit waits
+        for r in ag.get("rows") or []:
+            if not isinstance(r, dict): continue
+            k = str(r.get("visitid"))
+            if k not in ag_rows or (ag_rows[k].get("rec") == "WAIT" and r.get("rec") != "WAIT"): ag_rows[k] = r
+        wd_status = {str(v.get("visitid")): v.get("status") for v in wd.get("visits") or [] if isinstance(v, dict)}
+        mine = {}      # visit -> [(at, place in self.lines, line)]
+        for i, e in enumerate(self.lines): mine.setdefault(str(e.get("visit") or ""), []).append((str(e.get("at") or ""), i, e))
+        own = {}       # visit -> this start's own proof read (below)
+        def evidence(visit, at, place):
+            later = [(t, i, e) for t, i, e in mine.get(visit, []) if e.get("ok") and (t, i) > (at, place)]
+            later.sort(key=lambda x: x[:2])
+            proof = own.get(visit)
+            if proof is None:
+                pr = [e for t, i, e in later if e.get("action") == "PROOF"]
+                d = wq._date(pr[-1].get("at")) if pr else None
+                if d and (self.today - d).days <= 7:      # a read of the last 7 days stands; an older one is read again
+                    proof = {"at": pr[-1].get("at"), "insbal": pr[-1].get("insbal"), "patbal": pr[-1].get("patbal"), "charges": pr[-1].get("charges")}
+            return {"today": self.today, "later": [e for t, i, e in later], "rebilled": self.rebilled.get(visit), "proof": proof,
+                    "aging": {"ok": ag_ok, "day": ag_day, "row": ag_rows.get(visit)}, "denials": {"day": wd_day, "status": wd_status.get(visit)}}
+        # two sets from the board, before any card is judged
+        pending = {}      # card id -> the card whose ALL note of his is about to answer it (facesheets_needed.py answer --from-note)
+        for rid, c in after.items():
+            if all_note(c):
+                for tid, _c in all_targets(after, rid, asof)[1]: pending.setdefault(tid, rid)
+        written = set()   # the cards this run's own file, as it stood when this start loaded it, already handed to him or replied on
+        for op in doc.get("ops") or []:
+            if not isinstance(op, dict) or str(op.get("collection") or "items") != "items": continue
+            st = op.get("set") if isinstance(op.get("set"), dict) else (op.get("data") if isinstance(op.get("data"), dict) else {})
+            app = op.get("append") if isinstance(op.get("append"), dict) else {}
+            notes = [n for src in (st.get("notes"), app.get("notes")) for n in (src if isinstance(src, list) else [src]) if isinstance(n, dict)]
+            if st.get("status") == "william" or any(n.get("who") != "William" and not TWIN_NOTE.match(str(n.get("text") or ""))
+                                                    and not str(n.get("text") or "").startswith((SWEEP_BACK, SWEEP_DONE)) for n in notes):
+                written.add(str(op.get("id") or ""))
+        # the queue's cards: per visit its ok CARD lines by rule (the newest of each), what still stands and the hand-backs that stand -
+        # all taken BEFORE anything is recorded (record() changes self.acted as it writes)
+        cards = {}
+        for i, e in enumerate(self.lines):
+            if e.get("action") == "CARD" and e.get("ok") and str(e.get("visit") or ""):
+                by = cards.setdefault(str(e["visit"]), {}); t = (str(e.get("at") or ""), i)
+                if e.get("rule") not in by or t > by[e.get("rule")][:2]: by[e.get("rule")] = t + (e,)
+        open_all = {v: dict((self.acted.get(v) or {}).get("card") or {}) for v in cards}
+        backs = wq.card_backs(self.lines)
+        place_of = {(str(e.get("visit") or ""), e.get("rule"), e.get("at")): i for i, e in enumerate(self.lines) if e.get("action") == "CARD-BACK" and e.get("ok")}
+        stand = {}
+        for (v, rule), e in backs.items(): stand.setdefault(v, []).append((str(e.get("at") or ""), place_of.get((v, rule, e.get("at")), -1), e))
+        back_notes = {(str(e.get("visit") or ""), e.get("note_at")) for e in self.lines if e.get("action") == "CARD-BACK" and e.get("ok")}
+        # the op and its texts: the note and the register line hold the same sentence, so AGAIN rebuilds the op byte for byte from the line
+        def sweep_note(to, sentence, now_rule):
+            return (SWEEP_DONE + "%s. Press Reopen if that is wrong." % sentence) if to == "done" else \
+                   (SWEEP_BACK + "%s (%s). The card comes back only if a rule needs your answer again." % (sentence, now_rule))
+        def back_op(cid, to, sentence, now_rule, note_at):
+            return {"op": "update", "collection": "items", "id": cid, "set": {"status": "done" if to == "done" else "claude"},
+                    "append": {"notes": [{"who": "Claude", "text": sweep_note(to, sentence, now_rule), "at": note_at}]}}
+        W = "" if self.live else "WOULD "
+        ops, recs = [], []      # the ops for the board file; the register lines (row, dollars, sentence, extra) - written after the file
+        n = collections.Counter(); kept = collections.Counter(); dollars = collections.Counter()
+        def hand_back(job, verdict, parked=False):
+            to, now_rule, sentence = verdict[0], verdict[1], clean_result(verdict[2])
+            ops.append(back_op(job["cid"], to, sentence, now_rule, asof))
+            for rule in job["rules"]:
+                recs.append(({"visitid": job["visit"], "pid": job["pid"], "rule": rule}, job["amount"], sentence, {"to": to, "now": now_rule, "note_at": asof}))
+            if parked: n["parked cards closed"] += 1
+            else: n["back " + to] += 1; dollars[to] += job["amount"]
+            self.say("%sBACK v%s pat%s %s $%.2f -> %s: %s%s" % (W, job["visit"], job["pid"], job["rule"], job["amount"], "done" if to == "done" else "Claude", sentence,
+                                                            "" if to == "done" else " (%s)" % now_rule))
+        cand_his, cand_parked = [], []      # the cards no list can close: the candidates of a proof read
+        for visit, by in cards.items():
+            if self.only and visit not in self.only: continue
+            open_rules = sorted((r for r in open_all[visit] if r in by), key=str)
+            if open_rules:
+                rule0 = max(open_rules, key=lambda r: by[r][:2]); at0, place0, line0 = by[rule0]      # the newest open rule's CARD line
+            elif stand.get(visit):
+                at_b, place_b, back = max(stand[visit], key=lambda x: x[:2])                          # the newest of the visit's standing hand-backs
+                line0 = max(by.values(), key=lambda x: x[:2])[2]
+            else: continue
+            pid = str(line0.get("pid") or "")
+            if not pid:      # the queue could not read the chart (its card is denial-x-<visit>): a card that cannot be tied to a chart is never judged
+                n["no chart number"] += 1; continue
+            cid = "denial-%s-%s" % (pid, visit); card = after.get(cid)
+            if open_rules:      # the open-card hold stands
+                if not WQ_ID.match(cid) or card is None: n["no card on the read"] += 1; continue
+                amount = ba.amount_of(card.get("amount"))
+                if ba.turn_of(card) == "william":
+                    n["on his turn"] += 1
+                    p = parse_need(card.get("need"))
+                    if p is None or p["visit"] != visit: kept["ask rewritten"] += 1; continue
+                    if last_note(card).get("who") == "William":      # he wrote on it last - a twin note after his does not hide that
+                        self.say("HIS NOTE %s: his own note is the newest - read it" % cid); kept["HIS NOTE"] += 1; continue
+                    if cid in pending:
+                        self.say("ALL PENDING %s: card %s carries his ALL note - run facesheets_needed.py answer --card %s --from-note first" % (cid, pending[cid], pending[cid]))
+                        kept["ALL PENDING"] += 1; continue
+                    if cid in written: kept["written this run"] += 1; continue
+                    job = {"visit": visit, "pid": pid, "cid": cid, "rule": rule0, "at": at0, "place": place0, "rules": open_rules, "amount": amount, "row": plan.get(visit)}
+                    v = sweep_verdict(rule0, at0, job["row"], planned, evidence(visit, at0, place0))
+                    if v[0] != "keep": hand_back(job, v)
+                    else:
+                        kept[v[1]] += 1
+                        if v[1] == "NO PROOF": cand_his.append(job)
+                else:
+                    note = last_note(card)
+                    if note and note.get("who") != "William" and str(note.get("text") or "").startswith((SWEEP_BACK, SWEEP_DONE)) and (visit, note.get("at")) not in back_notes:
+                        # REPAIR: the sweep moved the card and its register line was lost (the file is written first) - the line, no op
+                        to = "done" if ba.turn_of(card) == "done" else "claude"; sentence = "the card was already handed back: register line repaired"
+                        for rule in open_rules:
+                            recs.append(({"visitid": visit, "pid": pid, "rule": rule}, amount, sentence, {"to": to, "now": "REPAIR", "note_at": note.get("at")}))
+                        n["repaired"] += 1
+                        self.say("%sREPAIR v%s pat%s %s $%.2f: %s" % (W, visit, pid, rule0, amount, sentence))
+                    else: n["frozen behind an answered or closed card"] += 1      # also a card made AGAIN whose file has not reached the board: its new hold stands
+                continue
+            # no open rule, and a hand-back that stands
+            if not WQ_ID.match(cid) or card is None: continue
+            amount = ba.amount_of(card.get("amount")); turn = ba.turn_of(card)
+            if turn == "william":
+                if back.get("note_at") and any(isinstance(x, dict) and x.get("at") == back.get("note_at") and str(x.get("text") or "").startswith((SWEEP_BACK, SWEEP_DONE))
+                                               for x in card.get("notes") or []):
+                    n["reopened by him"] += 1      # REOPENED: he pressed Reopen, or his later word held the status back - never fought
+                elif last_note(card).get("who") != "William" and back.get("now") != "REPAIR" and back.get("note_at") and cid not in written:
+                    # AGAIN: the earlier file has not reached the board - the same op once more, rebuilt from the line; no new line
+                    to = "done" if back.get("to") == "done" else "claude"; sentence = clean_result(back.get("result") or "")
+                    ops.append(back_op(cid, to, sentence, back.get("now"), back["note_at"])); n["sent again"] += 1
+                    self.say("%sAGAIN v%s pat%s %s $%.2f -> %s: %s%s" % (W, visit, pid, back.get("rule"), amount, "done" if to == "done" else "Claude", sentence,
+                                                                     "" if to == "done" else " (%s)" % back.get("now")))
+            elif turn == "claude" and str(last_note(card).get("text") or "").startswith(SWEEP_BACK) and visit not in plan:
+                # PARKED: the sweep handed the card to Claude and the plan has no row for the visit any more - closed on proof only
+                job = {"visit": visit, "pid": pid, "cid": cid, "rule": back.get("rule"), "at": at_b, "place": place_b, "rules": [back.get("rule")], "amount": amount, "row": None,
+                       "parked": True}
+                v = sweep_verdict(job["rule"], at_b, None, planned, evidence(visit, at_b, place_b))
+                if v[0] == "done": hand_back(job, v, parked=True)
+                elif v == ("keep", "NO PROOF"): cand_parked.append(job)
+        # the proof reads - only with --proofs (reads only): the cards on his turn first, then the parked ones, the largest dollars first
+        reads = 0
+        todo = (sorted(cand_his, key=lambda j: -j["amount"]) + sorted(cand_parked, key=lambda j: -j["amount"]))[:max(0, a.max_proof)] if a.proofs else []
+        for k, job in enumerate(todo):
+            try:
+                if k == 0: self.port.login()
+                root = self.port.history(job["pid"], job["visit"])
+                charges = sum(1 for c in root.iter("charge") if str(c.get("visit") or c.get("visitid") or job["visit"]) == str(job["visit"]))      # void lines count: an empty answer is not a settled visit
+                v = Visit(job["pid"], job["visit"], root); insbal, patbal = v.insbal, v.patbal
+            except Exception as ex:      # never the exception's text in a line - it can name a patient (the workspace-only log holds it)
+                self.say("PROOF reads skipped after %d: %s" % (reads, type(ex).__name__))
+                self.full_log({"visitid": job["visit"], "rule": job["rule"]}, "PROOF", "%s: %s" % (type(ex).__name__, ex)); break
+            reads += 1; own[job["visit"]] = {"at": now, "insbal": insbal, "patbal": patbal, "charges": charges}
+            self.say("PROOF v%s pat%s: insurance %.2f patient %.2f charges %d" % (job["visit"], job["pid"], insbal, patbal, charges))
+            if self.live:
+                self.record({"visitid": job["visit"], "pid": job["pid"], "rule": job["rule"]}, "PROOF", insbal, "insbal %.2f patbal %.2f charges %d" % (insbal, patbal, charges), True,
+                            extra={"insbal": insbal, "patbal": patbal, "charges": charges})
+            v = sweep_verdict(job["rule"], job["at"], job["row"], planned, evidence(job["visit"], job["at"], job["place"]))      # the verdict again, with the proof
+            if job.get("parked"):
+                if v[0] == "done": hand_back(job, v, parked=True)
+                continue
+            kept["NO PROOF"] -= 1
+            if v[0] == "keep": kept[v[1]] += 1
+            else: hand_back(job, v)
+        # writing, live only: the board file FIRST, then the register lines (a crash between the two leaves cards moved without lines - the next start repairs them)
+        if self.live:
+            if ops:
+                doc["ops"] = list(doc.get("ops") or []) + ops; board_ops.clean_file(doc)
+                os.makedirs(os.path.dirname(os.path.abspath(a.board_file)), exist_ok=True)
+                with open(a.board_file, "w") as fh: json.dump(doc, fh, indent=1)
+            for row, amount, sentence, extra in recs: self.record(row, "CARD-BACK", amount, sentence, True, extra=extra)
+        kept = collections.Counter({k: c for k, c in kept.items() if c})
+        back_n = n["back claude"] + n["back done"]
+        self.say("RESULT stale_cards %s %s: %d queue cards on his turn; handed back %d (%d to Claude $%s, %d closed $%s); kept %d%s; sent again %d; reopened by him %d; "
+                 "repaired %d; parked cards closed %d; proof reads %d; no card on the read %d; no chart number %d; frozen behind an answered or closed card %d -> %s" % (
+                     self.stamp, "LIVE" if self.live else "DRY (nothing written)", n["on his turn"], back_n, n["back claude"], format(dollars["claude"], ",.2f"),
+                     n["back done"], format(dollars["done"], ",.2f"), sum(kept.values()), (" (%s)" % ", ".join("%s %d" % kv for kv in kept.most_common())) if kept else "",
+                     n["sent again"], n["reopened by him"], n["repaired"], n["parked cards closed"], reads, n["no card on the read"], n["no chart number"],
+                     n["frozen behind an answered or closed card"],
+                     ("%s | %s" % (a.board_file if ops else "no board file", self.reg_path if (recs or reads) else "no register lines")) if self.live else "nothing written"))
+        return 0
+
 
 def load_items(items_dir=None, items=None):
     """The board as the run saved it: <folder>/items/<card id>.json (or the folder itself), or one file {card id: card}."""
@@ -1217,10 +1514,14 @@ def parse(argv=None):
     ap.add_argument("--reroute", action="append", default=[], help="<visit>=<order> (repeat it per visit) - the RULE C cascade's answer for a CASCADE row")
     ap.add_argument("--no-plan", default="", help="<visit>[,...] - the RULE C cascade found no live plan: William's card")
     ap.add_argument("--only", default="")
+    ap.add_argument("--stale-cards", action="store_true", help="the evening hand-back of the queue's stale cards - no action on the plan")
+    ap.add_argument("--proofs", action="store_true", help="read in AdvancedMD the visits whose cards cannot be closed without proof - reads only")
+    ap.add_argument("--max-proof", type=int, default=40)
     a = ap.parse_args(argv)
     if a.repo and not os.path.isdir(a.repo): a.repo = None
     return a
 
 
 if __name__ == "__main__":
-    sys.exit(Actor(parse()).run())
+    _a = parse(); _actor = Actor(_a)
+    sys.exit(_actor.stale_cards() if _a.stale_cards else _actor.run())

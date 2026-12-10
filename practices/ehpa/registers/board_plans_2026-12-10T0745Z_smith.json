@@ -1,0 +1,43 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17478516",
+  "carrier": "car6515",
+  "begin": "01/01/2025",
+  "insid": "[member id]",
+  "seq": "2",
+  "card": "[name]-17478516"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17478516",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan  | A  B  | others   CARELONRX:;   BLUE VIEW VISION: | death - | addr ELOISE B SMYTHE P O BOX 127 DIXIE GA 31629 | aaa []",
+  "card": "[name]-17478516"
+ },
+ {
+  "step": "patient order",
+  "pid": "17478516",
+  "order": "2,1",
+  "result": "(True, \"insorder 2,1 via ins9521550 -> '2,1'\")",
+  "card": "[name]-17478516"
+ },
+ {
+  "step": "reroute",
+  "pid": "17478516",
+  "visit": "19462690",
+  "charge": "23376013",
+  "order": "2,1",
+  "result": "resave vst19462690 insorder 1 -> 2,1, list [1] -> [2,1], 1 live charges (was 1) | freq1 + rebill seq 2 -> 204",
+  "card": "[name]-17478516"
+ },
+ {
+  "step": "reroute",
+  "pid": "17478516",
+  "visit": "19462733",
+  "charge": "23376058",
+  "order": "2,1",
+  "result": "resave vst19462733 insorder 1 -> 2,1, list [1] -> [2,1], 1 live charges (was 1) | freq1 + rebill seq 2 -> 204",
+  "card": "[name]-17478516"
+ }
+]

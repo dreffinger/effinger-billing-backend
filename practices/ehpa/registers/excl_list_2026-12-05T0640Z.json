@@ -1,0 +1,1124 @@
+{
+ "stamp": "2026-12-05T0640Z",
+ "runs": [
+  {
+   "id": "1700294",
+   "claimcount": "2",
+   "date": "2026-10-13T21:13:30.343"
+  },
+  {
+   "id": "1700408",
+   "claimcount": "7",
+   "date": "2026-11-25T21:08:16.887"
+  },
+  {
+   "id": "1700409",
+   "claimcount": "3",
+   "date": "2026-11-25T21:08:23.707"
+  },
+  {
+   "id": "1700413",
+   "claimcount": "1",
+   "date": "2026-11-26T21:09:53.150"
+  },
+  {
+   "id": "1700415",
+   "claimcount": "12",
+   "date": "2026-11-27T21:12:34.820"
+  },
+  {
+   "id": "1700435",
+   "claimcount": "1",
+   "date": "2026-12-02T21:06:44.087"
+  },
+  {
+   "id": "1700443",
+   "claimcount": "2",
+   "date": "2026-12-04T21:10:12.130"
+  }
+ ],
+ "rows": [
+  {
+   "run": "1700294",
+   "visit": "19455937",
+   "claimid": "19455937B",
+   "pid": "24750",
+   "carrier": "AET12",
+   "dos": "09/20/2026",
+   "amount": 315.0,
+   "attrs": {
+    "claimrunid": "1700294",
+    "id": "19455937",
+    "claimid": "19455937B",
+    "errorcount": "2",
+    "patientid": "24750",
+    "provcode": "WEFFI",
+    "carrierid": "42009",
+    "carriercode": "AET12 6870",
+    "carriercodeshort": "AET12",
+    "carriercpid": "6870",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0288:INVALID PAYER ID/CPID    ######941",
+    "CH FH  PREF0264:MISS/INVD PAYER DOC CONTRL NUM"
+   ],
+   "exclusion_flags": [
+    "1",
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23367411",
+     "chgcode": "99487",
+     "dos": "09/20/2026",
+     "billingdos": "09/20/2026",
+     "fee": "206.00",
+     "totalfee": "206.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "206.00",
+     "patportion": "0.00"
+    },
+    {
+     "id": "23367412",
+     "chgcode": "99489",
+     "dos": "09/20/2026",
+     "billingdos": "09/20/2026",
+     "fee": "109.00",
+     "totalfee": "109.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "109.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19416417",
+   "claimid": "19416417E",
+   "pid": "17474021",
+   "carrier": "BCBS",
+   "dos": "09/11/2025",
+   "amount": 111.0,
+   "attrs": {
+    "claimrunid": "1700408",
+    "id": "19416417",
+    "claimid": "19416417E",
+    "errorcount": "1",
+    "patientid": "17474021",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23320083",
+     "chgcode": "99232",
+     "dos": "09/11/2025",
+     "billingdos": "09/11/2025",
+     "fee": "111.00",
+     "totalfee": "111.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "111.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19416418",
+   "claimid": "19416418E",
+   "pid": "17474021",
+   "carrier": "BCBS",
+   "dos": "09/10/2025",
+   "amount": 310.0,
+   "attrs": {
+    "claimrunid": "1700408",
+    "id": "19416418",
+    "claimid": "19416418E",
+    "errorcount": "1",
+    "patientid": "17474021",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23320084",
+     "chgcode": "99223",
+     "dos": "09/10/2025",
+     "billingdos": "09/10/2025",
+     "fee": "310.00",
+     "totalfee": "310.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "310.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19422162",
+   "claimid": "19422162E",
+   "pid": "17474537",
+   "carrier": "BCBS",
+   "dos": "10/31/2025",
+   "amount": 433.0,
+   "attrs": {
+    "claimrunid": "1700408",
+    "id": "19422162",
+    "claimid": "19422162E",
+    "errorcount": "1",
+    "patientid": "17474537",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23327514",
+     "chgcode": "99344",
+     "dos": "10/31/2025",
+     "billingdos": "10/31/2025",
+     "fee": "300.00",
+     "totalfee": "300.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "300.00",
+     "patportion": "0.00"
+    },
+    {
+     "id": "23327515",
+     "chgcode": "99497",
+     "dos": "10/31/2025",
+     "billingdos": "10/31/2025",
+     "fee": "133.00",
+     "totalfee": "133.00",
+     "units": "1.0",
+     "modifiers": "25",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "133.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19459188",
+   "claimid": "19459188A",
+   "pid": "17478200",
+   "carrier": "DET01",
+   "dos": "10/14/2026",
+   "amount": 310.0,
+   "attrs": {
+    "claimrunid": "1700408",
+    "id": "19459188",
+    "claimid": "19459188A",
+    "errorcount": "2",
+    "patientid": "17478200",
+    "provcode": "WEFFI",
+    "carrierid": "307812",
+    "carriercode": "DET01 9436",
+    "carriercodeshort": "DET01",
+    "carriercpid": "9436",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH EC  MISSING PAYER CITY",
+    "CH G2  L2010BB.N4..2.0.1:missing state code"
+   ],
+   "exclusion_flags": [
+    "1",
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23371598",
+     "chgcode": "99223",
+     "dos": "10/14/2026",
+     "billingdos": "10/14/2026",
+     "fee": "310.00",
+     "totalfee": "310.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "310.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19459194",
+   "claimid": "19459194A",
+   "pid": "17478200",
+   "carrier": "DET01",
+   "dos": "10/15/2026",
+   "amount": 111.0,
+   "attrs": {
+    "claimrunid": "1700408",
+    "id": "19459194",
+    "claimid": "19459194A",
+    "errorcount": "2",
+    "patientid": "17478200",
+    "provcode": "WEFFI",
+    "carrierid": "307812",
+    "carriercode": "DET01 9436",
+    "carriercodeshort": "DET01",
+    "carriercpid": "9436",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH EC  MISSING PAYER CITY",
+    "CH G2  L2010BB.N4..2.0.1:missing state code"
+   ],
+   "exclusion_flags": [
+    "1",
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23371604",
+     "chgcode": "99232",
+     "dos": "10/15/2026",
+     "billingdos": "10/15/2026",
+     "fee": "111.00",
+     "totalfee": "111.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "111.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19462424",
+   "claimid": "19462424A",
+   "pid": "17477498",
+   "carrier": "BCBS",
+   "dos": "11/24/2026",
+   "amount": 206.0,
+   "attrs": {
+    "claimrunid": "1700408",
+    "id": "19462424",
+    "claimid": "19462424A",
+    "errorcount": "2",
+    "patientid": "17477498",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:MISSING OR INVALID INFORMATION",
+    "PA ACUTE ISCHEMIC STROKE DIAGNOSIS SHOULD NOT BE BILLED IN AN OUTPATIENT SETTING."
+   ],
+   "exclusion_flags": [
+    "0",
+    "0"
+   ],
+   "charges": [
+    {
+     "id": "23375545",
+     "chgcode": "99487",
+     "dos": "11/24/2026",
+     "billingdos": "11/24/2026",
+     "fee": "206.00",
+     "totalfee": "206.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "206.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700409",
+   "visit": "19449331",
+   "claimid": "19449331B",
+   "pid": "17477168",
+   "carrier": "FLO02",
+   "dos": "07/20/2026",
+   "amount": 310.0,
+   "attrs": {
+    "claimrunid": "1700409",
+    "id": "19449331",
+    "claimid": "19449331B",
+    "errorcount": "1",
+    "patientid": "17477168",
+    "provcode": "WEFFI",
+    "carrierid": "6085",
+    "carriercode": "FLO02 1448",
+    "carriercodeshort": "FLO02",
+    "carriercpid": "1448",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH 72  PDTP0303:MISSING RELATED ADMISSION DATE"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23358926",
+     "chgcode": "99223",
+     "dos": "07/20/2026",
+     "billingdos": "07/20/2026",
+     "fee": "310.00",
+     "totalfee": "310.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "310.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700409",
+   "visit": "19462678",
+   "claimid": "19462678A",
+   "pid": "12232512",
+   "carrier": "HUM01",
+   "dos": "11/24/2026",
+   "amount": 315.0,
+   "attrs": {
+    "claimrunid": "1700409",
+    "id": "19462678",
+    "claimid": "19462678A",
+    "errorcount": "2",
+    "patientid": "12232512",
+    "provcode": "WEFFI",
+    "carrierid": "6285",
+    "carriercode": "HUM01 2449",
+    "carriercodeshort": "HUM01",
+    "carriercpid": "2449",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:ENTITY NOT FOUND.:PATIENT",
+    "PA R ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM-THE CLAIM/ENCOUNTER HAS BEEN REJECTED AND HAS NOT BEEN ENTERED INTO THE ADJUDICATION SYSTEM. ENTITY NOT FOUND. ENTITY CODE."
+   ],
+   "exclusion_flags": [
+    "0",
+    "0"
+   ],
+   "charges": [
+    {
+     "id": "23375991",
+     "chgcode": "99487",
+     "dos": "11/24/2026",
+     "billingdos": "11/24/2026",
+     "fee": "206.00",
+     "totalfee": "206.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "206.00",
+     "patportion": "0.00"
+    },
+    {
+     "id": "23375992",
+     "chgcode": "99489",
+     "dos": "11/24/2026",
+     "billingdos": "11/24/2026",
+     "fee": "109.00",
+     "totalfee": "109.00",
+     "units": "1.0",
+     "modifiers": "25",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "109.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700413",
+   "visit": "19455295",
+   "claimid": "19455295C",
+   "pid": "17475222",
+   "carrier": "SUN01",
+   "dos": "02/27/2026",
+   "amount": 107.0,
+   "attrs": {
+    "claimrunid": "1700413",
+    "id": "19455295",
+    "claimid": "19455295C",
+    "errorcount": "4",
+    "patientid": "17475222",
+    "provcode": "WEFFI",
+    "carrierid": "6194",
+    "carriercode": "SUN01 2111",
+    "carriercodeshort": "SUN01",
+    "carriercpid": "2111",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "PA CATEGORY: ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM-THE CLAIM/ENCOUNTER HAS BEEN REJECTED AND HAS NOT BEEN ENTERED INTO THE ADJUDICATION SYSTEM. STATUS: CANNOT PROVIDE FURTHER STATUS ELECTRONICALLY. ENTITY: PAYER",
+    "PA 02 - INVALID MBR",
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:CANNOT PROVIDE FURTHER STATUS ELECTRONICALLY.",
+    "PA 02 - INVALID MBR"
+   ],
+   "exclusion_flags": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ],
+   "charges": [
+    {
+     "id": "23366510",
+     "chgcode": "99308",
+     "dos": "02/27/2026",
+     "billingdos": "02/27/2026",
+     "fee": "107.00",
+     "totalfee": "107.00",
+     "units": "1.0",
+     "finclassdescrip": "CC - COMMERCIAL",
+     "billinsurance": "Y",
+     "insportion": "107.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19369637",
+   "claimid": "19369637D",
+   "pid": "42200",
+   "carrier": "CIGFS",
+   "dos": "11/15/2023",
+   "amount": 198.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19369637",
+    "claimid": "19369637D",
+    "errorcount": "4",
+    "patientid": "42200",
+    "provcode": "GARLAND-G",
+    "carrierid": "42090",
+    "carriercode": "CIGFS 5436",
+    "carriercodeshort": "CIGFS",
+    "carriercpid": "5436",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HAS BEEN ACCEPTD INTO ADJUDICATION SYS.^ACCEPTED FOR PROCESSING.",
+    "PA ACKNOWLEDGEMENT OF CLAIM/ENCOUNTER. ACCEPTED FOR PROCESSING. X12 INFO- 2300-CLMA2-20.CLAIM HAS BEEN ACCEPTED INTO ADJUDICATION. ACCEPTED FOR PROCESSING",
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.^PATIENT ELIGIBILITY NOT FOUND WITH ENTITY.^PATIENT",
+    "PA PATIENT ELIGIBILITY NOT FOUND BASED ON SUBMITTED INFORMATION. VERIFY THAT THE PATIENT INFORMATION ON THE CLAIM AND ELECTRONIC PAYER ID MATCHES THE MEMBER'S ID CARD EXACTLY. X12 INFO- 2010CA-NM109A7-97-QC.REJECTED FOR INVALID INFORMATION. PATIENT ELIG"
+   ],
+   "exclusion_flags": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ],
+   "charges": [
+    {
+     "id": "22437855",
+     "chgcode": "99349",
+     "dos": "11/15/2023",
+     "billingdos": "11/15/2023",
+     "fee": "198.00",
+     "totalfee": "198.00",
+     "units": "1.0",
+     "modifiers": "GV",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "198.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19389101",
+   "claimid": "19389101D",
+   "pid": "21577",
+   "carrier": "BCBS",
+   "dos": "08/23/2024",
+   "amount": 68.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19389101",
+    "claimid": "19389101D",
+    "errorcount": "1",
+    "patientid": "21577",
+    "provcode": "GARLAND-G",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "22459708",
+     "chgcode": "99307",
+     "dos": "08/23/2024",
+     "billingdos": "08/23/2024",
+     "fee": "68.00",
+     "totalfee": "68.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "68.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19389662",
+   "claimid": "19389662D",
+   "pid": "21577",
+   "carrier": "BCBS",
+   "dos": "09/13/2024",
+   "amount": 111.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19389662",
+    "claimid": "19389662D",
+    "errorcount": "1",
+    "patientid": "21577",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "22460556",
+     "chgcode": "99232",
+     "dos": "09/13/2024",
+     "billingdos": "09/13/2024",
+     "fee": "111.00",
+     "totalfee": "111.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "111.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19389758",
+   "claimid": "19389758D",
+   "pid": "21577",
+   "carrier": "BCBS",
+   "dos": "09/04/2024",
+   "amount": 141.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19389758",
+    "claimid": "19389758D",
+    "errorcount": "1",
+    "patientid": "21577",
+    "provcode": "GARLAND-G",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "22460702",
+     "chgcode": "99309",
+     "dos": "09/04/2024",
+     "billingdos": "09/04/2024",
+     "fee": "141.00",
+     "totalfee": "141.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "141.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19392348",
+   "claimid": "19392348D",
+   "pid": "21577",
+   "carrier": "BCBS",
+   "dos": "10/17/2024",
+   "amount": 107.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19392348",
+    "claimid": "19392348D",
+    "errorcount": "1",
+    "patientid": "21577",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "22464293",
+     "chgcode": "99308",
+     "dos": "10/17/2024",
+     "billingdos": "10/17/2024",
+     "fee": "107.00",
+     "totalfee": "107.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "107.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19392514",
+   "claimid": "19392514D",
+   "pid": "21577",
+   "carrier": "BCBS",
+   "dos": "10/03/2024",
+   "amount": 107.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19392514",
+    "claimid": "19392514D",
+    "errorcount": "1",
+    "patientid": "21577",
+    "provcode": "GARLAND-G",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "22464500",
+     "chgcode": "99308",
+     "dos": "10/03/2024",
+     "billingdos": "10/03/2024",
+     "fee": "107.00",
+     "totalfee": "107.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "107.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19393295",
+   "claimid": "19393295C",
+   "pid": "21577",
+   "carrier": "BCBS",
+   "dos": "11/08/2024",
+   "amount": 107.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19393295",
+    "claimid": "19393295C",
+    "errorcount": "1",
+    "patientid": "21577",
+    "provcode": "GARLAND-G",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "22465598",
+     "chgcode": "99308",
+     "dos": "11/08/2024",
+     "billingdos": "11/08/2024",
+     "fee": "107.00",
+     "totalfee": "107.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "107.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19398876",
+   "claimid": "19398876C",
+   "pid": "21577",
+   "carrier": "BCBS",
+   "dos": "01/16/2025",
+   "amount": 443.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19398876",
+    "claimid": "19398876C",
+    "errorcount": "1",
+    "patientid": "21577",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "22472783",
+     "chgcode": "99223",
+     "dos": "01/16/2025",
+     "billingdos": "01/16/2025",
+     "fee": "310.00",
+     "totalfee": "310.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "310.00",
+     "patportion": "0.00"
+    },
+    {
+     "id": "22472784",
+     "chgcode": "99497",
+     "dos": "01/16/2025",
+     "billingdos": "01/16/2025",
+     "fee": "133.00",
+     "totalfee": "133.00",
+     "units": "1.0",
+     "modifiers": "25",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "133.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19444459",
+   "claimid": "19444459C",
+   "pid": "17476789",
+   "carrier": "VACCN",
+   "dos": "06/08/2026",
+   "amount": 310.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19444459",
+    "claimid": "19444459C",
+    "errorcount": "2",
+    "patientid": "17476789",
+    "provcode": "WEFFI",
+    "carrierid": "42025",
+    "carriercode": "VACCN 8257",
+    "carriercodeshort": "VACCN",
+    "carriercpid": "8257",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:MISSING OR INVALID INFORMATION:RECEIVER",
+    "PA O NPV074 SUBSCRIBER ICN 17 CHARACTERS, EDI PI 10 DIGITS OR SOCIAL SECURITY NUMBER 9 DIGITS ARE REQUIRED"
+   ],
+   "exclusion_flags": [
+    "0",
+    "0"
+   ],
+   "charges": [
+    {
+     "id": "23353147",
+     "chgcode": "99223",
+     "dos": "06/08/2026",
+     "billingdos": "06/08/2026",
+     "fee": "310.00",
+     "totalfee": "310.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "310.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19459060",
+   "claimid": "19459060B",
+   "pid": "25561",
+   "carrier": "SUN01",
+   "dos": "10/22/2026",
+   "amount": 315.0,
+   "attrs": {
+    "claimrunid": "1700415",
+    "id": "19459060",
+    "claimid": "19459060B",
+    "errorcount": "4",
+    "patientid": "25561",
+    "provcode": "WEFFI",
+    "carrierid": "6194",
+    "carriercode": "SUN01 2111",
+    "carriercodeshort": "SUN01",
+    "carriercpid": "2111",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "PA CATEGORY: ACKNOWLEDGEMENT/RETURNED AS UNPROCESSABLE CLAIM-THE CLAIM/ENCOUNTER HAS BEEN REJECTED AND HAS NOT BEEN ENTERED INTO THE ADJUDICATION SYSTEM. STATUS: CANNOT PROVIDE FURTHER STATUS ELECTRONICALLY. ENTITY: PAYER",
+    "PA 09 - MBR NOT VALID AT DOS",
+    "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:CANNOT PROVIDE FURTHER STATUS ELECTRONICALLY.",
+    "PA 09 - MBR NOT VALID AT DOS"
+   ],
+   "exclusion_flags": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ],
+   "charges": [
+    {
+     "id": "23371436",
+     "chgcode": "99487",
+     "dos": "10/22/2026",
+     "billingdos": "10/22/2026",
+     "fee": "206.00",
+     "totalfee": "206.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "206.00",
+     "patportion": "0.00"
+    },
+    {
+     "id": "23371437",
+     "chgcode": "99489",
+     "dos": "10/22/2026",
+     "billingdos": "10/22/2026",
+     "fee": "109.00",
+     "totalfee": "109.00",
+     "units": "1.0",
+     "modifiers": "25",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "109.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700435",
+   "visit": "19462421",
+   "claimid": "19462421B",
+   "pid": "48449",
+   "carrier": "BCBS",
+   "dos": "11/24/2026",
+   "amount": 206.0,
+   "attrs": {
+    "claimrunid": "1700435",
+    "id": "19462421",
+    "claimid": "19462421B",
+    "errorcount": "1",
+    "patientid": "48449",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23375541",
+     "chgcode": "99487",
+     "dos": "11/24/2026",
+     "billingdos": "11/24/2026",
+     "fee": "206.00",
+     "totalfee": "206.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "206.00",
+     "patportion": "0.00"
+    }
+   ]
+  },
+  {
+   "run": "1700443",
+   "visit": "19462121",
+   "claimid": "19462121B",
+   "pid": "25710",
+   "carrier": "BCBS",
+   "dos": "11/18/2026",
+   "amount": 389.0,
+   "attrs": {
+    "claimrunid": "1700443",
+    "id": "19462121",
+    "claimid": "19462121B",
+    "errorcount": "1",
+    "patientid": "25710",
+    "provcode": "WEFFI",
+    "carrierid": "6062",
+    "carriercode": "BCBS 1414",
+    "carriercodeshort": "BCBS",
+    "carriercpid": "1414",
+    "isinstitutional": "0",
+    "partnerid": "1"
+   },
+   "errors": [
+    "CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM"
+   ],
+   "exclusion_flags": [
+    "1"
+   ],
+   "charges": [
+    {
+     "id": "23375136",
+     "chgcode": "99306",
+     "dos": "11/18/2026",
+     "billingdos": "11/18/2026",
+     "fee": "256.00",
+     "totalfee": "256.00",
+     "units": "1.0",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "256.00",
+     "patportion": "0.00"
+    },
+    {
+     "id": "23375137",
+     "chgcode": "99497",
+     "dos": "11/18/2026",
+     "billingdos": "11/18/2026",
+     "fee": "133.00",
+     "totalfee": "133.00",
+     "units": "1.0",
+     "modifiers": "25",
+     "finclassdescrip": "MC - MEDICARE",
+     "billinsurance": "Y",
+     "insportion": "133.00",
+     "patportion": "0.00"
+    }
+   ]
+  }
+ ]
+}

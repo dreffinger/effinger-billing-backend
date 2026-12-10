@@ -1,0 +1,188 @@
+{
+ "stamp": "2026-11-30T0639Z",
+ "checkid": "1053694",
+ "checknumber": "3009834804",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17478013",
+   "vid": "19459750",
+   "cid": "23372354",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675294",
+   "result": "DRY"
+  },
+  {
+   "pid": "17475970",
+   "vid": "19461064",
+   "cid": "23373884",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675295",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19459559",
+   "cid": "23372104",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675296",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457280",
+   "cid": "23369137",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675297",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457321",
+   "cid": "23369178",
+   "cpt": "99223",
+   "paid": 159.7,
+   "co": 150.3,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 159.7,
+    "insbalance": 0.0,
+    "patbalance": 150.3,
+    "carrier": "VACCN"
+   },
+   "payid": "24675298",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457647",
+   "cid": "23369559",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675299",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457471",
+   "cid": "23369378",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675300",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457476",
+   "cid": "23369383",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675301",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457519",
+   "cid": "23369447",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675302",
+   "result": "DRY"
+  },
+  {
+   "pid": "17478013",
+   "vid": "19457529",
+   "cid": "23369457",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 51.0,
+    "carrier": "VACCN"
+   },
+   "payid": "24675303",
+   "result": "DRY"
+  }
+ ]
+}

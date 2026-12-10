@@ -1,0 +1,127 @@
+{
+ "stamp": "2026-11-28T1240Z",
+ "checkid": "1053685",
+ "checknumber": "820264560",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17477851",
+   "vid": "19461294",
+   "cid": "23374213",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "22322",
+   "vid": "19461291",
+   "cid": "23374210",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17475638",
+   "vid": "19461290",
+   "cid": "23374209",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "HUM01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17476583",
+   "vid": "19461288",
+   "cid": "23374207",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "MCAD"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17470950",
+   "vid": "19461287",
+   "cid": "23374206",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17473197",
+   "vid": "19461284",
+   "cid": "23374203",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17477945",
+   "vid": "19461279",
+   "cid": "23374198",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 0.0,
+    "patbalance": 21.8,
+    "carrier": "FLO02"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

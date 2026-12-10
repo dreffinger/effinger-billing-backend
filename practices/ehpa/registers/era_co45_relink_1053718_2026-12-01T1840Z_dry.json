@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-01T1840Z",
+ "checkid": "1053718",
+ "checknumber": "W3291645",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17477870",
+   "vid": "19458949",
+   "cid": "23371227",
+   "cpt": "99487",
+   "paid": 112.1,
+   "co": 93.9,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

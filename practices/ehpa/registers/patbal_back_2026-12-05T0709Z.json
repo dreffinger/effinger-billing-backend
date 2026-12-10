@@ -1,0 +1,83 @@
+{
+ "run": "2026-12-05T0709Z",
+ "live": true,
+ "visits": [
+  {
+   "pid": "21577",
+   "vid": "19389101",
+   "ins_before": 0.0,
+   "pat_before": 6.77,
+   "visit_order": "1,2",
+   "move": "moved 6.77 -> {'patbalance': '0.00', 'insbalance': '6.77', 'insorder': '1,2'}",
+   "ins_after": 6.77,
+   "pat_after": 0.0,
+   "outcome": "moved"
+  },
+  {
+   "pid": "21577",
+   "vid": "19389662",
+   "ins_before": 0.0,
+   "pat_before": 15.7,
+   "visit_order": "1,2",
+   "move": "moved 15.70 -> {'patbalance': '0.00', 'insbalance': '15.70', 'insorder': '1,2'}",
+   "ins_after": 15.7,
+   "pat_after": 0.0,
+   "outcome": "moved"
+  },
+  {
+   "pid": "21577",
+   "vid": "19389758",
+   "ins_before": 0.0,
+   "pat_before": 18.12,
+   "visit_order": "1,2",
+   "move": "moved 18.12 -> {'patbalance': '0.00', 'insbalance': '18.12', 'insorder': '1,2'}",
+   "ins_after": 18.12,
+   "pat_after": 0.0,
+   "outcome": "moved"
+  },
+  {
+   "pid": "21577",
+   "vid": "19392348",
+   "ins_before": 0.0,
+   "pat_before": 14.73,
+   "visit_order": "1,2",
+   "move": "moved 14.73 -> {'patbalance': '0.00', 'insbalance': '14.73', 'insorder': '1,2'}",
+   "ins_after": 14.73,
+   "pat_after": 0.0,
+   "outcome": "moved"
+  },
+  {
+   "pid": "21577",
+   "vid": "19392514",
+   "ins_before": 0.0,
+   "pat_before": 12.52,
+   "visit_order": "1,2",
+   "move": "moved 12.52 -> {'patbalance': '0.00', 'insbalance': '12.52', 'insorder': '1,2'}",
+   "ins_after": 12.52,
+   "pat_after": 0.0,
+   "outcome": "moved"
+  },
+  {
+   "pid": "21577",
+   "vid": "19393295",
+   "ins_before": 0.0,
+   "pat_before": 12.52,
+   "visit_order": "1,2",
+   "move": "moved 12.52 -> {'patbalance': '0.00', 'insbalance': '12.52', 'insorder': '1,2'}",
+   "ins_after": 12.52,
+   "pat_after": 0.0,
+   "outcome": "moved"
+  },
+  {
+   "pid": "17475222",
+   "vid": "19455295",
+   "ins_before": 0.0,
+   "pat_before": 13.64,
+   "visit_order": "3,2",
+   "move": "moved 13.64 -> {'patbalance': '0.00', 'insbalance': '13.64', 'insorder': '3,2'}",
+   "ins_after": 13.64,
+   "pat_after": 0.0,
+   "outcome": "moved"
+  }
+ ]
+}

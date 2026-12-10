@@ -1,0 +1,52 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17471619",
+  "carrier": "car6515",
+  "begin": "01/01/2025",
+  "insid": "[member id]",
+  "seq": "3",
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17471619",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan  | A  B  | others   CARELONRX:;   BLUE VIEW VISION: | death - | addr 88 BENT OAK CIR THOMASVILLE GA 31757 | aaa []",
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "patient order",
+  "pid": "17471619",
+  "order": "3,2",
+  "result": "(True, \"insorder 3,2 via ins9521549 -> '3,2'\")",
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "reroute",
+  "pid": "17471619",
+  "visit": "19463497",
+  "charge": "23376916",
+  "order": "3,2",
+  "result": "resave vst19463497 insorder 2 -> 3,2, list [2] -> [3,2], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "reroute",
+  "pid": "17471619",
+  "visit": "19463518",
+  "charge": "23376937",
+  "order": "3,2",
+  "result": "resave vst19463518 insorder 2 -> 3,2, list [2] -> [3,2], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "[name]-17471619"
+ },
+ {
+  "step": "reroute",
+  "pid": "17471619",
+  "visit": "19463600",
+  "charge": "23377087",
+  "order": "3,2",
+  "result": "resave vst19463600 insorder 2 -> 3,2, list [2] -> [3,2], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "[name]-17471619"
+ }
+]

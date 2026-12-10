@@ -1,0 +1,5222 @@
+{
+ "run": "2026-12-05T0730Z",
+ "visits": [
+  {
+   "pid": "17471968",
+   "vid": "19420897",
+   "plans": [
+    {
+     "ins": "9511304",
+     "seq": "1",
+     "code": "BCBS",
+     "begin": "09/13/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9519177",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/04/2024",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2,1",
+   "charges": [
+    {
+     "cid": "23325994",
+     "cpt": "99223",
+     "dos": "10/24/2025",
+     "fee": 310.0,
+     "paid": 132.31,
+     "insbal": 177.69,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 132.31,
+       "date": "09/30/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         141.24
+        ],
+        [
+         "PR2",
+         33.75
+        ],
+        [
+         "CO253",
+         2.7
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    },
+    {
+     "cid": "23325995",
+     "cpt": "99497",
+     "dos": "10/24/2025",
+     "fee": 133.0,
+     "paid": 57.02,
+     "insbal": 75.98,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 57.02,
+       "date": "09/30/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         60.28
+        ],
+        [
+         "PR2",
+         14.54
+        ],
+        [
+         "CO253",
+         1.16
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac29",
+   "pos": "21",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/16/2026 18:45:10",
+   "detail_aging": "09/30/2026",
+   "billed": [
+    {
+     "cid": "23325994",
+     "paperedi": "E",
+     "claimid": "19420897A"
+    },
+    {
+     "cid": "23325994",
+     "paperedi": "E",
+     "claimid": "19420897B"
+    },
+    {
+     "cid": "23325994",
+     "paperedi": "E",
+     "claimid": "19420897C"
+    },
+    {
+     "cid": "23325994",
+     "paperedi": "E",
+     "claimid": "19420897D"
+    },
+    {
+     "cid": "23325994",
+     "paperedi": "E",
+     "claimid": "19420897E"
+    },
+    {
+     "cid": "23325994",
+     "paperedi": "E",
+     "claimid": "19420897F"
+    },
+    {
+     "cid": "23325994",
+     "paperedi": "E",
+     "claimid": "19420897G"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19394002",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22466416",
+     "cpt": "99309",
+     "dos": "11/11/2024",
+     "fee": 141.0,
+     "paid": 71.01,
+     "insbal": 69.99,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 71.01,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         50.42
+        ],
+        [
+         "PR2",
+         18.12
+        ],
+        [
+         "CO253",
+         1.45
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    },
+    {
+     "cid": "22466417",
+     "cpt": "99497",
+     "dos": "11/11/2024",
+     "fee": 133.0,
+     "paid": 49.87,
+     "insbal": 83.13,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.87,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         69.39
+        ],
+        [
+         "PR2",
+         12.72
+        ],
+        [
+         "CO253",
+         1.02
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:49:54",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22466416",
+     "paperedi": "E",
+     "claimid": "19394002A"
+    },
+    {
+     "cid": "22466416",
+     "paperedi": "E",
+     "claimid": "19394002B"
+    },
+    {
+     "cid": "22466416",
+     "paperedi": "E",
+     "claimid": "19394002C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19397795",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22471096",
+     "cpt": "99309",
+     "dos": "12/16/2024",
+     "fee": 141.0,
+     "paid": 71.01,
+     "insbal": 69.99,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 71.01,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         50.42
+        ],
+        [
+         "PR2",
+         18.12
+        ],
+        [
+         "CO253",
+         1.45
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    },
+    {
+     "cid": "22471097",
+     "cpt": "99497",
+     "dos": "12/16/2024",
+     "fee": 133.0,
+     "paid": 49.87,
+     "insbal": 83.13,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.87,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         69.39
+        ],
+        [
+         "PR2",
+         12.72
+        ],
+        [
+         "CO253",
+         1.02
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:49:54",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22471096",
+     "paperedi": "E",
+     "claimid": "19397795A"
+    },
+    {
+     "cid": "22471096",
+     "paperedi": "E",
+     "claimid": "19397795B"
+    },
+    {
+     "cid": "22471096",
+     "paperedi": "E",
+     "claimid": "19397795C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19398900",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22472799",
+     "cpt": "99308",
+     "dos": "01/06/2025",
+     "fee": 107.0,
+     "paid": 47.57,
+     "insbal": 59.43,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 47.57,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         46.32
+        ],
+        [
+         "PR2",
+         12.14
+        ],
+        [
+         "CO253",
+         0.97
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    },
+    {
+     "cid": "22472800",
+     "cpt": "99497",
+     "dos": "01/06/2025",
+     "fee": 133.0,
+     "paid": 48.46,
+     "insbal": 84.54,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 48.46,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         71.19
+        ],
+        [
+         "PR2",
+         12.36
+        ],
+        [
+         "CO253",
+         0.99
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:49:54",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22472799",
+     "paperedi": "E",
+     "claimid": "19398900A"
+    },
+    {
+     "cid": "22472799",
+     "paperedi": "E",
+     "claimid": "19398900B"
+    },
+    {
+     "cid": "22472799",
+     "paperedi": "E",
+     "claimid": "19398900C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19395987",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22469073",
+     "cpt": "99308",
+     "dos": "08/02/2024",
+     "fee": 107.0,
+     "paid": 49.07,
+     "insbal": 57.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "UNI20",
+       "amt": 0.0,
+       "date": "09/04/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         107.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    },
+    {
+     "cid": "22469074",
+     "cpt": "99497",
+     "dos": "08/02/2024",
+     "fee": 133.0,
+     "paid": 49.87,
+     "insbal": 83.13,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "UNI20",
+       "amt": 0.0,
+       "date": "09/04/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         133.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 49.87,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         69.39
+        ],
+        [
+         "PR2",
+         12.72
+        ],
+        [
+         "CO253",
+         1.02
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:49:54",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22469073",
+     "paperedi": "E",
+     "claimid": "19395987A"
+    },
+    {
+     "cid": "22469073",
+     "paperedi": "E",
+     "claimid": "19395987B"
+    },
+    {
+     "cid": "22469073",
+     "paperedi": "E",
+     "claimid": "19395987C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19401675",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22475892",
+     "cpt": "99308",
+     "dos": "03/03/2025",
+     "fee": 107.0,
+     "paid": 29.05,
+     "insbal": 77.95,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 29.05,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         46.32
+        ],
+        [
+         "PR1",
+         23.63
+        ],
+        [
+         "PR2",
+         7.41
+        ],
+        [
+         "CO253",
+         0.59
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:49:54",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22475892",
+     "paperedi": "E",
+     "claimid": "19401675A"
+    },
+    {
+     "cid": "22475892",
+     "paperedi": "E",
+     "claimid": "19401675B"
+    },
+    {
+     "cid": "22475892",
+     "paperedi": "E",
+     "claimid": "19401675C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19395614",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22468602",
+     "cpt": "99309",
+     "dos": "06/12/2024",
+     "fee": 141.0,
+     "paid": 71.01,
+     "insbal": 69.99,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "UNI20",
+       "amt": 0.0,
+       "date": "09/04/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         141.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 71.01,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         50.42
+        ],
+        [
+         "PR2",
+         18.12
+        ],
+        [
+         "CO253",
+         1.45
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:49:54",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22468602",
+     "paperedi": "E",
+     "claimid": "19395614A"
+    },
+    {
+     "cid": "22468602",
+     "paperedi": "E",
+     "claimid": "19395614B"
+    },
+    {
+     "cid": "22468602",
+     "paperedi": "E",
+     "claimid": "19395614C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19395068",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22467928",
+     "cpt": "99308",
+     "dos": "04/08/2024",
+     "fee": 107.0,
+     "paid": 49.07,
+     "insbal": 57.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "UNI20",
+       "amt": 0.0,
+       "date": "09/04/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         107.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "03/24/2025 13:15:40",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22467928",
+     "paperedi": "E",
+     "claimid": "19395068A"
+    },
+    {
+     "cid": "22467928",
+     "paperedi": "E",
+     "claimid": "19395068B"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "44997",
+   "vid": "19395377",
+   "plans": [
+    {
+     "ins": "9616",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9512587",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "06/24/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22468293",
+     "cpt": "99308",
+     "dos": "05/09/2024",
+     "fee": 107.0,
+     "paid": 49.07,
+     "insbal": 57.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "UNI20",
+       "amt": 0.0,
+       "date": "09/04/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         107.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:49:54",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22468293",
+     "paperedi": "E",
+     "claimid": "19395377A"
+    },
+    {
+     "cid": "22468293",
+     "paperedi": "E",
+     "claimid": "19395377B"
+    },
+    {
+     "cid": "22468293",
+     "paperedi": "E",
+     "claimid": "19395377C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19385413",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22455549",
+     "cpt": "99306",
+     "dos": "06/26/2024",
+     "fee": 256.0,
+     "paid": 225.29,
+     "insbal": 30.71,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 120.36,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         102.47
+        ],
+        [
+         "PR2",
+         30.71
+        ],
+        [
+         "CO253",
+         2.46
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 104.93,
+       "date": "09/09/2026"
+      }
+     ]
+    },
+    {
+     "cid": "22455550",
+     "cpt": "99497",
+     "dos": "06/26/2024",
+     "fee": 133.0,
+     "paid": 120.28,
+     "insbal": 12.72,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.87,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         69.39
+        ],
+        [
+         "PR2",
+         12.72
+        ],
+        [
+         "CO253",
+         1.02
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 70.41,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22455549",
+     "paperedi": "E",
+     "claimid": "19385413A"
+    },
+    {
+     "cid": "22455549",
+     "paperedi": "E",
+     "claimid": "19385413B"
+    },
+    {
+     "cid": "22455549",
+     "paperedi": "E",
+     "claimid": "19385413C"
+    },
+    {
+     "cid": "22455549",
+     "paperedi": "E",
+     "claimid": "19385413D"
+    },
+    {
+     "cid": "22455549",
+     "paperedi": "E",
+     "claimid": "19385413E"
+    },
+    {
+     "cid": "22455549",
+     "paperedi": "E",
+     "claimid": "19385413F"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19400541",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22474601",
+     "cpt": "99309",
+     "dos": "02/11/2025",
+     "fee": 141.0,
+     "paid": 123.35,
+     "insbal": 17.65,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 69.21,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         52.73
+        ],
+        [
+         "PR2",
+         17.65
+        ],
+        [
+         "CO253",
+         1.41
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 54.14,
+       "date": "09/09/2026"
+      }
+     ]
+    },
+    {
+     "cid": "22474602",
+     "cpt": "99497",
+     "dos": "02/11/2025",
+     "fee": 133.0,
+     "paid": 120.64,
+     "insbal": 12.36,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 48.46,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         71.19
+        ],
+        [
+         "PR2",
+         12.36
+        ],
+        [
+         "CO253",
+         0.99
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 72.18,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22474601",
+     "paperedi": "E",
+     "claimid": "19400541A"
+    },
+    {
+     "cid": "22474601",
+     "paperedi": "E",
+     "claimid": "19400541B"
+    },
+    {
+     "cid": "22474601",
+     "paperedi": "E",
+     "claimid": "19400541C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17472043",
+   "vid": "19388474",
+   "plans": [
+    {
+     "ins": "9511369",
+     "seq": "1",
+     "code": "CIG09",
+     "begin": "08/26/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511370",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "07/26/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22458956",
+     "cpt": "99233",
+     "dos": "08/23/2024",
+     "fee": 160.0,
+     "paid": 136.38,
+     "insbal": 23.62,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 92.58,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         41.91
+        ],
+        [
+         "PR2",
+         23.62
+        ],
+        [
+         "CO253",
+         1.89
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 43.8,
+       "date": "09/09/2026"
+      }
+     ]
+    },
+    {
+     "cid": "22458957",
+     "cpt": "G0316",
+     "dos": "08/23/2024",
+     "fee": 30.97,
+     "paid": 24.95,
+     "insbal": 6.02,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 23.58,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         0.89
+        ],
+        [
+         "PR2",
+         6.02
+        ],
+        [
+         "CO253",
+         0.48
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 1.37,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac29",
+   "pos": "21",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "04/18/2025 12:48:17",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22458956",
+     "paperedi": "E",
+     "claimid": "19388474A"
+    },
+    {
+     "cid": "22458956",
+     "paperedi": "E",
+     "claimid": "19388474B"
+    },
+    {
+     "cid": "22458956",
+     "paperedi": "E",
+     "claimid": "19388474C"
+    },
+    {
+     "cid": "22458956",
+     "paperedi": "E",
+     "claimid": "19388474D"
+    },
+    {
+     "cid": "22458956",
+     "paperedi": "E",
+     "claimid": "19388474E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19388072",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22458614",
+     "cpt": "99308",
+     "dos": "08/12/2024",
+     "fee": 107.0,
+     "paid": 94.48,
+     "insbal": 12.52,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 45.41,
+       "date": "09/09/2026"
+      }
+     ]
+    },
+    {
+     "cid": "22458615",
+     "cpt": "99497",
+     "dos": "08/12/2024",
+     "fee": 133.0,
+     "paid": 120.28,
+     "insbal": 12.72,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.87,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         69.39
+        ],
+        [
+         "PR2",
+         12.72
+        ],
+        [
+         "CO253",
+         1.02
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 70.41,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22458614",
+     "paperedi": "E",
+     "claimid": "19388072A"
+    },
+    {
+     "cid": "22458614",
+     "paperedi": "E",
+     "claimid": "19388072B"
+    },
+    {
+     "cid": "22458614",
+     "paperedi": "E",
+     "claimid": "19388072C"
+    },
+    {
+     "cid": "22458614",
+     "paperedi": "E",
+     "claimid": "19388072D"
+    },
+    {
+     "cid": "22458614",
+     "paperedi": "E",
+     "claimid": "19388072E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "21263",
+   "vid": "19442472",
+   "plans": [
+    {
+     "ins": "6119",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511184",
+     "seq": "2",
+     "code": "UNI20",
+     "begin": "08/23/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "23350599",
+     "cpt": "99487",
+     "dos": "05/17/2026",
+     "fee": 206.0,
+     "paid": 189.86,
+     "insbal": 16.14,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 63.28,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         125.29
+        ],
+        [
+         "PR2",
+         16.14
+        ],
+        [
+         "CO253",
+         1.29
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 126.58,
+       "date": "10/15/2026"
+      }
+     ]
+    },
+    {
+     "cid": "23364539",
+     "cpt": "99489",
+     "dos": "05/17/2026",
+     "fee": 109.0,
+     "paid": 100.08,
+     "insbal": 8.92,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 34.95,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         64.42
+        ],
+        [
+         "PR2",
+         8.92
+        ],
+        [
+         "CO253",
+         0.71
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 65.13,
+       "date": "10/15/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "10/01/2026 21:07:18",
+   "detail_aging": "10/15/2026",
+   "billed": [
+    {
+     "cid": "23350599",
+     "paperedi": "E",
+     "claimid": "19442472A"
+    },
+    {
+     "cid": "23350599",
+     "paperedi": "E",
+     "claimid": "19442472B"
+    },
+    {
+     "cid": "23350599",
+     "paperedi": "E",
+     "claimid": "19442472C"
+    },
+    {
+     "cid": "23350599",
+     "paperedi": "E",
+     "claimid": "19442472D"
+    },
+    {
+     "cid": "23350599",
+     "paperedi": "E",
+     "claimid": "19442472E"
+    },
+    {
+     "cid": "23350599",
+     "paperedi": "E",
+     "claimid": "19442472F"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "21263",
+   "vid": "19446290",
+   "plans": [
+    {
+     "ins": "6119",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511184",
+     "seq": "2",
+     "code": "UNI20",
+     "begin": "08/23/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "23355341",
+     "cpt": "99487",
+     "dos": "06/25/2026",
+     "fee": 206.0,
+     "paid": 189.86,
+     "insbal": 16.14,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 63.28,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         125.29
+        ],
+        [
+         "PR2",
+         16.14
+        ],
+        [
+         "CO253",
+         1.29
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 126.58,
+       "date": "10/15/2026"
+      }
+     ]
+    },
+    {
+     "cid": "23364540",
+     "cpt": "99489",
+     "dos": "06/25/2026",
+     "fee": 109.0,
+     "paid": 100.08,
+     "insbal": 8.92,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 34.95,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         64.42
+        ],
+        [
+         "PR2",
+         8.92
+        ],
+        [
+         "CO253",
+         0.71
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 65.13,
+       "date": "10/15/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "10/01/2026 21:07:18",
+   "detail_aging": "10/15/2026",
+   "billed": [
+    {
+     "cid": "23355341",
+     "paperedi": "E",
+     "claimid": "19446290A"
+    },
+    {
+     "cid": "23355341",
+     "paperedi": "E",
+     "claimid": "19446290B"
+    },
+    {
+     "cid": "23355341",
+     "paperedi": "E",
+     "claimid": "19446290C"
+    },
+    {
+     "cid": "23355341",
+     "paperedi": "E",
+     "claimid": "19446290D"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471478",
+   "vid": "19460323",
+   "plans": [
+    {
+     "ins": "9510744",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "02/01/2024",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521191",
+     "seq": "2",
+     "code": "TRI05",
+     "begin": "01/01/2026",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23372992",
+     "cpt": "99233",
+     "dos": "11/03/2026",
+     "fee": 160.0,
+     "paid": 138.2,
+     "insbal": 21.8,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 85.46,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         51.0
+        ],
+        [
+         "PR2",
+         21.8
+        ],
+        [
+         "CO253",
+         1.74
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 52.74,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac29",
+   "pos": "21",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/06/2026 21:09:12",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23372992",
+     "paperedi": "E",
+     "claimid": "19460323A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471478",
+   "vid": "19460330",
+   "plans": [
+    {
+     "ins": "9510744",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "02/01/2024",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521191",
+     "seq": "2",
+     "code": "TRI05",
+     "begin": "01/01/2026",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373000",
+     "cpt": "99233",
+     "dos": "11/05/2026",
+     "fee": 160.0,
+     "paid": 138.2,
+     "insbal": 21.8,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 85.46,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         51.0
+        ],
+        [
+         "PR2",
+         21.8
+        ],
+        [
+         "CO253",
+         1.74
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 52.74,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac29",
+   "pos": "21",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/06/2026 21:09:12",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23373000",
+     "paperedi": "E",
+     "claimid": "19460330A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471478",
+   "vid": "19460392",
+   "plans": [
+    {
+     "ins": "9510744",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "02/01/2024",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521191",
+     "seq": "2",
+     "code": "TRI05",
+     "begin": "01/01/2026",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373074",
+     "cpt": "99233",
+     "dos": "11/06/2026",
+     "fee": 160.0,
+     "paid": 138.2,
+     "insbal": 21.8,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 85.46,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         51.0
+        ],
+        [
+         "PR2",
+         21.8
+        ],
+        [
+         "CO253",
+         1.74
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 52.74,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac29",
+   "pos": "21",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/07/2026 21:05:07",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23373074",
+     "paperedi": "E",
+     "claimid": "19460392A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19397391",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22470864",
+     "cpt": "99309",
+     "dos": "12/10/2024",
+     "fee": 141.0,
+     "paid": 122.88,
+     "insbal": 18.12,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 71.01,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         50.42
+        ],
+        [
+         "PR2",
+         18.12
+        ],
+        [
+         "CO253",
+         1.45
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 51.87,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22470864",
+     "paperedi": "E",
+     "claimid": "19397391A"
+    },
+    {
+     "cid": "22470864",
+     "paperedi": "E",
+     "claimid": "19397391B"
+    },
+    {
+     "cid": "22470864",
+     "paperedi": "E",
+     "claimid": "19397391C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "12179890",
+   "vid": "19403565",
+   "plans": [
+    {
+     "ins": "6009622",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "03/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "6009623",
+     "seq": "2",
+     "code": "CAP07",
+     "begin": "03/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22477734",
+     "cpt": "99309",
+     "dos": "04/01/2025",
+     "fee": 141.0,
+     "paid": 123.35,
+     "insbal": 17.65,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "CAP07",
+       "amt": 0.0,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR200",
+         141.0
+        ]
+       ]
+      },
+      {
+       "car": "CAP07",
+       "amt": 0.0,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR200",
+         141.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 69.21,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         52.73
+        ],
+        [
+         "PR2",
+         17.65
+        ],
+        [
+         "CO253",
+         1.41
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 54.14,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "08/22/2025 13:30:11",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22477734",
+     "paperedi": "E",
+     "claimid": "19403565A"
+    },
+    {
+     "cid": "22477734",
+     "paperedi": "E",
+     "claimid": "19403565B"
+    },
+    {
+     "cid": "22477734",
+     "paperedi": "E",
+     "claimid": "19403565C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": true
+  },
+  {
+   "pid": "12179890",
+   "vid": "19405208",
+   "plans": [
+    {
+     "ins": "6009622",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "03/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "6009623",
+     "seq": "2",
+     "code": "CAP07",
+     "begin": "03/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22479425",
+     "cpt": "99309",
+     "dos": "05/01/2025",
+     "fee": 141.0,
+     "paid": 123.35,
+     "insbal": 17.65,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "CAP07",
+       "amt": 0.0,
+       "date": "06/02/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR200",
+         141.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 69.21,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         52.73
+        ],
+        [
+         "PR2",
+         17.65
+        ],
+        [
+         "CO253",
+         1.41
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 54.14,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "08/22/2025 13:30:11",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22479425",
+     "paperedi": "E",
+     "claimid": "19405208A"
+    },
+    {
+     "cid": "22479425",
+     "paperedi": "E",
+     "claimid": "19405208B"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": true
+  },
+  {
+   "pid": "17471773",
+   "vid": "19399590",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22473497",
+     "cpt": "99309",
+     "dos": "01/24/2025",
+     "fee": 141.0,
+     "paid": 123.35,
+     "insbal": 17.65,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 69.21,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         52.73
+        ],
+        [
+         "PR2",
+         17.65
+        ],
+        [
+         "CO253",
+         1.41
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 54.14,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22473497",
+     "paperedi": "E",
+     "claimid": "19399590A"
+    },
+    {
+     "cid": "22473497",
+     "paperedi": "E",
+     "claimid": "19399590B"
+    },
+    {
+     "cid": "22473497",
+     "paperedi": "E",
+     "claimid": "19399590C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19401804",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22476004",
+     "cpt": "99309",
+     "dos": "03/04/2025",
+     "fee": 141.0,
+     "paid": 123.35,
+     "insbal": 17.65,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 69.21,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         52.73
+        ],
+        [
+         "PR2",
+         17.65
+        ],
+        [
+         "CO253",
+         1.41
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 54.14,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22476004",
+     "paperedi": "E",
+     "claimid": "19401804A"
+    },
+    {
+     "cid": "22476004",
+     "paperedi": "E",
+     "claimid": "19401804B"
+    },
+    {
+     "cid": "22476004",
+     "paperedi": "E",
+     "claimid": "19401804C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19403416",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22477614",
+     "cpt": "99309",
+     "dos": "04/02/2025",
+     "fee": 141.0,
+     "paid": 123.35,
+     "insbal": 17.65,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 69.21,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         52.73
+        ],
+        [
+         "PR2",
+         17.65
+        ],
+        [
+         "CO253",
+         1.41
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 54.14,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22477614",
+     "paperedi": "E",
+     "claimid": "19403416A"
+    },
+    {
+     "cid": "22477614",
+     "paperedi": "E",
+     "claimid": "19403416B"
+    },
+    {
+     "cid": "22477614",
+     "paperedi": "E",
+     "claimid": "19403416C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19405896",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22480132",
+     "cpt": "99309",
+     "dos": "05/06/2025",
+     "fee": 141.0,
+     "paid": 123.35,
+     "insbal": 17.65,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 69.21,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         52.73
+        ],
+        [
+         "PR2",
+         17.65
+        ],
+        [
+         "CO253",
+         1.41
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 54.14,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22480132",
+     "paperedi": "E",
+     "claimid": "19405896A"
+    },
+    {
+     "cid": "22480132",
+     "paperedi": "E",
+     "claimid": "19405896B"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19403923",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22478055",
+     "cpt": "99487",
+     "dos": "04/14/2025",
+     "fee": 206.0,
+     "paid": 188.5,
+     "insbal": 17.5,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 0.0,
+       "date": "06/01/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "OA23",
+         206.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 68.62,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         118.48
+        ],
+        [
+         "PR2",
+         17.5
+        ],
+        [
+         "CO253",
+         1.4
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 119.88,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22478055",
+     "paperedi": "E",
+     "claimid": "19403923A"
+    },
+    {
+     "cid": "22478055",
+     "paperedi": "E",
+     "claimid": "19403923B"
+    },
+    {
+     "cid": "22478055",
+     "paperedi": "E",
+     "claimid": "19403923C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19406100",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22480339",
+     "cpt": "99487",
+     "dos": "05/16/2025",
+     "fee": 206.0,
+     "paid": 188.5,
+     "insbal": 17.5,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 0.0,
+       "date": "06/01/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "OA23",
+         206.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 68.62,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         118.48
+        ],
+        [
+         "PR2",
+         17.5
+        ],
+        [
+         "CO253",
+         1.4
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 119.88,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22480339",
+     "paperedi": "E",
+     "claimid": "19406100A"
+    },
+    {
+     "cid": "22480339",
+     "paperedi": "E",
+     "claimid": "19406100B"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "22023",
+   "vid": "19420906",
+   "plans": [
+    {
+     "ins": "2347",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/01/2016",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9507165",
+     "seq": "2",
+     "code": "UHCMA",
+     "begin": "",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "23326012",
+     "cpt": "99487",
+     "dos": "10/25/2025",
+     "fee": 206.0,
+     "paid": 188.5,
+     "insbal": 17.5,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 68.62,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         118.48
+        ],
+        [
+         "PR2",
+         17.5
+        ],
+        [
+         "CO253",
+         1.4
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 119.88,
+       "date": "10/15/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "10/01/2026 21:07:18",
+   "detail_aging": "10/15/2026",
+   "billed": [
+    {
+     "cid": "23326012",
+     "paperedi": "E",
+     "claimid": "19420906A"
+    },
+    {
+     "cid": "23326012",
+     "paperedi": "E",
+     "claimid": "19420906B"
+    },
+    {
+     "cid": "23326012",
+     "paperedi": "E",
+     "claimid": "19420906C"
+    },
+    {
+     "cid": "23326012",
+     "paperedi": "E",
+     "claimid": "19420906D"
+    },
+    {
+     "cid": "23326012",
+     "paperedi": "E",
+     "claimid": "19420906E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "22023",
+   "vid": "19427600",
+   "plans": [
+    {
+     "ins": "2347",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/01/2016",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9507165",
+     "seq": "2",
+     "code": "UHCMA",
+     "begin": "",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "23334147",
+     "cpt": "99487",
+     "dos": "12/28/2025",
+     "fee": 206.0,
+     "paid": 188.5,
+     "insbal": 17.5,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 68.62,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         118.48
+        ],
+        [
+         "PR2",
+         17.5
+        ],
+        [
+         "CO253",
+         1.4
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 119.88,
+       "date": "10/15/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "10/01/2026 21:07:18",
+   "detail_aging": "10/15/2026",
+   "billed": [
+    {
+     "cid": "23334147",
+     "paperedi": "E",
+     "claimid": "19427600A"
+    },
+    {
+     "cid": "23334147",
+     "paperedi": "E",
+     "claimid": "19427600B"
+    },
+    {
+     "cid": "23334147",
+     "paperedi": "E",
+     "claimid": "19427600C"
+    },
+    {
+     "cid": "23334147",
+     "paperedi": "E",
+     "claimid": "19427600D"
+    },
+    {
+     "cid": "23334147",
+     "paperedi": "E",
+     "claimid": "19427600E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17478209",
+   "vid": "19461111",
+   "plans": [
+    {
+     "ins": "9521014",
+     "seq": "1",
+     "code": "UNI20",
+     "begin": "10/28/2025",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521190",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "11/08/2025",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "23373940",
+     "cpt": "99309",
+     "dos": "11/09/2026",
+     "fee": 141.0,
+     "paid": 124.07,
+     "insbal": 16.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 66.36,
+       "date": "11/26/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         56.36
+        ],
+        [
+         "PR2",
+         16.93
+        ],
+        [
+         "CO253",
+         1.35
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 57.71,
+       "date": "11/26/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "11/13/2026 21:05:03",
+   "detail_aging": "11/26/2026",
+   "billed": [
+    {
+     "cid": "23373940",
+     "paperedi": "E",
+     "claimid": "19461111A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17478229",
+   "vid": "19460418",
+   "plans": [
+    {
+     "ins": "9521018",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "10/28/2025",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521084",
+     "seq": "2",
+     "code": "TRI05",
+     "begin": "09/01/2026",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373100",
+     "cpt": "99309",
+     "dos": "11/05/2026",
+     "fee": 141.0,
+     "paid": 124.07,
+     "insbal": 16.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 66.36,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         56.36
+        ],
+        [
+         "PR2",
+         16.93
+        ],
+        [
+         "CO253",
+         1.35
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 57.71,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/07/2026 21:05:07",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23373100",
+     "paperedi": "E",
+     "claimid": "19460418A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17478229",
+   "vid": "19460419",
+   "plans": [
+    {
+     "ins": "9521018",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "10/28/2025",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521084",
+     "seq": "2",
+     "code": "TRI05",
+     "begin": "09/01/2026",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373101",
+     "cpt": "99309",
+     "dos": "11/02/2026",
+     "fee": 141.0,
+     "paid": 124.07,
+     "insbal": 16.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 66.36,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         56.36
+        ],
+        [
+         "PR2",
+         16.93
+        ],
+        [
+         "CO253",
+         1.35
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 57.71,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/07/2026 21:05:07",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23373101",
+     "paperedi": "E",
+     "claimid": "19460419A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17478229",
+   "vid": "19461110",
+   "plans": [
+    {
+     "ins": "9521018",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "10/28/2025",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521084",
+     "seq": "2",
+     "code": "TRI05",
+     "begin": "09/01/2026",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373939",
+     "cpt": "99309",
+     "dos": "11/09/2026",
+     "fee": 141.0,
+     "paid": 124.07,
+     "insbal": 16.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 66.36,
+       "date": "11/26/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         56.36
+        ],
+        [
+         "PR2",
+         16.93
+        ],
+        [
+         "CO253",
+         1.35
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 57.71,
+       "date": "11/26/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/13/2026 21:05:03",
+   "detail_aging": "11/26/2026",
+   "billed": [
+    {
+     "cid": "23373939",
+     "paperedi": "E",
+     "claimid": "19461110A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "45447",
+   "vid": "19460438",
+   "plans": [
+    {
+     "ins": "10387",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "01/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521355",
+     "seq": "2",
+     "code": "AAR01",
+     "begin": "01/01/2026",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373120",
+     "cpt": "99309",
+     "dos": "11/04/2026",
+     "fee": 141.0,
+     "paid": 124.07,
+     "insbal": 16.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 66.36,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         56.36
+        ],
+        [
+         "PR2",
+         16.93
+        ],
+        [
+         "CO253",
+         1.35
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 57.71,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac58",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/07/2026 21:05:07",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23373120",
+     "paperedi": "E",
+     "claimid": "19460438A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "22880",
+   "vid": "19460431",
+   "plans": [
+    {
+     "ins": "827",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "2826",
+     "seq": "2",
+     "code": "AAR01",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373113",
+     "cpt": "99309",
+     "dos": "11/04/2026",
+     "fee": 141.0,
+     "paid": 124.07,
+     "insbal": 16.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 66.36,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         56.36
+        ],
+        [
+         "PR2",
+         16.93
+        ],
+        [
+         "CO253",
+         1.35
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 57.71,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac58",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/07/2026 21:05:07",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23373113",
+     "paperedi": "E",
+     "claimid": "19460431A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17476874",
+   "vid": "19460428",
+   "plans": [
+    {
+     "ins": "9518278",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "05/25/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9521345",
+     "seq": "2",
+     "code": "AAR01",
+     "begin": "01/01/2026",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23373110",
+     "cpt": "99309",
+     "dos": "11/04/2026",
+     "fee": 141.0,
+     "paid": 124.07,
+     "insbal": 16.93,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 66.36,
+       "date": "11/20/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         56.36
+        ],
+        [
+         "PR2",
+         16.93
+        ],
+        [
+         "CO253",
+         1.35
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 57.71,
+       "date": "11/20/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac58",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "11/07/2026 21:05:07",
+   "detail_aging": "11/20/2026",
+   "billed": [
+    {
+     "cid": "23373110",
+     "paperedi": "E",
+     "claimid": "19460428A"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "22023",
+   "vid": "19430695",
+   "plans": [
+    {
+     "ins": "2347",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/01/2016",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9507165",
+     "seq": "2",
+     "code": "UHCMA",
+     "begin": "",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "23337128",
+     "cpt": "99487",
+     "dos": "01/27/2026",
+     "fee": 206.0,
+     "paid": 189.86,
+     "insbal": 16.14,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 63.28,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         125.29
+        ],
+        [
+         "PR2",
+         16.14
+        ],
+        [
+         "CO253",
+         1.29
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 126.58,
+       "date": "10/15/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "10/01/2026 21:07:18",
+   "detail_aging": "10/15/2026",
+   "billed": [
+    {
+     "cid": "23337128",
+     "paperedi": "E",
+     "claimid": "19430695A"
+    },
+    {
+     "cid": "23337128",
+     "paperedi": "E",
+     "claimid": "19430695B"
+    },
+    {
+     "cid": "23337128",
+     "paperedi": "E",
+     "claimid": "19430695C"
+    },
+    {
+     "cid": "23337128",
+     "paperedi": "E",
+     "claimid": "19430695D"
+    },
+    {
+     "cid": "23337128",
+     "paperedi": "E",
+     "claimid": "19430695E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19385939",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22456182",
+     "cpt": "99308",
+     "dos": "07/08/2024",
+     "fee": 107.0,
+     "paid": 94.48,
+     "insbal": 12.52,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 45.41,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22456182",
+     "paperedi": "E",
+     "claimid": "19385939A"
+    },
+    {
+     "cid": "22456182",
+     "paperedi": "E",
+     "claimid": "19385939B"
+    },
+    {
+     "cid": "22456182",
+     "paperedi": "E",
+     "claimid": "19385939C"
+    },
+    {
+     "cid": "22456182",
+     "paperedi": "E",
+     "claimid": "19385939D"
+    },
+    {
+     "cid": "22456182",
+     "paperedi": "E",
+     "claimid": "19385939E"
+    },
+    {
+     "cid": "22456182",
+     "paperedi": "E",
+     "claimid": "19385939F"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19386232",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22456463",
+     "cpt": "99308",
+     "dos": "07/15/2024",
+     "fee": 107.0,
+     "paid": 94.48,
+     "insbal": 12.52,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 45.41,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22456463",
+     "paperedi": "E",
+     "claimid": "19386232A"
+    },
+    {
+     "cid": "22456463",
+     "paperedi": "E",
+     "claimid": "19386232B"
+    },
+    {
+     "cid": "22456463",
+     "paperedi": "E",
+     "claimid": "19386232C"
+    },
+    {
+     "cid": "22456463",
+     "paperedi": "E",
+     "claimid": "19386232D"
+    },
+    {
+     "cid": "22456463",
+     "paperedi": "E",
+     "claimid": "19386232E"
+    },
+    {
+     "cid": "22456463",
+     "paperedi": "E",
+     "claimid": "19386232F"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19386550",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22456719",
+     "cpt": "99308",
+     "dos": "07/11/2024",
+     "fee": 107.0,
+     "paid": 94.48,
+     "insbal": 12.52,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 45.41,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22456719",
+     "paperedi": "E",
+     "claimid": "19386550A"
+    },
+    {
+     "cid": "22456719",
+     "paperedi": "E",
+     "claimid": "19386550B"
+    },
+    {
+     "cid": "22456719",
+     "paperedi": "E",
+     "claimid": "19386550C"
+    },
+    {
+     "cid": "22456719",
+     "paperedi": "E",
+     "claimid": "19386550D"
+    },
+    {
+     "cid": "22456719",
+     "paperedi": "E",
+     "claimid": "19386550E"
+    },
+    {
+     "cid": "22456719",
+     "paperedi": "E",
+     "claimid": "19386550F"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19387142",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22457419",
+     "cpt": "99308",
+     "dos": "07/29/2024",
+     "fee": 107.0,
+     "paid": 94.48,
+     "insbal": 12.52,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 45.41,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22457419",
+     "paperedi": "E",
+     "claimid": "19387142A"
+    },
+    {
+     "cid": "22457419",
+     "paperedi": "E",
+     "claimid": "19387142B"
+    },
+    {
+     "cid": "22457419",
+     "paperedi": "E",
+     "claimid": "19387142C"
+    },
+    {
+     "cid": "22457419",
+     "paperedi": "E",
+     "claimid": "19387142D"
+    },
+    {
+     "cid": "22457419",
+     "paperedi": "E",
+     "claimid": "19387142E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19387729",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22458117",
+     "cpt": "99308",
+     "dos": "08/07/2024",
+     "fee": 107.0,
+     "paid": 94.48,
+     "insbal": 12.52,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 49.07,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         44.41
+        ],
+        [
+         "PR2",
+         12.52
+        ],
+        [
+         "CO253",
+         1.0
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 45.41,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22458117",
+     "paperedi": "E",
+     "claimid": "19387729A"
+    },
+    {
+     "cid": "22458117",
+     "paperedi": "E",
+     "claimid": "19387729B"
+    },
+    {
+     "cid": "22458117",
+     "paperedi": "E",
+     "claimid": "19387729C"
+    },
+    {
+     "cid": "22458117",
+     "paperedi": "E",
+     "claimid": "19387729D"
+    },
+    {
+     "cid": "22458117",
+     "paperedi": "E",
+     "claimid": "19387729E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "12179890",
+   "vid": "19399383",
+   "plans": [
+    {
+     "ins": "6009622",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "03/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "6009623",
+     "seq": "2",
+     "code": "CAP07",
+     "begin": "03/01/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22473332",
+     "cpt": "99308",
+     "dos": "01/21/2025",
+     "fee": 107.0,
+     "paid": 94.86,
+     "insbal": 12.14,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "CAP07",
+       "amt": 0.0,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR200",
+         107.0
+        ]
+       ]
+      },
+      {
+       "car": "CAP07",
+       "amt": 0.0,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "PR200",
+         107.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 47.57,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         46.32
+        ],
+        [
+         "PR2",
+         12.14
+        ],
+        [
+         "CO253",
+         0.97
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 47.29,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "08/22/2025 13:30:11",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22473332",
+     "paperedi": "E",
+     "claimid": "19399383A"
+    },
+    {
+     "cid": "22473332",
+     "paperedi": "E",
+     "claimid": "19399383B"
+    },
+    {
+     "cid": "22473332",
+     "paperedi": "E",
+     "claimid": "19399383C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": true
+  },
+  {
+   "pid": "17472396",
+   "vid": "19422657",
+   "plans": [
+    {
+     "ins": "9511768",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "09/25/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9519354",
+     "seq": "2",
+     "code": "HUM01",
+     "begin": "05/01/2026",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1,2",
+   "charges": [
+    {
+     "cid": "23327984",
+     "cpt": "99308",
+     "dos": "11/05/2025",
+     "fee": 107.0,
+     "paid": 94.86,
+     "insbal": 12.14,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 47.57,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         46.32
+        ],
+        [
+         "PR2",
+         12.14
+        ],
+        [
+         "CO253",
+         0.97
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 47.29,
+       "date": "10/15/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac1350",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "10/01/2026 21:07:18",
+   "detail_aging": "10/15/2026",
+   "billed": [
+    {
+     "cid": "23327984",
+     "paperedi": "E",
+     "claimid": "19422657A"
+    },
+    {
+     "cid": "23327984",
+     "paperedi": "E",
+     "claimid": "19422657B"
+    },
+    {
+     "cid": "23327984",
+     "paperedi": "E",
+     "claimid": "19422657C"
+    },
+    {
+     "cid": "23327984",
+     "paperedi": "E",
+     "claimid": "19422657D"
+    },
+    {
+     "cid": "23327984",
+     "paperedi": "E",
+     "claimid": "19422657E"
+    },
+    {
+     "cid": "23327984",
+     "paperedi": "E",
+     "claimid": "19422657F"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17472517",
+   "vid": "19453809",
+   "plans": [
+    {
+     "ins": "9511924",
+     "seq": "1",
+     "code": "CAP07",
+     "begin": "03/01/2023",
+     "end": "08/31/2026",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511925",
+     "seq": "2",
+     "code": "HUM01",
+     "begin": "06/01/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    },
+    {
+     "ins": "9518533",
+     "seq": "3",
+     "code": "FLO02",
+     "begin": "12/20/2021",
+     "end": "",
+     "cov": "3",
+     "has_id": true
+    },
+    {
+     "ins": "9519164",
+     "seq": "4",
+     "code": "HUM01",
+     "begin": "09/04/2024",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "3,2",
+   "charges": [
+    {
+     "cid": "23364718",
+     "cpt": "99308",
+     "dos": "09/01/2026",
+     "fee": 107.0,
+     "paid": 95.41,
+     "insbal": 11.59,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 45.44,
+       "date": "09/22/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         49.04
+        ],
+        [
+         "PR2",
+         11.59
+        ],
+        [
+         "CO253",
+         0.93
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 49.97,
+       "date": "09/22/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "3",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "3",
+   "detail_datebilled": "09/10/2026 01:49:46",
+   "detail_aging": "09/22/2026",
+   "billed": [
+    {
+     "cid": "23364718",
+     "paperedi": "E",
+     "claimid": "19453809A"
+    },
+    {
+     "cid": "23364718",
+     "paperedi": "E",
+     "claimid": "19453809B"
+    },
+    {
+     "cid": "23364718",
+     "paperedi": "E",
+     "claimid": "19453809C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19385926",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22456163",
+     "cpt": "99307",
+     "dos": "07/05/2024",
+     "fee": 68.0,
+     "paid": 61.23,
+     "insbal": 6.77,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 26.54,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         34.15
+        ],
+        [
+         "PR2",
+         6.77
+        ],
+        [
+         "CO253",
+         0.54
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 34.69,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22456163",
+     "paperedi": "E",
+     "claimid": "19385926A"
+    },
+    {
+     "cid": "22456163",
+     "paperedi": "E",
+     "claimid": "19385926B"
+    },
+    {
+     "cid": "22456163",
+     "paperedi": "E",
+     "claimid": "19385926C"
+    },
+    {
+     "cid": "22456163",
+     "paperedi": "E",
+     "claimid": "19385926D"
+    },
+    {
+     "cid": "22456163",
+     "paperedi": "E",
+     "claimid": "19385926E"
+    },
+    {
+     "cid": "22456163",
+     "paperedi": "E",
+     "claimid": "19385926F"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "25423",
+   "vid": "19386809",
+   "plans": [
+    {
+     "ins": "7637",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "1995",
+     "seq": "2",
+     "code": "BCBS",
+     "begin": "07/22/2022",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "1",
+   "charges": [
+    {
+     "cid": "22456983",
+     "cpt": "99307",
+     "dos": "07/24/2024",
+     "fee": 68.0,
+     "paid": 61.23,
+     "insbal": 6.77,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 26.54,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         34.15
+        ],
+        [
+         "PR2",
+         6.77
+        ],
+        [
+         "CO253",
+         0.54
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 34.69,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac33",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "04/18/2025 12:48:50",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22456983",
+     "paperedi": "E",
+     "claimid": "19386809A"
+    },
+    {
+     "cid": "22456983",
+     "paperedi": "E",
+     "claimid": "19386809B"
+    },
+    {
+     "cid": "22456983",
+     "paperedi": "E",
+     "claimid": "19386809C"
+    },
+    {
+     "cid": "22456983",
+     "paperedi": "E",
+     "claimid": "19386809D"
+    },
+    {
+     "cid": "22456983",
+     "paperedi": "E",
+     "claimid": "19386809E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "17471773",
+   "vid": "19396617",
+   "plans": [
+    {
+     "ins": "9511057",
+     "seq": "1",
+     "code": "VACCN",
+     "begin": "08/02/2023",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9511058",
+     "seq": "2",
+     "code": "FLO02",
+     "begin": "09/02/2023",
+     "end": "",
+     "cov": "2",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "22470072",
+     "cpt": "99307",
+     "dos": "11/19/2024",
+     "fee": 68.0,
+     "paid": 61.23,
+     "insbal": 6.77,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 26.54,
+       "date": "09/09/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         34.15
+        ],
+        [
+         "PR2",
+         6.77
+        ],
+        [
+         "CO253",
+         0.54
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 34.69,
+       "date": "09/09/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "2",
+   "facility": "fac34",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "2",
+   "detail_datebilled": "09/20/2025 10:57:43",
+   "detail_aging": "09/09/2026",
+   "billed": [
+    {
+     "cid": "22470072",
+     "paperedi": "E",
+     "claimid": "19396617A"
+    },
+    {
+     "cid": "22470072",
+     "paperedi": "E",
+     "claimid": "19396617B"
+    },
+    {
+     "cid": "22470072",
+     "paperedi": "E",
+     "claimid": "19396617C"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  },
+  {
+   "pid": "22023",
+   "vid": "19432008",
+   "plans": [
+    {
+     "ins": "2347",
+     "seq": "1",
+     "code": "FLO02",
+     "begin": "07/01/2016",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    },
+    {
+     "ins": "9507165",
+     "seq": "2",
+     "code": "UHCMA",
+     "begin": "",
+     "end": "",
+     "cov": "1",
+     "has_id": true
+    }
+   ],
+   "chart_order": "2",
+   "charges": [
+    {
+     "cid": "23338626",
+     "cpt": "99307",
+     "dos": "02/02/2026",
+     "fee": 68.0,
+     "paid": 61.64,
+     "insbal": 6.36,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 24.91,
+       "date": "10/15/2026",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         36.22
+        ],
+        [
+         "PR2",
+         6.36
+        ],
+        [
+         "CO253",
+         0.51
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 36.73,
+       "date": "10/15/2026"
+      }
+     ]
+    }
+   ],
+   "visit_order": "1",
+   "facility": "fac32",
+   "pos": "31",
+   "detail_insbilled": "1",
+   "detail_lastbilledcarrier": "1",
+   "detail_datebilled": "10/01/2026 21:07:18",
+   "detail_aging": "10/15/2026",
+   "billed": [
+    {
+     "cid": "23338626",
+     "paperedi": "E",
+     "claimid": "19432008A"
+    },
+    {
+     "cid": "23338626",
+     "paperedi": "E",
+     "claimid": "19432008B"
+    },
+    {
+     "cid": "23338626",
+     "paperedi": "E",
+     "claimid": "19432008C"
+    },
+    {
+     "cid": "23338626",
+     "paperedi": "E",
+     "claimid": "19432008D"
+    },
+    {
+     "cid": "23338626",
+     "paperedi": "E",
+     "claimid": "19432008E"
+    }
+   ],
+   "resends": [],
+   "on_tf_watch": false,
+   "after_death": false,
+   "death_on_record": false
+  }
+ ]
+}

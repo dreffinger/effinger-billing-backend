@@ -1,0 +1,15 @@
+{
+ "stamp": "2026-12-10T0639Z",
+ "why": "William's denials command cmd-mxgtykgw-4w3x 12/9: recode 99344->99349; the history claim 152563-0019462852 is fully voided",
+ "live": false,
+ "items": [
+  {
+   "visit": "19464053",
+   "pattern": "20816",
+   "batch": "1",
+   "errorid": "399543",
+   "desc": "Pattern 20816 Procedure Code 99349 was performed on the same day of History Procedure Code 99344 performed on Claim ID 1",
+   "result": "dry"
+  }
+ ]
+}

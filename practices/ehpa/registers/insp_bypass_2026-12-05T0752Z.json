@@ -1,0 +1,164 @@
+[
+ {
+  "stamp": "2026-12-05T0752Z",
+  "live": true,
+  "batch": "1",
+  "vid": "19462678",
+  "pattern": "Pattern 35790",
+  "found": true,
+  "pid": "12232512",
+  "errs": [
+   [
+    "399271",
+    "Pattern 35790 Add-on procedure code 99489 on the current line is reported with primary procedure code 99487, on Claim ID 152563-0019462678, Line ID 23375991, that has received an edit with a Review status.Pattern 35790 Add-on procedure code 99489 on the current line is reported with primary procedure code 99487, on Claim ID 152563-0019462678, Line ID 23375991, that has received an edit with a Review status."
+   ]
+  ],
+  "charges": [
+   "23375991",
+   "23375992"
+  ],
+  "gate": [
+   {
+    "cid": "23375991",
+    "cpt": "pcode492676",
+    "mods": [],
+    "dx": [
+     "E66.01",
+     "E11.9",
+     "I63.9",
+     "I10",
+     "E78.5",
+     "Z91.148"
+    ],
+    "first_never_primary": false
+   },
+   {
+    "cid": "23375992",
+    "cpt": "pcode492677",
+    "mods": [
+     "25"
+    ],
+    "dx": [
+     "E66.01",
+     "E11.9",
+     "I63.9",
+     "I10",
+     "E78.5",
+     "Z91.148"
+    ],
+    "first_never_primary": false
+   }
+  ],
+  "only_adv": true,
+  "gate_ok": true,
+  "mod_ok": true,
+  "bypassed": true,
+  "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/04/2026 23:52:39\"><Results retval=\"0\" /><Error /></PPMDResults>"
+ },
+ {
+  "stamp": "2026-12-05T0752Z",
+  "live": true,
+  "batch": "126125",
+  "vid": "19430668",
+  "pattern": "Pattern 35790",
+  "found": true,
+  "pid": "17473065",
+  "errs": [
+   [
+    "399272",
+    "Pattern 35790 Add-on procedure code 99489 on the current line is reported with primary procedure code 99487, on Claim ID 152563-0019430668, Line ID 23337073, that has received an edit with a Review status.Pattern 35790 Add-on procedure code 99489 on the current line is reported with primary procedure code 99487, on Claim ID 152563-0019430668, Line ID 23337073, that has received an edit with a Review status."
+   ]
+  ],
+  "charges": [
+   "23337073",
+   "23337074"
+  ],
+  "gate": [
+   {
+    "cid": "23337073",
+    "cpt": "pcode492676",
+    "mods": [],
+    "dx": [
+     "I00",
+     "G31.84",
+     "F41.9",
+     "D64.9"
+    ],
+    "first_never_primary": false
+   },
+   {
+    "cid": "23337074",
+    "cpt": "pcode492677",
+    "mods": [
+     "25"
+    ],
+    "dx": [
+     "I00",
+     "G31.84",
+     "F41.9",
+     "D64.9"
+    ],
+    "first_never_primary": false
+   }
+  ],
+  "only_adv": true,
+  "gate_ok": true,
+  "mod_ok": true,
+  "bypassed": true,
+  "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/04/2026 23:52:41\"><Results retval=\"0\" /><Error /></PPMDResults>"
+ },
+ {
+  "stamp": "2026-12-05T0752Z",
+  "live": true,
+  "batch": "126369",
+  "vid": "19433880",
+  "pattern": "Pattern 35790",
+  "found": true,
+  "pid": "17473065",
+  "errs": [
+   [
+    "399273",
+    "Pattern 35790 Add-on procedure code 99489 on the current line is reported with primary procedure code 99487, on Claim ID 152563-0019433880, Line ID 23340655, that has received an edit with a Review status.Pattern 35790 Add-on procedure code 99489 on the current line is reported with primary procedure code 99487, on Claim ID 152563-0019433880, Line ID 23340655, that has received an edit with a Review status."
+   ]
+  ],
+  "charges": [
+   "23340655",
+   "23340656"
+  ],
+  "gate": [
+   {
+    "cid": "23340655",
+    "cpt": "pcode492676",
+    "mods": [],
+    "dx": [
+     "I00",
+     "G31.84",
+     "F41.9",
+     "D64.9",
+     "R54"
+    ],
+    "first_never_primary": false
+   },
+   {
+    "cid": "23340656",
+    "cpt": "pcode492677",
+    "mods": [
+     "25"
+    ],
+    "dx": [
+     "I00",
+     "G31.84",
+     "F41.9",
+     "D64.9",
+     "R54"
+    ],
+    "first_never_primary": false
+   }
+  ],
+  "only_adv": true,
+  "gate_ok": true,
+  "mod_ok": true,
+  "bypassed": true,
+  "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/04/2026 23:52:44\"><Results retval=\"0\" /><Error /></PPMDResults>"
+ }
+]

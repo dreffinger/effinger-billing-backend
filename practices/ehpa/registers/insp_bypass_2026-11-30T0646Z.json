@@ -1,0 +1,24 @@
+{
+ "stamp": "2026-11-30T0646Z",
+ "live": true,
+ "source": "scan_2026-11-30T0639Z/summary_before.json",
+ "held": [],
+ "done": [
+  {
+   "batch": "1",
+   "vid": "19459655",
+   "pid": "17478229",
+   "errids": [
+    "398979"
+   ],
+   "patterns": [
+    "11256"
+   ],
+   "lat": [
+    "I63519"
+   ],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-fg4bm\" lst=\"11/29/2026 22:46:53\"><Results retval=\"0\" /><Er"
+  }
+ ],
+ "failed": []
+}

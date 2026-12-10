@@ -1,0 +1,127 @@
+{
+ "stamp": "2026-11-26T0040Z",
+ "checkid": "1053661",
+ "checknumber": "0935844945",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17478350",
+   "vid": "19461852",
+   "cid": "23374881",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "SUN01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478350",
+   "vid": "19461626",
+   "cid": "23374545",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "SUN01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478214",
+   "vid": "19459235",
+   "cid": "23371658",
+   "cpt": "99232",
+   "paid": 71.9,
+   "co": 39.1,
+   "pr": 0,
+   "before": {
+    "fee": 111.0,
+    "paid": 111.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AMB03"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478214",
+   "vid": "19459220",
+   "cid": "23371633",
+   "cpt": "99223",
+   "paid": 159.7,
+   "co": 150.3,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AMB03"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478214",
+   "vid": "19459241",
+   "cid": "23371666",
+   "cpt": "99232",
+   "paid": 71.9,
+   "co": 39.1,
+   "pr": 0,
+   "before": {
+    "fee": 111.0,
+    "paid": 111.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AMB03"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478350",
+   "vid": "19460540",
+   "cid": "23373258",
+   "cpt": "99223",
+   "paid": 159.7,
+   "co": 150.3,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "SUN01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478214",
+   "vid": "19459246",
+   "cid": "23371671",
+   "cpt": "99232",
+   "paid": 71.9,
+   "co": 39.1,
+   "pr": 0,
+   "before": {
+    "fee": 111.0,
+    "paid": 111.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AMB03"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

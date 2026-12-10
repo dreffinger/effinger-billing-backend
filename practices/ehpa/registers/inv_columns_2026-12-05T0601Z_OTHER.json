@@ -1,0 +1,545 @@
+{
+ "scan": "scan_2026-12-05T0553Z",
+ "at": "2026-12-05T06:01:24Z",
+ "charts": {
+  "23391": {
+   "plans": [
+    {
+     "ins": "7783",
+     "car": "FLO02",
+     "carid": "car6085",
+     "seq": "1",
+     "begin": "07/22/2022",
+     "end": "",
+     "coverage": "1",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    },
+    {
+     "ins": "3110",
+     "car": "BCBS",
+     "carid": "car6062",
+     "seq": "2",
+     "begin": "07/22/2022",
+     "end": "",
+     "coverage": "2",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    }
+   ],
+   "insorder": "1,2",
+   "deceased_attr": ""
+  },
+  "48449": {
+   "plans": [
+    {
+     "ins": "6005745",
+     "car": "FLO02",
+     "carid": "car6085",
+     "seq": "1",
+     "begin": "07/01/2007",
+     "end": "",
+     "coverage": "1",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    },
+    {
+     "ins": "6005746",
+     "car": "BCBS",
+     "carid": "car6062",
+     "seq": "2",
+     "begin": "",
+     "end": "",
+     "coverage": "1",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    }
+   ],
+   "insorder": "2,1",
+   "deceased_attr": ""
+  },
+  "24853": {
+   "plans": [
+    {
+     "ins": "2747",
+     "car": "HUM01",
+     "carid": "car6285",
+     "seq": "1",
+     "begin": "",
+     "end": "",
+     "coverage": "1",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    },
+    {
+     "ins": "12407",
+     "car": "FLO02",
+     "carid": "car6085",
+     "seq": "2",
+     "begin": "04/01/2022",
+     "end": "02/17/2023",
+     "coverage": "2",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    },
+    {
+     "ins": "12408",
+     "car": "MCAD",
+     "carid": "car6113",
+     "seq": "3",
+     "begin": "",
+     "end": "",
+     "coverage": "2",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    },
+    {
+     "ins": "6006916",
+     "car": "UNI20",
+     "carid": "car6404",
+     "seq": "4",
+     "begin": "",
+     "end": "12/31/2025",
+     "coverage": "1",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    }
+   ],
+   "insorder": "1,3",
+   "deceased_attr": ""
+  },
+  "17478219": {
+   "plans": [
+    {
+     "ins": "9521027",
+     "car": "FLO02",
+     "carid": "car6085",
+     "seq": "1",
+     "begin": "10/28/2025",
+     "end": "",
+     "coverage": "1",
+     "has_member_id": true,
+     "eligdate": "",
+     "eligstatus": ""
+    }
+   ],
+   "insorder": "1",
+   "deceased_attr": ""
+  }
+ },
+ "visits": [
+  {
+   "vid": "19392347",
+   "pid": "23391",
+   "errs": [
+    "CHGERR",
+    "PRIOR"
+   ],
+   "rowcar": [
+    "BCBS"
+   ],
+   "charges": [
+    {
+     "cid": "22464291",
+     "cpt": "99233",
+     "dos": "10/24/2024",
+     "fee": 160.0,
+     "paid": 136.38,
+     "insbal": 23.62,
+     "patbal": 0.0,
+     "lastcar": "BCBS",
+     "billdate": "09/21/2026",
+     "mods": "",
+     "billins": "1",
+     "finclass": "MC",
+     "insbilled": "0",
+     "pays": [
+      {
+       "car": "FLO02",
+       "amt": 92.58,
+       "date": "09/13/2026",
+       "check": "815876983",
+       "void": "1",
+       "reasons": []
+      },
+      {
+       "car": "FLO02",
+       "amt": 92.58,
+       "date": "09/20/2026",
+       "check": "",
+       "void": "1",
+       "reasons": []
+      },
+      {
+       "car": "FLO02",
+       "amt": 92.58,
+       "date": "09/20/2026",
+       "check": "815876983",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         41.91
+        ],
+        [
+         "PR2",
+         23.62
+        ],
+        [
+         "CO253",
+         1.89
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINSBANK",
+       "amt": 160.0,
+       "date": "05/31/2026",
+       "void": "1"
+      },
+      {
+       "code": "WOINSBANK",
+       "amt": 160.0,
+       "date": "09/09/2026",
+       "void": "1"
+      },
+      {
+       "code": "WOINS",
+       "amt": 43.8,
+       "date": "09/13/2026",
+       "void": "1"
+      },
+      {
+       "code": "WOINS",
+       "amt": 43.8,
+       "date": "09/20/2026",
+       "void": "1"
+      },
+      {
+       "code": "WOINS",
+       "amt": 43.8,
+       "date": "09/20/2026",
+       "void": "0"
+      }
+     ]
+    },
+    {
+     "cid": "22464292",
+     "cpt": "G0316",
+     "dos": "10/24/2024",
+     "fee": 30.97,
+     "paid": 0.0,
+     "insbal": 30.97,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "billdate": "09/10/2026",
+     "mods": "25",
+     "billins": "1",
+     "finclass": "MC",
+     "insbilled": "0",
+     "pays": [],
+     "wos": [
+      {
+       "code": "WOINSBANK",
+       "amt": 30.97,
+       "date": "05/31/2026",
+       "void": "1"
+      },
+      {
+       "code": "WOINSBANK",
+       "amt": 30.97,
+       "date": "09/09/2026",
+       "void": "1"
+      }
+     ]
+    }
+   ],
+   "visit_insorder": "1,2",
+   "order_list": "1,2",
+   "facility": "fac29",
+   "refplan_preauth": false,
+   "billed_reasons": [
+    "bill date",
+    "insurance bill",
+    "payment"
+   ]
+  },
+  {
+   "vid": "19448810",
+   "pid": "48449",
+   "errs": [
+    "CHGERR",
+    "MSP"
+   ],
+   "rowcar": [
+    "BCBS"
+   ],
+   "charges": [
+    {
+     "cid": "23358225",
+     "cpt": "99487",
+     "dos": "07/17/2026",
+     "fee": 206.0,
+     "paid": 0.0,
+     "insbal": 206.0,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "billdate": "09/15/2026",
+     "mods": "",
+     "billins": "1",
+     "finclass": "CC",
+     "insbilled": "0",
+     "pays": [
+      {
+       "car": "BCBS",
+       "amt": 0.0,
+       "date": "09/16/2026",
+       "check": "2609161009",
+       "void": "0",
+       "reasons": [
+        [
+         "PR204",
+         206.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 0.0,
+       "date": "09/17/2026",
+       "check": "349967437",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         206.0
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    },
+    {
+     "cid": "23358226",
+     "cpt": "99489",
+     "dos": "07/17/2026",
+     "fee": 109.0,
+     "paid": 0.0,
+     "insbal": 109.0,
+     "patbal": 0.0,
+     "lastcar": "FLO02",
+     "billdate": "09/15/2026",
+     "mods": "25",
+     "billins": "1",
+     "finclass": "CC",
+     "insbilled": "0",
+     "pays": [
+      {
+       "car": "BCBS",
+       "amt": 0.0,
+       "date": "09/16/2026",
+       "check": "2609161009",
+       "void": "0",
+       "reasons": [
+        [
+         "PR204",
+         109.0
+        ]
+       ]
+      },
+      {
+       "car": "FLO02",
+       "amt": 0.0,
+       "date": "09/17/2026",
+       "check": "349967437",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         109.0
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_insorder": "2,1",
+   "order_list": "2,1",
+   "facility": "fac55",
+   "refplan_preauth": false,
+   "billed_reasons": [
+    "bill date",
+    "insurance bill",
+    "payment"
+   ]
+  },
+  {
+   "vid": "19452223",
+   "pid": "24853",
+   "errs": [
+    "CHGERR",
+    "PRIOR"
+   ],
+   "rowcar": [
+    "MCAD"
+   ],
+   "charges": [
+    {
+     "cid": "23362342",
+     "cpt": "99223",
+     "dos": "08/20/2026",
+     "fee": 310.0,
+     "paid": 310.0,
+     "insbal": 0.0,
+     "patbal": 0.0,
+     "lastcar": "HUM01",
+     "billdate": "09/23/2026",
+     "mods": "",
+     "billins": "1",
+     "finclass": "CC",
+     "insbilled": "0",
+     "pays": [
+      {
+       "car": "HUM01",
+       "amt": 156.51,
+       "date": "10/03/2026",
+       "check": "201994567261003",
+       "void": "0",
+       "reasons": [
+        [
+         "CO45",
+         150.3
+        ],
+        [
+         "CO253",
+         3.19
+        ]
+       ]
+      },
+      {
+       "car": "UNI20",
+       "amt": 0.0,
+       "date": "10/10/2026",
+       "check": "W0073430",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         310.0
+        ]
+       ]
+      }
+     ],
+     "wos": [
+      {
+       "code": "WOINS",
+       "amt": 153.49,
+       "date": "10/03/2026",
+       "void": "0"
+      }
+     ]
+    },
+    {
+     "cid": "23362343",
+     "cpt": "99497",
+     "dos": "08/20/2026",
+     "fee": 133.0,
+     "paid": 0.0,
+     "insbal": 133.0,
+     "patbal": 0.0,
+     "lastcar": "HUM01",
+     "billdate": "09/23/2026",
+     "mods": "25",
+     "billins": "1",
+     "finclass": "CC",
+     "insbilled": "0",
+     "pays": [
+      {
+       "car": "UNI20",
+       "amt": 0.0,
+       "date": "10/10/2026",
+       "check": "W0073430",
+       "void": "0",
+       "reasons": [
+        [
+         "PR27",
+         133.0
+        ]
+       ]
+      }
+     ],
+     "wos": []
+    }
+   ],
+   "visit_insorder": "1,3",
+   "order_list": "1,3",
+   "facility": "fac29",
+   "refplan_preauth": false,
+   "billed_reasons": [
+    "bill date",
+    "insurance bill",
+    "payment"
+   ]
+  },
+  {
+   "vid": "19462480",
+   "pid": "17478219",
+   "errs": [
+    "ORDER"
+   ],
+   "rowcar": [],
+   "charges": [
+    {
+     "cid": "23375622",
+     "cpt": "99487",
+     "dos": "11/24/2026",
+     "fee": 206.0,
+     "paid": 0.0,
+     "insbal": 206.0,
+     "patbal": 0.0,
+     "lastcar": "",
+     "billdate": "",
+     "mods": "",
+     "billins": "1",
+     "finclass": "MC",
+     "insbilled": "0",
+     "pays": [],
+     "wos": []
+    },
+    {
+     "cid": "23375623",
+     "cpt": "99489",
+     "dos": "11/24/2026",
+     "fee": 109.0,
+     "paid": 0.0,
+     "insbal": 109.0,
+     "patbal": 0.0,
+     "lastcar": "",
+     "billdate": "",
+     "mods": "25",
+     "billins": "1",
+     "finclass": "MC",
+     "insbilled": "0",
+     "pays": [],
+     "wos": []
+    }
+   ],
+   "visit_insorder": "",
+   "order_list": "",
+   "facility": "fac53",
+   "refplan_preauth": false,
+   "billed_reasons": []
+  }
+ ]
+}

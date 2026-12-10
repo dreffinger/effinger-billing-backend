@@ -1,0 +1,28 @@
+{
+ "tag": "mid",
+ "stamp": "2026-12-07T1843Z",
+ "count": 1,
+ "total": 0.0,
+ "checks": [
+  {
+   "id": 1053780,
+   "licensekey": 152563,
+   "receiveddate": "2026-12-07T06:07:32.06",
+   "depositdate": "2026-12-09T00:00:00",
+   "eracarrierid": "1448",
+   "eracarriername": "STATE OF FLORIDA MEDICAID",
+   "hasnote": false,
+   "systemcarrierid": 6085,
+   "systemcarriercode": "FLO02",
+   "systemcarriername": "FLORIDA MEDICARE",
+   "paymentnumber": "073246826",
+   "paymentamount": 0.0,
+   "paymentcode": "NON",
+   "paymentdescription": "",
+   "calculatedamount": 0.0,
+   "unpostedamount": 0.0,
+   "checkstatusid": 1,
+   "providerleveladjustment": []
+  }
+ ]
+}

@@ -207,13 +207,15 @@ PROTECTED = {"amd.py": "_REBILLED", "resave.py": "set_insorder never sends a sav
              # never go back on main - the markers are the helpers' own version lines (tools/selftest/test_facesheets_needed.py checks
              # that they agree with this table; when a rule changes, change the line in the helper and here together, and in
              # boards/templates/tracker.html when it is a board rule)
-             "facesheets_needed.py": 'FACESHEETS_NEEDED_VERSION = "2026-11-25.1"', "board_apply.py": 'BOARD_APPLY_VERSION = "2026-11-25.1"'}
+             "facesheets_needed.py": 'FACESHEETS_NEEDED_VERSION = "2026-12-10.1"', "board_apply.py": 'BOARD_APPLY_VERSION = "2026-11-25.1"'}
 # 12/5/2026 (the strict chart read of the import): further sentences a workspace copy must carry, as (helper, sentence) pairs - a helper may need more than
 # one beside its lines in PROTECTED and PROTECTED_ALSO. The import's POS_RULE line above also stands in the copy from before that day, which took a Fault in
 # the chart's history for an empty chart and read only its first page: the same visit could go in twice (tools/selftest/test_mirror_feed_registers.py 13f).
 PROTECTED_MORE = [("claimocity_import.py", "A FAULT IN THE CHART'S HISTORY IS NO READ OF THE CHART"),
                   # ... and the ingest and the digest that keep back and name a visit whose own read of its chart failed (William's answer the same day: "Retry")
-                  ("claimocity_ingest.py", '"not_registered_noread": _kept_noread'), ("claimocity_report.py", '_held("not_registered_noread")')]
+                  ("claimocity_ingest.py", '"not_registered_noread": _kept_noread'), ("claimocity_report.py", '_held("not_registered_noread")'),
+                  # 12/10/2026 (William 12/9/2026: stale cards go back every evening): a copy of the planner or the actor from before does not know a CARD-BACK line - the hold it ends would stand for good
+                  ("work_queue.py", "def card_backs(lines):"), ("work_queue_act.py", "def stale_cards(self")]
 # 11/25/2026 (the verification): a SECOND sentence a workspace copy must carry as well, for a helper whose marker above also stands in an older copy.
 # The shared helper list grew that day from 8 to 17 helpers (the identity rule's steps travel with the others) and its marker stayed the same: an
 # older copy with a fresher file time went back over the repository's, and nothing made the identity rule's helpers current in a workspace any more.

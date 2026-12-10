@@ -1,0 +1,42 @@
+{
+ "stamp": "2026-12-09T0039Z",
+ "checkid": "1053792",
+ "checknumber": "00150408663",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17475599",
+   "vid": "19460203",
+   "cid": "23372832",
+   "cpt": "99232",
+   "paid": 14.38,
+   "co": 96.62,
+   "pr": 0,
+   "before": {
+    "fee": 111.0,
+    "paid": 111.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 14.38 / remainder 0.00 do not match the remit (paid 14.38, fee 111.00) - left for review"
+  },
+  {
+   "pid": "17475599",
+   "vid": "19460173",
+   "cid": "23372797",
+   "cpt": "99223",
+   "paid": 31.94,
+   "co": 278.06,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 31.94 / remainder 0.00 do not match the remit (paid 31.94, fee 310.00) - left for review"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "stamp": "2026-12-10T0745Z",
+ "live": false,
+ "visits": [
+  {
+   "visit": "19445391",
+   "pid": "17476865",
+   "batch": "127106",
+   "patterns": [
+    "11256"
+   ],
+   "held": [],
+   "bypassed": "dry"
+  },
+  {
+   "visit": "19446155",
+   "pid": "17476865",
+   "batch": "127180",
+   "patterns": [
+    "68065080"
+   ],
+   "held": [],
+   "bypassed": "dry"
+  },
+  {
+   "visit": "19464062",
+   "pid": "17471216",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": "dry"
+  },
+  {
+   "visit": "19464063",
+   "pid": "17473233",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": "dry"
+  },
+  {
+   "visit": "19464064",
+   "pid": "17473236",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": "dry"
+  },
+  {
+   "visit": "19464065",
+   "pid": "44954",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": "dry"
+  },
+  {
+   "visit": "19464066",
+   "pid": "17473440",
+   "batch": "1",
+   "patterns": [
+    "20816"
+   ],
+   "held": [],
+   "bypassed": "dry"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "stamp": "2026-11-25T1249Z",
+ "checkid": "1053641",
+ "checknumber": "W378708629",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17474744",
+   "vid": "19461622",
+   "cid": "23374541",
+   "cpt": "99233",
+   "paid": 78.25,
+   "co": 73.06,
+   "pr": 8.69,
+   "before": {
+    "fee": 160.0,
+    "paid": 151.31,
+    "insbalance": 0.0,
+    "patbalance": 8.69,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17474744",
+   "vid": "19461636",
+   "cid": "23374555",
+   "cpt": "99223",
+   "paid": 152.28,
+   "co": 140.8,
+   "pr": 16.92,
+   "before": {
+    "fee": 310.0,
+    "paid": 293.08,
+    "insbalance": 0.0,
+    "patbalance": 16.92,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

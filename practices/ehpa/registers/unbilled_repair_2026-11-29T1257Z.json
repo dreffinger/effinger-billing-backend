@@ -1,0 +1,118 @@
+{
+ "run": "2026-11-29T1257Z",
+ "live": true,
+ "reason_rows": [],
+ "prior_rows": [],
+ "left": [
+  {
+   "pid": "25903",
+   "vid": "19390716",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "20407",
+   "vid": "19395842",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19398126",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19402238",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19403545",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19404184",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19405204",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19405350",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19405942",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19405966",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406723",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406752",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406828",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406829",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19418040",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19419580",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19425343",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19429015",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19435210",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "20729",
+   "vid": "19453356",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "20729",
+   "vid": "19453498",
+   "err": "Date of service is outside insurance coverage effective dates"
+  },
+  {
+   "pid": "17478219",
+   "vid": "19462480",
+   "err": "Insurance order is missing on visit"
+  }
+ ]
+}

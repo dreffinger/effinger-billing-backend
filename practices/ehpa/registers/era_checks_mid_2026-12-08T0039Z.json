@@ -1,0 +1,28 @@
+{
+ "tag": "mid",
+ "stamp": "2026-12-08T0039Z",
+ "count": 1,
+ "total": 0.0,
+ "checks": [
+  {
+   "id": 1053781,
+   "licensekey": 152563,
+   "receiveddate": "2026-12-07T13:00:35.833",
+   "depositdate": "2026-12-06T00:00:00",
+   "eracarrierid": "2449",
+   "eracarriername": "HUMANA INC.",
+   "hasnote": false,
+   "systemcarrierid": 6285,
+   "systemcarriercode": "HUM01",
+   "systemcarriername": "HUMANA",
+   "paymentnumber": "NO-PAY-202612060003624",
+   "paymentamount": 0.0,
+   "paymentcode": "NON",
+   "paymentdescription": "",
+   "calculatedamount": 0.0,
+   "unpostedamount": 0.0,
+   "checkstatusid": 1,
+   "providerleveladjustment": []
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "stamp": "2026-11-25T1251Z",
+ "live": true,
+ "source": "scan_2026-11-25T1249Z/summary_before.json",
+ "held": [],
+ "done": [
+  {
+   "batch": "1",
+   "vid": "19462601",
+   "pid": "17473460",
+   "errids": [
+    "398880"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-8bbfq\" lst=\"11/25/2026 04:51:29\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "1",
+   "vid": "19462605",
+   "pid": "17472854",
+   "errids": [
+    "398881"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zv9p9\" lst=\"11/25/2026 04:51:30\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "1",
+   "vid": "19462606",
+   "pid": "17471688",
+   "errids": [
+    "398882"
+   ],
+   "patterns": [
+    "11256"
+   ],
+   "lat": [
+    "I69359"
+   ],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zv9p9\" lst=\"11/25/2026 04:51:31\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "1",
+   "vid": "19462609",
+   "pid": "12183340",
+   "errids": [
+    "398883"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zv9p9\" lst=\"11/25/2026 04:51:32\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "1",
+   "vid": "19462611",
+   "pid": "17473245",
+   "errids": [
+    "398884"
+   ],
+   "patterns": [
+    "11256"
+   ],
+   "lat": [
+    "M169"
+   ],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zv9p9\" lst=\"11/25/2026 04:51:32\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "1",
+   "vid": "19462612",
+   "pid": "17472396",
+   "errids": [
+    "398885"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zv9p9\" lst=\"11/25/2026 04:51:33\"><Results retval=\"0\" /><Er"
+  }
+ ],
+ "failed": []
+}

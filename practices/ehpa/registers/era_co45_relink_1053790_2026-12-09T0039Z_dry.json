@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-09T0039Z",
+ "checkid": "1053790",
+ "checknumber": "W3605998",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17472228",
+   "vid": "19460693",
+   "cid": "23373511",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 74.54,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "UNI20"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

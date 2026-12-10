@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-02T1840Z",
+ "checkid": "1053734",
+ "checknumber": "3009847324",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17478013",
+   "vid": "19458908",
+   "cid": "23371147",
+   "cpt": "99223",
+   "paid": 159.7,
+   "co": 150.3,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "VACCN"
+   },
+   "result": "already corrected"
+  }
+ ]
+}
