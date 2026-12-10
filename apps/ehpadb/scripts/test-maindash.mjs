@@ -1,4 +1,5 @@
-// PLAIN ENGLISH (offline test of the Main Dashboard add-on, 12/07/2026): /dashboard, its scripts and /api/dash. Three parts, all on
+// PLAIN ENGLISH (offline test of the Main Dashboard add-on, 12/07/2026): /dashboard, its scripts and /api/dash - and, since
+// 12/10/2026, of the landing page: the hub ("/") sending a signed-in person on to /dashboard, and the way back. Three parts, all on
 // this computer, all with invented numbers (scripts/maindash-fixture.mjs):
 //   1. THE BUNDLER (scripts/bundle-dashboard.mjs) on the real page - tools/db/main_dashboard_page.html, or the copy --page names:
 //      the page is accepted; what comes out is the page itself (every script block word for word, the html unchanged but for the
@@ -16,7 +17,11 @@
 //      expired one, the idle limit, a sign-out in another tab, a sign-out that was never confirmed, an account that is not
 //      allowed, a file of the page that did not arrive - with every subscription told "empty", the page's own timers stopped for
 //      good, and nothing ever put in an address, in storage or in a log; activity shared between the tabs of the site ("seen" on
-//      the session channel); and the guard: silent when the site's script ran, the notice when it did not.
+//      the session channel); and the guard: silent when the site's script ran, the notice when it did not. Since 12/10/2026 also
+//      the one link the script adds to the page's header - Applications, to "/#home": when it gets in (the moment the controls
+//      row has been read), where (the last item, after Refresh; a page without that row or without a header still gets it),
+//      what is on it, that it needs no data, and that it goes away for good when the page ends - and where the link of every
+//      notice goes ("/?from=dashboard"; only "The page did not load completely" keeps /dashboard) and what its last line says.
 //   3. A REAL BROWSER (Playwright's Chromium, when this computer has it; otherwise one clear SKIPPED line and parts 1 and 2 decide
 //      - unless --need-browser was given: then it is a FAILURE) against the real Function, served on 127.0.0.1 with stand-ins for
 //      Postgres, for the sign-in service (a second small server on 127.0.0.1 that the real Neon Auth client talks to) and for its
@@ -28,8 +33,11 @@
 //          been reported here yet"; a failing query draws its error line, and the next good answer brings the figures back; an
 //          account that is not allowed is turned away; a sign-out that was never confirmed keeps the page signed out, and two
 //          minutes later the console is still calm;
-//        - with no session /api is never asked and the sign-in notice shows; its link leads to the hub's sign-in form; signed in
-//          there, the hub's Main Dashboard button opens this page in the same tab and the browser's Back returns to the hub; Sign
+//        - with no session /api is never asked and the sign-in notice shows; its link ("/?from=dashboard") leads to the hub's
+//          sign-in form; signed in there, the hub goes on to this page by itself; the page's Applications link opens the hub's
+//          home page in the same tab, where the hub stays; the hub's Main Dashboard button opens this page again and the
+//          browser's Back returns to the hub; the notice's link followed WITH a session reaches the hub and stays there (the two
+//          pages do not hand a person back and forth), and a sign-out followed by a new sign-in there ends on this page; Sign
 //          out in the hub's tab ends this page in another tab; the idle limit (the site's own 30 minutes, with the browser's clock
 //          moved by hand): the page ALONE in the browser signs out by itself - not at 29 minutes, at 31, and with the clock held
 //          at the moment of the end nothing it drew is on screen - and two tabs share their activity, so both are signed out
@@ -41,9 +49,23 @@
 //          sideways, and the only whole lines the page leaves out are the ones written down (LEAVES_OUT in the fixture). With
 //          --fonts the page is drawn a second time in its own fonts, and a line that only the fallback fonts lose must be on the
 //          second written list (FONT_LOSSES);
-//        - in all of that every answer the browser got carried the site's policy and headers, and no console line of any kind
-//          held a token or a figure; asked without a browser, /api/dash answers 200, 401, 403 and 500 as it must, and every open
-//          path, asked again with no session after the documents were served, holds none of them.
+//        - the Applications link (12/10/2026): one <a class="btn" href="/#home"> with no target, the last item of the controls
+//          row; it looks like the Refresh button beside it in every layout and colour scheme and is not underlined under the
+//          pointer; it survives the page's Refresh, is there before the first answer, with no documents and when /api/dash
+//          answers 500, and is gone once a notice stands; at 360 and 320 px wide, in every layout, nothing of the header runs off
+//          the side because of it (the header is measured with the link and with the link hidden);
+//        - the landing page (12/10/2026; the hub's rule, src/client.ts): the bare address with a session goes on to /dashboard
+//          after ONE /api/me with the token - the history does not grow, Back does not return to the hub, the hub drew
+//          nothing and the browser kept nothing for it (no cookie, nothing in the tab's own storage, no new name in the
+//          browser's storage); "/#home", a deep link, "/?from=dashboard", a lone "?" and a lone "#" stay; so do 401, 403,
+//          500, a dropped connection, a 200 without the account, and an answer slower than 8 seconds (the browser's clock
+//          moved by hand), whose late 200 moves nothing; the sign-in form and the Create account form at an address without
+//          a "#..." part go on, at a deep link they stay; the return from Google sign-in (its one-time word in the address)
+//          goes on;
+//        - in all of that every answer the browser got carried the site's policy and headers, no console line of any kind
+//          held a token or a figure, and no address the browser asked for held a token; asked without a browser, /api/dash
+//          answers 200, 401, 403 and 500 as it must, and every open path, asked again with no session after the documents were
+//          served, holds none of them.
 // Reads: the page file, src/, the fixture, and - only when --fonts names a folder - the page's font files there. Writes: nothing
 // in the repository - the Function and both bundles are built in memory, so src/generated is left alone; a temporary folder of
 // the system (removed at the end); and, only when --shots <folder> (or DASH_SHOTS) names one, screenshots there - the folder must
@@ -123,7 +145,7 @@ const headersOf = (res) => { const h = {}; res.headers.forEach((v, k) => { h[k] 
 // ---- the real Function, built in memory ---------------------------------------------------------------------------------------------------
 // src/index.ts bundled the way the site is, with stand-ins for Postgres, for Neon's runtime and for the sign-in service's key set.
 // The two generated bundles are handed in as text, so src/generated is neither read nor written. The stand-ins read
-// globalThis.__MAINDASH__ at every call: { sql, pending, users, source, fail, jwks, answer(source, names) }.
+// globalThis.__MAINDASH__ at every call: { sql, pending, users, lookupFails, source, fail, jwks, answer(source, names) }.
 const OWNER = "owner@invalid.test";
 const JOSE_PATH = resolve(root, "node_modules/jose/dist/webapi/index.js");
 let BUILT = 0;
@@ -133,7 +155,9 @@ async function buildFunction(dashText, hubJs, authBase, idleMinutes = "30") {
   const PG = `export class Pool { constructor() {}
     async query(q, params = []) {
       const S = globalThis.__MAINDASH__; const text = typeof q === "string" ? q : q.text; S.sql.push({ text, params });
-      if (/from neon_auth\\."user"/.test(text)) { const u = S.users[params[0]]; return { rows: u ? [{ email: u[0], verified: u[1] }] : [], fields: [] }; }
+      if (/from neon_auth\\."user"/.test(text)) {
+        if (S.lookupFails) { const e = new Error("the stand-in database refuses the account lookup"); e.code = "57014"; throw e; }   // the gate then answers 500
+        const u = S.users[params[0]]; return { rows: u ? [{ email: u[0], verified: u[1] }] : [], fields: [] }; }
       if (/^\\s*insert into ops\\.app_access_log/i.test(text)) return { rows: [], fields: [], rowCount: 1 };
       if (/\\braw\\.documents\\b/.test(text) && params[0] === S.source) {
         if (S.fail) { const e = new Error("the stand-in database refuses"); e.code = "57014"; throw e; }
@@ -541,12 +565,15 @@ const AUTH_STANDIN = { name: "auth stand-in", setup(bd) {
   bd.onLoad({ filter: /.*/, namespace: "auth-stub" }, () => ({ contents: "export function createAuthClient() { return globalThis.__AUTH__; }", loader: "js" }));
 } };
 // everything any stand-in tab put in an address, in storage, in the console, on the session channel or on the page
-const SEEN = { urls: [], stored: [], said: [], posted: [], shown: [], navs: [] };
+const SEEN = { urls: [], stored: [], said: [], posted: [], shown: [], navs: [], notices: [] };
 const plain = (snap) => ({ size: snap.size, empty: snap.empty, n: snap.docs.length, id: snap.docs[0] ? snap.docs[0].id : null, data: snap.docs[0] ? JSON.parse(JSON.stringify(snap.docs[0].data())) : null });
 
 // One tab: a stand-in window, document, storage, session channel, sign-in client and fetch around the shipped script, and a clock
 // that only moves when the test says so. o: { session, via, polite, broken, authDown, serviceStatus, signOutOk, signOutHangs, stored, loading, firstId,
-// noShim (the site's script never arrived: nothing is run until the test runs something with T.run) }
+// noShim (the site's script never arrived: nothing is run until the test runs something with T.run),
+// header ("row": the page's header #bar with its controls row and the Refresh button, as the page file has it - the default;
+// "bar": the header without a controls row; "plain": a <header> that is not #bar; "none": no header at all),
+// noWatcher (a browser that cannot tell a script when the page changes) }
 function openTab(SHIM, o = {}) {
   let now = Date.parse(NOW), nextId = o.firstId || 1, tokens = 0;
   const timers = new Map(), winListeners = [], docListeners = [], channels = [];
@@ -606,26 +633,54 @@ function openTab(SHIM, o = {}) {
   // the document: just enough of one for the script - <html> with its two attributes and a style, a body it can replace, elements it can build
   // an element that is appended somewhere leaves the place it was in, as in a browser
   const adopt = (parent, k) => { for (const x of k) { if (x.parent) x.parent.kids = x.parent.kids.filter((y) => y !== x); x.parent = parent; parent.kids.push(x); } };
+  const toFront = (parent, k) => { adopt(parent, k); parent.kids = [...k, ...parent.kids.filter((x) => !k.includes(x))]; };
   class El {
-    constructor(tag) { this.tag = tag; this.kids = []; this.attrs = {}; this.own = ""; this.id = ""; this.hidden = false; }
+    constructor(tag) { this.tag = tag; this.kids = []; this.attrs = {}; this.own = ""; this.id = ""; this.className = ""; this.hidden = false; }
     set textContent(v) { this.own = String(v); this.kids = []; }
     get textContent() { return this.own + this.kids.map((k) => k.textContent).join(""); }
     get childNodes() { return this.kids; }
+    get firstElementChild() { return this.kids[0] || null; }
+    get lastElementChild() { return this.kids[this.kids.length - 1] || null; }
     setAttribute(k, v) { this.attrs[k] = String(v); }
     getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
     append(...k) { adopt(this, k); }
+    prepend(...k) { toFront(this, k); }
   }
   const find = (list, id) => { for (const e of list) { if (e.id === id) return e; const f = find(e.kids || [], id); if (f) return f; } return null; };
-  const makeBody = () => { const body = { kids: [], get childNodes() { return this.kids; }, append(...k) { adopt(this, k); },
-      replaceChildren(...k) { this.kids = []; adopt(this, k); SEEN.shown.push(k.map((e) => e.textContent).join(" ")); } };
-    adopt(body, [{ id: "cock", kids: [], textContent: "the page with its figures" }]); return body; };
+  const everything = function* (list) { for (const e of list) { yield e; yield* everything(e.kids || []); } };
+  // The page as the page file has it, as far as the site's script looks at it: #cock with the header #bar in it, the controls
+  // row (class "ctl") in the header and the Refresh button in the row. T.el(tag, { id, cls, text }) builds one more element.
+  T.el = (tag, a = {}) => { const e = new El(tag); if (a.id) e.id = a.id; if (a.cls) e.className = a.cls; if (a.text) e.textContent = a.text; return e; };
+  const makeBody = (kind = o.header || "row") => { const body = { kids: [], get childNodes() { return this.kids; }, get firstElementChild() { return this.kids[0] || null; }, get lastElementChild() { return this.kids[this.kids.length - 1] || null; },
+      append(...k) { adopt(this, k); }, prepend(...k) { toFront(this, k); },
+      replaceChildren(...k) { this.kids = []; adopt(this, k); SEEN.shown.push(k.map((e) => e.textContent).join(" "));
+        // every notice any tab of this part puts on a page is written down: why, where its link goes, its small last line
+        for (const e of k) if (e.id === "ehpa-ended") SEEN.notices.push({ why: e.getAttribute("data-why"), href: find([e], "ehpa-ended-link").getAttribute("href"), foot: e.kids[3].textContent }); } };
+    const cock = { id: "cock", kids: [], textContent: "the page with its figures" }; adopt(body, [cock]);
+    if (kind !== "none") { const bar = T.el("header", kind === "plain" ? {} : { id: "bar" }); adopt(cock, [bar]);
+      if (kind === "row") { const row = T.el("div", { cls: "ctl" }); row.append(T.el("button", { id: "refresh", text: "Refresh" })); bar.append(row); } }
+    return body; };
   const attrs = { "data-auth-url": "https://auth.invalid/neondb/auth", "data-idle-minutes": o.idleMinutes || "30" };
   const style = { props: {}, setProperty(k, v) { this.props[k] = String(v); }, removeProperty(k) { delete this.props[k]; } };
   const listen = (list) => (type, f, opts) => { list.push({ type, f, capture: opts === true || Boolean(opts && opts.capture) }); };
   const document = { documentElement: { getAttribute: (k) => attrs[k] ?? null, setAttribute: (k, v) => { attrs[k] = String(v); }, style }, readyState: o.loading ? "loading" : "complete", hidden: false,
     body: o.loading ? null : makeBody(), fonts: { ready: Promise.resolve() }, addEventListener: listen(docListeners), createElement: (tag) => new El(tag),
-    getElementById: (id) => (document.body ? find(document.body.kids, id) : null) };
+    getElementById: (id) => (document.body ? find(document.body.kids, id) : null),
+    // the two questions the site's script asks of the page, and no other: where the controls row is, and whether there is a header
+    querySelector: (sel) => { const all = document.body ? [...everything(document.body.kids)] : [];
+      if (sel === "#bar .ctl") { const bar = all.find((e) => e.id === "bar"); return (bar && [...everything(bar.kids || [])].find((e) => String(e.className || "").split(/\s+/).includes("ctl"))) || null; }
+      if (sel === "header") return all.find((e) => e.tag === "header") || null;
+      throw new Error("the stand-in document was asked something the site's script is not known to ask: querySelector(" + JSON.stringify(sel) + ")"); } };
   T.document = document; T.makeBody = makeBody;
+  // what a browser tells a script that watches the page for changes (MutationObserver). T.changed() says "something on the page
+  // changed" to every watcher that is still watching; T.watchers lists them all
+  T.watchers = [];
+  class Watcher { constructor(f) { this.f = f; this.on = false; this.what = null; T.watchers.push(this); } observe(target, opts) { this.on = true; this.what = { target, opts }; } disconnect() { this.on = false; } takeRecords() { return []; } }
+  T.changed = () => { for (const w of T.watchers) if (w.on) w.f([], w); };
+  // the link the site's script adds to the page's header, as it stands in the document now (null: it is not in the document)
+  T.apps = () => { const a = document.body ? find(document.body.kids, "ehpa-apps") : null; if (!a) return null; const up = a.parent, i = up.kids.indexOf(a);
+    return { tag: a.tag, cls: a.className, text: a.textContent, href: a.getAttribute("href"), target: a.getAttribute("target"), title: a.getAttribute("title"), style: a.getAttribute("style"), attrs: Object.keys(a.attrs).sort().join(),
+      inside: up === document.body ? "body" : up.id ? "#" + up.id : up.className ? "." + up.className : up.tag, first: i === 0, last: i === up.kids.length - 1, after: i > 0 ? up.kids[i - 1].id || up.kids[i - 1].tag : "", count: [...everything(document.body.kids)].filter((e) => e.id === "ehpa-apps").length }; };
   // an event as the browser hands it out: the window's capturing listeners first, then - unless one of them stopped it - everyone else
   T.fire = (type, props = {}) => { const ev = { type, stopped: false, stopImmediatePropagation() { this.stopped = true; }, stopPropagation() {}, preventDefault() {}, ...props };
     for (const l of winListeners.filter((x) => x.type === type && x.capture)) { if (ev.stopped) break; l.f(ev); }
@@ -647,6 +702,7 @@ function openTab(SHIM, o = {}) {
   const ctx = { document, location, localStorage, sessionStorage, BroadcastChannel: Channel, fetch: fetchStub, Response, AbortController, DOMException, queueMicrotask, console: { log: say, info: say, warn: say, error: say, debug: say },
     setTimeout: (f, ms) => setT(f, ms, false), clearTimeout: clearT, setInterval: (f, ms) => setT(f, ms, true), clearInterval: clearT,
     addEventListener: listen(winListeners), removeEventListener() {}, __AUTH__: auth, __now: () => now };
+  if (!o.noWatcher) ctx.MutationObserver = Watcher;
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext("(function(){ var R = Date; globalThis.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(__now()); } static now() { return __now(); } }; })();", ctx);
@@ -767,7 +823,7 @@ async function partShim() {
       t.hidden() && all((n) => s.got[n].length === 1 && same(plain(s.got[n][0]), { size: 0, empty: true, n: 0, id: null, data: null }) && s.errs[n].length === 0) && t.dashCalls().length === 2, told(s));
     await t.advance(1);
     const n = t.notice();
-    check("... and the sign-in notice takes the place of the whole page: what happened, and a link to \"/\"", n !== null && n.why === "nosession" && n.role === "status" && n.head === "Sign in to see the Main Dashboard" && n.href === "/" && n.link === "Go to the sign-in page" && n.more === "" && !t.hidden(), JSON.stringify(n));
+    check("... and the sign-in notice takes the place of the whole page: what happened, and a link to the hub - \"/?from=dashboard\", the address at which the hub stays where it is", n !== null && n.why === "nosession" && n.role === "status" && n.head === "Sign in to see the Main Dashboard" && n.href === "/?from=dashboard" && n.link === "Go to the sign-in page" && n.more === "" && !t.hidden(), JSON.stringify(n));
     check("the script sends the browser nowhere (the notice is a link a person follows - the two pages cannot bounce)", t.navs.length === 0 && t.reloads === 0);
     let heard = false; t.ctx.claude.use("db").then(() => { heard = true; }, () => { heard = true; });
     const before = t.calls.length, un = s.db.collection("status").orderBy("at", "desc").limit(1).onSnapshot(() => { heard = true; }, () => { heard = true; });
@@ -783,7 +839,7 @@ async function partShim() {
   // -- 403
   { const t = open(); t.dash.push({ status: 403, text: JSON.stringify({ error: "this account is not allowed to see the practice data" }) }); const s = await t.subscribe(); await t.flush(); await t.advance(1);
     const n = t.notice();
-    check("403 (an account that is not allowed, or never confirmed): the page ENDS with its own notice and a link home", n !== null && n.why === "forbidden" && n.head === "This account is not allowed to see the practice data" && n.href === "/" && n.link === "Go to the home page" && t.dashCalls().length === 1 && all((k) => s.got[k].length === 1 && plain(s.got[k][0]).empty && s.errs[k].length === 0) && t.navs.length === 0, JSON.stringify(n)); }
+    check("403 (an account that is not allowed, or never confirmed): the page ENDS with its own notice and a link home (\"/?from=dashboard\": the hub itself, where that account can sign out)", n !== null && n.why === "forbidden" && n.head === "This account is not allowed to see the practice data" && n.href === "/?from=dashboard" && n.link === "Go to the home page" && t.dashCalls().length === 1 && all((k) => s.got[k].length === 1 && plain(s.got[k][0]).empty && s.errs[k].length === 0) && t.navs.length === 0, JSON.stringify(n)); }
 
   // -- 500 and the other failures: the page's own error line, in the site's fixed words
   { const t = open(); const sentence = "the database answered with an error for the main dashboard"; t.dash.push({ status: 500, text: JSON.stringify({ error: sentence }) }); const s = await t.subscribe(); await t.flush();
@@ -859,7 +915,7 @@ async function partShim() {
     check("the session ends while figures are on screen: every subscription is told its collection is EMPTY, so the page itself forgets its figures", all((n) => s.got[n].length === 2 && same(plain(s.got[n][1]), { size: 0, empty: true, n: 0, id: null, data: null }) && s.errs[n].length === 0) && t.ended(), told(s));
     await t.advance(1);
     const n = t.notice();
-    check("... and the page is replaced by the notice \"The session has ended\" with the link to \"/\"", n !== null && n.why === "expired" && n.head === "The session has ended" && n.href === "/" && t.navs.length === 0 && !/figures$/.test(n.all), JSON.stringify(n)); }
+    check("... and the page is replaced by the notice \"The session has ended\" with the link to the hub (\"/?from=dashboard\")", n !== null && n.why === "expired" && n.head === "The session has ended" && n.href === "/?from=dashboard" && t.navs.length === 0 && !/figures$/.test(n.all), JSON.stringify(n)); }
 
   // -- the idle limit
   { const t = open(); const s = await t.subscribe(); await t.flush();
@@ -1035,13 +1091,88 @@ async function partShim() {
     vm.runInContext("try { window.claude = { use: function () { return 'replaced'; } }; } catch (e) {} try { window.claude.use = function () { return 'replaced'; }; } catch (e) {}", t.ctx);
     check("window.claude offers use('db') and nothing else (any other capability answers with nothing), and a later script cannot replace it", other === null && Object.keys(claude).join() === "use" && t.ctx.claude === claude && t.ctx.claude.use("db") !== "replaced" && t.calls.length === 0); }
 
+  // -- the way to the practice's other applications (12/10/2026). The bare address of the site leads to this page now, so the
+  //    hub must be one click away from it whatever the documents hold: the site's script adds ONE link to the page's header, as
+  //    the last item of its controls row - Applications, to "/#home" (an address at which the hub stays where it is).
+  const APPS_LOOK = { tag: "a", cls: "btn", text: "Applications", href: "/#home", target: null, style: "text-decoration:none", attrs: "href,style,title" };
+  const looks = (a) => a !== null && Object.entries(APPS_LOOK).every(([k, v]) => a[k] === v) && /other applications/.test(a.title) && /sign out/.test(a.title) && a.count === 1;
+  { const t = open({ loading: true }); await t.flush();
+    const w = t.watchers[0], a = t.apps() === null && t.watchers.length === 1 && w.on && w.what.opts.childList === true && w.what.opts.subtree === true;
+    // the file arrives piece by piece: first the header without its controls row ...
+    t.document.body = t.makeBody("bar"); t.changed();
+    const b = t.apps() === null;
+    // ... then the controls row, still empty ...
+    const bar = t.document.getElementById("bar"), row = t.el("div", { cls: "ctl" }); bar.append(row); t.changed();
+    const c = t.apps();
+    // ... then the Refresh button, which the browser puts after whatever the row holds by then
+    row.append(t.el("button", { id: "refresh", text: "Refresh" })); t.changed();
+    const d = t.apps();
+    check("the Applications link is put into the page's header the moment its controls row has been read from the file - while the file is still being read, before the page's own script has run and before anything is asked of the website. Until the row is there nothing is added (not even to the header: the row may be the next thing to arrive); what arrives in the row after the link ends up before it - the link is the LAST item, after Refresh",
+      a && b && c !== null && c.inside === ".ctl" && d !== null && d.inside === ".ctl" && d.last && d.after === "refresh" && d.count === 1 && t.calls.length === 0 && t.auth.tokenCalls === 0 && t.navs.length === 0, JSON.stringify([a, b, c, d]));
+    check("the link: <a class=\"btn\" id=\"ehpa-apps\" href=\"/#home\">Applications</a> - the page's own button look with the underline switched off, no target (the same tab), nothing else on it but a title in plain words: it opens the practice's other applications, and that is where to sign out",
+      looks(d), JSON.stringify(d));
+    t.document.readyState = "interactive"; t.fire("DOMContentLoaded");
+    const e = t.apps();
+    // the page draws its header again: a new controls row takes the place of the old one, and the link is gone with the old row
+    const again = t.el("div", { cls: "ctl" }); again.append(t.el("button", { id: "refresh", text: "Refresh" })); bar.kids = []; bar.append(again);
+    const gone = t.apps() === null;
+    t.changed();
+    const f = t.apps();
+    check("the whole file read: still one link, still the last item. A page that draws its header again gets the link back as the last item of the new controls row at the next change of the page - it is never silently missing",
+      looks(e) && e.inside === ".ctl" && e.last && gone && looks(f) && f.inside === ".ctl" && f.last && f.after === "refresh" && t.navs.length === 0, JSON.stringify([e, gone, f])); }
+  { const seen = {};
+    for (const kind of ["bar", "plain", "none"]) { const t = open({ loading: true, header: kind }); await t.flush();
+      t.document.body = t.makeBody(); t.changed();
+      const early = t.apps();
+      t.document.readyState = "interactive"; t.fire("DOMContentLoaded");
+      seen[kind] = { early, a: t.apps() }; }
+    check("a page WITHOUT a controls row still gets the link, once its whole file has been read (not before: the row could still arrive): at the end of the header #bar; without that, at the end of its first <header>; and a page with no header at all gets it as the first thing on the page",
+      ["bar", "plain", "none"].every((k) => seen[k].early === null && looks(seen[k].a)) && seen.bar.a.inside === "#bar" && seen.bar.a.last && seen.plain.a.inside === "header" && seen.plain.a.last && seen.none.a.inside === "body" && seen.none.a.first, JSON.stringify(seen)); }
+  { const t = open({ loading: true, noWatcher: true }); await t.flush();
+    t.document.body = t.makeBody();
+    const a = t.apps() === null && t.watchers.length === 0;
+    t.document.readyState = "interactive"; t.fire("DOMContentLoaded");
+    const b = t.apps(), t2 = open(), c = t2.apps();
+    check("a browser that cannot tell a script when the page changes gets the link when the whole file has been read; and a page that was already read when the site's script started has it at once - in both, the last item of the controls row",
+      a && looks(b) && b.inside === ".ctl" && b.last && b.after === "refresh" && looks(c) && c.inside === ".ctl" && c.last && c.after === "refresh", JSON.stringify([a, b, c])); }
+  { const t = open(); t.dash.push({ status: 500, text: JSON.stringify({ error: "the database answered with an error for the main dashboard" }) }); const s = await t.subscribe(); await t.flush();
+    const a = looks(t.apps()) && !t.ended() && all((n) => s.errs[n].length === 1);
+    const t2 = open(); for (const n of COLLECTIONS) t2.docs[n] = null; const s2 = await t2.subscribe(); await t2.flush();
+    const b = looks(t2.apps()) && !t2.ended() && all((n) => plain(s2.got[n][0]).empty);
+    check("the link does not depend on any data: it is there when /api/dash answers 500 (the page shows its error line) and when the database holds no document at all", a && b, a + " " + b); }
+  { const t = open(); await t.subscribe(); await t.flush();
+    const a = looks(t.apps());
+    t.hear("out"); await t.flush();
+    const off = t.watchers.every((w) => !w.on);
+    await t.advance(1);
+    const n = t.notice(), b = t.apps();
+    // whatever still reaches the script after the end: a late word of the watcher, the document saying once more that it is whole
+    for (const w of t.watchers) w.f([], w); t.fire("DOMContentLoaded"); await t.advance(MIN);
+    check("when the page ends, the link goes away with everything else: the notice stands alone, the script has stopped watching the page, and nothing that happens later puts the link back",
+      a && off && n !== null && n.why === "tab" && b === null && t.apps() === null && t.document.body.kids.length === 1 && t.navs.length === 0, JSON.stringify([a, off, n && n.why, b, t.apps()])); }
+  { const t = open({ stored: { [PENDING]: "1" }, loading: true }); await t.flush(); await t.advance(5);
+    t.document.body = t.makeBody(); for (const w of t.watchers) w.f([], w);
+    const a = t.apps() === null && t.watchers.every((w) => !w.on);
+    t.document.readyState = "interactive"; t.fire("DOMContentLoaded"); await t.flush(); await t.advance(1);
+    check("a page that was ended as it loaded (a sign-out that was never confirmed) never gets the link: not when its controls row arrives, not when the file is whole - the notice is all there is",
+      a && t.notice() !== null && t.notice().why === "pending" && t.apps() === null, a + " " + JSON.stringify(t.notice()) + " " + JSON.stringify(t.apps())); }
+
+  // -- where the links of the notices go (12/10/2026): every notice any tab above put on a page was written down
+  { const SIGN_IN = ["nosession", "expired", "idle", "tab", "pending"], kinds = [...new Set(SEEN.notices.map((n) => n.why))].sort();
+    const hrefOf = (why) => [...new Set(SEEN.notices.filter((n) => n.why === why).map((n) => n.href))].join(" "), footOf = (why) => [...new Set(SEEN.notices.filter((n) => n.why === why).map((n) => n.foot))];
+    check("of the " + SEEN.notices.length + " notices the script put on a page above - all seven kinds - the link of every sign-in notice and of \"not allowed\" is \"/?from=dashboard\" (the hub itself: with a \"?...\" part the hub stays where it is when it starts, so the two pages cannot hand a person back and forth); only \"The page did not load completely\" links to /dashboard; no notice links anywhere else",
+      same(kinds, [...SIGN_IN, "forbidden", "unloaded"].sort()) && [...SIGN_IN, "forbidden"].every((w) => hrefOf(w) === "/?from=dashboard") && hrefOf("unloaded") === "/dashboard" && SEEN.notices.length > 20, kinds.map((k) => k + " -> " + hrefOf(k)).join(", "));
+    const AFTER = "After signing in there, the Main Dashboard opens again by itself. If it does not, the Main Dashboard button at the top of the home page opens it.";
+    check("the small last line of every sign-in notice says what is true now - after signing in there, the Main Dashboard opens again by itself (and names the Main Dashboard button for the case that it does not); \"not allowed\" says that the home page is where an account signs out and another signs in",
+      SIGN_IN.every((w) => same(footOf(w), [AFTER])) && same(footOf("forbidden"), ["The home page is where an account signs out and another signs in."]) && SEEN.notices.every((n) => !/opens this page again/.test(n.foot)), JSON.stringify(Object.fromEntries(kinds.map((k) => [k, footOf(k)]))).slice(0, 600)); }
+
   // -- nothing leaks
   const tokenLike = /SECRET-TOKEN|Bearer/;
   check("in everything above (" + SEEN.urls.length + " requests) the only addresses asked are /api/dash and the sign-in service's token address - and no token is in any of them", SEEN.urls.length > 60 && SEEN.urls.every((u) => u === "/api/dash" || u === AUTH_TOKEN_URL), [...new Set(SEEN.urls)].join(", "));
   check("storage was written " + SEEN.stored.length + " times: the sign-out flag set to \"1\" or removed, and nothing else - never a token, never a figure; the tab's other storage (sessionStorage) was not touched once", SEEN.stored.length > 5 && SEEN.stored.every(([k, v]) => k === PENDING && (v === "1" || v === null)), JSON.stringify(SEEN.stored.filter(([k, v]) => !(k === PENDING && (v === "1" || v === null))).slice(0, 5)));
   check("the console got no line from the script, the session channel only the words \"out\" and \"seen\" (" + SEEN.posted.length + " messages), and no notice shows a token", SEEN.said.length === 0 && SEEN.posted.every((m) => m === "out" || m === "seen") && SEEN.posted.includes("out") && SEEN.posted.includes("seen") && SEEN.posted.length > 3 && SEEN.shown.length > 8 && SEEN.shown.every((x) => !tokenLike.test(x)),
     SEEN.said.slice(0, 3).join(" | ") + " " + [...new Set(SEEN.posted)].join());
-  check("the script never set an address for the browser to go to", SEEN.navs.length === 0, SEEN.navs.join(", "));
+  check("the script never set an address for the browser to go to: every notice and the Applications link are links a person follows, and the script itself goes nowhere", SEEN.navs.length === 0, SEEN.navs.join(", "));
 }
 
 // ============================================================================================================================================
@@ -1052,13 +1183,16 @@ const listenLocal = (server) => new Promise((done, fail) => { server.once("error
 const closeServer = (server) => new Promise((done) => { if (!server) return done(); server.closeAllConnections?.(); server.close(() => done()); });
 
 // The sign-in service's stand-in: a small server on 127.0.0.1 that answers what the real Neon Auth client asks it - who is signed
-// in (get-session), a session token (token), a sign-in (sign-in/email) and the sign-out (sign-out). Whether there is a session is
-// one switch of the test: no cookie and no real password is involved. Its tokens are signed with a key made for this run.
+// in (get-session), a session token (token), a sign-in (sign-in/email), a sign-up (sign-up/email) and the sign-out (sign-out).
+// Whether there is a session is one switch of the test: no cookie and no real password is involved. Its tokens are signed with a
+// key made for this run.
 async function startSignIn(jose, privateKey) {
   const A = { session: true, as: "owner", asked: [], issued: [], origin: "", server: null };
   const owner = { id: "u-owner", email: OWNER, emailVerified: true, createdAt: "2026-01-05T15:00:00.000Z", updatedAt: "2026-01-05T15:00:00.000Z" };
   // a second account: signed in at the sign-in service like anyone can be, but not on the site's list (A.as = "stranger")
-  const who = { owner, stranger: { ...owner, id: "u-stranger", email: "stranger@invalid.test" } };
+  // a third (A.as = "shaky"): the owner's address under an account id the Function has not looked up before. The Function keeps a
+  // good answer about an account for a minute, so only a lookup it has never made can be made to fail (S.lookupFails)
+  const who = { owner, stranger: { ...owner, id: "u-stranger", email: "stranger@invalid.test" }, shaky: { ...owner, id: "u-shaky" } };
   A.sign = async (as = A.as) => { const token = await new jose.SignJWT({ email: who[as].email }).setProtectedHeader({ alg: "ES256", kid: "k1" }).setIssuer(A.origin).setSubject(who[as].id).setIssuedAt().setExpirationTime("15m").sign(privateKey); A.issued.push(token); return token; };
   const session = { id: "s-1", userId: owner.id, token: "an-opaque-session-word", expiresAt: "2026-12-14T12:00:00.000Z", createdAt: "2026-12-07T12:00:00.000Z", updatedAt: "2026-12-07T12:00:00.000Z" };
   A.server = http.createServer(async (rq, rs) => {
@@ -1075,6 +1209,7 @@ async function startSignIn(jose, privateKey) {
       return send(200, { token: await A.sign() });
     }
     if (rq.method === "POST" && path === "/sign-in/email") { A.session = true; return send(200, { redirect: false, token: session.token, user: who[A.as] }); }
+    if (rq.method === "POST" && path === "/sign-up/email") { A.session = true; return send(200, { token: session.token, user: who[A.as] }); }
     if (rq.method === "POST" && path === "/sign-out") { A.session = false; return send(200, { success: true }); }
     return send(404, { message: "the stand-in does not know this address" });
   });
@@ -1111,7 +1246,8 @@ async function startSite(A, publicJwk) {
 
 // Runs in the page: what each block says - "text" is what is really in view (a piece of text that a box around it clips away
 // whole, or that is hidden, is left out), "all" is what the document holds - where the squares are, the links, the notice that
-// takes the page's place when it has ended ("visible" is every word of the page a person can see), and everything the browser
+// takes the page's place when it has ended ("visible" is every word of the page a person can see), the Applications link the
+// site's script adds to the header ("apps": how many there are, what the first is and where it sits), and everything the browser
 // keeps for the site.
 function readPage(o) {
   const tidy = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
@@ -1129,7 +1265,10 @@ function readPage(o) {
   const squares = o.squares.map((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return { id, shown: shown(e), w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= -0.5 && r.right <= vw + 0.5, top: Boolean(at) && e.contains(at) }; });
   const ended = document.getElementById("ehpa-ended"), link = document.getElementById("ehpa-ended-link");
-  return { blocks, squares, order: [...document.querySelectorAll("[id]")].map((e) => e.id).filter((id) => o.squares.includes(id)),
+  const every = [...document.querySelectorAll("#ehpa-apps")], ap = every[0] || null, row = document.querySelector("#bar .ctl"), fresh = document.getElementById("refresh");
+  const apps = { n: every.length, tag: ap ? ap.tagName.toLowerCase() : "", cls: ap ? ap.className : "", text: ap ? tidy(ap.textContent) : "", href: ap ? ap.getAttribute("href") : null, target: ap ? ap.getAttribute("target") : null,
+    title: ap ? ap.getAttribute("title") || "" : "", attrs: ap ? [...ap.attributes].map((x) => x.name).sort().join() : "", last: Boolean(ap && row) && row.lastElementChild === ap, after: Boolean(ap && fresh) && ap.previousElementSibling === fresh, shown: shown(ap) };
+  return { apps, blocks, squares, order: [...document.querySelectorAll("[id]")].map((e) => e.id).filter((id) => o.squares.includes(id)),
     links: [...document.querySelectorAll("a")].map((a) => ({ href: a.getAttribute("href"), text: tidy(a.textContent) })),
     body: tidy(document.body ? document.body.textContent : ""), visible: tidy(document.body ? document.body.innerText : ""), cock: Boolean(document.getElementById("cock")),
     notice: ended ? { why: ended.getAttribute("data-why"), text: tidy(ended.innerText), alone: document.body.children.length === 1, shown: shown(ended), link: link ? link.getAttribute("href") : null } : null,
@@ -1211,6 +1350,26 @@ function auditLayout(ids) {
   return out;
 }
 
+// Runs in the page: the Applications link the site's script adds to the header, measured beside the page's own Refresh button.
+// "look" and "like" are what the browser really paints for the link and for Refresh (ink, ground, border, corner, type, height,
+// padding, pointer, underline); where the link lies - inside the controls row and the header, on the screen, touching no other
+// control, nothing over its middle; whether the header or its row spill sideways; how tall the header is; and how much of the
+// freshness line the header cuts (sideways where it is one line, at the bottom where the page clamps it to two).
+function measureApps() {
+  const a = document.getElementById("ehpa-apps"), b = document.getElementById("refresh"), bar = document.getElementById("bar"), row = document.querySelector("#bar .ctl"), de = document.documentElement;
+  if (!a || !b || !bar || !row) return null;
+  const shown = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getClientRects().length > 0;
+  const look = (e) => { const cs = getComputedStyle(e); return [cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderTopWidth, cs.borderTopStyle, cs.borderTopLeftRadius, cs.fontFamily, cs.fontSize, cs.fontWeight, cs.height, cs.paddingLeft, cs.paddingRight, cs.display, cs.alignItems, cs.boxSizing, cs.cursor, cs.opacity, cs.textDecorationLine].join(" / "); };
+  const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(), br = bar.getBoundingClientRect(), rr = row.getBoundingClientRect(), vw = de.clientWidth;
+  const inside = (x, o) => x.left >= o.left - 0.5 && x.right <= o.right + 0.5 && x.top >= o.top - 0.5 && x.bottom <= o.bottom + 0.5;
+  const touch = [...row.children].filter((e) => e !== a && shown(e)).filter((e) => { const x = e.getBoundingClientRect(); return r.left < x.right - 0.5 && x.left < r.right - 0.5 && r.top < x.bottom - 0.5 && x.top < r.bottom - 0.5; }).map((e) => e.id || e.className);
+  const at = shown(a) ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null, f = document.getElementById("fresh");
+  return { layout: de.getAttribute("data-layout"), palette: de.getAttribute("data-ehpa"), look: look(a), like: look(b), line: getComputedStyle(a).textDecorationLine, shown: shown(a), w: Math.round(r.width), h: Math.round(r.height), refreshH: Math.round(q.height),
+    inRow: inside(r, rr), inBar: inside(r, br), onScreen: r.left >= -0.5 && r.right <= vw + 0.5, top: Boolean(at) && a.contains(at), touch,
+    sideways: Math.max(de.scrollWidth, document.body.scrollWidth) - vw, barSpill: bar.scrollWidth - bar.clientWidth, rowSpill: row.scrollWidth - row.clientWidth, barH: Math.round(br.height),
+    fresh: f && shown(f) ? { w: f.clientWidth, cutW: f.scrollWidth - f.clientWidth, cutH: f.scrollHeight - f.clientHeight } : null };
+}
+
 async function partBrowser() {
   section("3. a real browser against the real Function on 127.0.0.1 (" + PAGE_NAME + ")");
   const unopened = " - the page was NOT opened in a real browser" + (wanted("bundler") && wanted("shim") ? "; parts 1 and 2 ran" : "");
@@ -1248,7 +1407,10 @@ async function partBrowser() {
     const S = SITE.state, ports = new Set([new URL(A.origin).port, new URL(SITE.origin).port]), goodKeys = S.jwks, otherKeys = { keys: [await jwk(otherKey)] };
     // of every tab: console errors and warnings, requests that failed, requests to another host - and, for the checks at the end,
     // every console line of any kind and every answer the site gave a browser (its status and headers)
-    const W = { said: [], failed: [], outside: [], lines: [], answers: [] };
+    // ... and "drew": every time the hub ("/") SHOWS one of its own parts - its sign-in form (gate), its application frame (app,
+    // appbar, session, links, nav) or something in its page area (main). The page itself tells, the moment it happens, so a part
+    // that was on screen for an instant before the browser left is on the list too.
+    const W = { said: [], failed: [], outside: [], lines: [], answers: [], drew: [] };
     // o.clock "moved": a clock the test moves by hand (to let half an hour pass in a moment); otherwise the moment the fixture was
     // written for, fixed, with timers running as always. o.fonts: the page is given its own font files (--fonts).
     const openContext = async (width, height, o = {}) => {
@@ -1256,6 +1418,16 @@ async function partBrowser() {
       ctx.setDefaultTimeout(15000);   // a click or a page load that cannot happen (a dead page) gives up after 15 seconds, not 30
       if (o.clock === "moved") await ctx.clock.install({ time: new Date(NOW) }); else await ctx.clock.setFixedTime(new Date(NOW));
       await ctx.addInitScript(() => { window.__policy = []; document.addEventListener("securitypolicyviolation", (e) => { window.__policy.push(e.violatedDirective + " <- " + e.blockedURI + " at " + e.sourceFile + ":" + e.lineNumber + ":" + e.columnNumber); }); });
+      await ctx.exposeBinding("__hubDrew", (_from, what) => { W.drew.push(String(what)); });
+      await ctx.addInitScript(() => {
+        if (location.pathname !== "/") return;   // the hub only
+        const was = {}, parts = ["gate", "app", "appbar", "session", "links", "nav"];
+        const look = () => {
+          for (const id of parts) { const e = document.getElementById(id), on = Boolean(e) && !e.hidden; if (on && !was[id]) window.__hubDrew(id); was[id] = on; }
+          const main = document.getElementById("main"), full = Boolean(main) && main.childNodes.length > 0; if (full && !was.main) window.__hubDrew("main"); was.main = full;
+        };
+        new MutationObserver(look).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
+      });
       await ctx.route("**/*", (route) => { const u = new URL(route.request().url()); if (u.hostname === "127.0.0.1" && ports.has(u.port)) return route.continue(); W.outside.push(u.origin + u.pathname); return route.abort(); });
       if (o.fonts) {
         await ctx.route(SITE.origin + "/__fonts/*", (route) => { try { return route.fulfill({ status: 200, contentType: "font/woff2", body: readFileSync(join(FONTS, basename(new URL(route.request().url()).pathname))) }); } catch { return route.abort(); } });
@@ -1281,7 +1453,8 @@ async function partBrowser() {
     const onlyStatus = (d, status, n) => d.failed.length === 0 && d.outside.length === 0 && d.said.length === n && d.said.every((x) => x.includes("Failed to load resource: the server responded with a status of " + status));
     // a refused request the page itself cancels when it ends shows as one "failed" request: that one is the page's doing
     const butCancelled = (d) => ({ ...d, failed: d.failed.filter((x) => x !== "GET " + SITE.origin + "/api/dash net::ERR_ABORTED") });
-    const DASH = SITE.origin + "/dashboard", HUB = SITE.origin + "/";
+    const DASH = SITE.origin + "/dashboard", HUB = SITE.origin + "/", FROM = HUB + "?from=dashboard", HOME = HUB + "#home";
+    const meAsked = (x) => x.site.filter((r) => r.path === "/api/me");   // the hub's one question before it sends a person on
     const BLOCKS = [...Object.keys(EXPECT), "#notice", "#refresh"], CARDS = [...SQUARES, "bar", "fin", "cred", "runs", "links"];
     const pageFiles = Array.from({ length: SITE.scripts }, (_v, i) => scriptPath(i + 1));
     const read = (page) => page.evaluate(readPage, { blocks: BLOCKS, squares: SQUARES });
@@ -1305,10 +1478,19 @@ async function partBrowser() {
     // measurement L names those lines; 3e holds every one of them against the written list) and the words are still in the document.
     const excused = (b, sel, t, L) => Boolean(b) && b.all.toLowerCase().includes(t.toLowerCase()) && L.left.some((x) => x.block === sel && x.text.toLowerCase().includes(t.toLowerCase()));
     const noFigure = (p) => FIGURES.every((f) => !p.body.includes(f));
-    const over = (p, why, head) => Boolean(p.notice) && p.notice.why === why && p.notice.alone && p.notice.shown && p.notice.text.includes(head) && p.notice.link === "/" && !p.cock && !p.unseen && noFigure(p);
+    // a page that has ENDED: the notice alone, its link to the hub as "/?from=dashboard" (12/10/2026; it was "/"), and the
+    // Applications link gone with everything else
+    const over = (p, why, head) => Boolean(p.notice) && p.notice.why === why && p.notice.alone && p.notice.shown && p.notice.text.includes(head) && p.notice.link === "/?from=dashboard" && p.apps.n === 0 && !p.cock && !p.unseen && noFigure(p);
     // "The page did not load completely": the notice is the ONLY thing in view. The site's script puts it in the page's place; the
     // guard (when the site's script is the file that is missing) keeps what the page drew in the document, out of sight.
-    const unloaded = (p, byGuard) => Boolean(p.notice) && p.notice.why === "unloaded" && p.notice.shown && p.notice.text.includes("The page did not load completely") && p.notice.link === "/dashboard" && p.visible === p.notice.text && !p.unseen && noFigure(p) && (byGuard ? p.cock : p.notice.alone && !p.cock);
+    const unloaded = (p, byGuard) => Boolean(p.notice) && p.notice.why === "unloaded" && p.notice.shown && p.notice.text.includes("The page did not load completely") && p.notice.link === "/dashboard" && p.apps.n === 0 && p.visible === p.notice.text && !p.unseen && noFigure(p) && (byGuard ? p.cock : p.notice.alone && !p.cock);
+    // the Applications link as the design has it: ONE link, an <a class="btn">, the last item of the header's controls row, right
+    // after Refresh, in view; to "/#home", in the same tab; nothing on it but its id, class, address, title and the one style
+    const linked = (p) => p.apps.n === 1 && p.apps.tag === "a" && p.apps.cls === "btn" && p.apps.text === "Applications" && p.apps.href === "/#home" && p.apps.target === null && p.apps.attrs === "class,href,id,style,title"
+      && /other applications/.test(p.apps.title) && /sign out/.test(p.apps.title) && p.apps.last && p.apps.after && p.apps.shown;
+    // the link beside Refresh, measured (measureApps): it looks the same, lies inside the row and the header, touches nothing, and
+    // nothing spills sideways because of it
+    const fits = (M) => Boolean(M) && M.shown && M.look === M.like && M.line === "none" && M.h === M.refreshH && M.inRow && M.inBar && M.onScreen && M.top && M.touch.length === 0 && M.sideways <= 0 && M.barSpill <= 0 && M.rowSpill <= 0;
     const faults = (L) => ({ missing: L.missing, sideways: L.sideways, offScreen: L.offScreen, overBlock: L.overBlock, cut: L.cut, poke: L.poke, overText: L.overText, chart: L.chart });
     const sound = (L) => L.missing.length === 0 && L.blocks === CARDS.length && L.sideways <= 0 && L.offScreen.length === 0 && L.overBlock.length === 0 && L.cut.length === 0 && L.poke.length === 0 && L.overText.length === 0 && L.chart.length === 0;
     const lineOf = (x) => x.block + " " + JSON.stringify(x.text);
@@ -1345,9 +1527,13 @@ async function partBrowser() {
     console.log("     of the " + Object.values(EXPECT).flat().length + " texts looked for, " + leftAtFull.length + " are not in view at 1440x900 because the page left their whole line out: " + (leftAtFull.join(", ") || "none"));
     check("no number of an older report, of another source or of a collection the page does not read is on the page (" + LOUD.join(", ") + "), and the page's own notice line stays hidden",
       LOUD.every((n) => !P.body.includes(n)) && Boolean(P.blocks["#notice"]) && !P.blocks["#notice"].shown, LOUD.filter((n) => P.body.includes(n)).join() + " notice: " + JSON.stringify(P.blocks["#notice"]));
-    const hrefs = P.links.filter((l) => l.href !== null);
-    check("every link on the page is one of the https addresses in the documents (" + hrefs.length + " links); the http address and the path among them did not become links",
-      hrefs.length >= EXPECT["#links"].length && hrefs.every((l) => LINKS.includes(l.href)) && EXPECT["#links"].every((t) => hrefs.some((l) => l.text.includes(t))), JSON.stringify(hrefs.filter((l) => !LINKS.includes(l.href))));
+    // (12/10/2026) the site's own link in the page's header: the way to the practice's other applications (the hub's home page)
+    const PM = await page.evaluate(measureApps);
+    check("the header of the page carries the site's Applications link: ONE link, the last item of the controls row, right after Refresh - an <a class=\"btn\"> to \"/#home\" with no target (the same tab) and a title in plain words - and it looks like the Refresh button beside it (the same ink, ground, border, corner, type and height; not underlined)",
+      linked(P) && fits(PM), JSON.stringify(P.apps) + " " + JSON.stringify(PM));
+    const hrefs = P.links.filter((l) => l.href !== null), fromDocs = hrefs.filter((l) => l.href !== "/#home");
+    check("every other link on the page is one of the https addresses in the documents (" + fromDocs.length + " links); the http address and the path among them did not become links",
+      hrefs.length === fromDocs.length + 1 && fromDocs.length >= EXPECT["#links"].length && fromDocs.every((l) => LINKS.includes(l.href)) && EXPECT["#links"].every((t) => fromDocs.some((l) => l.text.includes(t))), JSON.stringify(hrefs.filter((l) => !LINKS.includes(l.href))));
     // the fonts: with the page's families hidden, a text asked for in one of them is as wide as in the fallback it names
     let fonts = "as it is (the page asks for no web font)";
     if (!families.length) console.log("     the page uses no web font - measured as it is");
@@ -1368,6 +1554,7 @@ async function partBrowser() {
     d = since(m);
     check("Refresh asks /api/dash again - one request, with the token the page already holds - and the page draws the newer report (Charge Review 18, \"" + AFTER_REFRESH["#fresh"][0] + "\")",
       again && d.site.length === 1 && d.site[0].path === "/api/dash" && d.site[0].bearer && d.auth.length === 0 && calm(d) && Object.entries(AFTER_REFRESH).every(([sel, texts]) => lacking(R.blocks[sel], texts).length === 0), tell(d) + " " + JSON.stringify([R.blocks["#fresh"], R.blocks["#sq-columns"]]));
+    check("... and the Applications link is still there after the Refresh: one link, the last item of the controls row", linked(R), JSON.stringify(R.apps));
     const keeps = R.kept + JSON.stringify(await ctxA.cookies()) + JSON.stringify(SITE.asked.map((r) => r.path)) + JSON.stringify(A.asked);
     check("the session token is in no address, no cookie and no storage of the browser: it lives in the page's memory only", A.issued.length >= 1 && A.issued.every((t) => !keeps.includes(t)) && !/eyJ[A-Za-z0-9_-]{16,}\.eyJ/.test(keeps), R.kept.slice(0, 400));
     console.log("     what the browser keeps for the site after that: " + R.kept.slice(0, 300));
@@ -1377,7 +1564,7 @@ async function partBrowser() {
     await page.click("#refresh");
     const isOver = await ended(page, "expired"), E = await read(page);
     d = since(m);
-    check("a session that ends while the figures are shown: Refresh is refused (401), the sign-in service has no new token, and the figures are taken off the page - \"The session has ended\" stands in their place",
+    check("a session that ends while the figures are shown: Refresh is refused (401), the sign-in service has no new token, and the figures are taken off the page - \"The session has ended\" stands in their place, alone: its link goes to the hub as /?from=dashboard, and the Applications link is gone with everything else",
       isOver && over(E, "expired", "The session has ended") && same(d.site.map((r) => r.path), ["/api/dash"]) && d.auth.length >= 1 && d.auth.every((x) => x === "GET /neondb/auth/token")
       // the console holds the browser's notes of the 401s and nothing else; the one request that "failed" is the refused one, which the page itself cancels when it ends
       && onlyStatus(butCancelled(d), 401, 1 + d.auth.length) && d.failed.length <= 1, tell(d) + " " + JSON.stringify(E.notice) + " " + E.body.slice(0, 200));
@@ -1410,6 +1597,9 @@ async function partBrowser() {
     // not fit must be on the written list (LEAVES_OUT in the fixture): the site serves the page in fallback fonts, a little wider
     // than its own, and that is exactly where a footer goes missing unnoticed. With --fonts the page is drawn a second time in its
     // own fonts, and a line that ONLY the fallback fonts lose must be on the second list (FONT_LOSSES, handed to the page's owner).
+    // (12/10/2026) The site's Applications link is in the header in all of these: the measurements above hold WITH it (the written
+    // list did not change), and the link itself is measured in each combination (st.M), then in every colour scheme, then on a
+    // narrow screen.
     const sweep = async (width, height, o = {}) => {
       const ctx = await openContext(width, height, o), pg = await ctx.newPage(), out = { ok: false, states: [], fonts: [] };
       try {
@@ -1419,12 +1609,13 @@ async function partBrowser() {
         if (o.fonts) out.fonts = await pg.evaluate((fams) => fams.filter((f) => [...document.fonts].some((x) => x.family.replace(/["']/g, "") === f && x.status === "loaded")), families);
         const offered = await pg.evaluate(() => ({ lay: [...document.querySelectorAll("#lay button[data-lay]")].map((b) => b.getAttribute("data-lay")), win: [...document.querySelectorAll("#win button[data-win]")].map((b) => b.getAttribute("data-win")) }));
         for (const lay of offered.lay.length ? offered.lay : [null]) for (const win of offered.win.length ? offered.win : [null]) {
-          const st = { lay, win, L: null, error: "" };
+          const st = { lay, win, L: null, M: null, error: "" };
           try {
             if (lay !== null) await pg.click('#lay button[data-lay="' + lay + '"]', { timeout: patience });
             if (win !== null) await pg.click('#win button[data-win="' + win + '"]', { timeout: patience });
             await settled(pg); await pg.waitForTimeout(60);
             st.L = await pg.evaluate(auditLayout, CARDS);
+            st.M = await pg.evaluate(measureApps);
           } catch (e) { patience = 2000; st.error = tidy(String(e && e.message).split("\n")[0]).slice(0, 160); }
           out.states.push(st);
         }
@@ -1444,6 +1635,9 @@ async function partBrowser() {
       check(at + ": the only whole lines the page leaves out, in any layout and window, are the ones written down (LEAVES_OUT in scripts/maindash-fixture.mjs) - a line that goes missing anywhere else is a failure",
         unlisted.length === 0, "left out and not on the list: " + grouped(unlisted));
       console.log("     whole lines left out " + at + " (layout/window): " + grouped(left));
+      const misfit = Sw.states.filter((st) => !fits(st.M) || !st.M.fresh || st.M.fresh.cutW > 1 || st.M.fresh.cutH > 1);
+      check(at + ", in the same " + Sw.states.length + " combinations, the Applications link looks like the Refresh button beside it, lies inside the controls row and the header, touches no other control, nothing spills sideways - and the header still shows its freshness line whole",
+        Sw.states.length >= 1 && misfit.length === 0, misfit.slice(0, 3).map((st) => named(st) + ": " + JSON.stringify(st.M)).join(" || "));
       if (FONTS) {
         const Fw = await sweep(w, h, { fonts: true }), paired = (x) => Fw.states.find((y) => y.lay === x.lay && y.win === x.win);
         check("--fonts: the page is drawn a second time at " + w + "x" + h + " in its own fonts (" + families.join(", ") + ", from the folder given), in the same " + Sw.states.length + " combinations",
@@ -1458,6 +1652,66 @@ async function partBrowser() {
       }
     }
     if (!FONTS) console.log("     not compared with the page in its own fonts (the site ships none, and the repository holds none): --fonts <folder> draws both and names the lines that only the fallback fonts lose");
+
+    // the link in every colour scheme of the page, in every layout (the page's own Color scheme and Layout buttons are pressed)
+    const ctxP = await openContext(1440, 900), tint = await ctxP.newPage();
+    await tint.goto(DASH);
+    const tinted = await drawn(tint, "#fresh", EXPECT["#fresh"]);
+    const choice = await tint.evaluate(() => ({ pal: [...document.querySelectorAll("#pal button[data-pal]")].map((b) => b.getAttribute("data-pal")), lay: [...document.querySelectorAll("#lay button[data-lay]")].map((b) => b.getAttribute("data-lay")) }));
+    const offLook = [], looksSeen = new Set(); let tints = 0;
+    for (const pal of choice.pal.length ? choice.pal : [null]) for (const lay of choice.lay.length ? choice.lay : [null]) {
+      let M = null, error = "";
+      try {
+        if (pal !== null) await tint.click('#pal button[data-pal="' + pal + '"]', { timeout: patience });
+        if (lay !== null) await tint.click('#lay button[data-lay="' + lay + '"]', { timeout: patience });
+        await settled(tint);
+        M = await tint.evaluate(measureApps);
+      } catch (e) { patience = 2000; error = tidy(String(e && e.message).split("\n")[0]).slice(0, 160); }
+      tints++;
+      if (M) looksSeen.add(M.look);
+      if (error || !fits(M) || (pal !== null && M.palette !== pal) || (lay !== null && M.layout !== lay)) offLook.push((pal || "the page's one colour scheme") + (lay === null ? "" : "/" + String(lay).toUpperCase()) + ": " + (error || JSON.stringify(M)));
+    }
+    check("the Applications link in every colour scheme and every layout the page offers (" + choice.pal.length + " colour schemes x " + choice.lay.length + " layouts = " + tints + " combinations at 1440x900): each time it is painted exactly like the Refresh button beside it (" + looksSeen.size + " different looks - the link follows the scheme), not underlined, inside the controls row and the header, touching no other control",
+      tinted && tints >= 1 && offLook.length === 0 && (choice.pal.length < 2 || looksSeen.size > 1), offLook.slice(0, 3).join(" || "));
+    // under the pointer: the page underlines its links there, and gives a button the accent border. The link must behave as the button does.
+    let hovA = null, hovB = null;
+    try { if (choice.pal.length) await tint.click('#pal button[data-pal="' + choice.pal[0] + '"]', { timeout: patience }); if (choice.lay.length) await tint.click('#lay button[data-lay="' + choice.lay[0] + '"]', { timeout: patience });
+      await settled(tint); await tint.hover("#ehpa-apps", { timeout: patience }); hovA = await tint.evaluate(measureApps); await tint.hover("#refresh", { timeout: patience }); hovB = await tint.evaluate(measureApps); } catch { patience = 2000; }
+    check("under the pointer the link is not underlined (the page underlines its links there; a button is not), and it is painted as Refresh is painted under the pointer",
+      Boolean(hovA && hovB) && hovA.line === "none" && hovA.look === hovB.like && hovA.look !== hovB.look, JSON.stringify([hovA && [hovA.line, hovA.look], hovB && hovB.like]));
+    await shot(tint, "dashboard-applications-link");
+    await ctxP.close();
+
+    // a narrow screen (a phone, 360 px, and a smaller one): the header must hold the link without spilling sideways, in every
+    // layout the page offers - the link takes a place in the controls row, which wraps as it always has. What it costs is said
+    // in the line below each check: the header with the link and, with the link taken out by the test, without it.
+    for (const [w, h] of [[360, 800], [320, 700]]) {
+      const ctxN = await openContext(w, h), slim = await ctxN.newPage();
+      await slim.goto(DASH);
+      const slimDrawn = await drawn(slim, "#fresh", EXPECT["#fresh"]), tight = [], said = [];
+      const lays = slimDrawn ? await slim.evaluate(() => [...document.querySelectorAll("#lay button[data-lay]")].map((b) => b.getAttribute("data-lay"))) : [];
+      for (const lay of lays.length ? lays : [null]) {
+        let M = null, L = null, M0 = null, error = "";
+        try {
+          if (lay !== null) await slim.click('#lay button[data-lay="' + lay + '"]', { timeout: patience });
+          await settled(slim);
+          M = await slim.evaluate(measureApps); L = await slim.evaluate(auditLayout, CARDS);
+          // the same header without the link: the test takes it out of the layout, lets the page lay itself out again, and puts it back
+          await slim.evaluate(() => { document.getElementById("ehpa-apps").style.setProperty("display", "none"); window.dispatchEvent(new Event("resize")); }); await settled(slim);
+          M0 = await slim.evaluate(measureApps);
+          await slim.evaluate(() => { document.getElementById("ehpa-apps").style.removeProperty("display"); window.dispatchEvent(new Event("resize")); }); await settled(slim);
+        } catch (e) { patience = 2000; error = tidy(String(e && e.message).split("\n")[0]).slice(0, 160); }
+        const name = lay === null ? "the page's one layout" : "layout " + String(lay).toUpperCase();
+        // at most one more row of controls: the link's own height and the gap of the row
+        if (error || !fits(M) || !L || !sound(L) || !M0 || M.barH - M0.barH > M.h + 8 || M.barH < M0.barH) tight.push(name + ": " + (error || JSON.stringify({ M, without: M0 && M0.barH, faults: L && !sound(L) ? faults(L) : undefined })));
+        else said.push((lay === null ? "" : String(lay).toUpperCase() + " ") + M.barH + " px (" + M0.barH + " px without the link)");
+      }
+      check("at " + w + "x" + h + " (a narrow screen), in every layout the page offers: the header holds the Applications link without spilling - the page does not scroll sideways, neither the header nor its controls row is wider than its box, the link lies inside the row, on the screen, touching no other control and as tall as Refresh, the page's blocks are sound - and the header grows by at most one row of controls because of it",
+        slimDrawn && tight.length === 0 && said.length >= 1, tight.slice(0, 3).join(" || "));
+      console.log("     the header at " + w + "x" + h + ": " + (said.join(", ") || "not measured"));
+      if (w === 360) await shot(slim, "dashboard-360x800");
+      await ctxN.close();
+    }
 
     // ---- 3f. nothing loaded yet, and a database that refuses -----------------------------------------------------------------------------
     const ctxC = await openContext(1440, 900), bare = await ctxC.newPage();
@@ -1486,37 +1740,80 @@ async function partBrowser() {
     const isBack = await drawn(bare, "#fresh", EXPECT["#fresh"]), G = await read(bare);
     d = since(m);
     check("when the database answers again, Refresh brings the figures back and the error line goes", isBack && !G.blocks["#notice"].shown && calm(d) && lacking(G.blocks["#sq-sub"], EXPECT["#sq-sub"]).length === 0, tell(d) + " " + JSON.stringify(G.blocks["#notice"]));
+    check("the Applications link does not depend on what the database says: it is in the header with no document at all, with a database that answers with an error, and when the figures are back - each time one link, the last item of the controls row, in view",
+      linked(Z) && linked(F) && linked(G), JSON.stringify([Z.apps, F.apps, G.apps]));
+    // ... and it is there before the first answer: the test holds the page's request to /api/dash back (the site is not even asked
+    // yet), the page says it is reading, and the link is already in view
+    const waiting = await ctxC.newPage();
+    let letAnswer = () => {}, wasAsked = () => {}; const answerHeld = new Promise((done) => { letAnswer = done; }), dashAsked = new Promise((done) => { wasAsked = done; });
+    await waiting.route(SITE.origin + "/api/dash", async (route) => { wasAsked(); await answerHeld; await route.continue(); });
+    m = mark(); const answersAt = W.answers.length;
+    await waiting.goto(DASH);
+    const reached = await Promise.race([dashAsked.then(() => true), new Promise((done) => setTimeout(() => done(false), patience))]);
+    await waiting.waitForTimeout(200);
+    const H0 = await read(waiting), noAnswerYet = !W.answers.slice(answersAt).some((a) => a.path === "/api/dash");
+    d = since(m);
+    letAnswer();
+    const afterWait = await drawn(waiting, "#fresh", EXPECT["#fresh"]), H1 = await read(waiting);
+    check("... and before the first answer: while /api/dash has not answered yet (the page says it is reading the database, no figure is drawn) the link is already in the header, in view - and it is the same one link once the figures are drawn",
+      reached && noAnswerYet && linked(H0) && noFigure(H0) && !H0.unseen && d.site.every((r) => r.path !== "/api/dash") && afterWait && linked(H1), JSON.stringify([H0.apps, H0.unseen, H1.apps]) + " " + tell(d));
     await ctxC.close();
 
-    // ---- 3g. no session; the way in through the hub and back; a sign-out in the hub's tab ---------------------------------------------
+    // ---- 3g. no session; the way in through the hub and back; the Applications link; a sign-out in the hub's tab ------------------------
+    // (12/10/2026) The Main Dashboard is the landing page now. The story a person lives through, in one browser: no session - the
+    // notice - its link to the hub's sign-in form - a sign-in there, which brings the person BACK to the Main Dashboard - the
+    // Applications link to the hub's home page - the hub's Main Dashboard button - Back - a sign-out in the hub's tab - and a
+    // new sign-in. At every step the test also holds what must NOT happen: the two pages handing the person back and forth.
+    const signInWith = async (pg, address = OWNER) => { await pg.fill("#si-email", address); await pg.fill("#si-password", "not-a-real-password"); await pg.click('#form-signin button[type="submit"]'); };
+    const button = '#links a[data-link="dash"]', homeDrawn = "#main .cards.hub";
     const ctxD = await openContext(1440, 900), tab = await ctxD.newPage();
     A.session = false; m = mark();
     await tab.goto(DASH);
     const isOut = await ended(tab, "nosession"), N = await read(tab);
     d = since(m);
-    check("with no session: no figure is on the page and the sign-in notice shows (\"Sign in to see the Main Dashboard\", a link to /) - /api/dash is never asked, and the address stays /dashboard",
+    check("with no session: no figure is on the page and the sign-in notice shows (\"Sign in to see the Main Dashboard\", a link to /?from=dashboard, no Applications link) - /api/dash is never asked, and the address stays /dashboard",
       isOut && over(N, "nosession", "Sign in to see the Main Dashboard") && !d.site.some((r) => r.path.startsWith("/api/")) && d.auth.length >= 1 && d.auth.every((x) => x === "GET /neondb/auth/token") && onlyStatus(d, 401, d.auth.length) && tab.url() === DASH, tell(d) + " " + JSON.stringify(N.notice) + " " + tab.url());
+    check("... and the notice's small last line says what will happen, truthfully: \"After signing in there, the Main Dashboard opens again by itself.\"",
+      Boolean(N.notice) && N.notice.text.includes("After signing in there, the Main Dashboard opens again by itself. If it does not, the Main Dashboard button at the top of the home page opens it."), JSON.stringify(N.notice));
     await shot(tab, "dashboard-no-session");
+    m = mark(); let k = W.drew.length;
     await tab.click("#ehpa-ended-link");
     const atGate = await visible(tab, "#form-signin");
-    check("the notice's link leads to the hub (/), which shows its sign-in form", atGate && tab.url() === HUB, tab.url());
-    await tab.fill("#si-email", OWNER); await tab.fill("#si-password", "not-a-real-password");
-    await tab.click('#form-signin button[type="submit"]');
-    const button = '#links a[data-link="dash"]';
-    const offered = await visible(tab, button);
-    const B = offered ? await tab.evaluate((sel) => { const a = document.querySelector(sel); return { text: a.textContent.trim(), href: a.getAttribute("href"), target: a.getAttribute("target"), policy: window.__policy || [] }; }, button) : null;
-    check("after signing in, the hub's header offers the Main Dashboard button: a plain link to /dashboard that opens in the same tab (and the hub, too, runs with no policy violation)", offered && B.text === "Main Dashboard" && B.href === "/dashboard" && B.target === null && B.policy.length === 0, JSON.stringify(B));
+    d = since(m);
+    check("the notice's link leads to the hub as /?from=dashboard, which shows its sign-in form (nobody is signed in: /api is asked nothing)", atGate && tab.url() === FROM && !d.site.some((r) => r.path.startsWith("/api/")) && same(W.drew.slice(k), ["gate"]), tab.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    const lenGate = await tab.evaluate(() => history.length);
+    m = mark(); k = W.drew.length;
+    await signInWith(tab);
+    const cameBack = await waited((timeout) => tab.waitForURL(DASH, { timeout })) && await drawn(tab, "#fresh", EXPECT["#fresh"]);
+    d = since(m);
+    const lenBack = cameBack ? await tab.evaluate(() => history.length) : -1;
+    check("signing in with the form there brings the person BACK to the Main Dashboard (the address had a \"?...\" part and no \"#...\" part): the hub asks GET /api/me once, with the new session's token, gets 200 and replaces itself with /dashboard - the figures are there, and the browser's history is no longer than before (replace, not a new entry)",
+      cameBack && tab.url() === DASH && meAsked(d).length === 1 && meAsked(d)[0].bearer && d.auth.includes("POST /neondb/auth/sign-in/email") && lenBack === lenGate && d.site.filter((r) => r.path === "/api/dash" && r.bearer).length === 1 && calm(d), tell(d) + " history " + lenGate + " -> " + lenBack + " " + tab.url());
+    check("... and on the way the hub drew nothing of its own: its application frame and its home page were never shown, and it asked for none of their data", W.drew.slice(k).length === 0 && !d.site.some((r) => /^\/api\/(links|upo|ccm|views|view)\b/.test(r.path)), "drew: " + W.drew.slice(k).join() + " " + tell(d));
+    // the way to the practice's other applications: ONE click on the link in the header
+    const tabs = ctxD.pages().length; m = mark(); k = W.drew.length;
+    if (cameBack) await tab.click("#ehpa-apps");
+    const atHome = cameBack && await visible(tab, homeDrawn) && await visible(tab, button);
+    await tab.waitForTimeout(300);
+    d = since(m);
+    const B = atHome ? await tab.evaluate((sel) => { const a = document.querySelector(sel), out = document.getElementById("signout"); return { text: a.textContent.trim(), href: a.getAttribute("href"), target: a.getAttribute("target"), policy: window.__policy || [], signOut: Boolean(out) && out.getClientRects().length > 0, cards: document.querySelectorAll("#main .cards.hub a.card").length }; }, button) : null;
+    check("the Applications link opens the hub's home page in the same tab, one click away (/#home): the practice's applications and the Sign out button are there - and the hub STAYS: with a \"#...\" part in the address it asks /api/me nothing and sends the browser nowhere",
+      atHome && tab.url() === HOME && ctxD.pages().length === tabs && B.signOut && B.cards >= 3 && meAsked(d).length === 0 && W.drew.slice(k).includes("app") && calm(d), tab.url() + " " + JSON.stringify(B) + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    check("the hub's header offers the Main Dashboard button: a plain link to /dashboard that opens in the same tab (and the hub, too, runs with no policy violation)", atHome && B.text === "Main Dashboard" && B.href === "/dashboard" && B.target === null && B.policy.length === 0, JSON.stringify(B));
     await shot(tab, "hub-with-the-main-dashboard-button");
     // not this add-on's doing, and not judged here: what the hub's sign-in client keeps in the browser once someone has signed in
     console.log("     what the browser keeps for the site with the hub signed in: " + (await tab.evaluate(() => JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage), document.cookie ? "a cookie" : "no cookie"]))));
-    const tabs = ctxD.pages().length; m = mark();
-    if (offered) await tab.click(button);
-    const viaHub = offered && await drawn(tab, "#fresh", EXPECT["#fresh"]);
+    m = mark();
+    if (atHome) await tab.click(button);
+    const viaHub = atHome && await drawn(tab, "#fresh", EXPECT["#fresh"]);
     d = since(m);
     check("the button opens /dashboard in the same tab, and the figures are there", viaHub && tab.url() === DASH && ctxD.pages().length === tabs && d.site.filter((r) => r.path === "/api/dash" && r.bearer).length === 1, tell(d) + " " + tab.url());
+    m = mark();
     await tab.goBack();
     const home = await visible(tab, button);
-    check("the browser's Back button leads back to the hub, still signed in", home && tab.url() === HUB, tab.url());
+    await tab.waitForTimeout(300);
+    d = since(m);
+    check("the browser's Back button leads back to the hub's home page (/#home), still signed in - and the hub stays there (it does not send the browser on again)", home && tab.url() === HOME && meAsked(d).length === 0, tab.url() + " " + tell(d));
     // (Back did not put a KEPT copy of the hub back here: Playwright's Chromium runs with the Back/Forward memory switched off, and
     // the site's pages are served no-store. So no real-browser check can tell the guard against such a copy - session.ts hides it
     // and reads the page anew - from a guard that is missing: part 2 above proves it for this page and scripts/selftest.mjs for the
@@ -1542,8 +1839,36 @@ async function partBrowser() {
     const keptAfter = (kept) => { const [local, session, cookie] = JSON.parse(kept), text = JSON.stringify(local);
       return { ok: local.every(([k, v]) => OWN_KEYS.has(k) && String(v).length < 300) && session.length === 0 && cookie === "" && !/eyJ[A-Za-z0-9_-]{16,}/.test(text) && A.issued.every((t) => !text.includes(t)) && FIGURES.every((f) => !text.includes(f)), said: JSON.stringify([local, session, cookie]).slice(0, 400) }; };
     const afterOut = keptAfter(V.kept);
-    check("after the sign-out the browser keeps for the site only what this site names (the sign-out flag, the sign-in client's own note \"better-auth.message\", the remembered layout and colours): no token, no figure, no cookie, nothing in the tab's own storage", afterOut.ok, afterOut.said);
+    check("after the sign-out the browser keeps for the site only what this site names (the sign-out flag, the sign-in client's own note \"better-auth.message\", the remembered layout and colours): no token, no figure, no cookie, nothing in the tab's own storage - and nothing for the landing rule", afterOut.ok, afterOut.said);
     console.log("     what the browser keeps for the site after the sign-out: " + afterOut.said);
+    // a new sign-in on the hub's tab, whose address is still /#home: it works, and with a "#..." part the hub stays
+    m = mark(); k = W.drew.length;
+    await signInWith(tab);
+    const inAgain = await visible(tab, homeDrawn);
+    await tab.waitForTimeout(300);
+    d = since(m);
+    check("a new sign-in with the form on the hub's tab (its address is still /#home) works, and the hub stays: its home page is drawn and /api/me is not asked",
+      inAgain && tab.url() === HOME && meAsked(d).length === 0 && d.auth.includes("POST /neondb/auth/sign-in/email") && W.drew.slice(k).includes("app") && calm(d), tab.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    // The other tab still shows the notice, and the browser holds a session again. Its link must reach the HUB - not bounce back
+    // to the Main Dashboard: with a "?..." part the hub does not move when it starts. That is the way out of every state.
+    m = mark(); k = W.drew.length;
+    await second.click("#ehpa-ended-link");
+    const noBounce = await visible(second, homeDrawn) && await visible(second, "#signout");
+    await second.waitForTimeout(400);
+    d = since(m);
+    check("the notice's link followed while the browser holds a session: the hub opens as /?from=dashboard and STAYS - its home page with the Sign out button, /api/me not asked, the browser sent nowhere. A person who comes from a notice always reaches the hub itself, so the two pages cannot hand a person back and forth",
+      noBounce && second.url() === FROM && meAsked(d).length === 0 && !d.site.some((r) => r.path === "/dashboard") && W.drew.slice(k).includes("app") && calm(d), second.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    // ... and from there: Sign out, then a new sign-in with the form - which, at this address, ends on the Main Dashboard again
+    m = mark();
+    await second.click("#signout");
+    const outThere = await visible(second, "#form-signin"), hubHeard = await visible(tab, "#form-signin");
+    const outSaid = since(m);
+    m = mark(); k = W.drew.length;
+    await signInWith(second);
+    const onAgain = await waited((timeout) => second.waitForURL(DASH, { timeout })) && await drawn(second, "#fresh", EXPECT["#fresh"]);
+    d = since(m);
+    check("Sign out there (the other hub tab clears itself too), then a new sign-in with the form: it works and the hub sends the person on to the Main Dashboard once more - /api/me asked once, 200, the figures drawn, nothing of the hub drawn on the way. A sign-out followed by a new sign-in ends on the landing page",
+      outThere && hubHeard && outSaid.auth.includes("POST /neondb/auth/sign-out") && onAgain && second.url() === DASH && meAsked(d).length === 1 && W.drew.slice(k).length === 0 && calm(d), second.url() + " drew: " + W.drew.slice(k).join() + " " + tell(outSaid) + " " + tell(d));
     await ctxD.close();
 
     // ---- 3h. one file of the page does not arrive -------------------------------------------------------------------------------------
@@ -1653,7 +1978,7 @@ async function partBrowser() {
     // clock jumps ten minutes at a time.
     const ctxI = await openContext(1440, 900, { clock: "moved" }), hubTab = await ctxI.newPage(), dashTab = await ctxI.newPage();
     A.session = true; S.table = rows();
-    await hubTab.goto(HUB);
+    await hubTab.goto(HOME);   // (12/10/2026) "/#home": with a session the bare address would be sent on to the Main Dashboard
     const hubIn = await visible(hubTab, button);
     await dashTab.goto(DASH);
     const dashIn = await drawn(dashTab, "#fresh", EXPECT["#fresh"]);
@@ -1695,17 +2020,195 @@ async function partBrowser() {
     d = since(m);
     const signOuts = d.auth.filter((x) => x === "POST /neondb/auth/sign-out").length, idleKept = keptAfter(D2.kept);
     check("then nobody uses either tab for 31 minutes: the idle limit signs the browser out - the Main Dashboard's figures are gone (\"Signed out after 30 minutes without activity\", or \"Signed out in another tab\" when the hub was first), the hub is back at its sign-in form, and the session was ended at the sign-in service",
-      dashOut && hubOut && Boolean(D2.notice) && ["idle", "tab"].includes(D2.notice.why) && D2.notice.alone && D2.notice.link === "/" && !D2.cock && noFigure(D2) && signOuts >= 1 && A.session === false && dashTab.url() === DASH && d.outside.length === 0, tell(d) + " " + JSON.stringify(D2.notice));
+      dashOut && hubOut && Boolean(D2.notice) && ["idle", "tab"].includes(D2.notice.why) && D2.notice.alone && D2.notice.link === "/?from=dashboard" && D2.apps.n === 0 && !D2.cock && noFigure(D2) && signOuts >= 1 && A.session === false && dashTab.url() === DASH && d.outside.length === 0, tell(d) + " " + JSON.stringify(D2.notice));
     check("... and what the browser keeps for the site after that sign-out is, again, only what this site names: no token, no figure", idleKept.ok, idleKept.said);
     console.log("     the Main Dashboard tab then says: " + (D2.notice ? JSON.stringify(D2.notice.text.slice(0, 90)) : "nothing") + "; sign-out requests to the sign-in service: " + signOuts);
     await shot(dashTab, "dashboard-signed-out-idle");
     A.session = true;
     await ctxI.close();
 
-    // ---- 3l. in all of the above --------------------------------------------------------------------------------------------------------
+    // ---- 3l. the landing page (12/10/2026): the hub sends a signed-in person on to the Main Dashboard -------------------------------------
+    // The rule is the hub's (src/client.ts, "the landing page"); it is held here in a real browser, against the real Function and
+    // the real sign-in client. Situation 1: the hub STARTS at the bare address "/" with a session. Situation 2: a person has just
+    // signed in or signed up with the form on the hub, at an address with no "#..." part. In both, only after GET /api/me
+    // answered 200. Everything else must stay on the hub.
+    const WORD = "an-invented-one-time-word";   // what the sign-in service puts on the address when it returns from Google
+    const ctxL = await openContext(1440, 900), land = await ctxL.newPage();
+    A.session = true; A.as = "owner"; S.jwks = goodKeys; S.table = rows();
+    await land.goto(SITE.origin + "/health");
+    const len0 = await land.evaluate(() => history.length);
+    m = mark(); k = W.drew.length;
+    await land.goto(HUB, { waitUntil: "commit" });
+    const sentOn = await waited((timeout) => land.waitForURL(DASH, { timeout })) && await drawn(land, "#fresh", EXPECT["#fresh"]);
+    d = since(m);
+    const len1 = sentOn ? await land.evaluate(() => history.length) : -1, LP = sentOn ? await read(land) : null;
+    const upTo = d.site.findIndex((r) => r.path === "/dashboard"), byHub = d.site.slice(0, upTo < 0 ? d.site.length : upTo);
+    check("the bare address \"/\" with a session: the hub asks the sign-in service who is signed in, then GET /api/me ONCE with the session token, gets 200, and sends the browser on to /dashboard - where the figures are drawn, with a calm console and no policy violation. Before it left, the hub asked the site for itself, its two scripts and /api/me, and nothing else",
+      sentOn && land.url() === DASH && same(byHub.map((r) => r.method + " " + r.path).sort(), ["GET /", "GET /api/me", "GET /app.js", "GET /theme.js"]) && byHub.filter((r) => r.bearer).map((r) => r.path).join() === "/api/me"
+      && d.auth[0] === "GET /neondb/auth/get-session" && d.auth.every((x) => x === "GET /neondb/auth/get-session" || x === "GET /neondb/auth/token") && calm(d) && LP.policy.length === 0 && linked(LP), land.url() + " " + tell(d));
+    check("... the hub drew nothing of its own before it left: neither its sign-in form nor its home page was on screen for a moment", sentOn && W.drew.slice(k).length === 0, "drew: " + W.drew.slice(k).join());
+    const landKept = sentOn ? keptAfter(LP.kept) : { ok: false, said: "the browser was not sent on" };
+    check("... and nothing was kept for the rule: on /dashboard the browser holds for the site only names the site already had - nothing in the tab's own storage, no cookie, no token. The hub decides anew each time it starts", landKept.ok, landKept.said);
+    await land.goBack();
+    await land.waitForTimeout(300);
+    check("... and it left with location.replace: the browser's history grew by ONE entry, not two (the hub's own entry became the Main Dashboard's), so Back leads to the page before - not to the hub, which would send the browser on again",
+      sentOn && len1 === len0 + 1 && land.url() === SITE.origin + "/health", "history " + len0 + " -> " + len1 + ", Back led to " + land.url());
+
+    // every other address stays on the hub, session or not: the hub draws what it has always drawn there and asks /api/me nothing
+    const opened = async (pg, address, shows) => {   // a fresh load of the address (through /health, so that it IS a load)
+      await pg.goto(SITE.origin + "/health");
+      const m0 = mark(), k0 = W.drew.length;
+      await pg.goto(address);
+      const up = await visible(pg, shows);
+      await pg.waitForTimeout(300);
+      const x = since(m0);
+      return { up, url: pg.url(), me: meAsked(x).length, drew: W.drew.slice(k0), d: x };
+    };
+    for (const [address, shows, what] of [
+      [HOME, homeDrawn, "where the Applications link arrives"],
+      [HUB + "#db/overview", '#appbar a[data-app="db"][aria-current]', "a deep link into an application"],
+      [FROM, homeDrawn, "where the Main Dashboard's notices lead"],
+      [FROM + "#home", homeDrawn, "both parts"],
+      [HUB + "?", homeDrawn, "a lone \"?\" at the end counts as a part"],
+      [HUB + "#", homeDrawn, "a lone \"#\" at the end counts as a part"]]) {
+      const r = await opened(land, address, shows);
+      check("with a session, \"" + address.slice(SITE.origin.length) + "\" (" + what + ") STAYS on the hub: its page is drawn there, /api/me is not asked, /dashboard is not opened",
+        r.up && r.url === address && r.me === 0 && !r.d.site.some((x) => x.path === "/dashboard") && r.drew.includes("app") && calm(r.d), r.url + " drew: " + r.drew.join() + " " + tell(r.d));
+    }
+
+    // the gate does not let the account in: whatever /api/me answers but 200, the hub stays and shows what it has always shown
+    const refusals = [
+      ["401 (the session token no longer verifies)", 401, () => { S.jwks = otherKeys; }, () => { S.jwks = goodKeys; }],
+      ["403 (an account that is not on the site's list)", 403, () => { A.as = "stranger"; }, () => { A.as = "owner"; }],
+      ["500 (the database fails the sign-in check)", 500, () => { A.as = "shaky"; S.lookupFails = true; }, () => { A.as = "owner"; S.lookupFails = false; }]];
+    for (const [what, status, set, unset] of refusals) {
+      set();
+      const r = await opened(land, HUB, "#signout");
+      unset();
+      const notes = r.d.said.filter((x) => x.includes("Failed to load resource: the server responded with a status of " + status));
+      check("the bare address with a session, and /api/me answers " + what + ": the hub STAYS - it asked /api/me once, did not open /dashboard, and shows its own frame with the Sign out button, as it always has for such an account (the console holds only the browser's notes of the " + status + "s)",
+        r.up && r.url === HUB && r.me === 1 && !r.d.site.some((x) => x.path === "/dashboard") && r.drew.includes("app") && notes.length >= 1 && notes.length === r.d.said.length && r.d.failed.length === 0 && r.d.outside.length === 0, r.url + " drew: " + r.drew.join() + " " + tell(r.d));
+    }
+    // ... no answer at all: the connection is dropped under the request
+    await land.route(SITE.origin + "/api/me", (route) => route.abort("connectionreset"));
+    const dropped = await opened(land, HUB, homeDrawn);
+    await land.unroute(SITE.origin + "/api/me");
+    check("the bare address with a session, and the connection is dropped under GET /api/me (no answer at all): the hub STAYS and draws its home page",
+      dropped.up && dropped.url === HUB && !dropped.d.site.some((x) => x.path === "/dashboard") && dropped.drew.includes("app") && dropped.d.failed.length === 1 && dropped.d.failed[0].startsWith("GET " + SITE.origin + "/api/me ") && dropped.d.outside.length === 0, dropped.url + " drew: " + dropped.drew.join() + " " + tell(dropped.d));
+    // ... an answer that is a 200 but names no account (emptied on the way, say): not "let in". The site's real answer is fetched
+    // and handed to the page with its own status and headers and an empty object in the account's place
+    await land.route(SITE.origin + "/api/me", async (route) => { const response = await route.fetch(); await route.fulfill({ response, body: "{}" }); });
+    const hollow = await opened(land, HUB, homeDrawn);
+    await land.unroute(SITE.origin + "/api/me");
+    check("the bare address with a session, and GET /api/me is answered 200 without an account in it: the hub STAYS - only a 200 that names the account sends the browser on",
+      hollow.up && hollow.url === HUB && !hollow.d.site.some((x) => x.path === "/dashboard") && hollow.drew.includes("app"), hollow.url + " drew: " + hollow.drew.join() + " " + tell(hollow.d));
+    // no session at the bare address: the sign-in form, and /api is asked nothing
+    A.session = false;
+    const signedOut = await opened(land, HUB, "#form-signin");
+    check("the bare address with NO session: the hub shows its sign-in form and stays - /api/me is not asked", signedOut.up && signedOut.url === HUB && signedOut.me === 0 && !signedOut.d.site.some((x) => x.path.startsWith("/api/")) && same(signedOut.drew, ["gate"]), signedOut.url + " drew: " + signedOut.drew.join() + " " + tell(signedOut.d));
+
+    // situation 2, at the bare address: a sign-in with the form
+    const lenForm = await land.evaluate(() => history.length);
+    m = mark(); k = W.drew.length;
+    await signInWith(land);
+    const formOn = await waited((timeout) => land.waitForURL(DASH, { timeout })) && await drawn(land, "#fresh", EXPECT["#fresh"]);
+    d = since(m);
+    check("a sign-in with the form at the bare address \"/\": the hub asks /api/me once with the new session's token, gets 200 and replaces itself with /dashboard - the figures are drawn, the hub drew nothing of its own on the way, and the browser's history is no longer than before",
+      formOn && land.url() === DASH && meAsked(d).length === 1 && meAsked(d)[0].bearer && W.drew.slice(k).length === 0 && (await land.evaluate(() => history.length)) === lenForm && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    const formKept = formOn ? keptAfter((await read(land)).kept) : { ok: false, said: "the browser was not sent on" };
+    check("... and nothing was kept for that either: after the form's landing the browser holds for the site only names the site already had (the sign-in client's own note at most) - nothing in the tab's own storage, no cookie, no token", formKept.ok, formKept.said);
+    // ... at a deep link: the hub stays and draws the page of that address
+    A.session = false;
+    const deepGate = await opened(land, HUB + "#db/overview", "#form-signin");
+    m = mark(); k = W.drew.length;
+    await signInWith(land);
+    const deepIn = await visible(land, '#appbar a[data-app="db"][aria-current]');
+    await land.waitForTimeout(300);
+    d = since(m);
+    check("a sign-in with the form at \"/#db/overview\" (a deep link) STAYS on the hub: the page of that address is drawn, /api/me is not asked, /dashboard is not opened",
+      deepGate.up && deepIn && land.url() === HUB + "#db/overview" && meAsked(d).length === 0 && !d.site.some((x) => x.path === "/dashboard") && W.drew.slice(k).includes("app") && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    // ... an account the gate refuses: signed in at the sign-in service, and not sent on
+    A.session = false; A.as = "stranger";
+    const strangerGate = await opened(land, HUB, "#form-signin");
+    m = mark(); k = W.drew.length;
+    await signInWith(land, "stranger@invalid.test");
+    const strangerIn = await visible(land, "#signout");
+    await land.waitForTimeout(300);
+    d = since(m);
+    A.as = "owner";
+    check("a sign-in with the form at \"/\" by an account that is not on the site's list: /api/me answers 403 and the hub STAYS - its frame with the Sign out button is shown, as always for such an account, and /dashboard is not opened",
+      strangerGate.up && strangerIn && land.url() === HUB && meAsked(d).length === 1 && !d.site.some((x) => x.path === "/dashboard") && W.drew.slice(k).includes("app") && d.said.length >= 1 && d.said.every((x) => x.includes("Failed to load resource: the server responded with a status of 403")), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    // ... the other form of that page: creating an account
+    A.session = false;
+    const signUpGate = await opened(land, HUB, "#form-signin");
+    m = mark(); k = W.drew.length;
+    await land.click("#toggle-signup"); await land.fill("#su-name", "An Invented Name"); await land.fill("#su-email", OWNER); await land.fill("#su-password", "not-a-real-password"); await land.click('#form-signup button[type="submit"]');
+    const signUpOn = await waited((timeout) => land.waitForURL(DASH, { timeout })) && await drawn(land, "#fresh", EXPECT["#fresh"]);
+    d = since(m);
+    check("the page's other form, Create account, at \"/\": once the gate lets the new account in (GET /api/me, 200) the hub sends it on to /dashboard as well, having drawn nothing of its own",
+      signUpGate.up && signUpOn && land.url() === DASH && d.auth.includes("POST /neondb/auth/sign-up/email") && meAsked(d).length === 1 && W.drew.slice(k).length === 0 && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+
+    // The return from Google sign-in. The hub asks Google to come back to the bare address (callbackURL: origin + "/"); the sign-in
+    // service returns there with a one-time word on the address ("?neon_auth_session_verifier=..."), the sign-in client reads the
+    // session WITH that word and takes it off the address. So the address is bare by the time the hub looks at it - which it does
+    // after the session was read - and situation 1 sends the account on.
+    A.session = true; A.as = "owner";
+    await land.goto(SITE.origin + "/health");
+    m = mark(); k = W.drew.length;
+    await land.goto(HUB + "?neon_auth_session_verifier=" + WORD, { waitUntil: "commit" });
+    const fromGoogle = await waited((timeout) => land.waitForURL(DASH, { timeout })) && await drawn(land, "#fresh", EXPECT["#fresh"]);
+    d = since(m);
+    check("the return from Google sign-in (the bare address with the sign-in service's one-time word on it, and a session): the sign-in client reads the session with the word and takes it off the address, and the hub sends the account on to /dashboard - /api/me asked once, nothing of the hub drawn",
+      fromGoogle && land.url() === DASH && d.auth.some((x) => x.startsWith("GET /neondb/auth/get-session?") && x.includes("neon_auth_session_verifier=" + WORD)) && meAsked(d).length === 1 && W.drew.slice(k).length === 0 && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    A.session = false;
+    const noGoogle = await opened(land, HUB + "?neon_auth_session_verifier=" + WORD, "#form-signin");
+    check("... and the same address when the sign-in did not produce a session: the hub shows its sign-in form and stays (/api/me is not asked)", noGoogle.up && new URL(noGoogle.url).pathname === "/" && noGoogle.me === 0 && same(noGoogle.drew, ["gate"]), noGoogle.url + " drew: " + noGoogle.drew.join() + " " + tell(noGoogle.d));
+    A.session = true;
+    await ctxL.close();
+
+    // /api/me does not answer in time. The hub waits 8 seconds and no longer: then it is drawn as always, and an answer that
+    // comes later moves nothing. The test browser's clock stands still and is moved by hand; the request is held by the test.
+    const ctxS = await openContext(1440, 900, { clock: "moved" }), slow = await ctxS.newPage();
+    A.session = true; A.as = "owner";
+    let letMe = () => {}, meCame = () => {}; const meHeld = new Promise((done) => { letMe = done; }), meReached = new Promise((done) => { meCame = done; });
+    await slow.route(SITE.origin + "/api/me", async (route) => { meCame(); await meHeld; try { await route.continue(); } catch { /* the tab is gone */ } });
+    await ctxS.clock.pauseAt(new Date(Date.parse(NOW) + 60_000));   // from here time passes only when the test says so
+    m = mark(); k = W.drew.length; const answered = W.answers.length;
+    await slow.goto(HUB, { waitUntil: "commit" });
+    let onItsWay = false;
+    for (let i = 0; i < 100 && !onItsWay; i++) { onItsWay = await Promise.race([meReached.then(() => true), new Promise((done) => setTimeout(() => done(false), 100))]); if (!onItsWay) await ctxS.clock.runFor(10); }   // (a timer of the sign-in client, if it needs one, gets its turn)
+    const hubNow = () => slow.evaluate(() => ({ app: document.getElementById("app").hidden, gate: document.getElementById("gate").hidden, main: document.getElementById("main").childNodes.length, url: location.href }));
+    await ctxS.clock.runFor(6_800);
+    await slow.waitForTimeout(200);
+    const at7 = onItsWay ? await hubNow() : null;
+    check("GET /api/me does not answer: almost 7 seconds later the hub still waits - it has drawn nothing (no sign-in form, no home page) and gone nowhere",
+      onItsWay && at7.app && at7.gate && at7.main === 0 && at7.url === HUB && W.drew.slice(k).length === 0, JSON.stringify(at7) + " drew: " + W.drew.slice(k).join());
+    await ctxS.clock.runFor(1_300);   // 8 seconds have passed since the hub asked
+    await ctxS.clock.resume();
+    const drawnLate = await visible(slow, homeDrawn);
+    const at8 = await hubNow();
+    check("... after 8 seconds without an answer the hub is drawn as always: its home page, at the bare address, signed in", onItsWay && drawnLate && !at8.app && at8.url === HUB && W.drew.slice(k).includes("app"), JSON.stringify(at8) + " drew: " + W.drew.slice(k).join());
+    letMe();   // now the answer comes: 200, late
+    let lateCame = false;
+    for (let i = 0; i < 100 && !lateCame; i++) { lateCame = W.answers.slice(answered).some((a) => a.path === "/api/me" && a.status === 200); if (!lateCame) await slow.waitForTimeout(50); }
+    await slow.waitForTimeout(500);
+    d = since(m);
+    check("... and the late answer (200, after the 8 seconds) moves nothing: the hub is still at the bare address with its home page, /dashboard was not opened",
+      lateCame && slow.url() === HUB && await slow.isVisible(homeDrawn) && meAsked(d).length === 1 && !d.site.some((x) => x.path === "/dashboard") && calm(d), slow.url() + " " + tell(d));
+    await ctxS.close();
+
+    // ---- 3m. in all of the above --------------------------------------------------------------------------------------------------------
     const known = new Set(["/", "/app.js", "/theme.js", "/health", "/dashboard", SHIM_PATH, ...pageFiles, GUARD_PATH]);
-    const strange = SITE.asked.filter((r) => !known.has(r.path) && !r.path.startsWith("/api/")).map((r) => r.path);
-    check("in all of the above (" + SITE.asked.length + " requests to the site, " + A.asked.length + " to the sign-in stand-in) the browser asked no other host for anything, and the site only for its pages, their scripts and /api", W.outside.length === 0 && strange.length === 0 && SITE.broken.length === 0, JSON.stringify({ outside: W.outside, strange, broken: SITE.broken }));
+    // (12/10/2026) a page's address may carry a "?..." part now. The only ones the browser ever sent: the fixed one of the notices'
+    // link, a lone "?" (a test above), and the sign-in service's one-time word (the Google return above)
+    const partsOf = (path) => { const i = path.indexOf("?"); return i < 0 ? [path, ""] : [path.slice(0, i), path.slice(i)]; };
+    const fixedParts = new Set(["", "?", "?from=dashboard", "?neon_auth_session_verifier=" + WORD]);
+    const strange = SITE.asked.filter((r) => !r.path.startsWith("/api/") && !(known.has(partsOf(r.path)[0]) && (partsOf(r.path)[1] === "" || (partsOf(r.path)[0] === "/" && fixedParts.has(partsOf(r.path)[1]))))).map((r) => r.path);
+    check("in all of the above (" + SITE.asked.length + " requests to the site, " + A.asked.length + " to the sign-in stand-in) the browser asked no other host for anything, and the site only for its pages, their scripts and /api - the hub's address with nothing after it but \"?from=dashboard\" (the notices' link), a lone \"?\" or the sign-in service's one-time word, every other page with nothing after it",
+      W.outside.length === 0 && strange.length === 0 && SITE.broken.length === 0 && SITE.asked.some((r) => r.path === "/?from=dashboard"), JSON.stringify({ outside: W.outside, strange, broken: SITE.broken }));
+    const everyAddress = JSON.stringify(SITE.asked.map((r) => r.path)) + JSON.stringify(A.asked);
+    check("... and no address the browser asked for, of the site or of the sign-in stand-in, held a session token (" + A.issued.length + " tokens were issued in this run): the token travels in the Authorization header only",
+      A.issued.length > 20 && A.issued.every((t) => !everyAddress.includes(t)) && !/eyJ[A-Za-z0-9_-]{16,}\.eyJ/.test(everyAddress), everyAddress.slice(0, 300));
     const unguarded = W.answers.filter((a) => !guardedBy(a.headers, A.origin)), byStatus = {};
     for (const a of W.answers) byStatus[a.status] = (byStatus[a.status] || 0) + 1;
     check("every answer the site gave a browser (" + W.answers.length + ": " + Object.entries(byStatus).map(([k, v]) => v + " with " + k).join(", ") + ") carried the site's whole policy - compared word for word, with the sign-in service's address of this run - and no-store, nosniff, no-referrer",
@@ -1713,7 +2216,7 @@ async function partBrowser() {
     const consoleText = W.lines.join("\n"), kinds = [...new Set(W.lines.map((l) => l.split(":")[0]))];
     check("no line the browsers' consoles got, of any kind (" + W.lines.length + " lines: " + (kinds.join(", ") || "none") + "), holds a token or a figure", A.issued.every((t) => !consoleText.includes(t)) && !/eyJ[A-Za-z0-9_-]{16,}/.test(consoleText) && !/Bearer\s+\S{12,}/.test(consoleText) && FIGURES.every((f) => !consoleText.includes(f)), W.lines.filter((l) => /eyJ|Bearer/.test(l)).slice(0, 3).join(" | "));
 
-    // ---- 3m. asked directly, with no browser in between ----------------------------------------------------------------------------------
+    // ---- 3n. asked directly, with no browser in between ----------------------------------------------------------------------------------
     const direct = (path, headers = {}) => new Promise((done, fail) => { http.get(SITE.origin + path, { headers }, (rs) => { const parts = []; rs.on("data", (x) => parts.push(x)); rs.on("end", () => done({ status: rs.statusCode, headers: rs.headers, body: Buffer.concat(parts).toString("utf8") })); }).on("error", fail); });
     const bearer = (t) => ({ authorization: "Bearer " + t });
     A.session = true; A.as = "owner"; S.jwks = goodKeys; S.fail = false; S.table = rows();

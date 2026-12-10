@@ -15,16 +15,24 @@
 // The session is the hub's (src/client/session.ts: the same token code, the same sign-out flag and channel, activity shared
 // between the tabs, a kept copy of the page read anew). No session, an expired one, a sign-out that was never confirmed, a
 // sign-out in another tab, an account that is not allowed and the idle limit all END the page: the page is told its collections
-// are empty, everything it drew is taken out of the document, and a short notice with a link to "/" (where the hub signs in and
-// offers the way back) takes its place. A file of the page that did not arrive ends it too ("The page did not load completely",
-// with a link that opens /dashboard again) - and when THIS file is the one that did not arrive, src/client/dashguard.ts, the
-// page's last script, shows that notice: it looks for the mark this script leaves on <html> (data-ehpa-shim="on").
-// The guard against a loop between the two pages: this script never sends the browser to another address - each notice is a
-// link a person follows - and the hub never sends the browser here by itself.
+// are empty, everything it drew is taken out of the document, and a short notice with a link to "/?from=dashboard" (the hub,
+// where an account signs in and out; after a sign-in there the hub sends the browser back here) takes its place. A file of
+// the page that did not arrive ends it too ("The page did not load completely", with a link that opens /dashboard again) - and
+// when THIS file is the one that did not arrive, src/client/dashguard.ts, the page's last script, shows that notice: it looks
+// for the mark this script leaves on <html> (data-ehpa-shim="on").
+// (12/10/2026) This page is the landing page of the site now: the hub ("/", src/client.ts) sends a signed-in person on to it
+// from the bare address, and after a sign-in with the form on the hub. So the hub must be one click away from here: this
+// script adds one link to the page's header, Applications, to "/#home" (see "the way to the practice's other applications").
+// The guard against a loop between the two pages has three parts. This script never sends the browser to another address -
+// each notice is a link a person follows. The link of every sign-in notice carries a "?..." part ("/?from=dashboard"), and with
+// one the hub stays where it is when it starts, so a person who comes from a notice always reaches the hub itself. And the
+// Applications link carries a "#..." part, with which the hub always stays. (Until 12/10/2026 the notices linked to "/", and
+// the hub never sent the browser here by itself.)
 // Reads: /api/dash (with the session token in the Authorization header - never in an address, in storage or in a log), the
-// two attributes on <html> through session.ts. Writes: the mark on <html>; nothing else but the sign-out flag and the "out" and
-// "seen" messages session.ts describes. Never touches: the practice database directly, any other /api route, the page's own
-// stored choices (colour scheme, layout).
+// two attributes on <html> through session.ts, and where the page's header and its controls row are. Writes: the mark on
+// <html>, and the Applications link in the page's header; nothing else but the sign-out flag and the "out" and "seen" messages
+// session.ts describes. Never touches: the practice database directly, any other /api route, the page's own stored choices
+// (colour scheme, layout), anything else the page drew.
 import { IDLE_MINUTES, PENDING, NoToken, token, askToken, dropToken, forgetToken, pending, tabs, endSession, tellActive } from "./session";
 import { SHIM_MARK, UNLOADED, noticeBox } from "./dashnotice";
 
@@ -272,12 +280,16 @@ try { Object.defineProperty(window, "claude", { value: claude, enumerable: true,
 
 // ---- the end of the page ---------------------------------------------------------------------------------------------------------------------
 function more(text: string) { moreText = text; const m = document.getElementById("ehpa-ended-more"); if (m) { m.textContent = text; m.hidden = !text; } }
+// Where the link of a sign-in notice goes: the hub, with a "?..." part. With one the hub stays where it is when it starts (it
+// sends a signed-in person on to this page from the BARE address only), so a person who follows the link always reaches the
+// hub itself - the sign-in page, or with a session the home page and its Sign out button. A fixed text; (12/10/2026) it was "/".
+const HUB = "/?from=dashboard";
 function notice(why: Reason): HTMLElement {
   if (why === "unloaded") return noticeBox(why, UNLOADED, moreText);   // a link that opens this same page again
   const home = why === "forbidden";
-  // a link to "/" a person follows: this script never goes there by itself
-  return noticeBox(why, { head: HEAD[why], text: TEXT[why], link: home ? "Go to the home page" : "Go to the sign-in page", href: "/",
-    foot: home ? "The home page is where an account signs out and another signs in." : "After signing in there, the Main Dashboard button at the top of the home page opens this page again." }, moreText);
+  // a link a person follows: this script never goes there by itself
+  return noticeBox(why, { head: HEAD[why], text: TEXT[why], link: home ? "Go to the home page" : "Go to the sign-in page", href: HUB,
+    foot: home ? "The home page is where an account signs out and another signs in." : "After signing in there, the Main Dashboard opens again by itself. If it does not, the Main Dashboard button at the top of the home page opens it." }, moreText);
 }
 async function putNotice(why: Reason) {
   if (document.readyState === "loading") await new Promise<void>((r) => document.addEventListener("DOMContentLoaded", () => r(), { once: true }));
@@ -299,6 +311,7 @@ function end(why: Reason) {
   // for its first answer (a Refresh that ended in "no session": the page still held the figures of before) - then all are closed
   for (const s of [...subs]) { subs.delete(s); const told = !s.dead; s.dead = true; if (told) { try { s.next(snapshot(null, s.shown)); } catch { /* the page is being closed anyway */ } } }
   store = null;
+  watcher?.disconnect();                            // the Applications link is not put anywhere any more
   root.style.setProperty("visibility", "hidden");   // from this moment nothing the page drew is on screen
   // every timer of the page and of this script stops (the page redraws itself every minute); the ones below start afterwards
   stopTimers();
@@ -337,6 +350,40 @@ function heard(ev: Event) {
 }
 WATCHED.forEach((t) => window.addEventListener(t, heard, { capture: true, passive: true }));
 tabs?.addEventListener("message", (ev) => { if (ev.data === "out") end("tab"); else if (ev.data === "seen" && !ended) armIdle(); });
+
+// ---- the way to the practice's other applications (12/10/2026) --------------------------------------------------------------------------
+// The bare address of the site leads to this page now, so the hub - the practice's other applications, and the place where an
+// account signs out - must be one click away from here, whatever the documents hold. This script adds ONE link to the page's
+// header, as the last item of its controls row (the element with class "ctl" inside the header #bar, after the Refresh button):
+// Applications, to "/#home", in the same tab. With a "#..." part in its address the hub stays where it is, so the link always
+// arrives at the hub's home page. The link wears the page's own "btn" look, in every layout and colour scheme of the page.
+// It is put in as soon as the controls row has been read from the file - before the page's own script has run and before the
+// first document is asked for - so it is also there when the page has nothing to show or its database answers with an error.
+// It is put back as the last item if the page ever draws its header again, and it goes away with everything else when a notice
+// takes the page's place. A page without a controls row (a later design, say) gets the link at the end of its header #bar,
+// without that in its first <header>, and without any header at the top of the page: the link is never silently missing.
+// Built with textContent and setAttribute only (no html from text); the address is a fixed text, never one taken from outside.
+const APPS = document.createElement("a");
+APPS.id = "ehpa-apps"; APPS.className = "btn"; APPS.textContent = "Applications";
+APPS.setAttribute("href", "/#home");
+APPS.setAttribute("title", "Open the practice's other applications. That page is also where you sign out.");
+APPS.setAttribute("style", "text-decoration:none");   // the page underlines its links under the pointer; a button is not underlined
+function placeApps() {
+  if (ended) return;   // a notice shows nothing else
+  const row = document.querySelector("#bar .ctl");
+  // while the file is still being read only the controls row will do (it may be the next thing to arrive); once the whole file
+  // is there, the header takes the link, and a page without one takes it at its top
+  const home = row || (document.readyState === "loading" ? null : document.getElementById("bar") || document.querySelector("header") || document.body);
+  if (!home) return;
+  if (home === document.body) { if (home.firstElementChild !== APPS) home.prepend(APPS); }
+  else if (home.lastElementChild !== APPS) home.append(APPS);
+}
+// every change to the page passes here (one look at where the link is): how the link gets in the moment the controls row
+// arrives, and how it gets back should the page draw its header again
+const watcher = typeof MutationObserver === "function" ? new MutationObserver(placeApps) : null;
+watcher?.observe(root, { childList: true, subtree: true });
+document.addEventListener("DOMContentLoaded", placeApps);   // the whole file has been read: now the header will do too
+placeApps();   // and once now, for a page that was already read when this script started
 
 // ---- a file of the page that did not arrive ---------------------------------------------------------------------------------------------
 // The page is this script, the page's own script blocks (one file each) and the guard at the end. When one of the page's files

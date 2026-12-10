@@ -6,7 +6,12 @@
 // practice's claude.ai pages included (/api/links). The color scheme switcher works before sign-in too (it holds no data).
 // Routes are the part of the address after "#": home | upo/... | practice/... | db/<view> | ccm/... | learn/.... The
 // dashboard's old links ("#overview", "#ar", "#insurance_refresh", ...) still work.
-import { $, esc, auth, say, cached, clearCache, forgetToken, nextPage, pageNow, IDLE_MINUTES, PRACTICE, usdK, range, plural, safeUrl } from "./client/core";
+// (12/10/2026) The landing page of the site is the ehpa Main Dashboard (/dashboard): a signed-in person who opens the bare
+// address "/" is sent on to it, and so is a person who has just signed in with the form on this page. This page - the hub, with
+// the practice's other applications and the Sign out button - is one click away from there (the Applications link in the Main
+// Dashboard's header, to "/#home"). The whole rule, and why the two pages cannot hand a person back and forth, is written at
+// "the landing page" below. Until 12/10/2026 this page never sent the browser anywhere by itself.
+import { $, esc, auth, api, say, cached, clearCache, forgetToken, nextPage, pageNow, IDLE_MINUTES, PRACTICE, usdK, range, plural, safeUrl } from "./client/core";
 import { pending, tabs, endSession, tellActive } from "./client/session";
 import { showDashboard, dashboardViews, forgetDashboard } from "./client/dashboard";
 import { forgetBoard } from "./client/board";
@@ -183,6 +188,55 @@ async function route() {
 }
 addEventListener("hashchange", route);
 
+// ---- the landing page: a signed-in person is sent on to the Main Dashboard (12/10/2026) -------------------------------------------
+// The owner opens the Main Dashboard first thing every day, so the bare address of the site leads there. This page sends the
+// browser on to /dashboard by itself in exactly two situations, and in no other:
+//   1. at start-up, when the browser still holds a session AND the address is exactly "/" - no "?..." part and no "#..." part
+//      (a lone "?" or "#" at the end counts as a part);
+//   2. right after a person signed in or signed up with the form on this page AND the address has no "#..." part (a "?..."
+//      part is allowed here).
+// In both, only once the gate has let the account in: ONE request, GET /api/me, asked the way every /api request is asked (with
+// the session token in the Authorization header), answered 200 with the account in it, within 8 seconds. Until it has answered
+// this page draws nothing of its own - no home page that flashes by - and it leaves with location.replace, so the browser's Back
+// button does not come back here and get sent on again.
+// Everything else stays on this page, exactly as before 12/10/2026:
+//   - any "#..." address: a deep link stays a deep link, and "/#home" is where the Main Dashboard's Applications link arrives;
+//   - any "?..." address at start-up: the notices of the Main Dashboard link to "/?from=dashboard", so a person who comes from
+//     a notice always reaches THIS page, where signing out and signing in are possible. That, and the Main Dashboard's script
+//     never sending the browser anywhere by itself, is why the two pages cannot hand a person back and forth without a way out;
+//   - any other answer of /api/me (401, 403, 500, 503, none at all, one that cannot be read): this page then shows what it has
+//     always shown for that account;
+//   - an answer that takes longer than 8 seconds: this page is drawn, and an answer that comes later moves nothing.
+// The return from Google sign-in is the bare address (callbackURL below; the sign-in client takes its one-time word off the
+// address as soon as it has read the session), so situation 1 covers it - which is why the address is looked at AFTER the
+// session was read, not before.
+// Nothing is stored for this rule (no cookie, nothing in the browser's storage), the target is a fixed text - no address taken
+// from outside is followed - and no token is ever part of an address.
+const LANDING = "/dashboard";
+const LANDING_MS = 8_000;
+const bareAddress = () => location.href === location.origin + "/";
+const noHashPart = () => !location.href.includes("#");
+// Has the gate just let this account in, with the address still as the situation asks (a person may click the home link in the
+// header while the answer is on its way)? True only for a 200 that names the account and came in time. It never throws.
+async function letIn(address: () => boolean): Promise<boolean> {
+  if (!address()) return false;
+  const mine = pageNow();
+  let timer: number | undefined;
+  const asked = api<{ email?: unknown }>("/api/me").then((me) => !!me && typeof me.email === "string" && me.email !== "", () => false);
+  const ok = await Promise.race([asked, new Promise<boolean>((done) => { timer = window.setTimeout(() => done(false), LANDING_MS); })]);
+  window.clearTimeout(timer);
+  // not when this page drew something in the meantime (a second sign-in that was on its way), and not when the address changed
+  return ok && mine === pageNow() && address();
+}
+// situation 2: a person has just signed in or signed up with the form on this page
+async function signedIn(user: { email?: string; name?: string }) {
+  if (noHashPart()) {
+    pending.set(false); forgetToken();   // what showApp does first: the new session's first token is asked for fresh
+    if (await letIn(noHashPart)) { location.replace(LANDING); return; }
+  }
+  await showApp(user);
+}
+
 // ---- sign-in / sign-up forms ----------------------------------------------------------------------------------------------------
 $("#form-signin").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -194,7 +248,7 @@ $("#form-signin").addEventListener("submit", async (ev) => {
     if (!(await settled())) return;
     const { data, error } = await auth.signIn.email({ email, password });
     if (error) throw new Error(error.message || "Sign-in failed");
-    await showApp(data?.user || { email });
+    await signedIn(data?.user || { email });
   } catch (e: any) { say(e.message || String(e), "err"); }
 });
 $("#form-signup").addEventListener("submit", async (ev) => {
@@ -208,7 +262,7 @@ $("#form-signup").addEventListener("submit", async (ev) => {
     if (!(await settled())) return;
     const { data, error } = await auth.signUp.email({ email, password, name });
     if (error) throw new Error(error.message || "Sign-up failed");
-    await showApp(data?.user || { email, name });
+    await signedIn(data?.user || { email, name });
   } catch (e: any) { say(e.message || String(e), "err"); }
 });
 $("#google").addEventListener("click", async () => {
@@ -229,6 +283,10 @@ $("#refresh").addEventListener("click", () => { clearCache(); forgetDashboard();
     // a sign-out that was never confirmed is finished first; while it cannot be, the session is not restored
     if (pending.get() && !(await endSession())) { showSignIn(); say("The last sign-out could not be confirmed with the sign-in service, so this page stays signed out. Check the connection and reload.", "err"); return; }
     const { data } = await auth.getSession();
-    if (data?.user) await showApp(data.user); else showSignIn();
+    if (!data?.user) { showSignIn(); return; }
+    // the landing page, situation 1 (above): the bare address with a session goes on to the Main Dashboard once the gate has
+    // let the account in. Nothing was drawn before this line, and nothing is drawn when the browser leaves.
+    if (await letIn(bareAddress)) { location.replace(LANDING); return; }
+    await showApp(data.user);
   } catch { showSignIn(); }
 })();

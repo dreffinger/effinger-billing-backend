@@ -2,6 +2,8 @@
 // sign-in notices of src/client/dashshim.ts, and the "did not load completely" notice, which src/client/dashguard.ts must be able
 // to draw too when dashshim.ts itself never arrived. One builder and one set of words for that notice, so the two scripts cannot
 // drift apart. Also the name of the mark dashshim.ts leaves on <html> and dashguard.ts looks for.
+// (12/10/2026) Where the links go: a sign-in notice links to the hub as "/?from=dashboard" (dashshim.ts says why the "?..." part
+// matters); the "did not load completely" notice below keeps its link to /dashboard, this same page.
 // Reads: nothing. Writes: nothing - it returns an element and the caller puts it on the page. The element is built with
 // textContent and setAttribute only (no html from text). Never touches: storage, the network, the session, the practice database.
 export type NoticeText = { head: string; text: string; link: string; href: string; foot: string };
@@ -18,9 +20,9 @@ export const UNLOADED: NoticeText = {
 // dashshim.ts writes this attribute on <html> ("on") once it has started; dashguard.ts, the page's last script, looks for it
 export const SHIM_MARK = "data-ehpa-shim";
 
-// The box: a heading, one sentence, a link a person follows (no script of the site goes there by itself), a small last line, and
-// a line for what is learned later (the sign-out was confirmed, or was not). The colours and the font are the page's own tokens
-// where the page defines them, with plain fallbacks where it does not.
+// The box: a heading, one sentence, a link a person follows (the scripts of this page never send the browser anywhere by
+// themselves), a small last line, and a line for what is learned later (the sign-out was confirmed, or was not). The colours and
+// the font are the page's own tokens where the page defines them, with plain fallbacks where it does not.
 export function noticeBox(why: string, t: NoticeText, more = ""): HTMLElement {
   const el = (tag: string, text: string, style: string) => { const e = document.createElement(tag); e.textContent = text; e.setAttribute("style", style); return e; };
   const box = el("main", "", "max-width:34rem;margin:12vh auto 0;padding:24px 28px;font:500 15px/1.5 var(--font,system-ui,sans-serif);color:var(--ink,#082f35);background:var(--surface,#ffffff);border:1px solid var(--line,#d7d8da);border-radius:14px");

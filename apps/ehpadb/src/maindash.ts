@@ -1,6 +1,9 @@
 // PLAIN ENGLISH: the ehpa Main Dashboard as a page of this site - an add-on. The page itself is NOT kept here: it is
 // tools/db/main_dashboard_page.html, the same file that is published as a claude.ai page; scripts/bundle-dashboard.mjs turns it
 // into src/generated/dashboard-bundle.ts, and this file serves that.
+// (12/10/2026) It is the landing page of the site: the hub's script sends a signed-in person here from the bare address
+// (src/client.ts), and the site's script for the page adds the way back, an Applications link, to the page's header
+// (src/client/dashshim.ts). Nothing in this file changed for that: no route here redirects, and the page file is as it was.
 //   GET /dashboard                 the public shell: the page's own html and nothing else - no figures, no claude.ai address
 //                                  (the bundler refuses a page that carries one). The server fills in two attributes on <html>:
 //                                  where the sign-in service is, and the idle limit - the same two the hub's shell carries.

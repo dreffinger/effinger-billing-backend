@@ -1,5 +1,6 @@
 // PLAIN ENGLISH: the sign-in session as the browser holds it, in one place for the two pages of this site that need it - the hub
-// ("/", src/client.ts through src/client/core.ts) and the Main Dashboard page (/dashboard, src/client/dashshim.ts). It holds the
+// ("/", src/client.ts through src/client/core.ts) and the Main Dashboard page (/dashboard, src/client/dashshim.ts; since
+// 12/10/2026 the landing page a signed-in person is sent on to from the bare address - that rule is in src/client.ts). It holds the
 // Neon Auth client, the short-lived token every /api request carries, and the pieces of a session both pages must agree on:
 // the "sign-out not confirmed yet" flag, the channel between the open tabs of the site, the call that ends the session at the
 // sign-in service, and what happens when the browser puts an old copy of a page back. The code was moved here from core.ts and
@@ -102,6 +103,8 @@ export function tellActive() {
 // ---- a copy of the page the browser kept ---------------------------------------------------------------------------------------------
 // Back / Forward can put a page back exactly as it was left, without loading it: what it shows may belong to a session that has
 // ended since. Such a copy is hidden at once and read anew - the one time a script of this site reloads its own address.
+// (12/10/2026: the one other time a script of this site moves the browser by itself is the hub sending a signed-in person on
+// to the Main Dashboard - src/client.ts, "the landing page". Nothing here does that.)
 window.addEventListener("pageshow", (ev) => {
   if (!(ev as PageTransitionEvent).persisted) return;
   root.style.setProperty("visibility", "hidden");

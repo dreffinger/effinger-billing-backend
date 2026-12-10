@@ -11,6 +11,9 @@
 // The function's native URL is public by design; auth is the gate.
 // One add-on page has its own shell: the ehpa Main Dashboard at /dashboard (maindash.ts) - the page's html and scripts are public
 // and hold no figures; its documents come from /api/dash, behind the same gate as everything else.
+// (12/10/2026) The Main Dashboard is the landing page of the site: a signed-in person who opens the bare address "/" is sent on
+// to /dashboard. That is done by the script of "/" in the browser (src/client.ts, "the landing page"), after ONE request to
+// GET /api/me below has answered 200 - this Function itself redirects nothing, and "/" answers the same page for everybody.
 // One dashboard view carries patient identifiers: the Insurance Refresh Board (board.ts). Its list comes with
 // /api/view/insurance_refresh; one card's notes and lookup trail come from POST /api/board/item - the card id travels in the body,
 // never in the address, and the access trail records the chart number that was opened (for a card without one, a short one-way
@@ -132,6 +135,8 @@ app.use("/api/*", async (c, next) => {
   waitUntil(pool.query("insert into ops.app_access_log (user_email, user_id, route, status, ms) values ($1, $2, $3, $4, $5)", [email, String(payload.sub || ""), route, status, ms]).catch((err) => console.error("access log:", sqlState(err))));
 });
 
+// who the gate let in: { id, email }. The hub asks this once before it sends a signed-in person on to the Main Dashboard
+// (src/client.ts, "the landing page") - only an account that gets a 200 here is sent on
 app.get("/api/me", (c) => c.json(c.get("user")));
 app.get("/api/views", (c) => c.json(Object.keys(VIEWS)));
 app.get("/api/view/:name", async (c) => {

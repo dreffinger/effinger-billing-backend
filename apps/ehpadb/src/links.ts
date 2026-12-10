@@ -19,6 +19,8 @@ export const APPROVALS_PAGE = art("HuYd2bSm2NxkFgYRqra7wR");
 // Practice Database page beside it). The first one is a page of this site, not of claude.ai: the Main Dashboard (/dashboard,
 // maindash.ts) - a "/..." address opens in the same tab. (Someone can still open the two in two tabs: the tabs of the site share
 // their activity - src/client/session.ts - so the one left in the background does not sign out the one in use.)
+// (12/10/2026) The Main Dashboard is also where the bare address of the site leads a signed-in person (src/client.ts); from
+// the hub this button stays the way to it, and the Main Dashboard's own Applications link is the way back to the hub.
 export const HEADER_LINKS: Link[] = [
   { key: "dash", label: "Main Dashboard", url: "/dashboard", note: "The first page of the day, on this site: the nine squares, financial health, credentialing and the back-end runs" },
   { key: "pdb", label: "Practice Database", url: PRACTICE_DB_PAGE, note: "The Practice Database page on claude.ai: its own database, the census inputs, every billing run" },

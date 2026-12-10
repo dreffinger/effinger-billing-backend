@@ -5,7 +5,8 @@ project** (ehpa-database, `steep-rain-79347575`) as a Neon Function, next to the
 and report (`tools/db/neon_db.py`, `tools/db/neon_schema.sql`, `tools/db/ccm_schema.sql`). Nothing is hosted anywhere else, so the
 Neon BAA covers it. One sign-in opens the hub: Universal Practice Optimization, My practice, the **ehpa Practice Database** (the
 billing dashboard and the Practice Database page's views), the **CCM notes** and Learn. One add-on page has an address of its
-own: the **ehpa Main Dashboard** at `/dashboard` (its section is below).
+own: the **ehpa Main Dashboard** at `/dashboard` (its section is below). Since 12/10/2026 it is the page a signed-in person
+sees first, with the hub one click away ("The landing page", below).
 
 - **Sign-in:** Neon Auth (Managed Better Auth) on the branch, Google or email + password. The browser gets a 15-minute JWT and sends
   it as `Authorization: Bearer` on every `/api` call; the function verifies it against the branch's JWKS, then checks that the
@@ -109,7 +110,8 @@ own: the **ehpa Main Dashboard** at `/dashboard` (its section is below).
   `ehpa-palette`).
 - **Tests:** `npm test` runs `scripts/selftest.mjs` (the real Function built with stand-ins, every `/api` route asked with no
   session, a forged token, a not-allowed email, an unconfirmed email and as the owner; the real browser code with a stand-in
-  document), `scripts/test-maindash.mjs` (the Main Dashboard add-on, below) and `scripts/test-boardview.mjs` (the board's
+  document, the landing rule included), `scripts/test-maindash.mjs` (the Main Dashboard add-on and, in a real browser, the
+  landing page; both below) and `scripts/test-boardview.mjs` (the board's
   rules and its three lists: the site's side in `src/boardview.ts` and `src/board.ts` against `boards/templates/tracker.html`,
   and the site's view pressed in a real browser where one is installed; made-up cards only; `--part rules` or `--part
   browser` runs one half); `python3 tools/selftest/test_ehpadb_app.py` runs all three, plus the palette, header-button,
@@ -118,6 +120,64 @@ own: the **ehpa Main Dashboard** at `/dashboard` (its section is below).
   in use says so to the others (at most every 15 seconds; nothing but the word "seen" travels), so `SESSION_IDLE_MINUTES`
   now means "no activity in ANY tab of the site". Before, each tab counted alone, and a tab left in the background signed out
   the tab someone was working in. Sign-out itself is unchanged: it ends every tab.
+
+## The landing page
+
+PLAIN ENGLISH (12/10/2026): a signed-in person who opens https://app.ehpa.dev/ sees the **ehpa Main Dashboard** (`/dashboard`,
+its own section is below) - the page William opens first every day. The home page with the practice's applications is one
+click away from it, and it is where signing out and signing in still happen. Until 12/10/2026 the bare address showed the home
+page, and no script of the site sent the browser anywhere by itself.
+
+- **What a signed-in person sees at the bare address.** The home page's script (`src/client.ts`, "the landing page") sends the
+  browser on to `/dashboard` by itself in two situations, and in no other. One: the page starts, the browser still holds a
+  session, and the address is exactly `https://app.ehpa.dev/` - no `?...` part and no `#...` part. Two: a person has just
+  signed in or created an account with the form on the page, and the address has no `#...` part (a `?...` part is allowed
+  here). In both it first asks the site ONE thing, `GET /api/me`, with the session token in the `Authorization` header like
+  every other `/api` request, and it goes on only when the answer is 200 with the account in it - that is, when the gate has
+  let this account in. It goes with `location.replace`, so the browser's Back button does not come back to a page that would
+  send it forward again, and it draws nothing of the home page before it leaves (the top line of the page - "ehpa · Practice
+  Applications" and the color dots - is part of the page the server sends to everybody, and shows for that moment as it always
+  did while the session was read). Signing in with Google comes back to the bare address, so it ends on the Main Dashboard as
+  well.
+- **When it stays on the home page - everything else, exactly as before.** An address with a `#...` part opens what it names:
+  `/#home` is the home page, `/#db/overview` and every other link into an application still work. At start-up an address
+  with a `?...` part stays too. Any other answer from `/api/me` - 401, 403 (an account that is not on the list, or never
+  confirmed), 500, 503, no answer at all, an answer that is not the account - leaves the home page to show what it has always
+  shown for that account. And when `/api/me` has not answered within 8 seconds (the time counts from the moment the script
+  asks for its token), the home page is drawn, and an answer that comes later moves nothing.
+- **How to get to the applications.** The Main Dashboard's header ends with a button the site adds, **Applications**, after
+  Refresh. It opens `/#home` in the same tab: the home page, with every application and the Sign out button. From there the
+  first header button, **Main Dashboard**, opens `/dashboard` again. The button is put in by the site's script for the page
+  (`src/client/dashshim.ts`), not by the page file, so the claude.ai page does not have it. It is there as soon as the page
+  shows - with figures, with none, or when the database answers with an error - it wears the page's own button look in every
+  layout and color scheme, and it goes away with everything else when a notice takes the page's place. A page whose header
+  has no row of controls gets it at the end of the header, and a page with no header at its top: it is never silently
+  missing.
+- **Why the two pages cannot hand a person back and forth.** Three things together. The Main Dashboard's script never sends the
+  browser anywhere by itself: each of its notices (no session, an expired one, the idle limit, a sign-out in another tab, a
+  sign-out that was never confirmed, an account that is not allowed) is a link a person follows. That link goes to
+  `/?from=dashboard`, and with a `?...` part the home page does not move when it starts - so a person who comes from a notice
+  always reaches the home page itself, where an account can sign out and another can sign in. (Nothing reads the words after
+  the `?`; that there is a `?...` part is what counts.) And the Applications button carries a `#...` part, with which the home
+  page always stays. After a sign-in with the form at `/?from=dashboard` the home page opens the Main Dashboard again
+  (situation two), and the last line of the sign-in notices says so. The notice for a page that did not load completely
+  keeps its link to `/dashboard`.
+- **Nothing is kept, and no address from outside is followed.** The rule stores nothing - no cookie, nothing in the browser's
+  storage - and no token is ever part of an address. The three addresses it uses (`/dashboard`, `/#home`,
+  `/?from=dashboard`) are fixed texts in the two scripts; nothing read from an address, a form or an answer decides where the
+  browser goes. The Function redirects nothing: `/` answers the same page for everybody, and the site's
+  Content-Security-Policy is unchanged.
+- **What it costs.** One more request per landing (`GET /api/me`, one row in `ops.app_access_log`) and the moment it takes
+  before the Main Dashboard starts to load. In the Main Dashboard's header the button takes about 95 px: on windows between
+  about 1000 and 1150 px wide the "Updated ..." sentence beside the controls is cut short with "..." sooner than before (its
+  whole text stays in its tooltip), and on a 360 px phone, on windows 620 to 700 px wide and in layout E the controls take one
+  more row. Nothing runs off the side at any width.
+- **The tests.** `scripts/selftest.mjs` (part 9) runs the home page's real script against a stand-in document: every
+  situation above, the refusals, the 8 seconds, and that the site's browser scripts send the browser somewhere in exactly
+  three places (the two moves to `/dashboard`, and the reload of a kept copy). `scripts/test-maindash.mjs` does it in a real
+  browser against the real Function and a stand-in sign-in service: the landing (history does not grow, nothing of the home
+  page was drawn, nothing was kept in the browser for it), every address and answer that must stay, the form, the Google
+  return, the Applications button in every layout and color scheme and at 360 and 320 px, and every notice's link.
 
 ## The ehpa Main Dashboard at `/dashboard` (add-on, 12/07/2026)
 
@@ -135,7 +195,9 @@ page file changes, the claude.ai page is republished and this site is deployed a
 - **Who sees them:** `/dashboard` itself is public and holds only the page's layout - no figure and no claude.ai address
   (its links arrive with the documents). The figures come from `GET /api/dash`, behind the same sign-in as every other `/api`
   route, and each request is written to `ops.app_access_log`. With no session the page shows "Sign in to see the Main
-  Dashboard" and a link to the home page. The page has no Sign out button of its own: signing out is done on the home page.
+  Dashboard" and a link to the home page's sign-in (`/?from=dashboard`; after signing in there the Main Dashboard opens
+  again - "The landing page", above). The page has no Sign out button of its own: signing out is done on the home page, which
+  the **Applications** button in the page's header opens.
   When the session ends - a sign-out there (in this tab or another), an expired sign-in, an account that is not on the
   site's list, or `SESSION_IDLE_MINUTES` without activity in any tab of the site, which signs the browser out just as it
   does on the home page - the figures are taken off the screen and one notice stands in their place. Working on the home
@@ -143,19 +205,24 @@ page file changes, the claude.ai page is republished and this site is deployed a
   display: with nobody at the browser, it signs out.
 - **It changes nothing.** The add-on asks the database one question, a SELECT; it writes to no table. Nothing of the figures
   is kept in the browser (the page remembers only its own display choices there: color scheme, layout, time window).
-- **The way in and back:** signed in on the home page, the first header button, **Main Dashboard**, opens `/dashboard` in
-  the same tab; the browser's Back button returns to the home page (the page itself carries only the links its documents
-  list).
+- **The way in and back (changed 12/10/2026):** a signed-in person who opens the site's bare address lands here ("The
+  landing page", above). The way to the home page is the **Applications** button the site adds at the end of the page's
+  header (`/#home`, same tab); on the home page the first header button, **Main Dashboard**, opens `/dashboard` again, and
+  the browser's Back button goes between the two. Besides that one button the page carries only the links its documents
+  list. Before 12/10/2026 the home page was the way in, and the page had no link of the site's.
 - **What the site does to the page:** it moves the page's scripts into files of the site (the site's policy refuses inline
   scripts), takes out the Google Fonts tags (the site loads nothing from other sites, so the page shows in its fallback
   fonts) and adds two scripts of its own: before the page's scripts `src/client/dashshim.ts`, which answers the page's one
-  database call from `/api/dash`, and after them `src/client/dashguard.ts`. When one of the page's files does not arrive (a
+  database call from `/api/dash`, and after them `src/client/dashguard.ts`. The first of the two also puts the one thing
+  of the site's into what the page shows: the **Applications** button at the end of the header's row of controls
+  (12/10/2026; the page file itself is unchanged). When one of the page's files does not arrive (a
   deploy in flight, a weak connection) the page says "The page did not load completely" with a link that opens it again -
   never the page's own "Open this page inside claude.ai", and never a page that waits for ever.
 - **What the page may and may not do (the bundler's rules).** The bundler refuses a page it could not serve unchanged, and
   names the line: an inline event handler, an outside resource (also one set by a script or named in `image-set()`), a
   database call of another shape, a collection the site does not serve, an answer read in a way the site's answer does not
-  offer, a name that belongs to the site (its storage keys, the session's channel), a `<script>` a browser and the bundler
+  offer, a name that belongs to the site (its storage keys, the session's channel, the id of its Applications button), a
+  `<script>` a browser and the bundler
   could read differently (a commented-out script counts: delete it), an address that is not `https://` in a link, and - the
   page is public - a claude.ai address, an e-mail address or a dollar figure written into the page. WHICH collections the
   site serves is written in one place, `COLLECTIONS` in `scripts/bundle-dashboard.mjs`: a new collection of the page is added
@@ -171,7 +238,8 @@ page file changes, the claude.ai page is republished and this site is deployed a
 - **Build and test:** `npm run build` makes both bundles (`npm run build:dashboard` this one alone); `npm test` includes
   `scripts/test-maindash.mjs`: the bundler on the real page and on spoiled pages, the site's script, and - where Playwright's
   Chromium is installed (it is not a package of this folder; node finds it through `NODE_PATH`), otherwise it says SKIPPED -
-  the real page in a real browser against the real Function on this computer, with invented numbers. `node
+  the real page in a real browser against the real Function on this computer, with invented numbers (the same part opens
+  the home page too and holds the landing rule: when it goes on to `/dashboard`, and every case in which it must stay). `node
   scripts/test-maindash.mjs --page <another copy of the page> --shots <a folder outside the repository>` tests another copy
   and keeps screenshots; `--need-browser` turns the SKIPPED into a failure (a deploy uses it). The test's expected texts and
   its list of left-out lines follow the page: when the page's design changes what is shown, the test stops and names it.
@@ -204,7 +272,8 @@ page file changes, the claude.ai page is republished and this site is deployed a
 - **Besides the shared idle limit, two changes reach the home page**, both deliberate: its script no longer raises one policy violation per page load (the
   sign-in client's schema library is told not to try building code from text, `src/client/nojit.ts`), and a copy of the home
   page that the browser kept in its Back/Forward memory is hidden and read anew when it is put back, as the Main Dashboard's
-  is (`src/client/session.ts`).
+  is (`src/client/session.ts`). (A third came on 12/10/2026: the home page sends a signed-in person on to this page - "The
+  landing page", above.)
 
 ## Work on it
 
@@ -228,12 +297,16 @@ neon logs query --source function --since 1h     # the function's logs
 
 After a deploy, check: `curl -s https://app.ehpa.dev/health` says ok; `/` has `data-ehpa="light"` and loads `/theme.js`;
 `curl -s -o /dev/null -w '%{http_code}' https://app.ehpa.dev/api/ccm/summary` (and `/api/pdb/overview`, `/api/links`) answers
-401 without a session; `/app.js` contains no `claude.ai/artifact`; signed in, the five header buttons show (Main Dashboard
-opens `/dashboard` in the same tab, each of the other four its claude.ai page in a new tab, Insurance Refresh Board the board
-itself), a picked scheme survives a reload, every Practice Database view, the board (`#db/insurance_refresh`) and the CCM notes
-open, and the requests appear in `ops.app_access_log`. For the Main Dashboard: `/api/dash` answers 401 without a session;
-`/dashboard` opened without a session shows the sign-in notice and no figure; signed in, it shows the squares (or "Nothing has
-been reported here yet" until the documents are loaded), and its requests appear in `ops.app_access_log` as `/api/dash`.
+401 without a session; `/app.js` contains no `claude.ai/artifact`; signed in, `https://app.ehpa.dev/#home` shows the home page
+and its five header buttons (Main Dashboard opens `/dashboard` in the same tab, each of the other four its claude.ai page in a
+new tab, Insurance Refresh Board the board itself), a picked scheme survives a reload, every Practice Database view, the board
+(`#db/insurance_refresh`) and the CCM notes open, and the requests appear in `ops.app_access_log`. For the Main Dashboard:
+`/api/dash` answers 401 without a session; `/dashboard` opened without a session shows the sign-in notice and no figure;
+signed in, it shows the squares (or "Nothing has been reported here yet" until the documents are loaded), and its requests
+appear in `ops.app_access_log` as `/api/dash`. For the landing page: signed in, the bare address `https://app.ehpa.dev/` ends
+on `/dashboard` (one `/api/me` in `ops.app_access_log`), and Back does not return to the home page; the last button of the
+Main Dashboard's header, Applications, opens the home page (`/#home`), which stays; signed out, the link of the Main
+Dashboard's notice opens the sign-in page at `/?from=dashboard`, and signing in there opens the Main Dashboard again.
 
 Custom domain: `neon functions domains register app.ehpa.dev --slug ehpadb --output json` prints the CNAME target; create
 the CNAME (DNS only, no proxy), then `neon functions domains list` until `active`, and add `https://app.ehpa.dev` as a trusted

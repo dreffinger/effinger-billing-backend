@@ -48,9 +48,11 @@ export const scriptPath = (n) => "/dashboard/page-" + n + ".js";
 // (DASH_COLLECTIONS), src/maindash.ts asks the database for exactly that list, and a page that asks for any other name is refused.
 export const COLLECTIONS = ["status", "series", "lists", "amd", "cred"];
 // What belongs to the site in the browser and the page may not name: the storage keys of the home page and of the session
-// (the page shares the browser's storage with them), the session's channel, the sign-in client's own note, and the mark the
-// site's script leaves on <html>. tools/selftest/test_ehpadb_app.py checks this list against the site's source.
-export const SITE_KEYS = ["ehpa-palette", "ehpa-win", "ehpa-feed-win", "ehpa-recon-filter", "ehpa-db-coll", "ehpa-signout-pending", "ehpa-session", "better-auth.message", "data-ehpa-shim"];
+// (the page shares the browser's storage with them), the session's channel, the sign-in client's own note, the mark the
+// site's script leaves on <html>, and (12/10/2026) the id of the one link the site's script adds to the page's header - the
+// Applications link, the way to the practice's other applications. tools/selftest/test_ehpadb_app.py checks this list against
+// the site's source.
+export const SITE_KEYS = ["ehpa-palette", "ehpa-win", "ehpa-feed-win", "ehpa-recon-filter", "ehpa-db-coll", "ehpa-signout-pending", "ehpa-session", "better-auth.message", "data-ehpa-shim", "ehpa-apps"];
 // What an answer of the site offers the page (src/client/dashshim.ts builds exactly this; scripts/test-maindash.mjs holds the two
 // together). A page that reads anything else off an answer would wait for ever on the site, so it is refused here.
 export const OFFER = {
@@ -494,7 +496,7 @@ function checkScript(text, blockNo, lineBase, say, facts) {
       else if (m && LOADS.has(m) && v !== null && OUTSIDE.test(v)) outside(node, "sets ." + m + " to", v);
     }
     if ((isStr(node) || node.kind === K.TemplateHead) && isJsUrl(node.text || "")) P(node, "holds a javascript: address - the site's Content-Security-Policy would silently switch it off");
-    if (isStr(node) && SITE_KEYS.includes(node.text)) P(node, 'names "' + node.text + '" - that name belongs to the site (a storage key of the home page or of the session, its channel, or its mark on <html>); the page shares the browser with the site and must use a name of its own');
+    if (isStr(node) && SITE_KEYS.includes(node.text)) P(node, 'names "' + node.text + '" - that name belongs to the site (a storage key of the home page or of the session, its channel, its mark on <html>, or the link it adds to the page\'s header); the page shares the browser with the site and must use a name of its own');
     if (ts.isPropertyAccessExpression(node) && node.name.text === "ehpaShim") P(node, "reaches for the site's mark on <html> (dataset.ehpaShim) - the site's own script sets it, the page must leave it alone");
     if (isAccess(node) && isDb(node.expression) && nameOf(node) !== "collection")
       P(node,"a database call outside what the site serves: db." + (nameOf(node) ?? "[...]") + " (served: db" + SERVED + ")");
