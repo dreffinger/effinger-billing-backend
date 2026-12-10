@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-10T05:49:50Z",
+ "at": "2026-12-10T05:35:00Z",
+ "changed": 0,
+ "checked": 21,
+ "commit": "7ea6bde",
+ "date": "2026-12-10",
+ "dollars": 0,
+ "done": "No AdvancedMD change: API user POI0712 lost its role (view patient information refused on every chart), so chart reads and fixes could not run",
+ "era_posted": 0.0,
+ "finished": "2026-12-10T05:49:50Z",
+ "flagged": 7,
+ "kind": "nightly cascade",
+ "lookups": 0,
+ "note": "21 visit-and-plan pairs checked (0 priced Stedi calls), 7 flagged - 4 of them false flags from the chart-read refusal, 1 Medicare check HTTP 400, 1 CHP error 42",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-10T0535Z.json",
+ "stamp": "2026-12-10T0535Z",
+ "stedi_cost": 0.0,
+ "writeoffs": 0.0
+}

@@ -1,0 +1,103 @@
+{
+ "schema": "button-run/1",
+ "stamp": "2026-12-10T0535Z",
+ "mode": "live",
+ "status": "ok",
+ "headline": "ERA 1 checks $44.09 -> 1 checks $44.09",
+ "note": "",
+ "run_url": "",
+ "started": "2026-12-10T05:39:17Z",
+ "ended": "2026-12-10T05:39:31Z",
+ "summary": {
+  "columns": {
+   "before": {},
+   "after": {}
+  },
+  "era": {
+   "before": {
+    "checks": 1,
+    "unposted": 44.09
+   },
+   "after": {
+    "checks": 1,
+    "unposted": 44.09
+   }
+  },
+  "posted": {
+   "pay": 0.0,
+   "woins": 0.0,
+   "wocaid2nd": 0.0,
+   "wolate": 0.0
+  },
+  "resent": {
+   "visits": 0,
+   "dollars": 0.0
+  },
+  "written_off": {
+   "count": 0,
+   "dollars": 0.0
+  },
+  "packages": {
+   "applied": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "steps": [
+  {
+   "name": "bootstrap",
+   "title": "Workspace from the repository",
+   "status": "ok",
+   "summary": "1582 helpers into /home/claude/unbilled",
+   "counts": {
+    "helpers copied": 1582,
+    "registers": 3,
+    "python": "/usr/local/bin/python3",
+    "stedi key": "from the network proxy"
+   },
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-10T05:39:17Z",
+   "ended": "2026-12-10T05:39:17Z"
+  },
+  {
+   "name": "era",
+   "title": "ERA posting",
+   "status": "ok",
+   "summary": "1 checks / $44.09 -> 1 checks / $44.09",
+   "counts": {
+    "era_post lines": 0,
+    "checks the Post button posted or was offered": 0,
+    "fallback orphan": 2,
+    "checks dismissed": 0,
+    "checks held": 1,
+    "denial lines recorded": 0
+   },
+   "dollars": {
+    "unposted before": 44.09,
+    "unposted after": 44.09,
+    "posted this run": 0.0
+   },
+   "lines": [
+    {
+     "check": 1053805,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "213616535",
+     "amount": 0.0,
+     "unposted": 44.09,
+     "stage": "before"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-10T05:39:17Z",
+   "ended": "2026-12-10T05:39:31Z"
+  }
+ ],
+ "packages": [],
+ "waiting": [
+  "ERA fallback: 2 money line(s) with no matching live charge ($44.09) - registers/era_fallback_2026-12-10T0535Z_live.json",
+  "ERA check 1053805 held by era_clear: FLO02 213616535 $1278.62: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the list"
+ ],
+ "errors": []
+}
