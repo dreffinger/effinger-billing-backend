@@ -1,0 +1,203 @@
+{
+ "run": "2026-12-05T0627Z",
+ "live": false,
+ "visits": [
+  {
+   "pid": "25903",
+   "vid": "19390716",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22461888",
+     "cpt": "99232",
+     "dos": "09/23/2024",
+     "fee": 111.0,
+     "insbal": 49.46,
+     "plan": [
+      [
+       "WOINS",
+       33.76,
+       "FLO02",
+       "contractual on FLO02's own reasons never written off (RULE A)"
+      ],
+      [
+       "WOCLTREQ",
+       15.7,
+       "FLO02",
+       "cost-share, no plan on the chart covers the date of service - nothing stays on the patient (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       33.76,
+       "FLO02",
+       true,
+       "DRY bal 49.46 prof prof13 pid 25903 -> pay 0.00 wo 33.76"
+      ],
+      [
+       "WOCLTREQ",
+       15.7,
+       "FLO02",
+       true,
+       "DRY bal 49.46 prof prof13 pid 25903 -> pay 0.00 wo 15.70"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "20407",
+   "vid": "19395842",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22468890",
+     "cpt": "99308",
+     "dos": "07/03/2024",
+     "fee": 107.0,
+     "insbal": 12.52,
+     "plan": [
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       "dual (Medicaid / QMB on the stored eligibility answer): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       true,
+       "DRY bal 12.52 prof prof15 pid 20407 -> pay 0.00 wo 12.52"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19398126",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22471829",
+     "cpt": "99308",
+     "dos": "12/18/2024",
+     "fee": 107.0,
+     "insbal": 57.93,
+     "plan": [
+      [
+       "WOINS",
+       45.41,
+       "FLO02",
+       "contractual on FLO02's own reasons never written off (RULE A)"
+      ],
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       "dual (Medicaid / QMB on the stored eligibility answer): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       45.41,
+       "FLO02",
+       true,
+       "DRY bal 57.93 prof prof15 pid 17471333 -> pay 0.00 wo 45.41"
+      ],
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       true,
+       "DRY bal 57.93 prof prof15 pid 17471333 -> pay 0.00 wo 12.52"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19404184",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22478398",
+     "cpt": "99309",
+     "dos": "04/09/2025",
+     "fee": 141.0,
+     "insbal": 17.65,
+     "plan": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "MCAD",
+       "dual (Medicaid / QMB on the stored eligibility answer): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "MCAD",
+       true,
+       "DRY bal 17.65 prof prof15 pid 17472396 -> pay 0.00 wo 17.65"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "20729",
+   "vid": "19453356",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23363900",
+     "cpt": "99309",
+     "dos": "08/27/2026",
+     "fee": 141.0,
+     "insbal": 16.93,
+     "plan": [
+      [
+       "WOCAID2ND",
+       16.93,
+       "MCAD",
+       "dual (Medicaid plan SUN01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       16.93,
+       "MCAD",
+       true,
+       "DRY bal 16.93 prof prof15 pid 20729 -> pay 0.00 wo 16.93"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  }
+ ],
+ "left": []
+}

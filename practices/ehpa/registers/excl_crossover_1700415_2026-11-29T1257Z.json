@@ -1,0 +1,181 @@
+{
+ "stamp": "2026-11-29T1257Z",
+ "run": "1700415",
+ "live": true,
+ "complete": [],
+ "left": [
+  {
+   "visit": "19389101",
+   "claimid": "19389101D",
+   "pid": "21577",
+   "fee": 68.0,
+   "coinsurance_open": 41.46,
+   "live": [
+    {
+     "cid": "22459708",
+     "cpt": "99307",
+     "dos": "08/23/2024",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 41.46,
+     "patbal": 0.0,
+     "medicare_paid": 26.54,
+     "medicare_checks": [
+      "815577106"
+     ],
+     "pr": 6.77
+    }
+   ]
+  },
+  {
+   "visit": "19389662",
+   "claimid": "19389662D",
+   "pid": "21577",
+   "fee": 111.0,
+   "coinsurance_open": 49.46,
+   "live": [
+    {
+     "cid": "22460556",
+     "cpt": "99232",
+     "dos": "09/13/2024",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 49.46,
+     "patbal": 0.0,
+     "medicare_paid": 61.54,
+     "medicare_checks": [
+      "815638157"
+     ],
+     "pr": 15.7
+    }
+   ]
+  },
+  {
+   "visit": "19389758",
+   "claimid": "19389758D",
+   "pid": "21577",
+   "fee": 141.0,
+   "coinsurance_open": 69.99,
+   "live": [
+    {
+     "cid": "22460702",
+     "cpt": "99309",
+     "dos": "09/04/2024",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 69.99,
+     "patbal": 0.0,
+     "medicare_paid": 71.01,
+     "medicare_checks": [
+      "815638157"
+     ],
+     "pr": 18.12
+    }
+   ]
+  },
+  {
+   "visit": "19392348",
+   "claimid": "19392348D",
+   "pid": "21577",
+   "fee": 107.0,
+   "coinsurance_open": 49.27,
+   "live": [
+    {
+     "cid": "22464293",
+     "cpt": "99308",
+     "dos": "10/17/2024",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 49.27,
+     "patbal": 0.0,
+     "medicare_paid": 57.73,
+     "medicare_checks": [
+      "815876983"
+     ],
+     "pr": 14.73
+    }
+   ]
+  },
+  {
+   "visit": "19392514",
+   "claimid": "19392514D",
+   "pid": "21577",
+   "fee": 107.0,
+   "coinsurance_open": 57.93,
+   "live": [
+    {
+     "cid": "22464500",
+     "cpt": "99308",
+     "dos": "10/03/2024",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 57.93,
+     "patbal": 0.0,
+     "medicare_paid": 49.07,
+     "medicare_checks": [
+      "815906990"
+     ],
+     "pr": 12.52
+    }
+   ]
+  },
+  {
+   "visit": "19393295",
+   "claimid": "19393295C",
+   "pid": "21577",
+   "fee": 107.0,
+   "coinsurance_open": 57.93,
+   "live": [
+    {
+     "cid": "22465598",
+     "cpt": "99308",
+     "dos": "11/08/2024",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 57.93,
+     "patbal": 0.0,
+     "medicare_paid": 49.07,
+     "medicare_checks": [
+      "816024849"
+     ],
+     "pr": 12.52
+    }
+   ]
+  },
+  {
+   "visit": "19398876",
+   "claimid": "19398876C",
+   "pid": "21577",
+   "fee": 443.0,
+   "coinsurance_open": 205.35,
+   "live": [
+    {
+     "cid": "22472783",
+     "cpt": "99223",
+     "dos": "01/16/2025",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 168.76,
+     "patbal": 0.0,
+     "medicare_paid": 0,
+     "medicare_checks": [],
+     "pr": 0
+    },
+    {
+     "cid": "22472784",
+     "cpt": "99497",
+     "dos": "01/16/2025",
+     "carrier": "BCBS",
+     "billdate": "11/27/2026",
+     "insbal": 36.59,
+     "patbal": 0.0,
+     "medicare_paid": 35.41,
+     "medicare_checks": [
+      "816323757"
+     ],
+     "pr": 36.59
+    }
+   ]
+  }
+ ]
+}

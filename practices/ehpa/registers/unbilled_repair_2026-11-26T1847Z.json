@@ -1,0 +1,13 @@
+{
+ "run": "2026-11-26T1847Z",
+ "live": true,
+ "reason_rows": [],
+ "prior_rows": [],
+ "left": [
+  {
+   "pid": "17478219",
+   "vid": "19462480",
+   "err": "Insurance order is missing on visit"
+  }
+ ]
+}

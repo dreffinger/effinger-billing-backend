@@ -1,0 +1,331 @@
+{
+ "stamp": "2026-11-25T1840Z",
+ "checkid": "1053648",
+ "checknumber": "423865609",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17478453",
+   "vid": "19461641",
+   "cid": "23374562",
+   "cpt": "99223",
+   "paid": 152.37,
+   "co": 119.54,
+   "pr": 38.09,
+   "before": {
+    "fee": 310.0,
+    "paid": 271.91,
+    "insbalance": 0.0,
+    "patbalance": 38.09,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478453",
+   "vid": "19461631",
+   "cid": "23374550",
+   "cpt": "99232",
+   "paid": 54.4,
+   "co": 43.0,
+   "pr": 13.6,
+   "before": {
+    "fee": 111.0,
+    "paid": 97.4,
+    "insbalance": 0.0,
+    "patbalance": 13.6,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478394",
+   "vid": "19461614",
+   "cid": "23374533",
+   "cpt": "99233",
+   "paid": 78.3,
+   "co": 62.13,
+   "pr": 19.57,
+   "before": {
+    "fee": 160.0,
+    "paid": 140.43,
+    "insbalance": 0.0,
+    "patbalance": 19.57,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478394",
+   "vid": "19461428",
+   "cid": "23374324",
+   "cpt": "99233",
+   "paid": 78.3,
+   "co": 62.13,
+   "pr": 19.57,
+   "before": {
+    "fee": 160.0,
+    "paid": 140.43,
+    "insbalance": 0.0,
+    "patbalance": 19.57,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17478394",
+   "vid": "19461274",
+   "cid": "23374193",
+   "cpt": "99233",
+   "paid": 78.3,
+   "co": 62.13,
+   "pr": 19.57,
+   "before": {
+    "fee": 160.0,
+    "paid": 140.43,
+    "insbalance": 0.0,
+    "patbalance": 19.57,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17475536",
+   "vid": "19459759",
+   "cid": "23372366",
+   "cpt": "99309",
+   "paid": 16.93,
+   "co": 124.07,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "payment 16.93 / remainder 0.00 do not match the remit (paid 16.93, fee 141.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459601",
+   "cid": "23372147",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459567",
+   "cid": "23372112",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459560",
+   "cid": "23372105",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459150",
+   "cid": "23371557",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459131",
+   "cid": "23371526",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459118",
+   "cid": "23371511",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459086",
+   "cid": "23371471",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19459083",
+   "cid": "23371468",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "17473460",
+   "vid": "19458962",
+   "cid": "23371253",
+   "cpt": "99487",
+   "paid": 16.14,
+   "co": 189.86,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 16.14 / remainder 0.00 do not match the remit (paid 16.14, fee 206.00) - left for review"
+  },
+  {
+   "pid": "23069",
+   "vid": "19458844",
+   "cid": "23371069",
+   "cpt": "99223",
+   "paid": 31.94,
+   "co": 278.06,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 31.94 / remainder 0.00 do not match the remit (paid 31.94, fee 310.00) - left for review"
+  },
+  {
+   "pid": "17477062",
+   "vid": "19454442",
+   "cid": "23365530",
+   "cpt": "99223",
+   "paid": 31.94,
+   "co": 278.06,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 31.94 / remainder 0.00 do not match the remit (paid 31.94, fee 310.00) - left for review"
+  },
+  {
+   "pid": "17477062",
+   "vid": "19454441",
+   "cid": "23365529",
+   "cpt": "99232",
+   "paid": 14.38,
+   "co": 96.62,
+   "pr": 0,
+   "before": {
+    "fee": 111.0,
+    "paid": 111.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 14.38 / remainder 0.00 do not match the remit (paid 14.38, fee 111.00) - left for review"
+  },
+  {
+   "pid": "17478394",
+   "vid": "19461834",
+   "cid": "23374861",
+   "cpt": "99233",
+   "paid": 78.3,
+   "co": 62.13,
+   "pr": 19.57,
+   "before": {
+    "fee": 160.0,
+    "paid": 140.43,
+    "insbalance": 0.0,
+    "patbalance": 19.57,
+    "carrier": "BCBS"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "stamp": "2026-12-02T0040Z",
+ "checkid": "1053722",
+ "checknumber": "0918220667",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17469541",
+   "vid": "19461798",
+   "cid": "23374788",
+   "cpt": "99309",
+   "paid": 88.28,
+   "co": 52.72,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "SUN01"
+   },
+   "result": "payment 88.28 / remainder 0.00 do not match the remit (paid 88.28, fee 141.00) - left for review"
+  },
+  {
+   "pid": "17469541",
+   "vid": "19461799",
+   "cid": "23374790",
+   "cpt": "99309",
+   "paid": 88.28,
+   "co": 52.72,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "SUN01"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17477829",
+   "vid": "19461800",
+   "cid": "23374792",
+   "cpt": "99309",
+   "paid": 88.28,
+   "co": 52.72,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "SUN01"
+   },
+   "result": "payment 88.28 / remainder 0.00 do not match the remit (paid 88.28, fee 141.00) - left for review"
+  }
+ ]
+}

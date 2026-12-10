@@ -1,0 +1,243 @@
+{
+ "stamp": "2026-11-27T0646Z",
+ "live": true,
+ "source": "scan_2026-11-27T0644Z/summary_before.json",
+ "held": [],
+ "done": [
+  {
+   "batch": "1",
+   "vid": "19459239",
+   "pid": "17478224",
+   "errids": [
+    "398913"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:10\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114060",
+   "vid": "19398876",
+   "pid": "21577",
+   "errids": [
+    "398896"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:46:11\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114161",
+   "vid": "19401792",
+   "pid": "20407",
+   "errids": [
+    "398897"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:12\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114240",
+   "vid": "19404303",
+   "pid": "23847",
+   "errids": [
+    "398909"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:46:13\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114314",
+   "vid": "19406723",
+   "pid": "17471333",
+   "errids": [
+    "398908"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:46:14\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114320",
+   "vid": "19406831",
+   "pid": "23847",
+   "errids": [
+    "398912"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:15\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113784",
+   "vid": "19388440",
+   "pid": "17472043",
+   "errids": [
+    "398911"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:16\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113791",
+   "vid": "19388610",
+   "pid": "17472043",
+   "errids": [
+    "398902"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:17\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113791",
+   "vid": "19388611",
+   "pid": "17472043",
+   "errids": [
+    "398903"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:18\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113791",
+   "vid": "19388612",
+   "pid": "17472043",
+   "errids": [
+    "398904"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:19\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113807",
+   "vid": "19389101",
+   "pid": "21577",
+   "errids": [
+    "398910"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:20\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113823",
+   "vid": "19389662",
+   "pid": "21577",
+   "errids": [
+    "398905"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:46:21\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113827",
+   "vid": "19389758",
+   "pid": "21577",
+   "errids": [
+    "398898"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:46:21\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113843",
+   "vid": "19390716",
+   "pid": "25903",
+   "errids": [
+    "398906"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:22\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113902",
+   "vid": "19392348",
+   "pid": "21577",
+   "errids": [
+    "398907"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:23\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113910",
+   "vid": "19392514",
+   "pid": "21577",
+   "errids": [
+    "398899"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:24\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "113940",
+   "vid": "19393295",
+   "pid": "21577",
+   "errids": [
+    "398900"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:46:25\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "114028",
+   "vid": "19398126",
+   "pid": "17471333",
+   "errids": [
+    "398901"
+   ],
+   "patterns": [
+    "20657"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:46:26\"><Results retval=\"0\" /><Er"
+  }
+ ],
+ "failed": []
+}

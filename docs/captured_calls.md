@@ -6108,3 +6108,35 @@ Calls learned: none. Every call this run is a captured shape (login, getdemograp
 
 # captured_calls additions - nightly cascade 2026-12-05T0535Z
 No new call shapes tonight. One existing call used by hand: Stedi insurance discovery (POST /2024-04-01/insurance-discovery/check/v1, stedi.disc) for chart pat17471619 via the one-off nightly/runs/2026-12-05T0535Z/disc_1205.py (identity passed on the command line, not stored) - Medicare named an Anthem MA PPO without a member number; discovery returned no Anthem record. Postman: unchanged.
+
+# captured_calls additions 2026-12-07T0535Z (nightly cascade)
+
+No new AMD or Stedi call shapes learned this run. Postman: unchanged.
+
+# captured_calls additions 2026-12-07T0640Z (backend columns run)
+
+No new AMD or Stedi call shapes learned this run. Postman: unchanged (docs/postman_effinger_amd.json regenerated on main, 75 calls).
+
+# captured calls additions - backend billing run 2026-12-07T1240Z
+
+No new AdvancedMD call shapes learned this run (columns 0/0/2/4 unchanged; ERA one $0 Humana check dismissed through the existing era_clear path). Workspace captured_calls.md unchanged.
+
+# captured_calls additions 2026-12-08T0535Z
+
+No new AMD/Stedi call shapes captured tonight (quiet run).
+
+# captured calls additions - run 2026-12-08T0640Z (backend billing run, 1:40 AM ET)
+No new call shapes this run (visit_order_release.py + ins_update sequence used as already captured). Postman: unchanged.
+
+# captured calls additions - backend billing run 2026-12-08T1239Z
+No new AdvancedMD / ERA / Stedi call shapes were learned this run (feed ingest, columns engine, work queue dry, sweep - all existing helpers). Vocabulary entries added: 0.
+
+# captured_calls additions - nightly cascade 2026-12-09T0535Z
+
+No new AMD or Stedi call shapes captured tonight. Registry unchanged; Postman unchanged.
+
+# captured calls additions - nightly cascade 2026-12-10T0535Z
+
+No new call shapes tonight. One observation for the registry:
+
+- 2026-12-10: getdemographic (class=demographics) answered for EVERY chart: fault -2147218419 "view patient information", class PermissionUtil, permissiondetails explanation="This privilege has not been given to this user" user="POI0712" licensekey="152563" rolename="". The login, massrebillsearch and the ERA Center calls still answered. Meaning: the API user lost its AMD role (System Settings > Users), not a token problem - do not re-login (one attempt rule); a helper that parses getdemographic sees "no plans" and precheck flags "no <payer> plan on chart". Fix is William assigning the role back.

@@ -1,0 +1,600 @@
+{
+ "stamp": "2026-12-05T0639Z",
+ "runs": [
+  {
+   "id": "1700294",
+   "claimcount": "2",
+   "date": "2026-10-13T21:13:30.343"
+  },
+  {
+   "id": "1700408",
+   "claimcount": "7",
+   "date": "2026-11-25T21:08:16.887"
+  },
+  {
+   "id": "1700409",
+   "claimcount": "3",
+   "date": "2026-11-25T21:08:23.707"
+  },
+  {
+   "id": "1700413",
+   "claimcount": "1",
+   "date": "2026-11-26T21:09:53.150"
+  },
+  {
+   "id": "1700415",
+   "claimcount": "12",
+   "date": "2026-11-27T21:12:34.820"
+  },
+  {
+   "id": "1700435",
+   "claimcount": "1",
+   "date": "2026-12-02T21:06:44.087"
+  },
+  {
+   "id": "1700443",
+   "claimcount": "2",
+   "date": "2026-12-04T21:10:12.130"
+  }
+ ],
+ "rows": [
+  {
+   "run": "1700294",
+   "visit": "19455937",
+   "claimid": "19455937B",
+   "pid": "24750",
+   "carrier": "AET12 6870",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19455937",
+    "claimid": "19455937B",
+    "patientid": "24750",
+    "carriercode": "AET12 6870",
+    "carrierid": "42009"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23367411",
+     "dos": "09/20/2026 ",
+     "fee": "206.00"
+    },
+    {
+     "id": "23367412",
+     "dos": "09/20/2026 ",
+     "fee": "109.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19416417",
+   "claimid": "19416417E",
+   "pid": "17474021",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19416417",
+    "claimid": "19416417E",
+    "patientid": "17474021",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23320083",
+     "dos": "09/11/2025 ",
+     "fee": "111.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19416418",
+   "claimid": "19416418E",
+   "pid": "17474021",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19416418",
+    "claimid": "19416418E",
+    "patientid": "17474021",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23320084",
+     "dos": "09/10/2025 ",
+     "fee": "310.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19422162",
+   "claimid": "19422162E",
+   "pid": "17474537",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19422162",
+    "claimid": "19422162E",
+    "patientid": "17474537",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23327514",
+     "dos": "10/31/2025 ",
+     "fee": "300.00"
+    },
+    {
+     "id": "23327515",
+     "dos": "10/31/2025 ",
+     "fee": "133.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19459188",
+   "claimid": "19459188A",
+   "pid": "17478200",
+   "carrier": "DET01 9436",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19459188",
+    "claimid": "19459188A",
+    "patientid": "17478200",
+    "carriercode": "DET01 9436",
+    "carrierid": "307812"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23371598",
+     "dos": "10/14/2026 ",
+     "fee": "310.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19459194",
+   "claimid": "19459194A",
+   "pid": "17478200",
+   "carrier": "DET01 9436",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19459194",
+    "claimid": "19459194A",
+    "patientid": "17478200",
+    "carriercode": "DET01 9436",
+    "carrierid": "307812"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23371604",
+     "dos": "10/15/2026 ",
+     "fee": "111.00"
+    }
+   ]
+  },
+  {
+   "run": "1700408",
+   "visit": "19462424",
+   "claimid": "19462424A",
+   "pid": "17477498",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19462424",
+    "claimid": "19462424A",
+    "patientid": "17477498",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23375545",
+     "dos": "11/24/2026 ",
+     "fee": "206.00"
+    }
+   ]
+  },
+  {
+   "run": "1700409",
+   "visit": "19449331",
+   "claimid": "19449331B",
+   "pid": "17477168",
+   "carrier": "FLO02 1448",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19449331",
+    "claimid": "19449331B",
+    "patientid": "17477168",
+    "carriercode": "FLO02 1448",
+    "carrierid": "6085"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23358926",
+     "dos": "07/20/2026 ",
+     "fee": "310.00"
+    }
+   ]
+  },
+  {
+   "run": "1700409",
+   "visit": "19462678",
+   "claimid": "19462678A",
+   "pid": "12232512",
+   "carrier": "HUM01 2449",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19462678",
+    "claimid": "19462678A",
+    "patientid": "12232512",
+    "carriercode": "HUM01 2449",
+    "carrierid": "6285"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23375991",
+     "dos": "11/24/2026 ",
+     "fee": "206.00"
+    },
+    {
+     "id": "23375992",
+     "dos": "11/24/2026 ",
+     "fee": "109.00"
+    }
+   ]
+  },
+  {
+   "run": "1700413",
+   "visit": "19455295",
+   "claimid": "19455295C",
+   "pid": "17475222",
+   "carrier": "SUN01 2111",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19455295",
+    "claimid": "19455295C",
+    "patientid": "17475222",
+    "carriercode": "SUN01 2111",
+    "carrierid": "6194"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23366510",
+     "dos": "02/27/2026 ",
+     "fee": "107.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19369637",
+   "claimid": "19369637D",
+   "pid": "42200",
+   "carrier": "CIGFS 5436",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19369637",
+    "claimid": "19369637D",
+    "patientid": "42200",
+    "carriercode": "CIGFS 5436",
+    "carrierid": "42090"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22437855",
+     "dos": "11/15/2023 ",
+     "fee": "198.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19389101",
+   "claimid": "19389101D",
+   "pid": "21577",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19389101",
+    "claimid": "19389101D",
+    "patientid": "21577",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22459708",
+     "dos": "08/23/2024 ",
+     "fee": "68.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19389662",
+   "claimid": "19389662D",
+   "pid": "21577",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19389662",
+    "claimid": "19389662D",
+    "patientid": "21577",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22460556",
+     "dos": "09/13/2024 ",
+     "fee": "111.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19389758",
+   "claimid": "19389758D",
+   "pid": "21577",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19389758",
+    "claimid": "19389758D",
+    "patientid": "21577",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22460702",
+     "dos": "09/04/2024 ",
+     "fee": "141.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19392348",
+   "claimid": "19392348D",
+   "pid": "21577",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19392348",
+    "claimid": "19392348D",
+    "patientid": "21577",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22464293",
+     "dos": "10/17/2024 ",
+     "fee": "107.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19392514",
+   "claimid": "19392514D",
+   "pid": "21577",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19392514",
+    "claimid": "19392514D",
+    "patientid": "21577",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22464500",
+     "dos": "10/03/2024 ",
+     "fee": "107.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19393295",
+   "claimid": "19393295C",
+   "pid": "21577",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19393295",
+    "claimid": "19393295C",
+    "patientid": "21577",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22465598",
+     "dos": "11/08/2024 ",
+     "fee": "107.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19398876",
+   "claimid": "19398876C",
+   "pid": "21577",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19398876",
+    "claimid": "19398876C",
+    "patientid": "21577",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "22472783",
+     "dos": "01/16/2025 ",
+     "fee": "310.00"
+    },
+    {
+     "id": "22472784",
+     "dos": "01/16/2025 ",
+     "fee": "133.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19444459",
+   "claimid": "19444459C",
+   "pid": "17476789",
+   "carrier": "VACCN 8257",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19444459",
+    "claimid": "19444459C",
+    "patientid": "17476789",
+    "carriercode": "VACCN 8257",
+    "carrierid": "42025"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23353147",
+     "dos": "06/08/2026 ",
+     "fee": "310.00"
+    }
+   ]
+  },
+  {
+   "run": "1700415",
+   "visit": "19459060",
+   "claimid": "19459060B",
+   "pid": "25561",
+   "carrier": "SUN01 2111",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19459060",
+    "claimid": "19459060B",
+    "patientid": "25561",
+    "carriercode": "SUN01 2111",
+    "carrierid": "6194"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23371436",
+     "dos": "10/22/2026 ",
+     "fee": "206.00"
+    },
+    {
+     "id": "23371437",
+     "dos": "10/22/2026 ",
+     "fee": "109.00"
+    }
+   ]
+  },
+  {
+   "run": "1700435",
+   "visit": "19462421",
+   "claimid": "19462421B",
+   "pid": "48449",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19462421",
+    "claimid": "19462421B",
+    "patientid": "48449",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23375541",
+     "dos": "11/24/2026 ",
+     "fee": "206.00"
+    }
+   ]
+  },
+  {
+   "run": "1700443",
+   "visit": "19462121",
+   "claimid": "19462121B",
+   "pid": "25710",
+   "carrier": "BCBS 1414",
+   "dos": null,
+   "amount": null,
+   "attrs": {
+    "id": "19462121",
+    "claimid": "19462121B",
+    "patientid": "25710",
+    "carriercode": "BCBS 1414",
+    "carrierid": "6062"
+   },
+   "errors": [],
+   "charges": [
+    {
+     "id": "23375136",
+     "dos": "11/18/2026 ",
+     "fee": "256.00"
+    },
+    {
+     "id": "23375137",
+     "dos": "11/18/2026 ",
+     "fee": "133.00"
+    }
+   ]
+  }
+ ]
+}

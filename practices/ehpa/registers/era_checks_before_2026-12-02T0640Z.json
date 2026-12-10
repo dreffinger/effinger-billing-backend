@@ -1,0 +1,48 @@
+{
+ "tag": "before",
+ "stamp": "2026-12-02T0640Z",
+ "count": 2,
+ "total": 0.0,
+ "checks": [
+  {
+   "id": 1053664,
+   "licensekey": 152563,
+   "receiveddate": "2026-11-25T17:03:10.72",
+   "depositdate": "2026-11-24T00:00:00",
+   "eracarrierid": "2449",
+   "eracarriername": "HUMANA INC.",
+   "hasnote": false,
+   "systemcarrierid": 6285,
+   "systemcarriercode": "HUM01",
+   "systemcarriername": "HUMANA",
+   "paymentnumber": "207771193261125",
+   "paymentamount": 171.41,
+   "paymentcode": "ACH",
+   "paymentdescription": "",
+   "calculatedamount": 171.41,
+   "unpostedamount": 88.28,
+   "checkstatusid": 1,
+   "providerleveladjustment": []
+  },
+  {
+   "id": 1053683,
+   "licensekey": 152563,
+   "receiveddate": "2026-11-27T12:59:24.71",
+   "depositdate": "2026-11-26T00:00:00",
+   "eracarrierid": "2449",
+   "eracarriername": "HUMANA INC.",
+   "hasnote": false,
+   "systemcarrierid": 6285,
+   "systemcarriercode": "HUM01",
+   "systemcarriername": "HUMANA",
+   "paymentnumber": "207971156261127",
+   "paymentamount": 97.59,
+   "paymentcode": "ACH",
+   "paymentdescription": "",
+   "calculatedamount": 97.59,
+   "unpostedamount": 97.59,
+   "checkstatusid": 1,
+   "providerleveladjustment": []
+  }
+ ]
+}

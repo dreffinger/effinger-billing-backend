@@ -1,0 +1,654 @@
+{
+ "stamp": "2026-12-09T0039Z",
+ "checkid": "1053793",
+ "checknumber": "00150520977",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17477280",
+   "vid": "19459183",
+   "cid": "23371592",
+   "cpt": "99344",
+   "paid": 25.04,
+   "co": 274.96,
+   "pr": 0,
+   "before": {
+    "fee": 300.0,
+    "paid": 300.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 25.04 / remainder 0.00 do not match the remit (paid 25.04, fee 300.00) - left for review"
+  },
+  {
+   "pid": "22880",
+   "vid": "19458914",
+   "cid": "23371157",
+   "cpt": "99487",
+   "paid": 16.14,
+   "co": 189.86,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 16.14 / remainder 0.00 do not match the remit (paid 16.14, fee 206.00) - left for review"
+  },
+  {
+   "pid": "22880",
+   "vid": "19458914",
+   "cid": "23371158",
+   "cpt": "99489",
+   "paid": 8.92,
+   "co": 100.08,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 8.92 / remainder 0.00 do not match the remit (paid 8.92, fee 109.00) - left for review"
+  },
+  {
+   "pid": "17473432",
+   "vid": "19458875",
+   "cid": "23371109",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "17473432",
+   "vid": "19458875",
+   "cid": "23371110",
+   "cpt": "99497",
+   "paid": 13.35,
+   "co": 119.65,
+   "pr": 0,
+   "before": {
+    "fee": 133.0,
+    "paid": 133.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 13.35 / remainder 0.00 do not match the remit (paid 13.35, fee 133.00) - left for review"
+  },
+  {
+   "pid": "17476874",
+   "vid": "19459163",
+   "cid": "23371571",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "17473432",
+   "vid": "19458922",
+   "cid": "23371173",
+   "cpt": "99487",
+   "paid": 16.14,
+   "co": 189.86,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 16.14 / remainder 0.00 do not match the remit (paid 16.14, fee 206.00) - left for review"
+  },
+  {
+   "pid": "17473432",
+   "vid": "19458922",
+   "cid": "23371174",
+   "cpt": "99489",
+   "paid": 8.92,
+   "co": 100.08,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 8.92 / remainder 0.00 do not match the remit (paid 8.92, fee 109.00) - left for review"
+  },
+  {
+   "pid": "17469426",
+   "vid": "19459158",
+   "cid": "23371565",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "17471451",
+   "vid": "19459147",
+   "cid": "23371552",
+   "cpt": "99487",
+   "paid": 28.6,
+   "co": 177.4,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 28.60 / remainder 0.00 do not match the remit (paid 28.60, fee 206.00) - left for review"
+  },
+  {
+   "pid": "17471451",
+   "vid": "19459147",
+   "cid": "23371553",
+   "cpt": "99489",
+   "paid": 15.49,
+   "co": 93.51,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 15.49 / remainder 0.00 do not match the remit (paid 15.49, fee 109.00) - left for review"
+  },
+  {
+   "pid": "17469426",
+   "vid": "19459123",
+   "cid": "23371518",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "17469426",
+   "vid": "19459112",
+   "cid": "23371505",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "17476917",
+   "vid": "19458870",
+   "cid": "23371102",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "17470950",
+   "vid": "19459159",
+   "cid": "23371566",
+   "cpt": "99223",
+   "paid": 31.94,
+   "co": 278.06,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 31.94 / remainder 0.00 do not match the remit (paid 31.94, fee 310.00) - left for review"
+  },
+  {
+   "pid": "17470950",
+   "vid": "19459159",
+   "cid": "23371567",
+   "cpt": "99497",
+   "paid": 13.35,
+   "co": 119.65,
+   "pr": 0,
+   "before": {
+    "fee": 133.0,
+    "paid": 133.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 13.35 / remainder 0.00 do not match the remit (paid 13.35, fee 133.00) - left for review"
+  },
+  {
+   "pid": "17469426",
+   "vid": "19459110",
+   "cid": "23371503",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "17471495",
+   "vid": "19458927",
+   "cid": "23371183",
+   "cpt": "99487",
+   "paid": 28.6,
+   "co": 177.4,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 28.60 / remainder 0.00 do not match the remit (paid 28.60, fee 206.00) - left for review"
+  },
+  {
+   "pid": "17471495",
+   "vid": "19458927",
+   "cid": "23371184",
+   "cpt": "99489",
+   "paid": 15.49,
+   "co": 93.51,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 15.49 / remainder 0.00 do not match the remit (paid 15.49, fee 109.00) - left for review"
+  },
+  {
+   "pid": "17472732",
+   "vid": "19459101",
+   "cid": "23371492",
+   "cpt": "99487",
+   "paid": 28.6,
+   "co": 177.4,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 28.60 / remainder 0.00 do not match the remit (paid 28.60, fee 206.00) - left for review"
+  },
+  {
+   "pid": "22880",
+   "vid": "19458858",
+   "cid": "23371086",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "22880",
+   "vid": "19458858",
+   "cid": "23371087",
+   "cpt": "99497",
+   "paid": 13.35,
+   "co": 119.65,
+   "pr": 0,
+   "before": {
+    "fee": 133.0,
+    "paid": 133.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 13.35 / remainder 0.00 do not match the remit (paid 13.35, fee 133.00) - left for review"
+  },
+  {
+   "pid": "17476874",
+   "vid": "19458911",
+   "cid": "23371151",
+   "cpt": "99487",
+   "paid": 16.14,
+   "co": 189.86,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 16.14 / remainder 0.00 do not match the remit (paid 16.14, fee 206.00) - left for review"
+  },
+  {
+   "pid": "17476874",
+   "vid": "19458911",
+   "cid": "23371152",
+   "cpt": "99489",
+   "paid": 8.92,
+   "co": 100.08,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 8.92 / remainder 0.00 do not match the remit (paid 8.92, fee 109.00) - left for review"
+  },
+  {
+   "pid": "17471388",
+   "vid": "19458932",
+   "cid": "23371193",
+   "cpt": "99487",
+   "paid": 28.6,
+   "co": 177.4,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 28.60 / remainder 0.00 do not match the remit (paid 28.60, fee 206.00) - left for review"
+  },
+  {
+   "pid": "17471388",
+   "vid": "19458932",
+   "cid": "23371194",
+   "cpt": "99489",
+   "paid": 15.49,
+   "co": 93.51,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 15.49 / remainder 0.00 do not match the remit (paid 15.49, fee 109.00) - left for review"
+  },
+  {
+   "pid": "17476917",
+   "vid": "19458732",
+   "cid": "23370951",
+   "cpt": "99487",
+   "paid": 16.14,
+   "co": 189.86,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 16.14 / remainder 0.00 do not match the remit (paid 16.14, fee 206.00) - left for review"
+  },
+  {
+   "pid": "17476917",
+   "vid": "19458732",
+   "cid": "23370952",
+   "cpt": "99489",
+   "paid": 8.92,
+   "co": 100.08,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 8.92 / remainder 0.00 do not match the remit (paid 8.92, fee 109.00) - left for review"
+  },
+  {
+   "pid": "45447",
+   "vid": "19458921",
+   "cid": "23371171",
+   "cpt": "99487",
+   "paid": 16.14,
+   "co": 189.86,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 16.14 / remainder 0.00 do not match the remit (paid 16.14, fee 206.00) - left for review"
+  },
+  {
+   "pid": "45447",
+   "vid": "19458921",
+   "cid": "23371172",
+   "cpt": "99489",
+   "paid": 8.92,
+   "co": 100.08,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 8.92 / remainder 0.00 do not match the remit (paid 8.92, fee 109.00) - left for review"
+  },
+  {
+   "pid": "17470940",
+   "vid": "19459102",
+   "cid": "23371493",
+   "cpt": "99487",
+   "paid": 28.6,
+   "co": 177.4,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 28.60 / remainder 0.00 do not match the remit (paid 28.60, fee 206.00) - left for review"
+  },
+  {
+   "pid": "17470940",
+   "vid": "19459102",
+   "cid": "23371494",
+   "cpt": "99489",
+   "paid": 15.49,
+   "co": 93.51,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 109.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 15.49 / remainder 0.00 do not match the remit (paid 15.49, fee 109.00) - left for review"
+  },
+  {
+   "pid": "23745",
+   "vid": "19459107",
+   "cid": "23371499",
+   "cpt": "99487",
+   "paid": 28.6,
+   "co": 177.4,
+   "pr": 0,
+   "before": {
+    "fee": 206.0,
+    "paid": 206.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 28.60 / remainder 0.00 do not match the remit (paid 28.60, fee 206.00) - left for review"
+  },
+  {
+   "pid": "45447",
+   "vid": "19458862",
+   "cid": "23371092",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "17469426",
+   "vid": "19458898",
+   "cid": "23371136",
+   "cpt": "99223",
+   "paid": 31.94,
+   "co": 278.06,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 31.94 / remainder 0.00 do not match the remit (paid 31.94, fee 310.00) - left for review"
+  },
+  {
+   "pid": "17469426",
+   "vid": "19458898",
+   "cid": "23371137",
+   "cpt": "99497",
+   "paid": 13.35,
+   "co": 119.65,
+   "pr": 0,
+   "before": {
+    "fee": 133.0,
+    "paid": 133.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 13.35 / remainder 0.00 do not match the remit (paid 13.35, fee 133.00) - left for review"
+  },
+  {
+   "pid": "17476874",
+   "vid": "19458856",
+   "cid": "23371082",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "17476874",
+   "vid": "19458856",
+   "cid": "23371083",
+   "cpt": "99497",
+   "paid": 13.35,
+   "co": 119.65,
+   "pr": 0,
+   "before": {
+    "fee": 133.0,
+    "paid": 133.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "AAR01"
+   },
+   "result": "payment 13.35 / remainder 0.00 do not match the remit (paid 13.35, fee 133.00) - left for review"
+  }
+ ]
+}

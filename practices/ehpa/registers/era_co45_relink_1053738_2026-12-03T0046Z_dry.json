@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-03T0046Z",
+ "checkid": "1053738",
+ "checknumber": "208480943261202",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17475697",
+   "vid": "19457343",
+   "cid": "23369200",
+   "cpt": "99309",
+   "paid": 16.93,
+   "co": 124.07,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "HUM01"
+   },
+   "result": "payment 16.93 / remainder 0.00 do not match the remit (paid 16.93, fee 141.00) - left for review"
+  }
+ ]
+}

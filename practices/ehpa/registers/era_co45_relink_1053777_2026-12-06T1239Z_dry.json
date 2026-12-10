@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-06T1239Z",
+ "checkid": "1053777",
+ "checknumber": "0936002673",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17478350",
+   "vid": "19462824",
+   "cid": "23376175",
+   "cpt": "99233",
+   "paid": 109.0,
+   "co": 51.0,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "SUN01"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

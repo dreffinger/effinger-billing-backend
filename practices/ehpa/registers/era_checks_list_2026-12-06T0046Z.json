@@ -1,0 +1,22 @@
+[
+ {
+  "id": 1053772,
+  "licensekey": 152563,
+  "receiveddate": "2026-12-05T12:41:29.7",
+  "depositdate": "2026-12-04T00:00:00",
+  "eracarrierid": "2449",
+  "eracarriername": "HUMANA INC.",
+  "hasnote": false,
+  "systemcarrierid": 6285,
+  "systemcarriercode": "HUM01",
+  "systemcarriername": "HUMANA",
+  "paymentnumber": "208732505261205",
+  "paymentamount": 75.92,
+  "paymentcode": "ACH",
+  "paymentdescription": "",
+  "calculatedamount": 75.92,
+  "unpostedamount": 75.92,
+  "checkstatusid": 1,
+  "providerleveladjustment": []
+ }
+]

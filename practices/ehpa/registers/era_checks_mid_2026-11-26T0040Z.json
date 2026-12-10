@@ -1,0 +1,28 @@
+{
+ "tag": "mid",
+ "stamp": "2026-11-26T0040Z",
+ "count": 1,
+ "total": 0.0,
+ "checks": [
+  {
+   "id": 1053662,
+   "licensekey": 152563,
+   "receiveddate": "2026-11-25T16:28:40.207",
+   "depositdate": "2026-11-30T00:00:00",
+   "eracarrierid": "8257",
+   "eracarriername": "OPTUM VA CCN REGION 3",
+   "hasnote": false,
+   "systemcarrierid": 42025,
+   "systemcarriercode": "VACCN",
+   "systemcarriername": "OPTUM VA CCN",
+   "paymentnumber": "3009814177",
+   "paymentamount": 231.6,
+   "paymentcode": "ACH",
+   "paymentdescription": "",
+   "calculatedamount": 231.6,
+   "unpostedamount": 0.0,
+   "checkstatusid": 1,
+   "providerleveladjustment": []
+  }
+ ]
+}

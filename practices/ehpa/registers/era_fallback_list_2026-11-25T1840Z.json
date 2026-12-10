@@ -1,0 +1,22 @@
+[
+ {
+  "id": 1053649,
+  "licensekey": 152563,
+  "receiveddate": "2026-11-25T07:46:38.82",
+  "depositdate": "2026-11-25T00:00:00",
+  "eracarrierid": "1414",
+  "eracarriername": "FLORIDA BLUE",
+  "hasnote": false,
+  "systemcarrierid": 6062,
+  "systemcarriercode": "BCBS",
+  "systemcarriername": "FLORIDA BLUE",
+  "paymentnumber": "213584451",
+  "paymentamount": 2294.0,
+  "paymentcode": "ACH",
+  "paymentdescription": "",
+  "calculatedamount": 2294.0,
+  "unpostedamount": 2294.0,
+  "checkstatusid": 1,
+  "providerleveladjustment": []
+ }
+]

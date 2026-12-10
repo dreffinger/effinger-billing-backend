@@ -1,0 +1,254 @@
+[
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19459720",
+  "charge": "23372324",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19459720",
+  "charge": "23372324",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19459890",
+  "charge": "23372499",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19459890",
+  "charge": "23372499",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19459905",
+  "charge": "23372514",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19459905",
+  "charge": "23372514",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19460161",
+  "charge": "23372785",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19460161",
+  "charge": "23372785",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19460193",
+  "charge": "23372822",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19460193",
+  "charge": "23372822",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19460225",
+  "charge": "23372855",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19460225",
+  "charge": "23372855",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19460332",
+  "charge": "23373002",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19460332",
+  "charge": "23373002",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19460394",
+  "charge": "23373076",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19460394",
+  "charge": "23373076",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19460673",
+  "charge": "23373491",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19460673",
+  "charge": "23373491",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19461028",
+  "charge": "23373848",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19461028",
+  "charge": "23373848",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19461053",
+  "charge": "23373873",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19461053",
+  "charge": "23373873",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19461073",
+  "charge": "23373893",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19461073",
+  "charge": "23373893",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19461130",
+  "charge": "23373962",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19461130",
+  "charge": "23373962",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478223",
+  "visit": "19461264",
+  "charge": "23374153",
+  "order": "1",
+  "result": "moved 160.00 -> {'patbalance': '0.00', 'insbalance': '160.00', 'insorder': '1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "group-17478223-bcbs-pr204-1209"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478223",
+  "visit": "19461264",
+  "charge": "23374153",
+  "seq": "1",
+  "result": "freq1 + rebill seq 1 -> 204",
+  "card": "group-17478223-bcbs-pr204-1209"
+ }
+]

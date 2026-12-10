@@ -1,0 +1,38 @@
+{
+ "run": "2026-11-27T1301Z",
+ "live": true,
+ "reason_rows": [],
+ "prior_rows": [],
+ "left": [
+  {
+   "pid": "25903",
+   "vid": "19390716",
+   "err": "Date of service is outside insurance coverage effective dates | Unresolved Claim"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19398126",
+   "err": "Date of service is outside insurance coverage effective dates | Unresolved Claim"
+  },
+  {
+   "pid": "21577",
+   "vid": "19398876",
+   "err": "One or more charges within this visit have errors. Charges with errors will be l"
+  },
+  {
+   "pid": "23847",
+   "vid": "19404303",
+   "err": "One or more charges within this visit have errors. Charges with errors will be l"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406723",
+   "err": "Date of service is outside insurance coverage effective dates | One or more char"
+  },
+  {
+   "pid": "17478219",
+   "vid": "19462480",
+   "err": "Insurance order is missing on visit"
+  }
+ ]
+}

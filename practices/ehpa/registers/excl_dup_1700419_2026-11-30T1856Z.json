@@ -1,0 +1,114 @@
+{
+ "stamp": "2026-11-30T1856Z",
+ "run": "1700419",
+ "pid": null,
+ "live": true,
+ "rows": [
+  {
+   "visit": "19456978",
+   "claimid": "19456978B",
+   "carrier": "UNI20",
+   "dos": [
+    "10/01/2026",
+    "10/01/2026"
+   ],
+   "cpt": [
+    "99306",
+    "99497"
+   ],
+   "fee": 389.0,
+   "error": "PA  ACK,REJCTD FOR INVAL [name] HAS INVAL INFO AS SPCFIED IN STATUS DTAILS AND BEEN REJCTD.:MISSING OR INVALID INFORMATION",
+   "live": [
+    {
+     "cid": "23368708",
+     "cpt": "99306",
+     "dos": "10/01/2026",
+     "carrier": "UNI20",
+     "billdate": "11/29/2026",
+     "insbal": "256.00",
+     "patbal": "0.00",
+     "paid": "0.00",
+     "pays": [
+      [
+       "W2007409",
+       "UNI20",
+       "0.00",
+       "0",
+       [
+        [
+         "PR26",
+         "256.00"
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "cid": "23368709",
+     "cpt": "99497",
+     "dos": "10/01/2026",
+     "carrier": "UNI20",
+     "billdate": "11/29/2026",
+     "insbal": "133.00",
+     "patbal": "0.00",
+     "paid": "0.00",
+     "pays": [
+      [
+       "W2007409",
+       "UNI20",
+       "0.00",
+       "0",
+       [
+        [
+         "PR26",
+         "133.00"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "visit": "19457339",
+   "claimid": "19457339B",
+   "carrier": "UNI20",
+   "dos": [
+    "10/05/2026"
+   ],
+   "cpt": [
+    "99306"
+   ],
+   "fee": 256.0,
+   "error": "PA  ACK,REJCTD FOR INVAL [name] HAS INVAL INFO AS SPCFIED IN STATUS DTAILS AND BEEN REJCTD.:MISSING OR INVALID INFORMATION",
+   "live": [
+    {
+     "cid": "23369196",
+     "cpt": "99306",
+     "dos": "10/05/2026",
+     "carrier": "UNI20",
+     "billdate": "11/29/2026",
+     "insbal": "256.00",
+     "patbal": "0.00",
+     "paid": "0.00",
+     "pays": [
+      [
+       "W2172476",
+       "UNI20",
+       "0.00",
+       "0",
+       [
+        [
+         "PR26",
+         "256.00"
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "hide_result": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-hk8t2\" lst=\"11/30/2026 10:56:04\"><Results success=\"1\" /><Error /></PPMDResults>",
+ "relist_visits": []
+}

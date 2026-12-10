@@ -1,0 +1,16 @@
+{
+ "stamp": "2026-12-05T1839Z",
+ "live": true,
+ "pid": "17475599",
+ "insid": "[member id]",
+ "carrier_from": "car6404",
+ "carrier_to": "car6600",
+ "steps": [
+  "chart 17475599 plans before: [('ins9517633', 'car6085', '1', ''), ('ins9517634', 'car6404', '2', '')] | patient insorder '1,2'",
+  "updateinsurance carrier -> car6600: ok=True c-lltg6\" lst=\"12/05/2026 10:54:53\"><Results success=\"1\"><patient insorder=\"\" /></Results><Error /></PPMDResults>",
+  "chart plans after: [('ins9517633', 'car6085', '1'), ('ins9517634', 'car6600', '2')] | patient insorder '1,2'",
+  "visit 19460173 charge 23372797 reroute 1,2 seq 2 -> visit vst19460173 insorder already 1,2, list [1,2] - resave skipped | freq1 + rebill seq 2 -> 204",
+  "visit 19460203 charge 23372832 reroute 1,2 seq 2 -> visit vst19460203 insorder already 1,2, list [1,2] - resave skipped | freq1 + rebill seq 2 -> 204",
+  "hideexclusions run 1700443 ['19460173B', '19460203B'] -> OK c-lltg6\" lst=\"12/05/2026 10:55:10\"><Results success=\"1\" /><Error /></PPMDResults>"
+ ]
+}

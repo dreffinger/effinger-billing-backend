@@ -1,0 +1,1542 @@
+{
+ "run": "2026-12-05T0625Z",
+ "live": false,
+ "visits": [
+  {
+   "pid": "17469423",
+   "vid": "19364723",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22430846",
+     "cpt": "99233",
+     "dos": "09/08/2023",
+     "fee": 160.0,
+     "insbal": 65.82,
+     "plan": [
+      [
+       "WOINS",
+       65.82,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       65.82,
+       "UNI20",
+       true,
+       "DRY bal 65.82 prof prof13 pid 17469423 -> pay 0.00 wo 65.82"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17469423",
+   "vid": "19364735",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22430863",
+     "cpt": "99233",
+     "dos": "09/07/2023",
+     "fee": 160.0,
+     "insbal": 65.82,
+     "plan": [
+      [
+       "WOINS",
+       65.82,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       65.82,
+       "UNI20",
+       true,
+       "DRY bal 65.82 prof prof13 pid 17469423 -> pay 0.00 wo 65.82"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17469423",
+   "vid": "19364840",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22430903",
+     "cpt": "99233",
+     "dos": "09/09/2023",
+     "fee": 160.0,
+     "insbal": 65.82,
+     "plan": [
+      [
+       "WOINS",
+       65.82,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       65.82,
+       "UNI20",
+       true,
+       "DRY bal 65.82 prof prof13 pid 17469423 -> pay 0.00 wo 65.82"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17470811",
+   "vid": "19369676",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22437938",
+     "cpt": "99232",
+     "dos": "11/18/2023",
+     "fee": 111.0,
+     "insbal": 48.4,
+     "plan": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       true,
+       "DRY bal 48.40 prof prof13 pid 17470811 -> pay 0.00 wo 48.40"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17470811",
+   "vid": "19369706",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22437970",
+     "cpt": "99232",
+     "dos": "11/17/2023",
+     "fee": 111.0,
+     "insbal": 48.4,
+     "plan": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       true,
+       "DRY bal 48.40 prof prof13 pid 17470811 -> pay 0.00 wo 48.40"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17470811",
+   "vid": "19369726",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22437992",
+     "cpt": "99223",
+     "dos": "11/16/2023",
+     "fee": 310.0,
+     "insbal": 172.78,
+     "plan": [
+      [
+       "WOINS",
+       172.78,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       172.78,
+       "UNI20",
+       true,
+       "DRY bal 172.78 prof prof13 pid 17470811 -> pay 0.00 wo 172.78"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17470811",
+   "vid": "19370060",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22438472",
+     "cpt": "99232",
+     "dos": "11/21/2023",
+     "fee": 111.0,
+     "insbal": 48.4,
+     "plan": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       true,
+       "DRY bal 48.40 prof prof13 pid 17470811 -> pay 0.00 wo 48.40"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17470811",
+   "vid": "19370081",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22438497",
+     "cpt": "99232",
+     "dos": "11/20/2023",
+     "fee": 111.0,
+     "insbal": 48.4,
+     "plan": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       true,
+       "DRY bal 48.40 prof prof13 pid 17470811 -> pay 0.00 wo 48.40"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17470811",
+   "vid": "19370099",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22438515",
+     "cpt": "99232",
+     "dos": "11/19/2023",
+     "fee": 111.0,
+     "insbal": 48.4,
+     "plan": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       48.4,
+       "UNI20",
+       true,
+       "DRY bal 48.40 prof prof13 pid 17470811 -> pay 0.00 wo 48.40"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "12181744",
+   "vid": "19384132",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22453899",
+     "cpt": "99232",
+     "dos": "06/06/2024",
+     "fee": 111.0,
+     "insbal": 50.46,
+     "plan": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       true,
+       "DRY bal 50.46 prof prof13 pid 12181744 -> pay 0.00 wo 50.46"
+      ]
+     ]
+    },
+    {
+     "cid": "22453900",
+     "cpt": "99232",
+     "dos": "06/05/2024",
+     "fee": 111.0,
+     "insbal": 50.46,
+     "plan": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       true,
+       "DRY bal 50.46 prof prof13 pid 12181744 -> pay 0.00 wo 50.46"
+      ]
+     ]
+    },
+    {
+     "cid": "22453901",
+     "cpt": "99232",
+     "dos": "06/04/2024",
+     "fee": 111.0,
+     "insbal": 50.46,
+     "plan": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       true,
+       "DRY bal 50.46 prof prof13 pid 12181744 -> pay 0.00 wo 50.46"
+      ]
+     ]
+    },
+    {
+     "cid": "22453902",
+     "cpt": "99223",
+     "dos": "06/03/2024",
+     "fee": 310.0,
+     "insbal": 177.05,
+     "plan": [
+      [
+       "WOINS",
+       177.05,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       177.05,
+       "UNI20",
+       true,
+       "DRY bal 177.05 prof prof13 pid 12181744 -> pay 0.00 wo 177.05"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "12181744",
+   "vid": "19384238",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22453981",
+     "cpt": "99232",
+     "dos": "06/07/2024",
+     "fee": 111.0,
+     "insbal": 50.46,
+     "plan": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       50.46,
+       "UNI20",
+       true,
+       "DRY bal 50.46 prof prof13 pid 12181744 -> pay 0.00 wo 50.46"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471832",
+   "vid": "19388904",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22459470",
+     "cpt": "99232",
+     "dos": "08/31/2024",
+     "fee": 111.0,
+     "insbal": 49.45,
+     "plan": [
+      [
+       "WOINS",
+       49.45,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       49.45,
+       "UNI20",
+       true,
+       "DRY bal 49.45 prof prof13 pid 17471832 -> pay 0.00 wo 49.45"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471832",
+   "vid": "19388905",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [
+    {
+     "cid": "22459471",
+     "cpt": "99232",
+     "dos": "08/30/2024",
+     "fee": 111.0,
+     "insbal": 49.45,
+     "plan": [
+      [
+       "WOINS",
+       49.45,
+       "UNI20",
+       "contractual on FFVA's own reasons never written off (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       49.45,
+       "UNI20",
+       true,
+       "DRY bal 49.45 prof prof13 pid 17471832 -> pay 0.00 wo 49.45"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472098",
+   "vid": "19389211",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 22459869: prior-payor row with $16.92 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "25903",
+   "vid": "19390716",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22461888",
+     "cpt": "99232",
+     "dos": "09/23/2024",
+     "fee": 111.0,
+     "insbal": 49.46,
+     "plan": [
+      [
+       "WOINS",
+       33.76,
+       "FLO02",
+       "contractual on FLO02's own reasons never written off (RULE A)"
+      ],
+      [
+       "WOCLTREQ",
+       15.7,
+       "FLO02",
+       "cost-share, no plan on the chart covers the date of service - nothing stays on the patient (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       33.76,
+       "FLO02",
+       true,
+       "DRY bal 49.46 prof prof13 pid 25903 -> pay 0.00 wo 33.76"
+      ],
+      [
+       "WOCLTREQ",
+       15.7,
+       "FLO02",
+       true,
+       "DRY bal 49.46 prof prof13 pid 25903 -> pay 0.00 wo 15.70"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "23391",
+   "vid": "19392347",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted. | One or more charges within this visi",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 22464291: prior-payor row with $23.62 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "20407",
+   "vid": "19395842",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22468890",
+     "cpt": "99308",
+     "dos": "07/03/2024",
+     "fee": 107.0,
+     "insbal": 12.52,
+     "plan": [
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       true,
+       "DRY bal 12.52 prof prof15 pid 20407 -> pay 0.00 wo 12.52"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19398126",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22471829",
+     "cpt": "99308",
+     "dos": "12/18/2024",
+     "fee": 107.0,
+     "insbal": 57.93,
+     "plan": [
+      [
+       "WOINS",
+       45.41,
+       "FLO02",
+       "contractual on FLO02's own reasons never written off (RULE A)"
+      ],
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOINS",
+       45.41,
+       "FLO02",
+       true,
+       "DRY bal 57.93 prof prof15 pid 17471333 -> pay 0.00 wo 45.41"
+      ],
+      [
+       "WOCAID2ND",
+       12.52,
+       "MCAD",
+       true,
+       "DRY bal 57.93 prof prof15 pid 17471333 -> pay 0.00 wo 12.52"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19402238",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22476421",
+     "cpt": "99308",
+     "dos": "03/11/2025",
+     "fee": 107.0,
+     "insbal": 28.3,
+     "plan": [
+      [
+       "WOCAID2ND",
+       28.3,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       28.3,
+       "MCAD",
+       true,
+       "DRY bal 28.30 prof prof15 pid 17471333 -> pay 0.00 wo 28.30"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19403545",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22477713",
+     "cpt": "99308",
+     "dos": "04/07/2025",
+     "fee": 107.0,
+     "insbal": 12.14,
+     "plan": [
+      [
+       "WOCAID2ND",
+       12.14,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       12.14,
+       "MCAD",
+       true,
+       "DRY bal 12.14 prof prof15 pid 17471333 -> pay 0.00 wo 12.14"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19404184",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22478398",
+     "cpt": "99309",
+     "dos": "04/09/2025",
+     "fee": 141.0,
+     "insbal": 17.65,
+     "plan": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "MCAD",
+       true,
+       "DRY bal 17.65 prof prof15 pid 17472396 -> pay 0.00 wo 17.65"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19405204",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22479421",
+     "cpt": "99309",
+     "dos": "05/01/2025",
+     "fee": 141.0,
+     "insbal": 17.65,
+     "plan": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "MCAD",
+       true,
+       "DRY bal 17.65 prof prof15 pid 17471333 -> pay 0.00 wo 17.65"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19405350",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22479511",
+     "cpt": "99308",
+     "dos": "05/01/2025",
+     "fee": 107.0,
+     "insbal": 12.14,
+     "plan": [
+      [
+       "WOCAID2ND",
+       12.14,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       12.14,
+       "MCAD",
+       true,
+       "DRY bal 12.14 prof prof15 pid 17472396 -> pay 0.00 wo 12.14"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19405942",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22480178",
+     "cpt": "99487",
+     "dos": "05/16/2025",
+     "fee": 206.0,
+     "insbal": 17.5,
+     "plan": [
+      [
+       "WOCAID2ND",
+       17.5,
+       "SUN01",
+       "cost-share answered $0 by the Medicaid-family plan SUN01 (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       17.5,
+       "SUN01",
+       true,
+       "DRY bal 17.50 prof prof13 pid 17472396 -> pay 0.00 wo 17.50"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19405966",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22480202",
+     "cpt": "99487",
+     "dos": "05/16/2025",
+     "fee": 206.0,
+     "insbal": 17.5,
+     "plan": [
+      [
+       "WOCAID2ND",
+       17.5,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       17.5,
+       "MCAD",
+       true,
+       "DRY bal 17.50 prof prof13 pid 17471333 -> pay 0.00 wo 17.50"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406723",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22481935",
+     "cpt": "99223",
+     "dos": "05/29/2025",
+     "fee": 310.0,
+     "insbal": 33.75,
+     "plan": [
+      [
+       "WOCAID2ND",
+       33.75,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       33.75,
+       "MCAD",
+       true,
+       "DRY bal 33.75 prof prof13 pid 17471333 -> pay 0.00 wo 33.75"
+      ]
+     ]
+    },
+    {
+     "cid": "22481936",
+     "cpt": "99497",
+     "dos": "05/29/2025",
+     "fee": 133.0,
+     "insbal": 14.54,
+     "plan": [
+      [
+       "WOCAID2ND",
+       14.54,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       14.54,
+       "MCAD",
+       true,
+       "DRY bal 14.54 prof prof13 pid 17471333 -> pay 0.00 wo 14.54"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406752",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22481994",
+     "cpt": "99232",
+     "dos": "05/30/2025",
+     "fee": 111.0,
+     "insbal": 15.41,
+     "plan": [
+      [
+       "WOCAID2ND",
+       15.41,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       15.41,
+       "MCAD",
+       true,
+       "DRY bal 15.41 prof prof13 pid 17471333 -> pay 0.00 wo 15.41"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406828",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22482039",
+     "cpt": "99232",
+     "dos": "05/31/2025",
+     "fee": 111.0,
+     "insbal": 15.41,
+     "plan": [
+      [
+       "WOCAID2ND",
+       15.41,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       15.41,
+       "MCAD",
+       true,
+       "DRY bal 15.41 prof prof13 pid 17471333 -> pay 0.00 wo 15.41"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19406829",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "22482040",
+     "cpt": "99232",
+     "dos": "06/01/2025",
+     "fee": 111.0,
+     "insbal": 15.41,
+     "plan": [
+      [
+       "WOCAID2ND",
+       15.41,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       15.41,
+       "MCAD",
+       true,
+       "DRY bal 15.41 prof prof13 pid 17471333 -> pay 0.00 wo 15.41"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19418040",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23321893",
+     "cpt": "99309",
+     "dos": "09/19/2025",
+     "fee": 141.0,
+     "insbal": 17.65,
+     "plan": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "HUM01",
+       "cost-share answered $0 by the Medicaid-family plan HUM01 (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "HUM01",
+       true,
+       "DRY bal 17.65 prof prof15 pid 17471333 -> pay 0.00 wo 17.65"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17471333",
+   "vid": "19419580",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23324527",
+     "cpt": "99309",
+     "dos": "10/06/2025",
+     "fee": 141.0,
+     "insbal": 17.65,
+     "plan": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "HUM01",
+       "cost-share answered $0 by the Medicaid-family plan HUM01 (RULE A)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       17.65,
+       "HUM01",
+       true,
+       "DRY bal 17.65 prof prof15 pid 17471333 -> pay 0.00 wo 17.65"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19425343",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23331335",
+     "cpt": "99308",
+     "dos": "12/03/2025",
+     "fee": 107.0,
+     "insbal": 12.14,
+     "plan": [
+      [
+       "WOCAID2ND",
+       12.14,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       12.14,
+       "MCAD",
+       true,
+       "DRY bal 12.14 prof prof15 pid 17472396 -> pay 0.00 wo 12.14"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19429015",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23335526",
+     "cpt": "99308",
+     "dos": "01/09/2026",
+     "fee": 107.0,
+     "insbal": 11.59,
+     "plan": [
+      [
+       "WOCAID2ND",
+       11.59,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       11.59,
+       "MCAD",
+       true,
+       "DRY bal 11.59 prof prof15 pid 17472396 -> pay 0.00 wo 11.59"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "17472396",
+   "vid": "19435210",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23342204",
+     "cpt": "99308",
+     "dos": "03/06/2026",
+     "fee": 107.0,
+     "insbal": 11.59,
+     "plan": [
+      [
+       "WOCAID2ND",
+       11.59,
+       "MCAD",
+       "dual (plan HUM01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       11.59,
+       "MCAD",
+       true,
+       "DRY bal 11.59 prof prof15 pid 17472396 -> pay 0.00 wo 11.59"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "24853",
+   "vid": "19452223",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted. | One or more charges within this visi",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23362343 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "20729",
+   "vid": "19453356",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23363900",
+     "cpt": "99309",
+     "dos": "08/27/2026",
+     "fee": 141.0,
+     "insbal": 16.93,
+     "plan": [
+      [
+       "WOCAID2ND",
+       16.93,
+       "MCAD",
+       "dual (plan SUN01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       16.93,
+       "MCAD",
+       true,
+       "DRY bal 16.93 prof prof15 pid 20729 -> pay 0.00 wo 16.93"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "20729",
+   "vid": "19453498",
+   "kind": "DATES",
+   "errors": "Date of service is outside insurance coverage effective dates",
+   "charges": [
+    {
+     "cid": "23364195",
+     "cpt": "99309",
+     "dos": "08/31/2026",
+     "fee": 141.0,
+     "insbal": 16.93,
+     "plan": [
+      [
+       "WOCAID2ND",
+       16.93,
+       "MCAD",
+       "dual (plan SUN01 on the chart): Medicare cost-share belongs to Medicaid and no Medicaid plan on the chart covers the date (RULE A; 10/14 precedent)"
+      ]
+     ],
+     "posted": [
+      [
+       "WOCAID2ND",
+       16.93,
+       "MCAD",
+       true,
+       "DRY bal 16.93 prof prof15 pid 20729 -> pay 0.00 wo 16.93"
+      ]
+     ]
+    }
+   ],
+   "released": null,
+   "outcome": "dry"
+  },
+  {
+   "pid": "21885",
+   "vid": "19453682",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23364440: prior-payor row with $19.92 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "21885",
+   "vid": "19455351",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23366628: prior-payor row with $19.92 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "25541",
+   "vid": "19455362",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23366650: prior-payor row with $13.64 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "46692",
+   "vid": "19455872",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23367337: prior-payor row with $21.80 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "46692",
+   "vid": "19455895",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23367361: prior-payor row with $31.94 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "45024",
+   "vid": "19455907",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23367376: prior-payor row with $16.93 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "20452",
+   "vid": "19455935",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23367407: prior-payor row with $33.10 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "21238",
+   "vid": "19455951",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23367439: prior-payor row with $16.14 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "12232001",
+   "vid": "19461773",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23374738 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "17471688",
+   "vid": "19461774",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23374740 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "17471172",
+   "vid": "19461781",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23374754 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "17471172",
+   "vid": "19461782",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23374756 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "23493",
+   "vid": "19462776",
+   "kind": "PRIOR",
+   "errors": "A payment from the prior payor is required before another claim can be submitted.",
+   "charges": [],
+   "released": null,
+   "outcome": "left",
+   "why": "charge 23376121 has no primary payment (unpaid - not this helper's work)"
+  }
+ ],
+ "left": [
+  {
+   "pid": "17472098",
+   "vid": "19389211",
+   "kind": "PRIOR",
+   "why": "charge 22459869: prior-payor row with $16.92 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "23391",
+   "vid": "19392347",
+   "kind": "PRIOR",
+   "why": "charge 22464291: prior-payor row with $23.62 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "24853",
+   "vid": "19452223",
+   "kind": "PRIOR",
+   "why": "charge 23362343 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "21885",
+   "vid": "19453682",
+   "kind": "PRIOR",
+   "why": "charge 23364440: prior-payor row with $19.92 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "21885",
+   "vid": "19455351",
+   "kind": "PRIOR",
+   "why": "charge 23366628: prior-payor row with $19.92 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "25541",
+   "vid": "19455362",
+   "kind": "PRIOR",
+   "why": "charge 23366650: prior-payor row with $13.64 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "46692",
+   "vid": "19455872",
+   "kind": "PRIOR",
+   "why": "charge 23367337: prior-payor row with $21.80 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "46692",
+   "vid": "19455895",
+   "kind": "PRIOR",
+   "why": "charge 23367361: prior-payor row with $31.94 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "45024",
+   "vid": "19455907",
+   "kind": "PRIOR",
+   "why": "charge 23367376: prior-payor row with $16.93 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "20452",
+   "vid": "19455935",
+   "kind": "PRIOR",
+   "why": "charge 23367407: prior-payor row with $33.10 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "21238",
+   "vid": "19455951",
+   "kind": "PRIOR",
+   "why": "charge 23367439: prior-payor row with $16.14 cost-share left - the secondary is owed its answer"
+  },
+  {
+   "pid": "12232001",
+   "vid": "19461773",
+   "kind": "PRIOR",
+   "why": "charge 23374738 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "17471688",
+   "vid": "19461774",
+   "kind": "PRIOR",
+   "why": "charge 23374740 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "17471172",
+   "vid": "19461781",
+   "kind": "PRIOR",
+   "why": "charge 23374754 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "17471172",
+   "vid": "19461782",
+   "kind": "PRIOR",
+   "why": "charge 23374756 has no primary payment (unpaid - not this helper's work)"
+  },
+  {
+   "pid": "23493",
+   "vid": "19462776",
+   "kind": "PRIOR",
+   "why": "charge 23376121 has no primary payment (unpaid - not this helper's work)"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "stamp": "2026-12-10T0745Z",
+ "live": true,
+ "visits": [
+  {
+   "visit": "19445391",
+   "pid": "17476865",
+   "batch": "127106",
+   "patterns": [
+    "11256"
+   ],
+   "held": [],
+   "bypassed": true,
+   "answer": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-5fnmp\" lst=\"12/10/2026 00:30:37\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "visit": "19446155",
+   "pid": "17476865",
+   "batch": "127180",
+   "patterns": [
+    "68065080"
+   ],
+   "held": [],
+   "bypassed": true,
+   "answer": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-5fnmp\" lst=\"12/10/2026 00:30:38\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "visit": "19464062",
+   "pid": "17471216",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": true,
+   "answer": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-f5png\" lst=\"12/10/2026 00:30:40\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "visit": "19464063",
+   "pid": "17473233",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": true,
+   "answer": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-5fnmp\" lst=\"12/10/2026 00:30:42\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "visit": "19464064",
+   "pid": "17473236",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": true,
+   "answer": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-5fnmp\" lst=\"12/10/2026 00:30:43\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "visit": "19464065",
+   "pid": "44954",
+   "batch": "1",
+   "patterns": [
+    "23400"
+   ],
+   "held": [],
+   "bypassed": true,
+   "answer": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-5fnmp\" lst=\"12/10/2026 00:30:45\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "visit": "19464066",
+   "pid": "17473440",
+   "batch": "1",
+   "patterns": [
+    "20816"
+   ],
+   "held": [],
+   "bypassed": true,
+   "answer": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-f5png\" lst=\"12/10/2026 00:30:46\"><Results retval=\"0\" /><Er"
+  }
+ ],
+ "still_listed": {}
+}

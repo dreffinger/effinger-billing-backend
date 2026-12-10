@@ -1,0 +1,77 @@
+[
+ {
+  "charge": "charge23375839",
+  "ok": true,
+  "msg": "visit vst19462600 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 3,2"
+ },
+ {
+  "charge": "charge23375841",
+  "ok": true,
+  "msg": "visit vst19462601 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 2"
+ },
+ {
+  "charge": "charge23375843",
+  "ok": true,
+  "msg": "visit vst19462602 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 2,1"
+ },
+ {
+  "charge": "charge23375845",
+  "ok": true,
+  "msg": "visit vst19462603 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 3,2"
+ },
+ {
+  "charge": "charge23375847",
+  "ok": true,
+  "msg": "visit vst19462604 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 1"
+ },
+ {
+  "charge": "charge23375849",
+  "ok": true,
+  "msg": "visit vst19462605 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 1"
+ },
+ {
+  "charge": "charge23375851",
+  "ok": true,
+  "msg": "visit vst19462606 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 2,3"
+ },
+ {
+  "charge": "charge23375853",
+  "ok": true,
+  "msg": "visit vst19462607 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 3,2"
+ },
+ {
+  "charge": "charge23375855",
+  "ok": true,
+  "msg": "visit vst19462608 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 1"
+ },
+ {
+  "charge": "charge23375857",
+  "ok": true,
+  "msg": "visit vst19462609 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 1"
+ },
+ {
+  "charge": "charge23375859",
+  "ok": true,
+  "msg": "visit vst19462610 facility fac1 -> fac1350 read back fac1350; live charges 1 (was 1); pos ['32']; insorder 2"
+ },
+ {
+  "charge": "charge23375860",
+  "ok": true,
+  "msg": "visit vst19462611 facility fac1 -> fac1350 read back fac1350; live charges 1 (was 1); pos ['32']; insorder 2,1"
+ },
+ {
+  "charge": "charge23375861",
+  "ok": true,
+  "msg": "visit vst19462612 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 2"
+ },
+ {
+  "charge": "charge23375863",
+  "ok": true,
+  "msg": "visit vst19462613 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 2"
+ },
+ {
+  "charge": "charge23375865",
+  "ok": true,
+  "msg": "visit vst19462614 facility fac1 -> fac1350 read back fac1350; live charges 2 (was 2); pos ['32']; insorder 3,2"
+ }
+]

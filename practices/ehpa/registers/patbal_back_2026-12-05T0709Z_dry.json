@@ -1,0 +1,69 @@
+{
+ "run": "2026-12-05T0709Z",
+ "live": false,
+ "visits": [
+  {
+   "pid": "21577",
+   "vid": "19389101",
+   "ins_before": 0.0,
+   "pat_before": 6.77,
+   "visit_order": "1,2",
+   "outcome": "dry",
+   "plan": "move $6.77 back to insurance (no re-send)"
+  },
+  {
+   "pid": "21577",
+   "vid": "19389662",
+   "ins_before": 0.0,
+   "pat_before": 15.7,
+   "visit_order": "1,2",
+   "outcome": "dry",
+   "plan": "move $15.70 back to insurance (no re-send)"
+  },
+  {
+   "pid": "21577",
+   "vid": "19389758",
+   "ins_before": 0.0,
+   "pat_before": 18.12,
+   "visit_order": "1,2",
+   "outcome": "dry",
+   "plan": "move $18.12 back to insurance (no re-send)"
+  },
+  {
+   "pid": "21577",
+   "vid": "19392348",
+   "ins_before": 0.0,
+   "pat_before": 14.73,
+   "visit_order": "1,2",
+   "outcome": "dry",
+   "plan": "move $14.73 back to insurance (no re-send)"
+  },
+  {
+   "pid": "21577",
+   "vid": "19392514",
+   "ins_before": 0.0,
+   "pat_before": 12.52,
+   "visit_order": "1,2",
+   "outcome": "dry",
+   "plan": "move $12.52 back to insurance (no re-send)"
+  },
+  {
+   "pid": "21577",
+   "vid": "19393295",
+   "ins_before": 0.0,
+   "pat_before": 12.52,
+   "visit_order": "1,2",
+   "outcome": "dry",
+   "plan": "move $12.52 back to insurance (no re-send)"
+  },
+  {
+   "pid": "17475222",
+   "vid": "19455295",
+   "ins_before": 0.0,
+   "pat_before": 13.64,
+   "visit_order": "3,2",
+   "outcome": "dry",
+   "plan": "move $13.64 back to insurance (no re-send)"
+  }
+ ]
+}

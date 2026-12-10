@@ -1,0 +1,25 @@
+{
+ "stamp": "2026-12-06T0046Z",
+ "checkid": "1053772",
+ "checknumber": "208732505261205",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17477353",
+   "vid": "19459605",
+   "cid": "23372154",
+   "cpt": "99489",
+   "paid": 75.92,
+   "co": 33.08,
+   "pr": 0,
+   "before": {
+    "fee": 109.0,
+    "paid": 0.0,
+    "insbalance": 109.0,
+    "patbalance": 0.0,
+    "carrier": "HUM01"
+   },
+   "result": "no payment with check 208732505261205 on the charge - left"
+  }
+ ]
+}

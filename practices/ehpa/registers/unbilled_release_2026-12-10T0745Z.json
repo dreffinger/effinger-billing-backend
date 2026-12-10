@@ -1,0 +1,27 @@
+{
+ "stamp": "2026-12-10T0745Z",
+ "live": true,
+ "rows": [
+  {
+   "pid": "17478219",
+   "vid": "19462480",
+   "balances": [
+    [
+     "23375622",
+     "99487",
+     0.0,
+     0.0
+    ],
+    [
+     "23375623",
+     "99489",
+     0.0,
+     0.0
+    ]
+   ],
+   "at": "2026-12-10T08:06:51Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-dwcgb\" lst=\"12/10/2026 00:06:51\"><Results success=\"1\" /><E"
+  }
+ ]
+}

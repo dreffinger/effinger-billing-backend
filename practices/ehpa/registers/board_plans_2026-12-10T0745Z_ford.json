@@ -1,0 +1,18 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17478598",
+  "carrier": "car41826",
+  "begin": "08/01/2026",
+  "insid": "[member id]",
+  "seq": "1",
+  "card": "[name]-17478598"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17478598",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan  | A  B  | others HM  ; HM  ; HM  ; HM  ; HM  ; HM   | death - | addr 9823 KINFOLKS LOOP TALLAHASSEE FL 32317 | aaa []",
+  "card": "[name]-17478598"
+ }
+]

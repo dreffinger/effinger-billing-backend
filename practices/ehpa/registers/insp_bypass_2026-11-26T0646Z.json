@@ -1,0 +1,35 @@
+{
+ "stamp": "2026-11-26T0646Z",
+ "live": true,
+ "source": "scan_2026-11-26T0640Z/summary_before.json",
+ "held": [],
+ "done": [
+  {
+   "batch": "1",
+   "vid": "19462494",
+   "pid": "17475837",
+   "errids": [
+    "398890"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/25/2026 22:46:15\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "1",
+   "vid": "19462580",
+   "pid": "25558",
+   "errids": [
+    "398891"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-q7tlp\" lst=\"11/25/2026 22:46:16\"><Results retval=\"0\" /><Er"
+  }
+ ],
+ "failed": []
+}

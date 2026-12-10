@@ -1,0 +1,36 @@
+{
+ "stamp": "2026-12-01T1302Z",
+ "run": "1700416",
+ "pid": null,
+ "live": true,
+ "rows": [
+  {
+   "visit": "19462775",
+   "claimid": "19462775A",
+   "carrier": "HUM01",
+   "dos": [
+    "11/17/2026"
+   ],
+   "cpt": [
+    "99309"
+   ],
+   "fee": 141.0,
+   "error": "PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD AND NOT ENTERD INTO ADJUDICATION SYS.:DUPLICATE OF A PREVIOUSLY PROCESSED CLAIM, LINE.",
+   "live": [
+    {
+     "cid": "23376119",
+     "cpt": "99309",
+     "dos": "11/17/2026",
+     "carrier": "HUM01",
+     "billdate": "11/28/2026",
+     "insbal": "141.00",
+     "patbal": "0.00",
+     "paid": "0.00",
+     "pays": []
+    }
+   ]
+  }
+ ],
+ "hide_result": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lxfxw\" lst=\"12/01/2026 05:02:19\"><Results success=\"1\" /><Error /></PPMDResults>",
+ "relist_visits": []
+}

@@ -1,0 +1,29 @@
+{
+ "stamp": "2026-12-10T0745Z",
+ "live": true,
+ "pid": 17472043,
+ "ins": "ins9511369",
+ "enddate": "08/22/2024",
+ "before": {
+  "order": "2",
+  "plan": {
+   "carrier": "car6687",
+   "sequence": "1",
+   "begindate": "08/26/2023",
+   "enddate": ""
+  }
+ },
+ "result": [
+  true,
+  "c-dwcgb\" lst=\"12/10/2026 00:33:56\"><Results success=\"1\"><patient insorder=\"\" /></Results><Error /></PPMDResults> | field edit cleared insorder '2' - restored: insorder 2 via ins9511370 -> '2'"
+ ],
+ "after": {
+  "order": "2",
+  "plan": {
+   "carrier": "car6687",
+   "sequence": "1",
+   "begindate": "08/26/2023",
+   "enddate": "08/22/2024"
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "stamp": "2026-12-10T0646Z",
+ "run": "1700435",
+ "live": true,
+ "complete": [],
+ "left": [
+  {
+   "visit": "19462421",
+   "claimid": "19462421B",
+   "pid": "48449",
+   "fee": 206.0,
+   "coinsurance_open": 206.0,
+   "live": [
+    {
+     "cid": "23375541",
+     "cpt": "99487",
+     "dos": "11/24/2026",
+     "carrier": "BCBS",
+     "billdate": "12/02/2026",
+     "insbal": 206.0,
+     "patbal": 0.0,
+     "medicare_paid": 0,
+     "medicare_checks": [],
+     "pr": 0
+    }
+   ]
+  }
+ ]
+}

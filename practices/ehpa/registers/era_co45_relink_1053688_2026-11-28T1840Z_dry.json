@@ -1,0 +1,42 @@
+{
+ "stamp": "2026-11-28T1840Z",
+ "checkid": "1053688",
+ "checknumber": "0010227851ER7",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17475392",
+   "vid": "19462443",
+   "cid": "23375565",
+   "cpt": "99487",
+   "paid": 71.49,
+   "co": 63.02,
+   "pr": 71.49,
+   "before": {
+    "fee": 206.0,
+    "paid": 134.51,
+    "insbalance": 0.0,
+    "patbalance": 71.49,
+    "carrier": "TRI00"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17475392",
+   "vid": "19462443",
+   "cid": "23375566",
+   "cpt": "99489",
+   "paid": 38.74,
+   "co": 31.53,
+   "pr": 38.73,
+   "before": {
+    "fee": 109.0,
+    "paid": 70.27,
+    "insbalance": 0.0,
+    "patbalance": 38.73,
+    "carrier": "TRI00"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

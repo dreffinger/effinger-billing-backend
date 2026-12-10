@@ -1,0 +1,18 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17478600",
+  "carrier": "car41826",
+  "begin": "01/01/2021",
+  "insid": "[member id]",
+  "seq": "1",
+  "card": "[name]-17478600"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17478600",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan  | A  B  | others  | death - | addr [address] MONTICELLO FL 32344 | aaa []",
+  "card": "[name]-17478600"
+ }
+]

@@ -1,0 +1,16 @@
+[
+ {
+  "step": "Sunshine plan already carries 9480863171",
+  "card": "[name]-17475222-medicaid-id-1127"
+ },
+ {
+  "step": "AMD 271 Sunshine",
+  "answer": "INACTIVE | plan  | A  B  | others  | death - | addr [address] Tallahassee FL 32304 | aaa []",
+  "card": "[name]-17475222-medicaid-id-1127"
+ },
+ {
+  "step": "STOP",
+  "why": "Sunshine 271 did not answer ACTIVE - nothing sent; said on the card",
+  "card": "[name]-17475222-medicaid-id-1127"
+ }
+]

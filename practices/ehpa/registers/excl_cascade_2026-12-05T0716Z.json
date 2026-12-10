@@ -1,0 +1,38 @@
+{
+ "run": "2026-12-05T0716Z",
+ "live": true,
+ "rows": [
+  {
+   "run": "1700413",
+   "visit": "19455295",
+   "claimid": "19455295C",
+   "pid": "17475222",
+   "carrier": "SUN01",
+   "steps": [
+    "freq1 + rebill seq 2 -> 204",
+    "hideexclusions -> True <?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-proces"
+   ],
+   "dos": "02/27/2026",
+   "visit_order": "3,2",
+   "chart_order": "3,2",
+   "role": "secondary",
+   "ins_open": 13.64,
+   "rejected_plan_seq": "2",
+   "amd271_rejected_plan": "INACTIVE",
+   "fl_medicaid": {
+    "errors": [],
+    "full": true,
+    "qmb": false,
+    "any_medicaid": true,
+    "mma": "SUNSHINE STATE HEALTH PLAN INC",
+    "ltc": "",
+    "dsnp": ""
+   },
+   "rule": "R1",
+   "plan": "the Medicaid number was written by run 2026-12-05T0714Z and never re-sent with it: original claim to SUN01 seq 2",
+   "amd271_after": "INACTIVE",
+   "completed": true,
+   "outcome": "done"
+  }
+ ]
+}

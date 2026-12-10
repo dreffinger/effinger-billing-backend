@@ -1,0 +1,42 @@
+[
+ {
+  "id": 1053664,
+  "licensekey": 152563,
+  "receiveddate": "2026-11-25T17:03:10.72",
+  "depositdate": "2026-11-24T00:00:00",
+  "eracarrierid": "2449",
+  "eracarriername": "HUMANA INC.",
+  "hasnote": false,
+  "systemcarrierid": 6285,
+  "systemcarriercode": "HUM01",
+  "systemcarriername": "HUMANA",
+  "paymentnumber": "207771193261125",
+  "paymentamount": 171.41,
+  "paymentcode": "ACH",
+  "paymentdescription": "",
+  "calculatedamount": 171.41,
+  "unpostedamount": 88.28,
+  "checkstatusid": 1,
+  "providerleveladjustment": []
+ },
+ {
+  "id": 1053680,
+  "licensekey": 152563,
+  "receiveddate": "2026-11-27T05:03:07.02",
+  "depositdate": "2026-12-01T00:00:00",
+  "eracarrierid": "8257",
+  "eracarriername": "OPTUM VA CCN REGION 3",
+  "hasnote": false,
+  "systemcarrierid": 42025,
+  "systemcarriercode": "VACCN",
+  "systemcarriername": "OPTUM VA CCN",
+  "paymentnumber": "3009828414",
+  "paymentamount": 1526.0,
+  "paymentcode": "ACH",
+  "paymentdescription": "",
+  "calculatedamount": 1526.0,
+  "unpostedamount": 1526.0,
+  "checkstatusid": 1,
+  "providerleveladjustment": []
+ }
+]

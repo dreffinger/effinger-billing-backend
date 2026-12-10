@@ -1,0 +1,174 @@
+[
+ {
+  "checkid": 1053738,
+  "check": "208480943261202",
+  "carrier": "HUM01",
+  "deposit": "2026-12-01",
+  "visitid": 19458985,
+  "chart": "4344",
+  "dos": "2026-10-22",
+  "claimstatus": 1,
+  "processok": true,
+  "rarc": [
+   "#AM",
+   "#AM"
+  ],
+  "errors": [],
+  "charges": [
+   {
+    "cpt": "99487",
+    "chargedetailid": 23371297,
+    "paid": 0.0,
+    "adj": 206.0,
+    "carc": [
+     {
+      "grp": "OA",
+      "code": "OA23",
+      "amt": 206.0
+     }
+    ],
+    "rarc": [
+     "#AM"
+    ]
+   },
+   {
+    "cpt": "99489",
+    "chargedetailid": 23371298,
+    "paid": 0.0,
+    "adj": 109.0,
+    "carc": [
+     {
+      "grp": "OA",
+      "code": "OA23",
+      "amt": 109.0
+     }
+    ],
+    "rarc": [
+     "#AM"
+    ]
+   }
+  ],
+  "when": "2026-12-03T00:47:40Z"
+ },
+ {
+  "checkid": 1053739,
+  "check": "208480944261202",
+  "carrier": "HUM01",
+  "deposit": "2026-12-01",
+  "visitid": 19461429,
+  "chart": "4775",
+  "dos": "2026-11-16",
+  "claimstatus": 1,
+  "processok": true,
+  "rarc": [
+   "N782",
+   "N781",
+   "#AM"
+  ],
+  "errors": [],
+  "charges": [
+   {
+    "cpt": "99233",
+    "chargedetailid": 23374325,
+    "paid": 0.0,
+    "adj": 51.0,
+    "carc": [
+     {
+      "grp": "CO",
+      "code": "CO45",
+      "amt": 51.0
+     },
+     {
+      "grp": "PR",
+      "code": "PR1",
+      "amt": 109.0
+     }
+    ],
+    "rarc": [
+     "N782",
+     "N781",
+     "#AM"
+    ]
+   }
+  ],
+  "when": "2026-12-03T00:47:42Z"
+ },
+ {
+  "checkid": 1053749,
+  "check": "1003598757",
+  "carrier": "WEL04",
+  "deposit": "2026-12-02",
+  "visitid": 19462068,
+  "chart": "1059",
+  "dos": "2026-11-20",
+  "claimstatus": 2,
+  "processok": true,
+  "rarc": [
+   "#AM"
+  ],
+  "errors": [],
+  "charges": [
+   {
+    "cpt": "99233",
+    "chargedetailid": 23375082,
+    "paid": 0.0,
+    "adj": 160.0,
+    "carc": [
+     {
+      "grp": "CO",
+      "code": "CO23",
+      "amt": 72.8
+     },
+     {
+      "grp": "OA",
+      "code": "OA23",
+      "amt": 87.2
+     }
+    ],
+    "rarc": [
+     "#AM"
+    ]
+   }
+  ],
+  "when": "2026-12-03T13:05:21Z"
+ },
+ {
+  "checkid": 1053749,
+  "check": "1003598757",
+  "carrier": "WEL04",
+  "deposit": "2026-12-02",
+  "visitid": 19462333,
+  "chart": "1059",
+  "dos": "2026-11-22",
+  "claimstatus": 2,
+  "processok": true,
+  "rarc": [
+   "#AM"
+  ],
+  "errors": [],
+  "charges": [
+   {
+    "cpt": "99233",
+    "chargedetailid": 23375398,
+    "paid": 0.0,
+    "adj": 160.0,
+    "carc": [
+     {
+      "grp": "CO",
+      "code": "CO23",
+      "amt": 72.8
+     },
+     {
+      "grp": "OA",
+      "code": "OA23",
+      "amt": 87.2
+     }
+    ],
+    "rarc": [
+     "#AM"
+    ]
+   }
+  ],
+  "when": "2026-12-03T13:05:21Z"
+ }
+]

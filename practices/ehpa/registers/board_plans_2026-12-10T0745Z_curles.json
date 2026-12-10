@@ -1,0 +1,111 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17472397",
+  "carrier": "car6085",
+  "begin": "11/01/2026",
+  "insid": "[member id]",
+  "seq": "3",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17472397",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan 20261101 | A 20261101 B 20261101 | others OT  18:X0001 N6:016 HUMANA INSURANCE CO. & HUMANA INSURANCE CO. OF NY: | death - | addr [address] TALLAHASSEE FL 323084437 | aaa []",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "Humana member id [member id] -> H01631295",
+  "result": "(True, 'c-dwcgb\" lst=\"12/10/2026 00:14:14\"><Results success=\"1\"><patient insorder=\"\" /></Results><Error /></PPMDResults>')",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "patient order",
+  "pid": "17472397",
+  "order": "3,1",
+  "result": "(True, \"insorder 3,1 via ins9521551 -> '3,1'\")",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19461786",
+  "charge": "23374764",
+  "order": "3,1",
+  "result": "resave vst19461786 insorder 1 -> 3,1, list [1] -> [3,1], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19462590",
+  "charge": "23375819",
+  "order": "3,1",
+  "result": "resave vst19462590 insorder 1 -> 3,1, list [1] -> [3,1], 2 live charges (was 2) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19463326",
+  "charge": "23376742",
+  "order": "3,1",
+  "result": "resave vst19463326 insorder 1,2 -> 3,1, list [1,2] -> [3,1], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19463364",
+  "charge": "23376781",
+  "order": "3,1",
+  "result": "resave vst19463364 insorder 1,2 -> 3,1, list [1,2] -> [3,1], 2 live charges (was 2) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19463509",
+  "charge": "23376928",
+  "order": "3,1",
+  "result": "resave vst19463509 insorder 1 -> 3,1, list [1] -> [3,1], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19463585",
+  "charge": "23377072",
+  "order": "3,1",
+  "result": "resave vst19463585 insorder 1 -> 3,1, list [1] -> [3,1], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19463597",
+  "charge": "23377084",
+  "order": "3,1",
+  "result": "resave vst19463597 insorder 1 -> 3,1, list [1] -> [3,1], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19463762",
+  "charge": "23377257",
+  "order": "3,1",
+  "result": "resave vst19463762 insorder 1 -> 3,1, list [1] -> [3,1], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ },
+ {
+  "step": "reroute",
+  "pid": "17472397",
+  "visit": "19463949",
+  "charge": "23377445",
+  "order": "3,1",
+  "result": "resave vst19463949 insorder 1 -> 3,1, list [1] -> [3,1], 1 live charges (was 1) | freq1 + rebill seq 3 -> 204",
+  "card": "group-17472397-humana-records-1210"
+ }
+]

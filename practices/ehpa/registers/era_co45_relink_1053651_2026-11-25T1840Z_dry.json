@@ -1,0 +1,93 @@
+{
+ "stamp": "2026-11-25T1840Z",
+ "checkid": "1053651",
+ "checknumber": "620286490",
+ "live": false,
+ "lines": [
+  {
+   "pid": "25994",
+   "vid": "19458784",
+   "cid": "23371004",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "25994",
+   "vid": "19458785",
+   "cid": "23371005",
+   "cpt": "99309",
+   "paid": 19.92,
+   "co": 121.08,
+   "pr": 0,
+   "before": {
+    "fee": 141.0,
+    "paid": 141.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 19.92 / remainder 0.00 do not match the remit (paid 19.92, fee 141.00) - left for review"
+  },
+  {
+   "pid": "25994",
+   "vid": "19459553",
+   "cid": "23372098",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "25994",
+   "vid": "19459571",
+   "cid": "23372116",
+   "cpt": "99233",
+   "paid": 21.8,
+   "co": 138.2,
+   "pr": 0,
+   "before": {
+    "fee": 160.0,
+    "paid": 160.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "BCBS"
+   },
+   "result": "payment 21.80 / remainder 0.00 do not match the remit (paid 21.80, fee 160.00) - left for review"
+  },
+  {
+   "pid": "25994",
+   "vid": "19459775",
+   "cid": "23372382",
+   "cpt": "99306",
+   "paid": 33.1,
+   "co": 222.9,
+   "pr": 0,
+   "before": {
+    "fee": 256.0,
+    "paid": 256.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "FLO02"
+   },
+   "result": "payment 33.10 / remainder 0.00 do not match the remit (paid 33.10, fee 256.00) - left for review"
+  }
+ ]
+}

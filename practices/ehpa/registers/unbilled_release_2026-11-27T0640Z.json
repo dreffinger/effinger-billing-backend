@@ -1,0 +1,186 @@
+{
+ "stamp": "2026-11-27T0640Z",
+ "live": true,
+ "rows": [
+  {
+   "pid": "17472043",
+   "vid": "19388440",
+   "balances": [
+    [
+     "22458907",
+     "99223",
+     34.48,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:36Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:36\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "17472043",
+   "vid": "19388610",
+   "balances": [
+    [
+     "22459061",
+     "99232",
+     49.46,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:37Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:49:37\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "17472043",
+   "vid": "19388611",
+   "balances": [
+    [
+     "22459062",
+     "99232",
+     49.46,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:38Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:49:38\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "17472043",
+   "vid": "19388612",
+   "balances": [
+    [
+     "22459063",
+     "99232",
+     49.46,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:39Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:39\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "21577",
+   "vid": "19389101",
+   "balances": [
+    [
+     "22459708",
+     "99307",
+     41.46,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:41Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:49:41\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "21577",
+   "vid": "19389662",
+   "balances": [
+    [
+     "22460556",
+     "99232",
+     49.46,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:42Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:43\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "21577",
+   "vid": "19389758",
+   "balances": [
+    [
+     "22460702",
+     "99309",
+     69.99,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:43Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:44\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "21577",
+   "vid": "19392348",
+   "balances": [
+    [
+     "22464293",
+     "99308",
+     49.27,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:45Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/26/2026 22:49:45\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "21577",
+   "vid": "19392514",
+   "balances": [
+    [
+     "22464500",
+     "99308",
+     57.93,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:46Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:47\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "21577",
+   "vid": "19393295",
+   "balances": [
+    [
+     "22465598",
+     "99308",
+     57.93,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:48Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:48\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "20407",
+   "vid": "19401792",
+   "balances": [
+    [
+     "22475989",
+     "99309",
+     82.02,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:49Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:49\"><Results success=\"1\" /><E"
+  },
+  {
+   "pid": "23847",
+   "vid": "19406831",
+   "balances": [
+    [
+     "22482042",
+     "99223",
+     33.75,
+     0.0
+    ]
+   ],
+   "at": "2026-11-27T06:49:51Z",
+   "ok": true,
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-zvd5h\" lst=\"11/26/2026 22:49:51\"><Results success=\"1\" /><E"
+  }
+ ]
+}

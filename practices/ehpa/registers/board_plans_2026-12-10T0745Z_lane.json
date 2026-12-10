@@ -1,0 +1,41 @@
+[
+ {
+  "step": "add plan",
+  "pid": "17478572",
+  "carrier": "car6285",
+  "begin": "01/01/2026",
+  "insid": "[member id]",
+  "seq": "1",
+  "card": "[name]-17478572"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17478572",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan  | A  B  | others PR HumanaChoice Value ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR  ; PR   | death",
+  "card": "[name]-17478572"
+ },
+ {
+  "step": "add plan",
+  "pid": "17478572",
+  "carrier": "car6085",
+  "begin": "01/01/2026",
+  "insid": "[member id]",
+  "seq": "2",
+  "card": "[name]-17478572"
+ },
+ {
+  "step": "AMD 271",
+  "pid": "17478572",
+  "insid": "[member id]",
+  "answer": "ACTIVE | plan 20101101 | A 20101101 B 20101101 | others OT  18:H5216 N6:070 HUMANA INSURANCE COMPANY:; PR  18:H5216 N6:070 HUMANA INSURANCE COMPANY: | death - | addr 209 E 12TH AVE HAVANA FL 323332115",
+  "card": "[name]-17478572"
+ },
+ {
+  "step": "patient order",
+  "pid": "17478572",
+  "order": "1,2",
+  "result": "(True, \"insorder 1,2 via ins9521547 -> '1,2'\")",
+  "card": "[name]-17478572"
+ }
+]

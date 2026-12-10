@@ -1,0 +1,115 @@
+{
+ "run": "2026-12-05T0705Z",
+ "live": false,
+ "rows": [
+  {
+   "run": "1700409",
+   "visit": "19462678",
+   "claimid": "19462678A",
+   "pid": "12232512",
+   "carrier": "HUM01",
+   "steps": [],
+   "dos": "11/24/2026",
+   "visit_order": "3",
+   "chart_order": "4,3",
+   "role": "primary",
+   "ins_open": 315.0,
+   "rejected_plan_seq": "3",
+   "amd271_rejected_plan": "ACTIVE",
+   "fl_medicaid": {
+    "errors": [],
+    "full": true,
+    "qmb": true,
+    "any_medicaid": true,
+    "mma": "",
+    "ltc": "HUMANA MEDICAL PLAN INC",
+    "dsnp": "CARE IMPROVEMENT PLUS SOUTH CENTRAL INSURANCE COMP"
+   },
+   "rule": "R4",
+   "plan": "visit order 4,2 + ONE original claim to UNI20 seq 4; chart order 4,2 (HUM01 is the Long-Term Care plan)",
+   "outcome": "dry"
+  },
+  {
+   "run": "1700413",
+   "visit": "19455295",
+   "claimid": "19455295C",
+   "pid": "17475222",
+   "carrier": "SUN01",
+   "steps": [],
+   "dos": "02/27/2026",
+   "visit_order": "3,2",
+   "chart_order": "3,2",
+   "role": "secondary",
+   "ins_open": 0.0,
+   "rejected_plan_seq": "2",
+   "amd271_rejected_plan": "REJECTED",
+   "fl_medicaid": {
+    "errors": [],
+    "full": true,
+    "qmb": false,
+    "any_medicaid": true,
+    "mma": "SUNSHINE STATE HEALTH PLAN INC",
+    "ltc": "",
+    "dsnp": ""
+   },
+   "rule": "R1",
+   "plan": "SUN01 seq 2: member number -> the Medicaid number from Florida Medicaid's 271; AMD 271 must answer ACTIVE; original claim to seq 2",
+   "outcome": "dry"
+  },
+  {
+   "run": "1700415",
+   "visit": "19369637",
+   "claimid": "19369637D",
+   "pid": "42200",
+   "carrier": "CIGFS",
+   "steps": [],
+   "dos": "11/15/2023",
+   "visit_order": "1,2",
+   "chart_order": "1",
+   "role": "secondary",
+   "ins_open": 21.76,
+   "rejected_plan_seq": "2",
+   "amd271_rejected_plan": "UNKNOWN",
+   "fl_medicaid": {
+    "errors": [
+     "62"
+    ],
+    "full": false,
+    "qmb": false,
+    "any_medicaid": false,
+    "mma": "",
+    "ltc": "",
+    "dsnp": ""
+   },
+   "outcome": "left",
+   "why": "Florida Medicaid's 271 answered error 62"
+  },
+  {
+   "run": "1700415",
+   "visit": "19459060",
+   "claimid": "19459060B",
+   "pid": "25561",
+   "carrier": "SUN01",
+   "steps": [],
+   "dos": "10/22/2026",
+   "visit_order": "1,2",
+   "chart_order": "1,2",
+   "role": "secondary",
+   "ins_open": 25.06,
+   "rejected_plan_seq": "2",
+   "amd271_rejected_plan": "INACTIVE",
+   "fl_medicaid": {
+    "errors": [],
+    "full": true,
+    "qmb": true,
+    "any_medicaid": true,
+    "mma": "FLORIDA COMMUNITY CARE",
+    "ltc": "FLORIDA COMMUNITY CARE",
+    "dsnp": ""
+   },
+   "rule": "R2",
+   "outcome": "left",
+   "why": "SUN01 answered dates of service on/after 07/01/2026 (07/03/2026,07/13/2026,08/11/2026) - the switch month is unclear"
+  }
+ ]
+}

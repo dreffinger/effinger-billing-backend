@@ -1,0 +1,183 @@
+{
+ "run": "2026-12-06T0646Z",
+ "live": true,
+ "reason_rows": [
+  {
+   "pid": "17475222",
+   "vid": "19455295",
+   "codeless": [
+    [
+     "23366510",
+     "24676548",
+     0.0,
+     "EXCLRULES1205"
+    ]
+   ],
+   "voids": [
+    [
+     "23366510",
+     "24676548",
+     [
+      true,
+      "c-b22j7\" lst=\"12/05/2026 22:46:12\"><Results success=\"1\" /><Error /></PPMDResults>"
+     ]
+    ]
+   ],
+   "balanced_after": true,
+   "insbal_after": [
+    [
+     "23366510",
+     "99308",
+     13.64,
+     0.0
+    ]
+   ],
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:14\"><Results success=\"1\" /><E"
+   ]
+  }
+ ],
+ "prior_rows": [
+  {
+   "pid": "17472098",
+   "vid": "19389211",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/05/2026 22:46:02\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "23391",
+   "vid": "19392347",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:07\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "24853",
+   "vid": "19452223",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/05/2026 22:46:08\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "21885",
+   "vid": "19453682",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/05/2026 22:46:10\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "21885",
+   "vid": "19455351",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:16\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "25541",
+   "vid": "19455362",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:18\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "46692",
+   "vid": "19455872",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:20\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "46692",
+   "vid": "19455895",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/05/2026 22:46:21\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "45024",
+   "vid": "19455907",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:23\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "20452",
+   "vid": "19455935",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/05/2026 22:46:25\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "21238",
+   "vid": "19455951",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:27\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "12232001",
+   "vid": "19461773",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:29\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "17471688",
+   "vid": "19461774",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/05/2026 22:46:31\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "17471172",
+   "vid": "19461781",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lltg6\" lst=\"12/05/2026 22:46:33\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "17471172",
+   "vid": "19461782",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:35\"><Results success=\"1\" /><E"
+   ]
+  },
+  {
+   "pid": "23493",
+   "vid": "19462776",
+   "release": [
+    true,
+    "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-b22j7\" lst=\"12/05/2026 22:46:36\"><Results success=\"1\" /><E"
+   ]
+  }
+ ],
+ "left": [
+  {
+   "pid": "48449",
+   "vid": "19448810",
+   "err": "One or more charges within this visit have errors. Charges with errors will be l"
+  },
+  {
+   "pid": "17478219",
+   "vid": "19462480",
+   "err": "Insurance order is missing on visit"
+  }
+ ]
+}

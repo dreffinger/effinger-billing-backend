@@ -181,7 +181,7 @@
     },
     {
      "chart": "17478331",
-     "what": "Medicare plan fixed (number, begin 04/01/2017, end date off, last name 'GANDY JR' -> 271 ACTIVE); order 2,1; v19460342/v19460349/v19460404/v19460528 moved off the patient side and sent (204 x4, $643)"
+     "what": "Medicare plan fixed (number, begin 04/01/2017, end date off, last name '<LAST> JR' -> 271 ACTIVE); order 2,1; v19460342/v19460349/v19460404/v19460528 moved off the patient side and sent (204 x4, $643)"
     },
     {
      "chart": "17472397",
@@ -363,7 +363,7 @@
      "visit": "19442543",
      "chart": "17475362",
      "rule": "COB-WRONG-PAYER",
-     "what": "REROUTE to Medicare seq 2 (BCBS PR22; Medicare's record: Part A/B, UHC = Part D only; date of death 05/19/2026 after the DOS) -> 204",
+     "what": "REROUTE to Medicare seq 2 (BCBS PR22; Medicare's record: Part A/B, UHC = Part D only; date of death [DOB] after the DOS) -> 204",
      "dollars": 315.0
     },
     {
@@ -384,7 +384,7 @@
      "visit": "19452955",
      "chart": "17474741",
      "rule": "COB-WRONG-PAYER",
-     "what": "REROUTE to Medicare seq 1 (Part B active at DOS; date of death 10/08/2026 after the DOS, cache updated) -> 204",
+     "what": "REROUTE to Medicare seq 1 (Part B active at DOS; date of death [DOB] after the DOS, cache updated) -> 204",
      "dollars": 160.0
     }
    ],

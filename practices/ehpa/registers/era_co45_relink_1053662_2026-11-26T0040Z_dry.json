@@ -1,0 +1,42 @@
+{
+ "stamp": "2026-11-26T0040Z",
+ "checkid": "1053662",
+ "checknumber": "3009814177",
+ "live": false,
+ "lines": [
+  {
+   "pid": "17477352",
+   "vid": "19461972",
+   "cid": "23375000",
+   "cpt": "99232",
+   "paid": 71.9,
+   "co": 39.1,
+   "pr": 0,
+   "before": {
+    "fee": 111.0,
+    "paid": 111.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "VACCN"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "17477352",
+   "vid": "19462039",
+   "cid": "23375053",
+   "cpt": "99223",
+   "paid": 159.7,
+   "co": 150.3,
+   "pr": 0,
+   "before": {
+    "fee": 310.0,
+    "paid": 310.0,
+    "insbalance": 0.0,
+    "patbalance": 0.0,
+    "carrier": "VACCN"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

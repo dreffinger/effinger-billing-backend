@@ -1,0 +1,17 @@
+{
+ "stamp": "2026-12-10T0646Z",
+ "live": true,
+ "source": "scan_2026-12-10T0639Z/summary_before.json",
+ "held": [
+  {
+   "batch": "1",
+   "vid": "19464053",
+   "pid": "22322",
+   "patterns": [
+    "20816"
+   ]
+  }
+ ],
+ "done": [],
+ "failed": []
+}

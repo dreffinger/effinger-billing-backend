@@ -1,0 +1,34 @@
+[
+ {
+  "checkid": "1053664",
+  "checkclaimid": 15450508,
+  "visitid": 19460489,
+  "pid": 17469446,
+  "cpt": "99309",
+  "dos": "11/05/2026",
+  "era_paid": 88.28,
+  "carrier": "HUM01",
+  "checkno": "207771193261125",
+  "when": "2026-11-29T1240Z",
+  "chargedetailid": -1,
+  "linekey": "99309@none0",
+  "outcome": "orphan",
+  "why": "no free live charge with CPT 99309 on 11/05/2026 for this line (live: [])"
+ },
+ {
+  "checkid": "1053683",
+  "checkclaimid": 15450625,
+  "visitid": 19462082,
+  "pid": 17472396,
+  "cpt": "99309",
+  "dos": "11/17/2026",
+  "era_paid": 97.59,
+  "carrier": "HUM01",
+  "checkno": "207971156261127",
+  "when": "2026-11-29T1240Z",
+  "chargedetailid": -1,
+  "linekey": "99309@none0",
+  "outcome": "orphan",
+  "why": "no free live charge with CPT 99309 on 11/17/2026 for this line (live: [])"
+ }
+]

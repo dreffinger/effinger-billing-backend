@@ -1,0 +1,42 @@
+{
+ "stamp": "2026-11-25T1840Z",
+ "checkid": "1053646",
+ "checknumber": "1008889264",
+ "live": false,
+ "lines": [
+  {
+   "pid": "12182947",
+   "vid": "19461628",
+   "cid": "23374547",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "WEL04"
+   },
+   "result": "already corrected"
+  },
+  {
+   "pid": "12182947",
+   "vid": "19461613",
+   "cid": "23374532",
+   "cpt": "99233",
+   "paid": 85.46,
+   "co": 52.74,
+   "pr": 21.8,
+   "before": {
+    "fee": 160.0,
+    "paid": 138.2,
+    "insbalance": 21.8,
+    "patbalance": 0.0,
+    "carrier": "WEL04"
+   },
+   "result": "already corrected"
+  }
+ ]
+}

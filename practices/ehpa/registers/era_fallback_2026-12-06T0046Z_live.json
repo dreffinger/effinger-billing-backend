@@ -1,0 +1,24 @@
+[
+ {
+  "checkid": "1053772",
+  "checkclaimid": 15451312,
+  "visitid": 19459605,
+  "pid": 17477353,
+  "cpt": "99489",
+  "dos": "10/27/2026",
+  "era_paid": 75.92,
+  "carrier": "HUM01",
+  "checkno": "208732505261205",
+  "when": "2026-12-06T0046Z",
+  "chargedetailid": 23372154,
+  "linekey": 23372154,
+  "chargeid": "23372154",
+  "pay": 75.92,
+  "wo": 33.08,
+  "wocode": "WOINS",
+  "residual": 0.0,
+  "insbal": 109.0,
+  "paymentid": "10181556",
+  "outcome": "posted"
+ }
+]

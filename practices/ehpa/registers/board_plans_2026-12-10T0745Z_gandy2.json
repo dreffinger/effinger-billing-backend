@@ -1,0 +1,92 @@
+[
+ {
+  "step": "last name GANDY -> 'GANDY JR' (rules.md 10/4/2026), suffix field cleared",
+  "http": 200,
+  "text": "{\"licensekey\":152563,\"licensename\":\"North Florida Senior Care\",\"id\":17478331,\"conversionid\":null,\"chartnumber\":\"F261106-",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "AMD 271 Medicare",
+  "answer": "ACTIVE | plan 20120801,20170401 | A 20120801 B 20170401 | others  | death - | addr [address] QUINCY FL 323517958 | aaa []",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "patient order",
+  "pid": "17478331",
+  "order": "2,1",
+  "result": "(True, \"insorder 2,1 via ins9521173 -> '2,1'\")",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478331",
+  "visit": "19460342",
+  "charge": "23373012",
+  "order": "2,1",
+  "result": "moved 111.00 -> {'patbalance': '0.00', 'insbalance': '111.00', 'insorder': '2,1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478331",
+  "visit": "19460342",
+  "charge": "23373012",
+  "seq": "2",
+  "result": "freq1 + rebill seq 2 -> 204",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478331",
+  "visit": "19460349",
+  "charge": "23373023",
+  "order": "2,1",
+  "result": "moved 310.00 -> {'patbalance': '0.00', 'insbalance': '310.00', 'insorder': '2,1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478331",
+  "visit": "19460349",
+  "charge": "23373023",
+  "seq": "2",
+  "result": "freq1 + rebill seq 2 -> 204",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478331",
+  "visit": "19460404",
+  "charge": "23373086",
+  "order": "2,1",
+  "result": "moved 111.00 -> {'patbalance': '0.00', 'insbalance': '111.00', 'insorder': '2,1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478331",
+  "visit": "19460404",
+  "charge": "23373086",
+  "seq": "2",
+  "result": "freq1 + rebill seq 2 -> 204",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "move to insurance + order",
+  "pid": "17478331",
+  "visit": "19460528",
+  "charge": "23373234",
+  "order": "2,1",
+  "result": "moved 111.00 -> {'patbalance': '0.00', 'insbalance': '111.00', 'insorder': '2,1'} (no rebill - the caller rebills ONCE via freq1_visit)",
+  "card": "denial-17478331-19460349"
+ },
+ {
+  "step": "freq1 send",
+  "pid": "17478331",
+  "visit": "19460528",
+  "charge": "23373234",
+  "seq": "2",
+  "result": "freq1 + rebill seq 2 -> 204",
+  "card": "denial-17478331-19460349"
+ }
+]

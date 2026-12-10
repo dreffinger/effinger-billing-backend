@@ -1,0 +1,52 @@
+{
+ "stamp": "2026-11-29T0645Z",
+ "live": true,
+ "source": "scan_2026-11-29T0644Z/summary_before.json",
+ "held": [],
+ "done": [
+  {
+   "batch": "1",
+   "vid": "19458985",
+   "pid": "17475697",
+   "errids": [
+    "398974"
+   ],
+   "patterns": [
+    "11256"
+   ],
+   "lat": [
+    "I69359"
+   ],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-lsh7c\" lst=\"11/28/2026 22:45:45\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "127304",
+   "vid": "19448810",
+   "pid": "48449",
+   "errids": [
+    "398976"
+   ],
+   "patterns": [
+    "35790"
+   ],
+   "lat": [],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-fg4bm\" lst=\"11/28/2026 22:45:46\"><Results retval=\"0\" /><Er"
+  },
+  {
+   "batch": "127900",
+   "vid": "19457343",
+   "pid": "17475697",
+   "errids": [
+    "398975"
+   ],
+   "patterns": [
+    "11256"
+   ],
+   "lat": [
+    "I69359"
+   ],
+   "resp": "<?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-fg4bm\" lst=\"11/28/2026 22:45:46\"><Results retval=\"0\" /><Er"
+  }
+ ],
+ "failed": []
+}
