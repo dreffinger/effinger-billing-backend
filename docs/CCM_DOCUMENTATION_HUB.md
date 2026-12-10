@@ -143,11 +143,26 @@ of a patient is written into this repository.
 ## Running it (11/25/2026)
 The daily Claimocity feed routine does it, as PHASE C of `nightly/live/feed_daily.txt`: `scripts/helpers/ccm_month.py plan` (one Neon read) decides whether anything is waiting; when new CCM charges came in, `ccm_month.py read --in-routine` reads them back from AdvancedMD (read only, the feed's own login - the feed misses later voids and AdvancedMD holds the diagnosis order) into the workspace, `ccm_build.py build --hub-new` drafts the new or changed notes, and William gets one email with counts and the hub link. Offline proof: `python3 tools/selftest/test_ccm_month.py`.
 
+## RingCentral history (built 12/10/2026, waiting on API access)
+William 12/10/2026: "collect all the data on that account for ccm". `scripts/helpers/ringcentral_ccm_pull.py` (sign-in and requests in
+`scripts/helpers/ringcentral_api.py`) copies, for every extension of the account and each item once: faxes received AND sent with their
+PDFs, the whole call log with recordings (`--recordings`) and RingCentral's AI notes / transcript where the plan has them (`--ringsense`),
+voicemail with audio and transcription, and texts. They land in the workspace (`ccm/ringcentral/<kind>/`, register
+`registers/ringcentral_ccm.json` - ids only), go to Drive 'CCM RingCentral', and `docs --out <dir>` writes Neon documents (source `ccm`,
+collections `faxes`, `calls`, `voicemails`, `texts`; views `ccm.faxes` - now with `direction`, `to_number`, `rc_id` -, `ccm.calls`,
+`ccm.voicemails`, `ccm.texts`, rehearsed on a throwaway local PostgreSQL 16 over the old views 12/10/2026). A call, voicemail or text gets a
+chart only from a number that belongs to ONE chart (`--phones`, a map not built yet); a fax is never matched by its number. The daily feed
+run does it as PHASE C6. Every request but the sign-in is a GET.
+- Not run against the live account yet: the account's Developer Portal access is off (since 11/11/2026); William emailed RingCentral
+  developer support 12/10/2026 to turn it on, allow a private JWT app with the read permissions and Faxes (send), say how far back each kind
+  is kept and whether older history can be exported, and confirm the HIPAA BAA. The key goes in `RINGCENTRAL_CLIENT_ID` /
+  `RINGCENTRAL_CLIENT_SECRET` / `RINGCENTRAL_JWT` or `secrets/ringcentral.json` in the workspace - never in the repository or in chat.
+- The first live command is `ringcentral_ccm_pull.py list`, which downloads nothing.
+
 ## Not built yet
-- The RingCentral search (faxes, calls): it needs the practice's RingCentral app key - the account's Developer Console access is turned
-  off as of 11/11/2026 (the owner turns on "Developer Portal Access" for his role, or RingCentral support enables it);
-  `scripts/helpers/ringcentral_fax.py` is on the census-inputs pull request.
+- The chart phone map (patients' and families' numbers from AdvancedMD) that lets calls, voicemail and texts be matched to a chart.
 - Supporting items on the notes (faxes, calls, transcripts, referrals, prescriptions, plans of care, PointClickCare) - as dated addenda.
 
 Offline proofs (no AdvancedMD, no RingCentral, no Neon, no network): `python3 tools/selftest/test_ccm_notes.py`,
+`python3 tools/selftest/test_ringcentral_ccm_pull.py`,
 `python3 tools/selftest/test_ccm_patients.py`, `python3 tools/selftest/test_ccm_build.py`.

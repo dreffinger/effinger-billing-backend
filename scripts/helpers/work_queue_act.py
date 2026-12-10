@@ -1074,7 +1074,7 @@ class Actor:
             ("%.2f" % amt).rstrip("0").rstrip("."), row["visitid"], row.get("dos") or "?", row.get("cpts") or "-", row.get("payer") or "-",
             (", " + ",".join(row.get("codes") or [])) if row.get("codes") else "")
         ask = {"OWNER-HOSPICE-GV-1205": "the visit already went out with GV and Medicare denied it CO-B9 again - GV did not help (for example the visit is related to the terminal illness): say what to do (bill the hospice, GW if the visit is not related to the terminal illness, an appeal, or write off with the code) - it is never sent again unchanged",
-               "OWNER-APPEAL": "the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and send it by portal or fax, then say 'sent' on this card - the 30-day follow-up starts",
+               "OWNER-APPEAL": "the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and put the signed PDF in Drive 'appeals', then press 'Fax the signed appeal' on the Working Denials board (or say 'fax it') - the next run faxes it through RingCentral and the 30-day follow-up starts by itself; sent by portal instead? say 'sent' on this card",
                "OWNER-RECORDS": "the payer asks for records: send them, or say 'write off' with the code",
                "OWNER-AUTH": "paste the authorization / referral (face sheet or VA authorization), or say 'write off' with the code",
                "OWNER-CRED": "an enrollment gap - say what to do (fix the enrollment, re-render, or write off with the code)",

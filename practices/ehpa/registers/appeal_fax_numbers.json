@@ -1,0 +1,5 @@
+{
+ "about": "Each payer's appeals fax number (William 12/10/2026): a number read from a denial letter or a payer's site is 'pending' until William confirms it the first time; appeal_fax.py faxes only to a 'confirmed' number. Payers' business numbers only - no patient.",
+ "payers": {},
+ "schema": "appeal-fax-numbers/1"
+}
