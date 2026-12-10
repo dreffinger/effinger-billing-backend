@@ -1,0 +1,68 @@
+{
+ "fixed": [
+  {
+   "visit": "19464074",
+   "pid": "pat21172",
+   "patterns": [
+    "11256"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19464088",
+   "pid": "pat21172",
+   "patterns": [
+    "11256"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19464102",
+   "pid": "pat17477945",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  }
+ ],
+ "bypassed": [
+  {
+   "visit": "19464074",
+   "patterns": [
+    "11256"
+   ]
+  },
+  {
+   "visit": "19464088",
+   "patterns": [
+    "11256"
+   ]
+  },
+  {
+   "visit": "19464102",
+   "patterns": [
+    "2049"
+   ]
+  }
+ ],
+ "held": [],
+ "laterality": [
+  {
+   "visit": "19464074",
+   "pid": "pat21172",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) I69359..."
+  },
+  {
+   "visit": "19464088",
+   "pid": "pat21172",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) I69359..."
+  }
+ ],
+ "quality_removed": []
+}

@@ -40,7 +40,7 @@
   "src": "stedi: no death on record"
  },
  "12182947": {
-  "checked": "2026-12-04",
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -400,12 +400,12 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17472396": {
-  "checked": "2026-12-08",
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record"
  },
  "17472397": {
-  "checked": "2026-09-23",
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -591,7 +591,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17473090": {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -947,7 +947,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17475362": {
-  "checked": "2026-11-27",
+  "checked": "2026-12-10",
   "dod": "[DOB]",
   "src": "stedi-medicare-271 (drive copy)"
  },
@@ -997,7 +997,7 @@
   "src": "stedi: no death on record (drive copy)"
  },
  "17475777": {
-  "checked": "2026-12-08",
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -1318,7 +1318,7 @@
   "src": "stedi: no death on record"
  },
  "17477774": {
-  "checked": "2026-12-06",
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record"
  },
@@ -1428,6 +1428,11 @@
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
+ "17478331": {
+  "checked": "2026-12-10",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
  "17478343": {
   "checked": "2026-11-25",
   "dod": null,
@@ -1470,6 +1475,16 @@
  },
  "17478596": {
   "checked": "2026-12-06",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17478627": {
+  "checked": "2026-12-10",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17478628": {
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },
@@ -2066,7 +2081,7 @@
   "src": "stedi: no death on record"
  },
  "48449": {
-  "checked": "2026-09-22",
+  "checked": "2026-12-10",
   "dod": null,
   "src": "stedi: no death on record"
  },
