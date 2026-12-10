@@ -20,9 +20,10 @@
 // name that is not written as a text is followed back to the page's own list; one that cannot be followed is refused), an
 // answer read in a way the site's answer does not offer (OFFER below), a <script> where a browser and this bundler could read
 // the page differently (inside <svg>, <math> or <template>, written "<script/>", or the text "<script" inside a comment, an
-// attribute or a block of text), a name that belongs to the site (SITE_KEYS below), or - /dashboard is public - a claude.ai
-// address, an e-mail address or a dollar figure written into the page. Before anything is written the bundler also checks its
-// own work: the html it made must hold exactly the site's script tags, in order and empty, and no other.
+// attribute or a block of text), a script that names, as a text, something that belongs to the site (SITE_KEYS below), or -
+// /dashboard is public - a claude.ai address, an e-mail address or a dollar figure written into the page. Before anything is
+// written the bundler also checks its own work: the html it made must hold exactly the site's script tags, in order and empty,
+// and no other.
 // Reads: the page (--page <path>, else the environment's DASH_PAGE, else <repository>/tools/db/main_dashboard_page.html) and
 // src/client/dashshim.ts and src/client/dashguard.ts with what they import. Writes: src/generated/dashboard-bundle.ts (or
 // --out <path>; --check writes nothing). Never touches: the page itself, Neon, the network, the practice database.
@@ -47,11 +48,12 @@ export const scriptPath = (n) => "/dashboard/page-" + n + ".js";
 // The collections the site serves - written HERE and nowhere else: this file puts the list into the generated bundle
 // (DASH_COLLECTIONS), src/maindash.ts asks the database for exactly that list, and a page that asks for any other name is refused.
 export const COLLECTIONS = ["status", "series", "lists", "amd", "cred"];
-// What belongs to the site in the browser and the page may not name: the storage keys of the home page and of the session
-// (the page shares the browser's storage with them), the session's channel, the sign-in client's own note, the mark the
+// What belongs to the site in the browser and a script of the page may not name: the storage keys of the home page and of the
+// session (the page shares the browser's storage with them), the session's channel, the sign-in client's own note, the mark the
 // site's script leaves on <html>, and (12/10/2026) the id of the one link the site's script adds to the page's header - the
-// Applications link, the way to the practice's other applications. tools/selftest/test_ehpadb_app.py checks this list against
-// the site's source.
+// Applications link, the way to the practice's other applications. The rule looks at the texts a script of the page holds (a
+// storage key it reads, an id it asks the document for); the same name written in the page's markup or its style sheet is not
+// looked for. tools/selftest/test_ehpadb_app.py checks this list against the site's source.
 export const SITE_KEYS = ["ehpa-palette", "ehpa-win", "ehpa-feed-win", "ehpa-recon-filter", "ehpa-db-coll", "ehpa-signout-pending", "ehpa-session", "better-auth.message", "data-ehpa-shim", "ehpa-apps"];
 // What an answer of the site offers the page (src/client/dashshim.ts builds exactly this; scripts/test-maindash.mjs holds the two
 // together). A page that reads anything else off an answer would wait for ever on the site, so it is refused here.

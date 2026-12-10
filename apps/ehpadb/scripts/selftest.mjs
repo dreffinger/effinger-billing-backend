@@ -40,6 +40,13 @@
 //      account it stays and shows what it always showed; after 8 seconds without an answer it is drawn, and the late answer moves
 //      nothing; after a sign-in or a sign-up with the page's form it goes on unless the address has a "#..." part; a sign-out
 //      followed by a new sign-in works; and the sources hold exactly these two moves, to one fixed address, and no other.
+//      After the review of 12/10/2026: the 8 seconds count after the form too; the page's status line says nothing before the
+//      hub leaves; a sign-out that was never confirmed (its flag in the browser's storage) is finished before the session is
+//      read; a hub that stays, after a sign-out in another tab while it was starting or waiting, stays signed out - by the word
+//      on the tabs' channel or by the flag, and the flag is left alone (with a 200 it leaves, as the rule says); "Continue with
+//      Google" names the bare address as the place to come
+//      back to, from whatever address it is pressed; Refresh asks for the header buttons again; the sign-in page's list names
+//      the Main Dashboard; and the README's section is held sentence by sentence.
 // Never touches: Neon, the Auth server, the network (fetch is replaced by a refusal; the database address is made up). No patient
 // data: the one "patient" below is invented here, and the dashboard figures are invented numbers. Writes only the two bundles it
 // checks: src/generated/client-bundle.ts and src/generated/dashboard-bundle.ts (git-ignored).
@@ -294,10 +301,16 @@ const ANSWERS = { "/api/links": [], "/api/ccm/note/pat1_2026-10": NOTE, "/api/cc
 // is signed in until the page's form is used. o.me: what GET /api/me answers, one entry for each request and the last one for
 // all later ones - a status, "down" (no answer), "garbled" (200, but not JSON), an object (200, that body), or ["held", one of
 // those] (it answers when release() is called).
+// (12/10/2026, after the review) The stand-in is closer to a browser in four ways. Its storage HOLDS what is put into it, and
+// what it holds at the start is the test's to say (o.stored - the flag of a sign-out that was never confirmed, for one); what is
+// taken out of it is written down too (removed). Its address reports a lone "?" or "#" at the end the way a browser does: the
+// whole address (href) has it, the parts (search, hash) are empty. The sign-in client's stand-in knows the Google button
+// (signIn.social; what it is handed is written down in social) and a sign-out the service refuses (o.signOut "refused"). And
+// one address can be made to fail its first requests (o.fail: { address: how many } - each answers 500).
 const SHELL_HIDDEN = ["#gate", "#app", "#links", "#appbar", "#session", "#nav", "#form-signup"];
 const OWNER_ME = { id: "u-owner", email: "owner@invalid.test" };
 function openBrowser(hash, hold = "", o = {}) {   // hold: one address whose answer waits until release() is called
-  const els = new Map(), timers = [], on = {}, posted = [], channels = [], style = {}, reloads = [], navs = [], asked = [], stored = [];
+  const els = new Map(), timers = [], on = {}, posted = [], channels = [], style = {}, reloads = [], navs = [], asked = [], stored = [], removed = [], social = [];
   // the channel between the open tabs of the site: what this tab says is written down, and hear(word) is another tab speaking
   class Channel { constructor(name) { this.name = name; this.heard = []; channels.push(this); } postMessage(m) { posted.push(m); } addEventListener(t, f) { if (t === "message") this.heard.push(f); } close() {} }
   let release = () => {};
@@ -317,12 +330,14 @@ function openBrowser(hash, hold = "", o = {}) {   // hold: one address whose ans
     documentElement: { getAttribute: (k) => attrs[k] ?? null, setAttribute: (k, v) => { attrs[k] = String(v); }, style: { setProperty: (k, v) => { style[k] = String(v); }, removeProperty: (k) => { delete style[k]; } } } };
   let session = o.session !== false;
   const user = { email: "owner@invalid.test", name: "Owner" };
-  const auth = { getSession: async () => ({ data: session ? { user } : null }), signOut: async () => { session = false; return {}; }, token: async () => ({ data: { token: "stand-in" } }),
-    signIn: { email: async () => { session = true; return { data: { user }, error: null }; } }, signUp: { email: async () => { session = true; return { data: { user }, error: null }; } } };
+  const auth = { getSession: async () => ({ data: session ? { user } : null }), signOut: async () => { if (o.signOut === "refused") return { data: null, error: { message: "not now" } }; session = false; return {}; }, token: async () => ({ data: { token: "stand-in" } }),
+    signIn: { email: async () => { session = true; return { data: { user }, error: null }; }, social: async (a) => { social.push(a); return { data: {}, error: null }; } }, signUp: { email: async () => { session = true; return { data: { user }, error: null }; } } };
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   const me = [].concat(o.me === undefined ? [OWNER_ME] : o.me); let meAsked = 0;
+  const failing = { ...(o.fail || {}) };
   const fetch = async (url, init = {}) => {
     asked.push({ url: String(url), authorization: String((init.headers || {}).authorization || ""), cache: String(init.cache || "") });
+    if (failing[String(url)] > 0) { failing[String(url)]--; return json(500, { error: "the stand-in fails this request" }); }
     if (String(url) === "/api/me") {
       let a = me[Math.min(meAsked++, me.length - 1)];
       if (Array.isArray(a) && a[0] === "held") { await held; a = a[1]; }
@@ -333,9 +348,15 @@ function openBrowser(hash, hold = "", o = {}) {   // hold: one address whose ans
     if (hold && String(url) === hold) await held;
     const body = ANSWERS[String(url)]; return json(body === undefined ? 404 : 200, body ?? { error: "not in the stand-in's table" });
   };
-  const storage = (name) => ({ getItem: () => null, setItem(k) { stored.push(name + " " + k); }, removeItem() {} });
-  // the address: its parts as a browser has them, and the three ways a script could send the browser somewhere, each written down
-  const location = { origin: "http://app.invalid", pathname: "/", search: o.search || "", hash, get href() { return this.origin + this.pathname + this.search + this.hash; }, set href(v) { navs.push("href = " + v); },
+  // the browser's storage: it holds what is put into it; every write is written down (stored), and every removal of something that was there (removed)
+  const kept = { localStorage: new Map(Object.entries(o.stored || {})), sessionStorage: new Map() };
+  const storage = (name) => ({ getItem: (k) => (kept[name].has(k) ? kept[name].get(k) : null), setItem(k, v) { kept[name].set(k, String(v)); stored.push(name + " " + k); }, removeItem(k) { if (kept[name].delete(k)) removed.push(name + " " + k); } });
+  // the address as a browser has it: href is the whole text; search and hash are its parts, and a lone "?" or "#" at the end is
+  // an EMPTY part there (so a rule that looked at the parts instead of the whole address is seen to fail). And the three ways a
+  // script could send the browser somewhere, each written down
+  const at = { search: o.search || "", hash };
+  const location = { origin: "http://app.invalid", pathname: "/", get search() { return at.search === "?" ? "" : at.search; }, get hash() { return at.hash === "#" ? "" : at.hash; }, set hash(v) { at.hash = String(v); },
+    get href() { return this.origin + this.pathname + at.search + at.hash; }, set href(v) { navs.push("href = " + v); },
     reload() { reloads.push(1); }, replace(u) { navs.push("replace " + u); }, assign(u) { navs.push("assign " + u); } };
   const ctx = { document, location, fetch, Response, __AUTH__: auth, console: { log() {}, warn() {}, error() {} }, open(u) { navs.push("open " + u); },
     setTimeout: (f, ms) => timers.push({ f, ms }), clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].cleared = true; }, scrollTo() {}, addEventListener: (t, f) => { (on[t] ||= []).push(f); },
@@ -344,7 +365,11 @@ function openBrowser(hash, hold = "", o = {}) {   // hold: one address whose ans
   vm.createContext(ctx);
   vm.runInContext(CLIENT, ctx);
   const typed = { email: "owner@invalid.test", password: "not-a-real-password", name: "Owner" };
-  return { document, el, timers, on, ctx, posted, channels, style, reloads, navs, asked, stored, hear: (word) => { for (const c of channels) for (const f of c.heard) f({ data: word }); }, armed: () => timers.filter((t) => t.ms === 30 * 60_000).length,
+  return { document, el, timers, on, ctx, posted, channels, style, reloads, navs, asked, stored, removed, social, hear: (word) => { for (const c of channels) for (const f of c.heard) f({ data: word }); }, armed: () => timers.filter((t) => t.ms === 30 * 60_000).length,
+    // the flag of a sign-out that was never confirmed, as the browser's storage holds it now; otherTab(on): ANOTHER tab of the site sets it or takes it away (nothing of that is this tab's doing, so it is not written down)
+    flag: () => (kept.localStorage.has("ehpa-signout-pending") ? kept.localStorage.get("ehpa-signout-pending") : null), otherTab: (on) => { if (on) kept.localStorage.set("ehpa-signout-pending", "1"); else kept.localStorage.delete("ehpa-signout-pending"); },
+    press: async (sel) => { for (const f of el(sel).on.click || []) await f({}); },
+    failNext: (address, n = 1) => { failing[address] = n; },   // the next n requests for the address answer 500
     // the page's form, filled in and sent ("#form-signin" or "#form-signup"): resolves when the page's own handler is done
     submit: async (form = "#form-signin") => { for (const f of el(form).on.submit || []) await f({ preventDefault() {}, target: { elements: { namedItem: (n) => ({ value: typed[n] || "" }) } } }); },
     release: () => release(), heading: () => unhtml((/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(el("#main").innerHTML) || [])[1] || "") };
@@ -479,8 +504,9 @@ globalThis.__SELFTEST__.dash = null;
 // in a real browser, against the real Function and the real sign-in client, by scripts/test-maindash.mjs, part 3.)
 ANSWERS["/api/links"] = [];
 const meOf = (t) => t.asked.filter((r) => r.url === "/api/me"), went = (t) => JSON.stringify(t.navs), GONE = JSON.stringify(["replace /dashboard"]);
-// the stand-in document as the server sent it: nothing of the hub drawn - no sign-in form, no application frame, no page, no header buttons
-const drewNothing = (t) => SHELL_HIDDEN.every((sel) => t.el(sel).hidden === true) && t.el("#main").innerHTML === "" && t.el("#appbar").innerHTML === "" && t.el("#links").innerHTML === "" && t.el("#who").textContent === "" && t.document.title === PAGE_TITLE;
+// the stand-in document as the server sent it: nothing of the hub drawn - no sign-in form, no application frame, no page, no header
+// buttons, and (after the review) not a word in the page's status line
+const drewNothing = (t) => SHELL_HIDDEN.every((sel) => t.el(sel).hidden === true) && t.el("#main").innerHTML === "" && t.el("#appbar").innerHTML === "" && t.el("#links").innerHTML === "" && t.el("#who").textContent === "" && t.el("#status").textContent === "" && t.document.title === PAGE_TITLE;
 const drewApp = (t) => t.el("#app").hidden === false && t.el("#gate").hidden === true && t.el("#appbar").innerHTML !== "";
 const drewGate = (t) => t.el("#gate").hidden === false && t.el("#app").hidden === true && t.el("#main").innerHTML === "";
 const told = (t) => went(t) + " asked: " + t.asked.map((r) => r.url).join(",") + " app hidden: " + t.el("#app").hidden + " gate hidden: " + t.el("#gate").hidden + " status: " + t.el("#status").textContent;
@@ -493,7 +519,7 @@ check("the bare address \"/\" with a session, GET /api/me answers 200 with the a
   went(a1) === GONE && a1.reloads.length === 0, told(a1));
 check("... it asked the site ONE thing before that: GET /api/me, the way every /api request is asked - the session token in the Authorization header, not in the address, and no-store",
   a1.asked.length === 1 && a1.asked[0].url === "/api/me" && a1.asked[0].authorization === "Bearer stand-in" && a1.asked[0].cache === "no-store", JSON.stringify(a1.asked));
-check("... and it drew nothing of its own (the page is as the server sent it: no sign-in form, no application frame, no home page, the page's own title), armed no idle timer, said nothing to the other tabs, and stored nothing - no cookie, nothing in the browser's storage",
+check("... and it drew nothing of its own (the page is as the server sent it: no sign-in form, no application frame, no home page, not a word in its status line, the page's own title), armed no idle timer, said nothing to the other tabs, and stored nothing - no cookie, nothing in the browser's storage",
   drewNothing(a1) && a1.armed() === 0 && a1.posted.length === 0 && a1.stored.length === 0, told(a1) + " timers: " + a1.timers.map((t) => t.ms).join() + " stored: " + a1.stored.join());
 const wait8 = a1.timers.filter((t) => t.ms === 8000);
 for (const t of wait8) t.f(); await settle();
@@ -529,8 +555,8 @@ check("the bare address with NO session: the hub shows its sign-in page and asks
 
 // situation 2: a person has just signed in or signed up with the form on the page
 await out1.submit(); await settle();
-check("... a sign-in with the page's form at \"/\": the gate lets the account in (GET /api/me once, with the token, 200) and the hub replaces itself with \"/dashboard\" - without having drawn its application frame or its home page, and having stored nothing (no cookie, nothing in the browser's storage)",
-  went(out1) === GONE && meOf(out1).length === 1 && meOf(out1)[0].authorization === "Bearer stand-in" && out1.asked.length === 1 && out1.el("#app").hidden === true && out1.el("#main").innerHTML === "" && out1.el("#appbar").innerHTML === "" && out1.armed() === 0 && out1.stored.length === 0, told(out1) + " stored: " + out1.stored.join());
+check("... a sign-in with the page's form at \"/\": the gate lets the account in (GET /api/me once, with the token, 200) and the hub replaces itself with \"/dashboard\" - without having drawn its application frame or its home page, with nothing in its status line after \"Signing in…\", and having stored nothing (no cookie, nothing in the browser's storage)",
+  went(out1) === GONE && meOf(out1).length === 1 && meOf(out1)[0].authorization === "Bearer stand-in" && out1.asked.length === 1 && out1.el("#app").hidden === true && out1.el("#main").innerHTML === "" && out1.el("#appbar").innerHTML === "" && out1.el("#status").textContent === "Signing in…" && out1.armed() === 0 && out1.stored.length === 0, told(out1) + " stored: " + out1.stored.join());
 const out2 = openBrowser("", "", { session: false, search: "?from=dashboard" }); await settle();
 await out2.submit(); await settle();
 check("a sign-in with the form at \"/?from=dashboard\" (a person who came from a notice of the Main Dashboard): a \"?...\" part is allowed here - the hub goes on to \"/dashboard\", and stores nothing", went(out2) === GONE && meOf(out2).length === 1 && out2.el("#app").hidden === true && out2.stored.length === 0, told(out2) + " stored: " + out2.stored.join());
@@ -543,6 +569,20 @@ check("a sign-in with the form at \"/\" by an account the gate refuses (403): th
 const out5 = openBrowser("", "", { session: false }); await settle();
 await out5.submit("#form-signup"); await settle();
 check("the page's other form (Create account) at \"/\": the same rule - once GET /api/me answers 200 the hub goes on to \"/dashboard\"", went(out5) === GONE && meOf(out5).length === 1 && out5.el("#app").hidden === true, told(out5));
+
+// (after the review) the 8 seconds count after the form as well
+const slowForm = openBrowser("", "", { session: false, me: [["held", OWNER_ME]] }); await settle();
+const sendingSlow = slowForm.submit(); await settle();
+const formWait = slowForm.timers.filter((t) => t.ms === 8000);
+const formWaits = went(slowForm) === "[]" && slowForm.el("#app").hidden === true && slowForm.el("#main").innerHTML === "" && meOf(slowForm).length === 1 && formWait.length === 1 && !formWait[0].cleared;
+// (The form's handler is not waited for by name: were the 8 seconds not counted here, it would never end, and this test with
+// it. "formDone" says whether it ended, and the check says the rest in words.)
+let formDone = false; sendingSlow.then(() => { formDone = true; }, () => {});
+for (const t of formWait) t.f(); await settle(); await settle();
+check("a sign-in with the form at \"/\", and GET /api/me does not answer: the hub waits with ONE timer of 8 seconds, having drawn nothing - and when the 8 seconds have passed it is drawn as always (signed in, its home page) and the browser is sent nowhere",
+  formWaits && formDone && went(slowForm) === "[]" && drewApp(slowForm) && slowForm.heading() === "Practice applications", formWaits + " " + formDone + " " + told(slowForm) + " timers: " + slowForm.timers.map((t) => t.ms).join());
+slowForm.release(); await settle();
+check("... and the answer that comes after that (200, with the account) moves nothing here either: the hub stays as it is, /api/me was asked once", went(slowForm) === "[]" && drewApp(slowForm) && meOf(slowForm).length === 1, told(slowForm));
 
 // a sign-out, then a new sign-in
 const reSigned = openBrowser("", "", { search: "?from=dashboard" }); await settle();
@@ -573,6 +613,97 @@ twice.release(); await settle(); await first; await second; await settle();
 check("the form sent twice: the first answer of /api/me is a refusal and the hub is drawn; the second answer, 200, comes later - the hub does NOT leave a page it has already drawn (the browser is sent nowhere)",
   drawnFirst && went(twice) === "[]" && meOf(twice).length === 2 && drewApp(twice), drawnFirst + " " + told(twice));
 
+// (after the review) a sign-out that was never confirmed comes FIRST: the flag is looked at, and the sign-out finished, before the
+// session is read and before the landing rule asks the site anything
+const FLAG = "ehpa-signout-pending", NOT_CONFIRMED = "The last sign-out could not be confirmed with the sign-in service, so this page stays signed out. Check the connection and reload.";
+const flagged = openBrowser("", "", { stored: { [FLAG]: "1" }, signOut: "refused" }); await settle();
+check("the flag of a sign-out that was never confirmed is in the browser's storage when the hub starts at the bare address, the browser still holds the session, and the sign-in service still refuses the sign-out: the hub stays signed out - its sign-in page, with \"The last sign-out could not be confirmed ...\" - asks the site nothing (no GET /api/me), sends the browser nowhere, and leaves the flag for the next try",
+  went(flagged) === "[]" && drewGate(flagged) && flagged.asked.length === 0 && flagged.el("#status").textContent === NOT_CONFIRMED && flagged.flag() === "1" && flagged.removed.length === 0, told(flagged) + " flag: " + flagged.flag());
+await flagged.submit(); await settle();
+check("... and while it cannot be confirmed, a sign-in with the form does not start either: the page says the sign-in service cannot be reached, asks the site nothing and goes nowhere",
+  went(flagged) === "[]" && drewGate(flagged) && flagged.asked.length === 0 && /sign-in service cannot be reached/.test(flagged.el("#status").textContent) && flagged.flag() === "1", told(flagged) + " flag: " + flagged.flag());
+const flagged2 = openBrowser("", "", { stored: { [FLAG]: "1" } }); await settle();
+check("the same start when the service confirms the sign-out now: it is finished first (the flag is taken away), the session is over, and the hub shows its sign-in page - GET /api/me is not asked and the browser is sent nowhere, although the address is bare and the browser HELD a session",
+  went(flagged2) === "[]" && drewGate(flagged2) && flagged2.asked.length === 0 && flagged2.flag() === null && JSON.stringify(flagged2.removed) === JSON.stringify(["localStorage " + FLAG]), told(flagged2) + " flag: " + flagged2.flag() + " removed: " + flagged2.removed.join());
+await flagged2.submit(); await settle();
+check("... and a sign-in with the form after that goes on to \"/dashboard\" as always", went(flagged2) === GONE && meOf(flagged2).length === 1, told(flagged2));
+
+// (after the review) a sign-out in ANOTHER tab while this one is still starting. It has drawn nothing yet, so its application frame
+// is hidden - and until now the word "out" was dropped then: when the wait ended in "stay" the hub came up signed in. The hub looks
+// at the two signs (the word, the flag) when it STAYS. When the gate's answer is 200 it leaves as the rule says, and the Main
+// Dashboard's own script finds the session gone, or the flag (scripts/test-maindash.mjs sees that in a real browser).
+const ELSEWHERE = "Signed out in another tab.";
+const signedOutPage = (t) => went(t) === "[]" && drewGate(t) && t.el("#status").textContent === ELSEWHERE && t.el("#who").textContent === "" && t.el("#links").hidden === true && t.armed() === 0;
+{ const t = openBrowser("", "", { me: [["held", 500]] }); await settle();
+  t.hear("out"); await settle();
+  const stillWaits = drewNothing(t) && went(t) === "[]";
+  t.release(); await settle();
+  check("another tab signs out while the hub waits for GET /api/me at the bare address, and then the answer is an error (500) - which leaves the hub staying: it stays signed OUT. It does not show the account; it shows its sign-in page and says \"Signed out in another tab.\", as a tab does that was already drawn",
+    stillWaits && signedOutPage(t) && meOf(t).length === 1, stillWaits + " " + told(t)); }
+{ const t = openBrowser("", "", { me: [["held", OWNER_ME]] }); await settle();
+  t.hear("out"); for (const x of t.timers.filter((x) => x.ms === 8000)) x.f(); await settle();
+  const atEight = signedOutPage(t);
+  t.release(); await settle();
+  check("... and when no answer comes within the 8 seconds: signed out, not the home page - and the late answer changes nothing", atEight && signedOutPage(t), atEight + " " + told(t)); }
+{ const t = openBrowser("", "", { me: [["held", OWNER_ME]] }); await settle();
+  t.hear("out"); t.release(); await settle();
+  check("... but when the answer is 200 the rule holds: the hub goes on to \"/dashboard\", having drawn nothing and shown no account (the Main Dashboard's own script then finds the session gone and shows its notice)",
+    went(t) === GONE && drewNothing(t) && meOf(t).length === 1, told(t)); }
+{ const t = openBrowser("#home"); t.hear("out"); await settle();   // the word comes while the session is still being read
+  check("another tab signs out while the hub is still reading the session (at \"/#home\", where nothing is asked of the gate): signed out as well - the account is not shown", signedOutPage(t) && t.asked.length === 0, told(t)); }
+{ const t = openBrowser("", "", { me: [["held", 500], OWNER_ME] }); await settle();
+  t.otherTab(true); t.release(); await settle();   // the other tab's sign-out is not confirmed yet: its flag is in the browser's storage (the word "out" is left out here)
+  const stays = signedOutPage(t) && t.flag() === "1" && t.removed.length === 0 && t.stored.length === 0;
+  check("the flag of a sign-out that began in another tab is in the browser's storage when the wait ends in staying (the answer is 500): the hub stays signed out by that sign alone - and it does NOT take the flag away (that sign-out is the other tab's to finish, or the next load's, or the next sign-in's)",
+    stays, told(t) + " flag: " + t.flag() + " removed: " + t.removed.join() + " stored: " + t.stored.join());
+  await t.submit(); await settle();
+  check("... from there a sign-in with the form works: the sign-out is finished first (the flag goes), then the hub goes on to \"/dashboard\"", stays && went(t) === GONE && t.flag() === null && meOf(t).length === 2, told(t) + " flag: " + t.flag()); }
+{ const t = openBrowser("", "", { me: [["held", OWNER_ME]] }); await settle();
+  t.otherTab(true); t.release(); await settle();
+  check("... and with that flag in the storage when the answer is 200: the hub goes on to \"/dashboard\" and leaves the flag alone - the Main Dashboard looks at it first of all",
+    went(t) === GONE && drewNothing(t) && t.flag() === "1" && t.removed.length === 0 && t.stored.length === 0, told(t) + " flag: " + t.flag() + " removed: " + t.removed.join() + " stored: " + t.stored.join()); }
+{ const t = openBrowser("", "", { session: false, me: [["held", 500]] }); await settle();
+  const sending = t.submit(); await settle();
+  t.hear("out"); t.release(); await settle(); await sending; await settle();
+  check("after the form, too: another tab signs out while the hub waits for GET /api/me, and the answer (500) leaves the hub staying - it stays signed OUT: no account, \"Signed out in another tab.\"", signedOutPage(t) && meOf(t).length === 1, told(t)); }
+{ const t = openBrowser("", "", { session: false, me: [["held", OWNER_ME]] }); await settle();
+  const sending = t.submit(); await settle();
+  t.hear("out"); t.release(); await settle(); await sending; await settle();
+  check("... and when that answer is 200 the rule holds after the form as well: the hub goes on to \"/dashboard\", without its application frame", went(t) === GONE && t.el("#app").hidden === true && t.el("#main").innerHTML === "" && meOf(t).length === 1, told(t)); }
+{ const t = openBrowser("#db/overview", "", { session: false }); await settle();
+  t.hear("out"); await settle();   // the hub shows its sign-in page: the word has nothing to clear
+  await t.submit(); await settle();
+  check("an \"out\" that came BEFORE a person signed in with the form (the hub was showing its sign-in page) does not stand in the way of that sign-in: at \"/#db/overview\", where the hub stays, the account's page is drawn",
+    went(t) === "[]" && drewApp(t) && t.el("#status").textContent !== ELSEWHERE, told(t)); }
+{ const t = openBrowser("#db/overview"); await settle();
+  const before = drewApp(t);
+  t.hear("out"); await settle();
+  check("a hub that IS drawn hears \"out\" as it always did: the page is cleared and says \"Signed out in another tab.\"", before && drewGate(t) && t.el("#status").textContent === ELSEWHERE && went(t) === "[]", before + " " + told(t)); }
+
+// (after the review) where Google sign-in is told to come back: the BARE address, whatever address the button was pressed at
+for (const [hash, search] of [["", ""], ["", "?from=dashboard"], ["#db/overview", ""], ["#home", "?from=dashboard"]]) {
+  const t = openBrowser(hash, "", { session: false, search }); await settle();
+  await t.press("#google"); await settle();
+  check("\"Continue with Google\" pressed at \"/" + search + hash + "\": the sign-in service is asked for Google and told to come back to the bare address of the site, \"http://app.invalid/\" - nothing of the address the button was pressed at is carried along; the hub itself sends the browser nowhere and asks the site nothing",
+    t.social.length === 1 && t.social[0].provider === "google" && t.social[0].callbackURL === "http://app.invalid/" && Object.keys(t.social[0]).sort().join() === "callbackURL,provider" && went(t) === "[]" && t.asked.length === 0, JSON.stringify(t.social) + " " + told(t));
+}
+
+// (after the review) the header buttons after a bad moment of the site: the notices of the Main Dashboard name the Main Dashboard
+// button "at the top of the home page" as the way back when the home page stayed
+ANSWERS["/api/links"] = [{ key: "dash", label: "Main Dashboard", url: "/dashboard", note: "an invented note" }];
+const shaky = openBrowser("", "", { session: false, search: "?from=dashboard", me: [500], fail: { "/api/links": 1 } }); await settle();
+await shaky.submit(); await settle();
+const noButtons = drewApp(shaky) && went(shaky) === "[]" && shaky.el("#links").hidden === true && shaky.el("#links").innerHTML === "" && shaky.asked.filter((r) => r.url === "/api/links").length === 1;
+await shaky.press("#refresh"); await settle();
+check("a sign-in with the form while the site has a bad moment (GET /api/me answers 500, and so does the one request for the header buttons): the hub stays, without its header buttons - and its Refresh asks for them again, so the Main Dashboard button is there: a link to /dashboard in the same tab",
+  noButtons && shaky.el("#links").hidden === false && /^<a class="btn" href="\/dashboard" title="an invented note" data-link="dash">Main Dashboard<\/a>$/.test(shaky.el("#links").innerHTML) && shaky.asked.filter((r) => r.url === "/api/links").length === 2 && went(shaky) === "[]",
+  noButtons + " " + shaky.el("#links").innerHTML + " " + told(shaky));
+const buttonsThen = shaky.el("#links").innerHTML;
+shaky.failNext("/api/links"); await shaky.press("#refresh"); await settle();
+check("... and a Refresh whose request for the header buttons fails takes nothing away: the buttons that are there stay (the request was made - the third - and answered 500)",
+  buttonsThen !== "" && shaky.el("#links").innerHTML === buttonsThen && shaky.el("#links").hidden === false && shaky.asked.filter((r) => r.url === "/api/links").length === 3, shaky.el("#links").innerHTML + " hidden: " + shaky.el("#links").hidden + " " + told(shaky));
+ANSWERS["/api/links"] = [];
+
 // the sources: exactly these two moves, to one fixed address - and no other way to send the browser anywhere
 const codeOf = (rel) => readFileSync(resolve(root, rel), "utf8").split("\n").map((l) => l.replace(/^\s*\/\/.*$/, "").replace(/\s\/\/ .*$/, "")).join("\n");   // the comments taken out
 const hubCode = codeOf("src/client.ts"), browserFiles = ["src/client.ts", ...readdirSync(resolve(root, "src/client")).filter((f) => f.endsWith(".ts")).sort().map((f) => "src/client/" + f)];
@@ -582,12 +713,38 @@ check("the site's own browser scripts (" + browserFiles.length + " files) send t
 check("the landing address is ONE fixed text, \"/dashboard\", and the wait is 8 seconds: nothing read from the address, from storage or from an answer decides where the browser goes",
   /\bconst LANDING = "\/dashboard";/.test(hubCode) && (hubCode.match(/\bLANDING\b/g) || []).length === 3 && /\bconst LANDING_MS = 8_000;/.test(hubCode) && !/location\.(search|hash|href)[^;\n]*LANDING|LANDING[^;\n]*location\./.test(hubCode), (hubCode.match(/.*\bLANDING\b.*/g) || []).join(" | ").slice(0, 400));
 const shimCode = codeOf("src/client/dashshim.ts"), noticeCode = codeOf("src/client/dashnotice.ts");
-check("the Main Dashboard's script names its two ways to the hub as fixed texts: \"/?from=dashboard\" for the link of its notices (a \"?...\" part, so the hub stays) and \"/#home\" for the Applications link (a \"#...\" part, so the hub stays); the did-not-load notice keeps \"/dashboard\"",
-  /\bconst HUB = "\/\?from=dashboard";/.test(shimCode) && /href: HUB,/.test(shimCode) && /APPS\.setAttribute\("href", "\/#home"\);/.test(shimCode) && !/href: "\/"/.test(shimCode) && /href: "\/dashboard",/.test(noticeCode));
-// the README says the same in plain words
+check("the Main Dashboard's script names its two ways to the hub as fixed texts: \"/?from=dashboard\" for the link of its notices (a \"?...\" part, so the hub stays) and \"/#home\" for the Applications link (a \"#...\" part, so the hub stays); the did-not-load notice keeps \"/dashboard\" and names its second link, Applications, as the fixed text \"/#home\" too - the only three addresses in the notices' file",
+  /\bconst HUB = "\/\?from=dashboard";/.test(shimCode) && /href: HUB,/.test(shimCode) && /APPS\.setAttribute\("href", "\/#home"\);/.test(shimCode) && !/href: "\/"/.test(shimCode) && /href: "\/dashboard",/.test(noticeCode)
+  && /also: \{ lead: "[^"]+", link: "Applications", href: "\/#home" \},/.test(noticeCode) && JSON.stringify((noticeCode.match(/href: "[^"]*"/g) || []).sort()) === JSON.stringify(['href: "/#home"', 'href: "/dashboard"']), (noticeCode.match(/href: [^,}]*/g) || []).join(" | "));
+// the README says the same in plain words. (After the review) Not only that the section is there and names the addresses: each
+// sentence that carries the rule is held by its own words, so a README that says otherwise - the notices' link "goes to `/`",
+// say - fails here.
 const readme = readFileSync(resolve(root, "README.md"), "utf8"), landingAt = readme.indexOf("\n## The landing page\n"), landingText = landingAt < 0 ? "" : readme.slice(landingAt, readme.indexOf("\n## ", landingAt + 5) < 0 ? undefined : readme.indexOf("\n## ", landingAt + 5));
-check("README.md has the section \"The landing page\": what a signed-in person sees at the bare address, how to get to the applications, and why the two pages cannot hand a person back and forth",
-  landingText.includes("/dashboard") && landingText.includes("Applications") && landingText.includes("/#home") && landingText.includes("/?from=dashboard") && /back and forth/.test(landingText) && landingText.includes("/api/me") && /8 seconds/.test(landingText), landingText.slice(0, 200) || "no such section");
+const landingFlat = landingText.replace(/\s+/g, " ");
+const README_SAYS = [
+  ["situation one: the bare address only", /the address is exactly `https:\/\/app\.ehpa\.dev\/` - no `\?\.\.\.` part and no `#\.\.\.` part/],
+  ["situation two: after the form, at an address with no \"#...\" part", /signed in or created an account with the form on the page, and the address has no `#\.\.\.` part \(a `\?\.\.\.` part is allowed here\)/],
+  ["only a 200 with the account", /`GET \/api\/me`.{0,200}goes on only when the answer is 200 with the account in it/],
+  ["it leaves with location.replace", /It goes with `location\.replace`/],
+  ["Google sign-in ends on the Main Dashboard from any address", /Signing in with Google always ends on the Main Dashboard\*\* - from whatever address the button was pressed, also from one with a `#\.\.\.` part/],
+  ["an address with a \"#...\" part stays", /An address with a `#\.\.\.` part opens what it names/],
+  ["an address with a \"?...\" part stays at start-up", /At start-up an address with a `\?\.\.\.` part stays too/],
+  ["the 8 seconds", /has not answered within 8 seconds .{0,90}the home page is drawn, and an answer that comes later moves nothing/],
+  ["a sign-out in another tab while the page waits", /a home page that stays, after another tab signed out while it was still starting or waiting for that answer, stays signed OUT and says "Signed out in another tab\."/],
+  ["the Applications button", /\*\*Applications\*\*, after Refresh\. It opens `\/#home` in the same tab/],
+  ["the did-not-load notice and its two links", /keeps its link to `\/dashboard` \("Open the Main Dashboard again"\) and carries a second link, \*\*Applications\*\*, to `\/#home`/],
+  ["the notices' link", /That link goes to `\/\?from=dashboard`, and with a `\?\.\.\.` part the home page does not move when it starts/],
+  ["why the two pages cannot hand a person back and forth", /Why the two pages cannot hand a person back and forth\.\*\* Three things together\. The Main Dashboard's script never sends the browser anywhere by itself/],
+  ["nothing is kept", /The rule stores nothing - no cookie, nothing in the browser's storage - and no token is ever part of an address/],
+  ["the three fixed addresses", /The three addresses it uses \(`\/dashboard`, `\/#home`, `\/\?from=dashboard`\) are fixed texts/],
+];
+const unsaid = README_SAYS.filter(([, words]) => !words.test(landingFlat)).map(([what]) => what);
+check("README.md, section \"The landing page\", says the rule in so many words - " + README_SAYS.length + " sentences, each held by its own wording (" + README_SAYS.map(([what]) => what).join("; ") + "), so a README that states the rule otherwise fails here",
+  landingAt >= 0 && unsaid.length === 0, landingAt < 0 ? "no such section" : "not said, or said otherwise: " + unsaid.join(" | "));
+// (after the review) the sign-in page says what one sign-in opens - and the page a signed-in person is sent on to was not on its list
+const gateList = ((home.match(/<section id="gate"[^>]*>[\s\S]*?<ul>([\s\S]*?)<\/ul>/) || ["", ""])[1].match(/<li>[\s\S]*?<\/li>/g) || []).map((x) => x.replace(/<[^>]+>/g, "").trim());
+check("the sign-in page's list of what one sign-in opens names the ehpa Main Dashboard - first, as it is the page a signed-in person is sent on to - and the hub's five applications after it",
+  gateList.length === 6 && gateList[0] === "ehpa Main Dashboard" && gateList[1] === "Universal Practice Optimization" && gateList[5] === "Learn", gateList.join(" | "));
 
 // ---- every answer looked at above, under every kind of caller --------------------------------------------------------------------------
 check("every answer of the app looked at in this test (" + Object.entries(ASKED).map(([k, v]) => v + " with " + k).join(", ") + ") carried the site's whole Content-Security-Policy - compared word for word - and no-store, nosniff, no-referrer",

@@ -36,6 +36,8 @@ type CcmTotals = { totals?: { notes: number; ready: number; flagged: number; sig
 // "/..." address a page with its own shell (the Main Dashboard, /dashboard). A claude.ai page opens in a new tab - every other
 // button /api/links serves today, the Insurance Refresh Board's included (the board itself; its read-only page here is in the Practice
 // Database rail). An answer that comes back after a sign-out is not drawn (the sign-in page shows no buttons).
+// (12/10/2026, after the review) The buttons are asked for again by Refresh (further down). A request that fails then leaves
+// the buttons that are already there; only where there are none does the row stay hidden.
 const SITE_PAGE = /^(#[a-z0-9_]+(\/[a-z0-9_-]+)*|\/[a-z0-9_-]+)$/;
 async function showLinks() {
   const box = $("#links");
@@ -47,7 +49,7 @@ async function showLinks() {
       const u = safeUrl(l.url); return u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(l.note)}" data-link="${esc(l.key)}">${esc(l.label)} <span class="ext" aria-hidden="true">↗</span></a>` : "";
     }).join("");
     box.hidden = !box.innerHTML;
-  } catch { box.hidden = true; box.innerHTML = ""; }
+  } catch { if (!box.innerHTML) box.hidden = true; }
 }
 
 // ---- idle sign-out (HIPAA asks for a session timeout) ------------------------------------------------------------------------
@@ -89,8 +91,14 @@ async function signOut(reason?: string) {
   try { tabs?.postMessage("out"); } catch { /* no other tab to tell */ }
   if (!(await endSession()) && $("#app").hidden) say("This page is cleared, but the sign-in service did not confirm the sign-out, so this browser may still hold the session. It is closed as soon as the service can be reached. Close the browser if you are leaving this computer.", "err");
 }
+// (12/10/2026, after the review) A sign-out in another tab can come while THIS page has drawn nothing yet: it is starting (the
+// session is being read), or the landing rule further down is waiting for the gate's answer. The application frame is hidden
+// then, and until now the word was dropped: when the wait ended in "stay" the page came up signed in, and took away the flag
+// of a sign-out the sign-in service had not confirmed. Now the word is remembered (outHeard), and before the page shows an
+// account it looks at it and at the flag: signedOutMeanwhile, at "the landing page".
+let outHeard = false;
 tabs?.addEventListener("message", (ev) => {
-  if ($("#app").hidden) return;   // signed out: nothing to clear, nothing to count
+  if ($("#app").hidden) { if (ev.data === "out") outHeard = true; return; }   // nothing drawn: nothing to clear, nothing to count
   if (ev.data === "out") clearPage("Signed out in another tab.");
   else if (ev.data === "seen") armIdle();   // someone is using another tab of the site: that counts here too
 });
@@ -112,8 +120,10 @@ function showSignIn(msg?: string) {
   document.title = SIGNED_OUT_TITLE;
   if (msg) say(msg, "");
 }
+// (12/10/2026, after the review) The flag of a sign-out that was never confirmed is no longer taken away here: a completed
+// sign-in with the form takes it away (signedIn, below); a session that is only restored never does.
 async function showApp(user: { email?: string; name?: string }) {
-  pending.set(false); forgetToken();   // a completed sign-in replaces whatever session the browser held; its first token is asked for fresh
+  forgetToken();                       // the first token of what is shown from here on is asked for fresh
   $("#main").innerHTML = "";           // the app is shown before the server has said the account is allowed, so it starts empty
   $("#gate").hidden = true; $("#app").hidden = false; $("#appbar").hidden = false; $("#session").hidden = false;
   $("#who").textContent = user.name || user.email || "";
@@ -199,7 +209,7 @@ addEventListener("hashchange", route);
 // the session token in the Authorization header), answered 200 with the account in it, within 8 seconds. Until it has answered
 // this page draws nothing of its own - no home page that flashes by - and it leaves with location.replace, so the browser's Back
 // button does not come back here and get sent on again.
-// Everything else stays on this page, exactly as before 12/10/2026:
+// Everything else stays on this page:
 //   - any "#..." address: a deep link stays a deep link, and "/#home" is where the Main Dashboard's Applications link arrives;
 //   - any "?..." address at start-up: the notices of the Main Dashboard link to "/?from=dashboard", so a person who comes from
 //     a notice always reaches THIS page, where signing out and signing in are possible. That, and the Main Dashboard's script
@@ -207,9 +217,19 @@ addEventListener("hashchange", route);
 //   - any other answer of /api/me (401, 403, 500, 503, none at all, one that cannot be read): this page then shows what it has
 //     always shown for that account;
 //   - an answer that takes longer than 8 seconds: this page is drawn, and an answer that comes later moves nothing.
-// The return from Google sign-in is the bare address (callbackURL below; the sign-in client takes its one-time word off the
-// address as soon as it has read the session), so situation 1 covers it - which is why the address is looked at AFTER the
-// session was read, not before.
+// (After the review) One thing about staying. When another tab signed out while this page was starting or waiting for that
+// answer, and the page then stays for one of the reasons above, it stays signed OUT and says "Signed out in another tab.", as
+// a tab does that was already drawn: it does not show the account, and the flag of a sign-out that was not confirmed is left
+// for the one who finishes it. (When the answer is 200 all the same, the page leaves as situations 1 and 2 say; the Main
+// Dashboard's own script then finds the session gone, or that flag, and shows its notice and no figure.)
+// Signing in with Google is the one thing that leaves an address with a "#..." part. Google comes back to the BARE address
+// (callbackURL below - the address it has always come back to; until 12/10/2026 that meant the home page), from whatever
+// address the button was pressed, so situation 1 sends the account on to the Main Dashboard: a deep link does not survive a
+// Google sign-in (it never did). The sign-in client takes the sign-in service's one-time word off the returned address as soon
+// as it has read the session - which is why the address is looked at AFTER the session was read, not before.
+// What the rule cannot know, because it keeps nothing: a home page that WAS drawn at the bare address (the answer was slow, or
+// was not a 200) starts again when the browser's Back button returns to it from another page, and situation 1 then sends the
+// browser on - that one Back seems to do nothing. The home page as "/#home" stays.
 // Nothing is stored for this rule (no cookie, nothing in the browser's storage), the target is a fixed text - no address taken
 // from outside is followed - and no token is ever part of an address.
 const LANDING = "/dashboard";
@@ -228,12 +248,19 @@ async function letIn(address: () => boolean): Promise<boolean> {
   // not when this page drew something in the meantime (a second sign-in that was on its way), and not when the address changed
   return ok && mine === pageNow() && address();
 }
+// Was the session signed out in another tab while this page was starting or waiting? Asked when the page is about to stay and
+// show an account. Two signs, and either is enough: the word "out" heard on the channel (outHeard, at "signing out" above), and
+// the flag every sign-out sets before it does anything else. (A sign-out the service confirmed has taken its flag away again,
+// so the word is the sign that always comes.)
+const signedOutMeanwhile = () => outHeard || pending.get();
 // situation 2: a person has just signed in or signed up with the form on this page
 async function signedIn(user: { email?: string; name?: string }) {
-  if (noHashPart()) {
-    pending.set(false); forgetToken();   // what showApp does first: the new session's first token is asked for fresh
-    if (await letIn(noHashPart)) { location.replace(LANDING); return; }
-  }
+  // a completed sign-in replaces whatever session the browser held: an "out" heard before it belonged to that older session,
+  // the flag of an older sign-out is taken away, and the new session's first token is asked for fresh
+  outHeard = false; pending.set(false); forgetToken();
+  if (await letIn(noHashPart)) { location.replace(LANDING); return; }
+  // (after the review) the page stays. Signed out in another tab while it waited for the gate's answer? Then it stays signed OUT
+  if (signedOutMeanwhile()) { clearPage("Signed out in another tab."); return; }
   await showApp(user);
 }
 
@@ -275,7 +302,11 @@ $("#google").addEventListener("click", async () => {
 });
 $("#toggle-signup").addEventListener("click", () => { $("#form-signup").hidden = !$("#form-signup").hidden; $("#form-signin").hidden = !$("#form-signin").hidden; });
 $("#signout").addEventListener("click", () => signOut("Signed out."));
-$("#refresh").addEventListener("click", () => { clearCache(); forgetDashboard(); route(); });
+// (12/10/2026, after the review) Refresh asks for the header buttons again too. They were asked for once, when the application
+// frame was shown: when that one request failed, the buttons - the Main Dashboard button among them, which the Main Dashboard's
+// notices name as the way back - stayed away until the page was loaded anew. (When THIS request fails, showLinks leaves the
+// buttons that are there.)
+$("#refresh").addEventListener("click", () => { clearCache(); forgetDashboard(); showLinks(); route(); });
 
 // ---- boot: restore the session if the browser still has one ------------------------------------------------------------------
 (async () => {
@@ -287,6 +318,8 @@ $("#refresh").addEventListener("click", () => { clearCache(); forgetDashboard();
     // the landing page, situation 1 (above): the bare address with a session goes on to the Main Dashboard once the gate has
     // let the account in. Nothing was drawn before this line, and nothing is drawn when the browser leaves.
     if (await letIn(bareAddress)) { location.replace(LANDING); return; }
+    // (after the review) the page stays. Signed out in another tab while it was starting? Then it stays signed OUT, as a drawn tab would
+    if (signedOutMeanwhile()) { clearPage("Signed out in another tab."); return; }
     await showApp(data.user);
   } catch { showSignIn(); }
 })();

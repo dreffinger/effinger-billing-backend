@@ -137,14 +137,25 @@ page, and no script of the site sent the browser anywhere by itself.
   let this account in. It goes with `location.replace`, so the browser's Back button does not come back to a page that would
   send it forward again, and it draws nothing of the home page before it leaves (the top line of the page - "ehpa · Practice
   Applications" and the color dots - is part of the page the server sends to everybody, and shows for that moment as it always
-  did while the session was read). Signing in with Google comes back to the bare address, so it ends on the Main Dashboard as
-  well.
-- **When it stays on the home page - everything else, exactly as before.** An address with a `#...` part opens what it names:
+  did while the session was read).
+- **Signing in with Google always ends on the Main Dashboard** - from whatever address the button was pressed, also from one
+  with a `#...` part. Google comes back to the bare address (the address it has always come back to: a link into an
+  application never survived a Google sign-in, it ended on the home page), so the page then starts as in situation one. The
+  sign-in service puts a one-time word on that address (`?neon_auth_session_verifier=...`); the sign-in client reads the
+  session with it and takes it off the address, which is why the script looks at the address after the session was read.
+  To come back to a link into an application after a Google sign-in, open the link again.
+- **When it stays on the home page - everything else.** An address with a `#...` part opens what it names:
   `/#home` is the home page, `/#db/overview` and every other link into an application still work. At start-up an address
   with a `?...` part stays too. Any other answer from `/api/me` - 401, 403 (an account that is not on the list, or never
   confirmed), 500, 503, no answer at all, an answer that is not the account - leaves the home page to show what it has always
   shown for that account. And when `/api/me` has not answered within 8 seconds (the time counts from the moment the script
-  asks for its token), the home page is drawn, and an answer that comes later moves nothing.
+  asks for its token), the home page is drawn, and an answer that comes later moves nothing. One thing about staying is new
+  (after the review): a home page that stays, after another tab signed out while it was still starting or waiting for that
+  answer, stays signed OUT and says "Signed out in another tab." - until then a page that had drawn nothing yet did not
+  hear a sign-out, came up signed in, and took away the flag of a sign-out the sign-in service had not confirmed. (When the
+  answer is 200 all the same, the page goes on as in the two situations, and the Main Dashboard shows a notice of its own
+  and no figure: its script finds the session gone, or the flag of that sign-out.) A sign-out that was never confirmed is
+  still finished first of all, before the session is read and before `/api/me` is asked.
 - **How to get to the applications.** The Main Dashboard's header ends with a button the site adds, **Applications**, after
   Refresh. It opens `/#home` in the same tab: the home page, with every application and the Sign out button. From there the
   first header button, **Main Dashboard**, opens `/dashboard` again. The button is put in by the site's script for the page
@@ -152,32 +163,65 @@ page, and no script of the site sent the browser anywhere by itself.
   shows - with figures, with none, or when the database answers with an error - it wears the page's own button look in every
   layout and color scheme, and it goes away with everything else when a notice takes the page's place. A page whose header
   has no row of controls gets it at the end of the header, and a page with no header at its top: it is never silently
-  missing.
+  missing. A link on ANOTHER page that means the applications must name `https://app.ehpa.dev/#home`: the bare address
+  means the Main Dashboard for a signed-in person now (the links called "Practice Optimization suite" on the practice's
+  claude.ai pages and among the Main Dashboard's own quick links are such links; they are written under `tools/db/`).
+- **When the Main Dashboard cannot be shown (after the review).** The notice for a page that did not load completely keeps
+  its link to `/dashboard` ("Open the Main Dashboard again") and carries a second link, **Applications**, to `/#home`. While
+  a file of the page does not arrive, the bare address leads a signed-in person to that notice again and again; the second
+  link is the way to the applications and to Sign out, one click away. A build without the page answers `/dashboard` with
+  503 and a small page that carries the same one link (it was bare text). So `/#home` is the way in while the Main
+  Dashboard is broken.
 - **Why the two pages cannot hand a person back and forth.** Three things together. The Main Dashboard's script never sends the
   browser anywhere by itself: each of its notices (no session, an expired one, the idle limit, a sign-out in another tab, a
   sign-out that was never confirmed, an account that is not allowed) is a link a person follows. That link goes to
   `/?from=dashboard`, and with a `?...` part the home page does not move when it starts - so a person who comes from a notice
   always reaches the home page itself, where an account can sign out and another can sign in. (Nothing reads the words after
   the `?`; that there is a `?...` part is what counts.) And the Applications button carries a `#...` part, with which the home
-  page always stays. After a sign-in with the form at `/?from=dashboard` the home page opens the Main Dashboard again
-  (situation two), and the last line of the sign-in notices says so. The notice for a page that did not load completely
-  keeps its link to `/dashboard`.
+  page stays whenever it starts, and after a sign-in with its form. After a sign-in with the form at `/?from=dashboard` the
+  home page opens the Main Dashboard again (situation two), and the last line of the sign-in notices says so; should the
+  home page have stayed (the site had a bad moment), the Main Dashboard button at its top opens the page, and the home
+  page's Refresh asks for the header buttons again (a Refresh that fails leaves the buttons that are there). The notice for
+  a page that did not load completely keeps its link to `/dashboard`; its second link goes to `/#home` (above).
 - **Nothing is kept, and no address from outside is followed.** The rule stores nothing - no cookie, nothing in the browser's
   storage - and no token is ever part of an address. The three addresses it uses (`/dashboard`, `/#home`,
   `/?from=dashboard`) are fixed texts in the two scripts; nothing read from an address, a form or an answer decides where the
   browser goes. The Function redirects nothing: `/` answers the same page for everybody, and the site's
   Content-Security-Policy is unchanged.
 - **What it costs.** One more request per landing (`GET /api/me`, one row in `ops.app_access_log`) and the moment it takes
-  before the Main Dashboard starts to load. In the Main Dashboard's header the button takes about 95 px: on windows between
-  about 1000 and 1150 px wide the "Updated ..." sentence beside the controls is cut short with "..." sooner than before (its
-  whole text stays in its tooltip), and on a 360 px phone, on windows 620 to 700 px wide and in layout E the controls take one
-  more row. Nothing runs off the side at any width.
+  before the Main Dashboard starts to load. In the Main Dashboard's header the button takes 95 px (89 px and a 6 px gap).
+  Measured in the test browser, pixel by pixel, with the test's figures and in the fallback fonts the site shows (other
+  fonts move these edges by a few px):
+  - **1000 to about 1140 px wide** (a tablet held sideways, a small laptop window): the "Updated ..." sentence beside the
+    controls - when the figures were updated, and how long ago - is cut short with "..." sooner than before. Without the
+    button it was whole from about 1050 px; with it, at 1024 px only "Updated 7:26 AM ET, 1..." is left of "Updated 7:26 AM
+    ET, 14 min ago, by billing run", and at 1080 px the sentence stops after "14 min ago,". The whole text is in the
+    sentence's tooltip - which a touch screen does not show. A longer sentence is cut on wider windows too.
+  - **344 to 437 px wide** (most phones held upright) and **610 to 703 px wide**: the controls take one more row, 38 px of
+    height.
+  - **Layout E, 1000 px and wider:** one more row as well (32 px).
+  - **997 to 999 px wide:** the header is 67 px high where it was 32 px.
+  - Nothing runs off the side because of the button: from 257 px up nothing does, and narrower than that the header runs
+    off the side by the same amount with the button and without it.
+  If that is too much, the remedy is a shorter label on narrow windows, set by the site's script (the page file stays as it
+  is) - not done here; the owner decides.
+  One more thing the rule costs, because it keeps nothing: a home page that WAS drawn at the bare address (the answer of
+  `/api/me` was slow, or was not a 200) starts again when the browser's Back button returns to it from another page, and is
+  then sent on to the Main Dashboard - that one Back seems to do nothing. The home page as `/#home` stays where it is.
 - **The tests.** `scripts/selftest.mjs` (part 9) runs the home page's real script against a stand-in document: every
   situation above, the refusals, the 8 seconds, and that the site's browser scripts send the browser somewhere in exactly
   three places (the two moves to `/dashboard`, and the reload of a kept copy). `scripts/test-maindash.mjs` does it in a real
   browser against the real Function and a stand-in sign-in service: the landing (history does not grow, nothing of the home
   page was drawn, nothing was kept in the browser for it), every address and answer that must stay, the form, the Google
-  return, the Applications button in every layout and color scheme and at 360 and 320 px, and every notice's link.
+  return, the Applications button in every layout and color scheme and at 360 and 320 px, and every notice's link. After
+  the review both also hold: where "Continue with Google" asks to come back to (pressed at `/`, `/?from=dashboard` and at
+  `#...` addresses - in the real browser the whole trip, which ends on `/dashboard`), a sign-out that was never confirmed
+  coming first, a sign-out in another tab while the page waits, and the page's status line - empty when the page leaves at
+  start-up, nothing after "Signing in…" when it leaves after the form. `scripts/selftest.mjs` alone holds the 8 seconds
+  after the form, Refresh asking for the header buttons again (and a Refresh that fails taking none away), the sign-in
+  page's list, and this section's own sentences. `scripts/test-maindash.mjs` alone holds the second link of the "did not
+  load" notice at work (from the bare address to the home page's Sign out in one click, while a file of the page is kept
+  from the browser; the selftest holds its fixed address in the source) and the 503 page of a build without the page.
 
 ## The ehpa Main Dashboard at `/dashboard` (add-on, 12/07/2026)
 
@@ -215,18 +259,19 @@ page file changes, the claude.ai page is republished and this site is deployed a
   fonts) and adds two scripts of its own: before the page's scripts `src/client/dashshim.ts`, which answers the page's one
   database call from `/api/dash`, and after them `src/client/dashguard.ts`. The first of the two also puts the one thing
   of the site's into what the page shows: the **Applications** button at the end of the header's row of controls
-  (12/10/2026; the page file itself is unchanged). When one of the page's files does not arrive (a
-  deploy in flight, a weak connection) the page says "The page did not load completely" with a link that opens it again -
-  never the page's own "Open this page inside claude.ai", and never a page that waits for ever.
+  (12/10/2026; the page file itself is unchanged). When one of the page's files does not arrive (a deploy in flight, a
+  weak connection) the page says "The page did not load completely" with a link that opens it again and a second link,
+  Applications, to the home page (`/#home`) - never the page's own "Open this page inside claude.ai", and never a page
+  that waits for ever.
 - **What the page may and may not do (the bundler's rules).** The bundler refuses a page it could not serve unchanged, and
   names the line: an inline event handler, an outside resource (also one set by a script or named in `image-set()`), a
   database call of another shape, a collection the site does not serve, an answer read in a way the site's answer does not
-  offer, a name that belongs to the site (its storage keys, the session's channel, the id of its Applications button), a
-  `<script>` a browser and the bundler
-  could read differently (a commented-out script counts: delete it), an address that is not `https://` in a link, and - the
-  page is public - a claude.ai address, an e-mail address or a dollar figure written into the page. WHICH collections the
-  site serves is written in one place, `COLLECTIONS` in `scripts/bundle-dashboard.mjs`: a new collection of the page is added
-  there (and loaded into Neon), nowhere else.
+  offer, a script that names something of the site's as a text (its storage keys, the session's channel, the id of its
+  Applications button - the same name in the page's markup or style sheet is not looked for), a `<script>` a browser and
+  the bundler could read differently (a commented-out script counts: delete it), an address that is not `https://` in a
+  link, and - the page is public - a claude.ai address, an e-mail address or a dollar figure written into the page. WHICH
+  collections the site serves is written in one place, `COLLECTIONS` in `scripts/bundle-dashboard.mjs`: a new collection
+  of the page is added there (and loaded into Neon), nowhere else.
 - **Fonts.** The site ships no web fonts, so the page shows in the fallback fonts it names, which are a little wider. Where a
   block is too small the page leaves a whole line out, and with the wider fonts that happens to two footer lines that fit in
   the page's own fonts (the footer of "Pulled into AdvancedMD" on a 1440x900 screen with 30 days or All chosen, the footer of
@@ -306,7 +351,13 @@ signed in, it shows the squares (or "Nothing has been reported here yet" until t
 appear in `ops.app_access_log` as `/api/dash`. For the landing page: signed in, the bare address `https://app.ehpa.dev/` ends
 on `/dashboard` (one `/api/me` in `ops.app_access_log`), and Back does not return to the home page; the last button of the
 Main Dashboard's header, Applications, opens the home page (`/#home`), which stays; signed out, the link of the Main
-Dashboard's notice opens the sign-in page at `/?from=dashboard`, and signing in there opens the Main Dashboard again.
+Dashboard's notice opens the sign-in page at `/?from=dashboard`, and signing in there opens the Main Dashboard again;
+"Continue with Google" pressed at `https://app.ehpa.dev/#home` ends on the Main Dashboard too, with nothing after
+`/dashboard` in the address; on the Main Dashboard the quick link "Practice Optimization suite" opens the home page - it
+does once the documents carry `https://app.ehpa.dev/#home` for it (written by `tools/db/main_dashboard.py`); while they
+carry the bare address, the link opens the Main Dashboard itself. Should the Main Dashboard not open after a deploy ("The
+page did not load completely", or "The Main Dashboard cannot be shown" with 503), `https://app.ehpa.dev/#home` is the way
+in to the applications and to Sign out; the Applications link on either page leads there.
 
 Custom domain: `neon functions domains register app.ehpa.dev --slug ehpadb --output json` prints the CNAME target; create
 the CNAME (DNS only, no proxy), then `neon functions domains list` until `active`, and add `https://app.ehpa.dev` as a trusted

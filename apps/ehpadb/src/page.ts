@@ -6,6 +6,9 @@
 // The same shell holds every application: the hub, Universal Practice Optimization, Practice Optimization for this practice,
 // the ehpa Practice Database (the dashboard and the Practice Database page's views), the CCM notes and Learn; client.ts
 // decides which one the address asks for.
+// (12/10/2026, after the review) The sign-in gate lists what one sign-in opens. The ehpa Main Dashboard is named there now,
+// first: it is the page a signed-in person is sent on to (src/client.ts, "the landing page"). It is a page of this site with
+// a shell of its own (/dashboard, src/maindash.ts); the gate names it by its name only, as /dashboard itself does in its title.
 import { paletteCss, PALETTES, DEFAULT_PALETTE } from "./palettes";
 
 export function pageHtml(authUrl: string, idleMinutes: string, practice: string): string {
@@ -234,7 +237,7 @@ pre.json .k{color:var(--accent-2)}pre.json .s{color:var(--ok)}pre.json .nn{color
   <section id="gate" class="gate" hidden>
     <h1>Sign in to the practice applications</h1>
     <p class="note">One sign-in opens everything the practice runs here. The session ends after ${attr(idleMinutes)} minutes without activity.</p>
-    <ul><li>Universal Practice Optimization</li><li>Practice Optimization for this practice</li><li>ehpa Practice Database (the billing dashboard and the Practice Database page's views)</li><li>CCM notes (read-only; signing stays on the CCM Documentation Hub)</li><li>Learn</li></ul>
+    <ul><li>ehpa Main Dashboard</li><li>Universal Practice Optimization</li><li>Practice Optimization for this practice</li><li>ehpa Practice Database (the billing dashboard and the Practice Database page's views)</li><li>CCM notes (read-only; signing stays on the CCM Documentation Hub)</li><li>Learn</li></ul>
     <button class="btn primary" id="google" type="button" style="width:100%;margin:14px 0 6px;padding:12px">Continue with Google</button>
     <p class="small" style="text-align:center;margin:0 0 6px">or use an email and password</p>
     <form id="form-signin">

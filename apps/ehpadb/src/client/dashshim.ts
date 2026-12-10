@@ -17,22 +17,24 @@
 // sign-out in another tab, an account that is not allowed and the idle limit all END the page: the page is told its collections
 // are empty, everything it drew is taken out of the document, and a short notice with a link to "/?from=dashboard" (the hub,
 // where an account signs in and out; after a sign-in there the hub sends the browser back here) takes its place. A file of
-// the page that did not arrive ends it too ("The page did not load completely", with a link that opens /dashboard again) - and
-// when THIS file is the one that did not arrive, src/client/dashguard.ts, the page's last script, shows that notice: it looks
-// for the mark this script leaves on <html> (data-ehpa-shim="on").
+// the page that did not arrive ends it too ("The page did not load completely", with a link that opens /dashboard again and a
+// second one, Applications, to the hub's home page "/#home" - src/client/dashnotice.ts says why) - and when THIS file is the
+// one that did not arrive, src/client/dashguard.ts, the page's last script, shows that notice: it looks for the mark this
+// script leaves on <html> (data-ehpa-shim="on").
 // (12/10/2026) This page is the landing page of the site now: the hub ("/", src/client.ts) sends a signed-in person on to it
 // from the bare address, and after a sign-in with the form on the hub. So the hub must be one click away from here: this
 // script adds one link to the page's header, Applications, to "/#home" (see "the way to the practice's other applications").
 // The guard against a loop between the two pages has three parts. This script never sends the browser to another address -
 // each notice is a link a person follows. The link of every sign-in notice carries a "?..." part ("/?from=dashboard"), and with
 // one the hub stays where it is when it starts, so a person who comes from a notice always reaches the hub itself. And the
-// Applications link carries a "#..." part, with which the hub always stays. (Until 12/10/2026 the notices linked to "/", and
-// the hub never sent the browser here by itself.)
+// Applications link carries a "#..." part, with which the hub stays whenever it starts and after a sign-in with its form.
+// (Until 12/10/2026 the notices linked to "/", and the hub never sent the browser here by itself.)
 // Reads: /api/dash (with the session token in the Authorization header - never in an address, in storage or in a log), the
 // two attributes on <html> through session.ts, and where the page's header and its controls row are. Writes: the mark on
 // <html>, and the Applications link in the page's header; nothing else but the sign-out flag and the "out" and "seen" messages
 // session.ts describes. Never touches: the practice database directly, any other /api route, the page's own stored choices
-// (colour scheme, layout), anything else the page drew.
+// (colour scheme, layout), and while the page runs nothing else of what the page drew (at its END everything the page drew is
+// taken out of the document, as said above).
 import { IDLE_MINUTES, PENDING, NoToken, token, askToken, dropToken, forgetToken, pending, tabs, endSession, tellActive } from "./session";
 import { SHIM_MARK, UNLOADED, noticeBox } from "./dashnotice";
 
@@ -285,7 +287,7 @@ function more(text: string) { moreText = text; const m = document.getElementById
 // hub itself - the sign-in page, or with a session the home page and its Sign out button. A fixed text; (12/10/2026) it was "/".
 const HUB = "/?from=dashboard";
 function notice(why: Reason): HTMLElement {
-  if (why === "unloaded") return noticeBox(why, UNLOADED, moreText);   // a link that opens this same page again
+  if (why === "unloaded") return noticeBox(why, UNLOADED, moreText);   // a link that opens this same page again, and a second one to the hub's home page
   const home = why === "forbidden";
   // a link a person follows: this script never goes there by itself
   return noticeBox(why, { head: HEAD[why], text: TEXT[why], link: home ? "Go to the home page" : "Go to the sign-in page", href: HUB,
@@ -355,8 +357,11 @@ tabs?.addEventListener("message", (ev) => { if (ev.data === "out") end("tab"); e
 // The bare address of the site leads to this page now, so the hub - the practice's other applications, and the place where an
 // account signs out - must be one click away from here, whatever the documents hold. This script adds ONE link to the page's
 // header, as the last item of its controls row (the element with class "ctl" inside the header #bar, after the Refresh button):
-// Applications, to "/#home", in the same tab. With a "#..." part in its address the hub stays where it is, so the link always
-// arrives at the hub's home page. The link wears the page's own "btn" look, in every layout and colour scheme of the page.
+// Applications, to "/#home", in the same tab. With a "#..." part in its address the hub stays where it is when it starts, so
+// the link arrives at the hub's home page - at its sign-in page when the session has ended meanwhile; the form there leads on
+// to the home page, and a sign-in with Google comes back to the bare address and so to this page (src/client.ts, "the landing
+// page"), from where the link is followed once more. The link wears the page's own "btn" look, in every layout and colour
+// scheme of the page.
 // It is put in as soon as the controls row has been read from the file - before the page's own script has run and before the
 // first document is asked for - so it is also there when the page has nothing to show or its database answers with an error.
 // It is put back as the last item if the page ever draws its header again, and it goes away with everything else when a notice

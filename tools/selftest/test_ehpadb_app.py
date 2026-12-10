@@ -252,6 +252,8 @@ check("the list of collections is written in ONE place (scripts/bundle-dashboard
 # (after the review) the page shares the browser's storage with the site: every name the site itself keeps there (a storage key,
 # the session's channel) must be in the bundler's SITE_KEYS, so a page that uses one of them is refused. Read from the source:
 # every "ehpa-..." name written in the site's browser code, but for the ids of the notice the site's script draws (ehpa-ended...).
+# (12/10/2026) The names found include one that is not kept in storage: "ehpa-apps", the id of the Applications link the site's
+# script adds to the page's header. A page script that names it is refused like the others, so it is counted here too.
 keys_m = re.search(r"^export const SITE_KEYS = (\[[^\]]*\]);$", bundler, re.M)
 site_keys = set(json.loads(keys_m.group(1))) if keys_m else set()
 cdir = os.path.join(APP, "src", "client")
@@ -259,7 +261,7 @@ browser = "".join(read(APP, "src", f) for f in ["client.ts", "page.ts", "palette
 named = set(re.findall(r"[\"'`](ehpa-[a-z0-9-]+)[\"'`]", browser))
 kept = {n for n in named if not n.startswith("ehpa-ended")}
 stale = sorted(k for k in site_keys if k not in browser)
-check("every name the site keeps in the browser (%d found in its source: storage keys and the session's channel) is in the bundler's SITE_KEYS, and SITE_KEYS names nothing the site does not use" % len(kept),
+check("every name the site keeps in the browser (%d found in its source: storage keys, the session's channel and the id of the link its script adds to the page's header) is in the bundler's SITE_KEYS, and SITE_KEYS names nothing the site does not use" % len(kept),
       len(kept) >= 7 and kept <= site_keys and not stale and {"better-auth.message", "data-ehpa-shim"} <= site_keys, sorted(kept - site_keys) or stale or "SITE_KEYS not found")
 pkg = (json.loads(read(APP, "package.json") or "{}").get("scripts") or {})
 check("`npm run build` makes both bundles - the hub's and the Main Dashboard page's - and `npm run dev` and `npm run deploy` build first",

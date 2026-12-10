@@ -9,7 +9,9 @@
 //      one sentence - and what a page MAY do is proven accepted. The build order: scripts/bundle-function.mjs stops with one
 //      sentence, before it builds anything, when the generated page bundle is missing, not whole, or was made from another
 //      version of the page; a Function built with an empty page bundle all the same answers /dashboard with 503 and one
-//      sentence. And this test's own switch (--need-browser, below) is tried on this very file.
+//      sentence - since the review of 12/10/2026 on a small page with ONE link, to the hub's home page ("/#home"). The
+//      bundler's list of the site's names (SITE_KEYS) is held name for name. And this test's own switch (--need-browser,
+//      below) is tried on this very file.
 //   2. THE SITE'S SCRIPTS for the page (src/client/dashshim.ts and src/client/dashguard.ts, the shipped builds) against a
 //      stand-in browser, a stand-in fetch and a clock the test moves by hand: what an answer offers the page (the list OFFER of
 //      the bundler, each way of reading it) and a page that fails while it draws one; subscribe, Refresh, cancel, 401, 403, 500,
@@ -22,6 +24,8 @@
 //      row has been read), where (the last item, after Refresh; a page without that row or without a header still gets it),
 //      what is on it, that it needs no data, and that it goes away for good when the page ends - and where the link of every
 //      notice goes ("/?from=dashboard"; only "The page did not load completely" keeps /dashboard) and what its last line says.
+//      After the review: "The page did not load completely" has a SECOND link, Applications, to "/#home" - from the site's
+//      script and from the guard alike - and no other notice has one.
 //   3. A REAL BROWSER (Playwright's Chromium, when this computer has it; otherwise one clear SKIPPED line and parts 1 and 2 decide
 //      - unless --need-browser was given: then it is a FAILURE) against the real Function, served on 127.0.0.1 with stand-ins for
 //      Postgres, for the sign-in service (a second small server on 127.0.0.1 that the real Neon Auth client talks to) and for its
@@ -43,6 +47,8 @@
 //          at the moment of the end nothing it drew is on screen - and two tabs share their activity, so both are signed out
 //          only when neither was used;
 //        - one file of the page does not arrive (each in turn): "The page did not load completely" and a link that works;
+//          (after the review) while the file stays away the bare address leads to that notice again, and the notice's second
+//          link, Applications, is the way out - one click to the hub's home page and its Sign out button, where the hub stays;
 //        - at 1440x900 and 1280x720, WITHOUT the page's web fonts (the site ships none, so they are hidden from the test browser
 //          too; if they cannot be hidden that is said in a SKIPPED line), in EVERY layout and window the page offers: no block
 //          lies over another, no text is cut or lies over other text, no chart label leaves its chart, the page does not scroll
@@ -61,7 +67,14 @@
 //          500, a dropped connection, a 200 without the account, and an answer slower than 8 seconds (the browser's clock
 //          moved by hand), whose late 200 moves nothing; the sign-in form and the Create account form at an address without
 //          a "#..." part go on, at a deep link they stay; the return from Google sign-in (its one-time word in the address)
-//          goes on;
+//          goes on. After the review: the hub's status line says nothing before it leaves at start-up, and after the form
+//          nothing but "Signing in…"; "Continue with Google" pressed at "/#home", a deep link, "/" and "/?from=dashboard" asks
+//          for a return to the bare address and ends on /dashboard (the stand-in plays the sign-in service and Google); the
+//          flag of a sign-out that was never confirmed, set before the HUB starts, comes first - refused, the hub stays signed
+//          out and asks the gate nothing; confirmed, the flag goes and a sign-in works; and two tabs: the first signs out while
+//          the second waits for the gate's answer - when that wait ends in staying, the second stays signed OUT ("Signed out
+//          in another tab."), whether the sign-out was confirmed or not; when the answer is 200 it goes on to /dashboard, as
+//          the rule says, and the Main Dashboard shows its own notice and no figure;
 //        - in all of that every answer the browser got carried the site's policy and headers, no console line of any kind
 //          held a token or a figure, and no address the browser asked for held a token; asked without a browser, /api/dash
 //          answers 200, 401, 403 and 500 as it must, and every open path, asked again with no session after the documents were
@@ -469,6 +482,11 @@ async function partBundler() {
     const wrong = [tell("the fixture page", GOOD), tell("the real page", HTML)].filter(Boolean);
     check("refused: " + what, wrong.length === 0, wrong.join(" ;; "));
   }
+  // (12/10/2026, after the review) The "name that belongs to the site" cases above are made from the bundler's OWN list, so a
+  // name taken off that list would simply not be tried - and nothing would fail. The names are therefore written here as well.
+  { const NAMES = ["ehpa-palette", "ehpa-win", "ehpa-feed-win", "ehpa-recon-filter", "ehpa-db-coll", "ehpa-signout-pending", "ehpa-session", "better-auth.message", "data-ehpa-shim", "ehpa-apps"];
+    check("the bundler's list of the site's names (SITE_KEYS) is the list written in this test, name for name (" + NAMES.length + ": the storage keys, the session's channel, the sign-in client's note, the mark on <html> and \"ehpa-apps\", the id of the Applications link) - a name taken off the bundler's list fails here",
+      same([...SITE_KEYS].sort(), [...NAMES].sort()), "not on the bundler's list: " + (NAMES.filter((k) => !SITE_KEYS.includes(k)).join() || "none") + "; not in this test: " + (SITE_KEYS.filter((k) => !NAMES.includes(k)).join() || "none")); }
   // a block that does not read says so, and only that: no sentence about what the unread block "never" does
   { const cut = [GOOD, HTML].map((h) => problemLines(inspectPage(inScript("var s='" + END + "';")(h)).problems));
     check("a </script> inside a text of the script: two sentences - the block does not read as JavaScript, and why (with what to write instead) - and no sentence about a page that \"never\" asks or reads",
@@ -531,13 +549,18 @@ async function partBundler() {
   try {
     const bare = await buildFunction(moduleText({ sha: "", parts: ["", "", ""], scripts: [], shim: "", guard: "" }), "/* the hub's script is not needed here */", "https://auth.invalid/neondb/auth");
     globalThis.__MAINDASH__ = { sql: [], pending: [], users: {}, source: SOURCE, fail: false, jwks: { keys: [] }, answer: () => [] };
-    const get = async (path) => { const r = await bare.fetch(new Request("http://site.invalid" + path)); return { status: r.status, text: (await r.text()).slice(0, 200), guarded: guardedBy(headersOf(r), "https://auth.invalid") }; };
+    const get = async (path) => { const r = await bare.fetch(new Request("http://site.invalid" + path)), whole = await r.text(); return { status: r.status, text: whole.slice(0, 200), guarded: guardedBy(headersOf(r), "https://auth.invalid"), type: r.headers.get("content-type") || "", whole: whole.length <= 2000 ? whole : "" }; };
     answers = { page: await get("/dashboard"), shim: await get(SHIM_PATH), guard: await get(GUARD_PATH), block: await get(scriptPath(1)), health: await get("/health"), figures: await get("/api/dash"), asked: globalThis.__MAINDASH__.sql.length };
   } finally { console.error = keep.error; console.warn = keep.warn; }
   const sorry = "The Main Dashboard page is missing from this build of the site.";
-  check("a Function built with an empty page bundle says so: /dashboard, its script and its guard answer 503 with one sentence - never an empty page; the rest of the site is served and /api/dash stays behind the gate",
-    answers.page.status === 503 && answers.page.text === sorry && answers.shim.status === 503 && answers.shim.text === sorry && answers.guard.status === 503 && answers.guard.text === sorry
+  check("a Function built with an empty page bundle says so: /dashboard, its script and its guard answer 503 with that one sentence - never an empty page; the rest of the site is served and /api/dash stays behind the gate",
+    answers.page.status === 503 && answers.page.whole.includes("<p>" + sorry + "</p>") && answers.shim.status === 503 && answers.shim.text === sorry && answers.guard.status === 503 && answers.guard.text === sorry
     && answers.block.status === 404 && answers.health.status === 200 && answers.figures.status === 401 && answers.asked === 0, JSON.stringify(answers));
+  // (12/10/2026, after the review) /dashboard is where the bare address sends a signed-in person: its 503 must leave a way on
+  { const page = answers.page.whole, links = [...page.matchAll(/<a\b[^>]*>/g)].map((x) => x[0]), seen = page.replace(/<title>[^<]*<\/title>/, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    check("... and the 503 of /dashboard is a small PAGE, not bare text: it carries ONE link, to the fixed address \"/#home\" (Applications - the practice's other applications and the Sign out button), so a signed-in person the bare address sent there has a way on; no script, no event handler, no form, nothing but the sentence and that line",
+      /^text\/html\b/.test(answers.page.type) && /^<!doctype html>/i.test(page) && same(links, ['<a href="/#home">']) && />Applications<\/a>/.test(page) && !/<script|<form|<iframe|<img|\bon[a-z]+\s*=|javascript:/i.test(page)
+      && seen === "The Main Dashboard cannot be shown " + sorry + " For the practice's other applications, and to sign out: Applications", answers.page.type + " | " + links.join(" ") + " | " + seen); }
   check("each of those answers - the 503s, the 404, the 200 and the 401 - carries the site's whole policy and its three other headers (no-store, nosniff, no-referrer)", Object.values(answers).every((a) => typeof a !== "object" || a.guarded === true), JSON.stringify(answers));
   check("and the Function's log says what is missing and what to run", wrote.some((l) => /the generated page bundle is empty/.test(l) && /npm run build/.test(l)), wrote.join(" | ") || "nothing was logged");
 
@@ -655,7 +678,9 @@ function openTab(SHIM, o = {}) {
       append(...k) { adopt(this, k); }, prepend(...k) { toFront(this, k); },
       replaceChildren(...k) { this.kids = []; adopt(this, k); SEEN.shown.push(k.map((e) => e.textContent).join(" "));
         // every notice any tab of this part puts on a page is written down: why, where its link goes, its small last line
-        for (const e of k) if (e.id === "ehpa-ended") SEEN.notices.push({ why: e.getAttribute("data-why"), href: find([e], "ehpa-ended-link").getAttribute("href"), foot: e.kids[3].textContent }); } };
+        // (after the review: and its second link, where it has one)
+        for (const e of k) if (e.id === "ehpa-ended") SEEN.notices.push({ why: e.getAttribute("data-why"), href: find([e], "ehpa-ended-link").getAttribute("href"), foot: e.kids[3].textContent, apps: find([e], "ehpa-ended-apps") ? find([e], "ehpa-ended-apps").getAttribute("href") : null,
+          links: [...everything([e])].filter((x) => x.tag === "a").length }); } };
     const cock = { id: "cock", kids: [], textContent: "the page with its figures" }; adopt(body, [cock]);
     if (kind !== "none") { const bar = T.el("header", kind === "plain" ? {} : { id: "bar" }); adopt(cock, [bar]);
       if (kind === "row") { const row = T.el("div", { cls: "ctl" }); row.append(T.el("button", { id: "refresh", text: "Refresh" })); bar.append(row); } }
@@ -713,8 +738,10 @@ function openTab(SHIM, o = {}) {
   T.dashCalls = () => T.calls.filter((c) => c.url === "/api/dash");
   T.hidden = () => style.props.visibility === "hidden";
   // the notice, when it has taken the place of everything else in <body>
-  T.notice = () => { const k = document.body ? document.body.kids : []; if (k.length !== 1 || k[0].id !== "ehpa-ended") return null; const box = k[0], link = find([box], "ehpa-ended-link"), more = find([box], "ehpa-ended-more");
-    return { why: box.getAttribute("data-why"), role: box.getAttribute("role"), head: box.kids[0].textContent, text: box.kids[1].textContent, href: link.getAttribute("href"), link: link.textContent, more: more.hidden ? "" : more.textContent, all: box.textContent }; };
+  T.notice = () => { const k = document.body ? document.body.kids : []; if (k.length !== 1 || k[0].id !== "ehpa-ended") return null; const box = k[0], link = find([box], "ehpa-ended-link"), more = find([box], "ehpa-ended-more"), second = find([box], "ehpa-ended-apps");
+    return { why: box.getAttribute("data-why"), role: box.getAttribute("role"), head: box.kids[0].textContent, text: box.kids[1].textContent, href: link.getAttribute("href"), link: link.textContent, more: more.hidden ? "" : more.textContent, all: box.textContent,
+      // the second link, where the notice has one: where it goes, what it says, the words before it in its line, and how many links the notice has in all
+      apps: second ? second.getAttribute("href") : null, appsText: second ? second.textContent : "", appsLine: second ? second.parent.textContent : "", appsAttrs: second ? Object.keys(second.attrs).sort().join() : "", links: [...everything([box])].filter((x) => x.tag === "a").length }; };
   T.ended = () => T.hidden() || T.notice() !== null;
   // what the page does: use('db'), then one subscription per collection in the same moment
   T.subscribe = async (names = COLLECTIONS) => { const db = await ctx.claude.use("db"); const S = { db, got: {}, errs: {}, un: {} };
@@ -1006,13 +1033,17 @@ async function partShim() {
     check("one of the page's own files does not arrive (the browser reports the failed <script>): the page ENDS with \"The page did not load completely\" and a link that opens /dashboard again - half a page is never shown, and nobody is signed out. An error inside a script, a picture that failed and the guard's own file failing end nothing",
       a && n !== null && n.why === "unloaded" && n.role === "status" && n.head === "The page did not load completely" && n.href === "/dashboard" && n.link === "Open the Main Dashboard again" && n.more === "" && all((k) => plain(s.got[k].at(-1)).empty && s.errs[k].length === 0)
       && t.auth.signOutCalls === 0 && t.flag() === null && t.posted.length === 0 && t.navs.length === 0 && t.reloads === 0, a + " " + JSON.stringify(n));
+    // (12/10/2026, after the review) the bare address of the site leads a signed-in person to /dashboard - so while the page cannot
+    // be shown, the way to the practice's other applications and to Sign out must be on this notice
+    check("... and that notice carries a SECOND link, the way to the hub while the Main Dashboard cannot be shown: \"Applications\", to the fixed address \"/#home\", after the words \"For the practice's other applications, and to sign out:\" - a plain link a person follows (an address, an id and a style on it, nothing else), and the notice has these two links and no third",
+      n !== null && n.apps === "/#home" && n.appsText === "Applications" && n.appsLine === "For the practice's other applications, and to sign out: Applications" && n.appsAttrs === "href,style" && n.links === 2 && t.navs.length === 0, JSON.stringify(n));
     const calls = t.calls.length; let answered = false; t.ctx.claude.use("db").then(() => { answered = true; }); await t.advance(10 * MIN);
     check("... and after that end, too, nothing more is asked of the website and use('db') never answers", t.calls.length === calls && answered === false, t.calls.length - calls + " " + answered); }
   { const t = open(); t.fire("load"); await t.advance(4999);
     const a = !t.ended();
     await t.advance(2);
     const n = t.notice();
-    check("a page that has loaded and, five seconds on, has not asked for one document (the script of the page that asks never ran) is ended the same way - not a moment sooner", a && n !== null && n.why === "unloaded" && n.href === "/dashboard" && t.calls.length === 0 && t.auth.signOutCalls === 0, a + " " + JSON.stringify(n)); }
+    check("a page that has loaded and, five seconds on, has not asked for one document (the script of the page that asks never ran) is ended the same way - not a moment sooner", a && n !== null && n.why === "unloaded" && n.href === "/dashboard" && n.apps === "/#home" && t.calls.length === 0 && t.auth.signOutCalls === 0, a + " " + JSON.stringify(n)); }
   { const t = open(); const s = await t.subscribe(); await t.flush(); t.fire("load"); await t.advance(6000);
     Object.values(s.un).forEach((u) => u()); await t.advance(10 * MIN);
     check("a page that did ask is left alone - also when it has cancelled every subscription since", !t.ended() && t.notice() === null, String(t.ended())); }
@@ -1024,6 +1055,9 @@ async function partShim() {
     check("the site's script never ran (no mark on <html>): the guard puts everything the page drew out of sight - kept in the document, so the page's own redraw still finds its elements - and shows \"The page did not load completely\" with the link that opens /dashboard again",
       t.mark() === null && k.length === 2 && kept.hidden === true && kept.getAttribute("style") === "display:none" && kept.kids.map((x) => x.id).join() === "cock" && box.id === "ehpa-ended" && box.getAttribute("data-why") === "unloaded" && box.getAttribute("role") === "status"
       && box.kids[0].textContent === "The page did not load completely" && link && link.getAttribute("href") === "/dashboard" && link.textContent === "Open the Main Dashboard again", k.map((x) => x.id || x.tag).join());
+    { const links = box.kids.length ? [...(function* walk(list) { for (const e of list) { yield e; yield* walk(e.kids || []); } })([box])].filter((x) => x.tag === "a").map((x) => [x.id, x.getAttribute("href"), x.textContent]) : [];
+      check("... and the guard's notice carries the same second link (12/10/2026, after the review): Applications, to \"/#home\" - with the site's script missing there is no Applications link in any header, so this one is the way to the hub; the notice has these two links and no third",
+        same(links, [["ehpa-ended-link", "/dashboard", "Open the Main Dashboard again"], ["ehpa-ended-apps", "/#home", "Applications"]]), JSON.stringify(links)); }
     check("... in the very words the site's script uses for it, and it asks nothing of anyone: no request, no storage, no message to other tabs, no timer, no address to go to", box.textContent === unloadedWords && unloadedWords.length > 80
       && t.calls.length === 0 && t.stored.length === 0 && t.posted.length === 0 && t.navs.length === 0 && t.reloads === 0 && t.timers() === 0 && t.said.length === 0, box.textContent + " | " + unloadedWords);
     t.run(GUARD);
@@ -1162,6 +1196,10 @@ async function partShim() {
     const hrefOf = (why) => [...new Set(SEEN.notices.filter((n) => n.why === why).map((n) => n.href))].join(" "), footOf = (why) => [...new Set(SEEN.notices.filter((n) => n.why === why).map((n) => n.foot))];
     check("of the " + SEEN.notices.length + " notices the script put on a page above - all seven kinds - the link of every sign-in notice and of \"not allowed\" is \"/?from=dashboard\" (the hub itself: with a \"?...\" part the hub stays where it is when it starts, so the two pages cannot hand a person back and forth); only \"The page did not load completely\" links to /dashboard; no notice links anywhere else",
       same(kinds, [...SIGN_IN, "forbidden", "unloaded"].sort()) && [...SIGN_IN, "forbidden"].every((w) => hrefOf(w) === "/?from=dashboard") && hrefOf("unloaded") === "/dashboard" && SEEN.notices.length > 20, kinds.map((k) => k + " -> " + hrefOf(k)).join(", "));
+    // (after the review) the second link: only where the first one does not lead to the hub
+    const secondOf = (why) => [...new Set(SEEN.notices.filter((n) => n.why === why).map((n) => n.apps + " (" + n.links + " links)"))].join(" ");
+    check("... and a second link is on ONE kind of notice only: \"The page did not load completely\" carries Applications, to \"/#home\" (two links in all); every sign-in notice and \"not allowed\" has its one link and no other - that link already leads to the hub",
+      secondOf("unloaded") === "/#home (2 links)" && [...SIGN_IN, "forbidden"].every((w) => secondOf(w) === "null (1 links)"), kinds.map((k) => k + " -> " + secondOf(k)).join(", "));
     const AFTER = "After signing in there, the Main Dashboard opens again by itself. If it does not, the Main Dashboard button at the top of the home page opens it.";
     check("the small last line of every sign-in notice says what is true now - after signing in there, the Main Dashboard opens again by itself (and names the Main Dashboard button for the case that it does not); \"not allowed\" says that the home page is where an account signs out and another signs in",
       SIGN_IN.every((w) => same(footOf(w), [AFTER])) && same(footOf("forbidden"), ["The home page is where an account signs out and another signs in."]) && SEEN.notices.every((n) => !/opens this page again/.test(n.foot)), JSON.stringify(Object.fromEntries(kinds.map((k) => [k, footOf(k)]))).slice(0, 600)); }
@@ -1186,8 +1224,14 @@ const closeServer = (server) => new Promise((done) => { if (!server) return done
 // in (get-session), a session token (token), a sign-in (sign-in/email), a sign-up (sign-up/email) and the sign-out (sign-out).
 // Whether there is a session is one switch of the test: no cookie and no real password is involved. Its tokens are signed with a
 // key made for this run.
+// (12/10/2026, after the review) One switch more: A.signOutRefused - the sign-out answers 500 and the session stays. And the
+// Google sign-in, cut short: the real service sends the browser to Google, and Google back to the address the hub named
+// (callbackURL), with a one-time word on it and a session behind it. The stand-in sends the browser straight back to that
+// address - only when it is an address of the site (A.trusted; the real service, too, returns to trusted addresses only) - and
+// writes down what the hub asked for (A.social).
+const WORD = "an-invented-one-time-word";   // what the sign-in service puts on the address when it returns from Google
 async function startSignIn(jose, privateKey) {
-  const A = { session: true, as: "owner", asked: [], issued: [], origin: "", server: null };
+  const A = { session: true, as: "owner", asked: [], issued: [], origin: "", server: null, signOutRefused: false, social: [], trusted: "" };
   const owner = { id: "u-owner", email: OWNER, emailVerified: true, createdAt: "2026-01-05T15:00:00.000Z", updatedAt: "2026-01-05T15:00:00.000Z" };
   // a second account: signed in at the sign-in service like anyone can be, but not on the site's list (A.as = "stranger")
   // a third (A.as = "shaky"): the owner's address under an account id the Function has not looked up before. The Function keeps a
@@ -1196,7 +1240,7 @@ async function startSignIn(jose, privateKey) {
   A.sign = async (as = A.as) => { const token = await new jose.SignJWT({ email: who[as].email }).setProtectedHeader({ alg: "ES256", kid: "k1" }).setIssuer(A.origin).setSubject(who[as].id).setIssuedAt().setExpirationTime("15m").sign(privateKey); A.issued.push(token); return token; };
   const session = { id: "s-1", userId: owner.id, token: "an-opaque-session-word", expiresAt: "2026-12-14T12:00:00.000Z", createdAt: "2026-12-07T12:00:00.000Z", updatedAt: "2026-12-07T12:00:00.000Z" };
   A.server = http.createServer(async (rq, rs) => {
-    for await (const _piece of rq) { /* a body is read and dropped: the stand-in checks no password */ }
+    const pieces = []; for await (const piece of rq) pieces.push(piece);   // a body is read and - but for the Google sign-in's return address - dropped: the stand-in checks no password
     const origin = rq.headers.origin, path = String(rq.url || "").split("?")[0].replace(/^\/neondb\/auth/, "");
     // the site is another origin for this server, so the browser asks permission first (CORS) - granted to the origin that asks
     const cors = origin ? { "access-control-allow-origin": origin, "access-control-allow-credentials": "true", "access-control-allow-headers": rq.headers["access-control-request-headers"] || "content-type", "access-control-allow-methods": "GET, POST, OPTIONS", vary: "Origin" } : {};
@@ -1210,7 +1254,15 @@ async function startSignIn(jose, privateKey) {
     }
     if (rq.method === "POST" && path === "/sign-in/email") { A.session = true; return send(200, { redirect: false, token: session.token, user: who[A.as] }); }
     if (rq.method === "POST" && path === "/sign-up/email") { A.session = true; return send(200, { token: session.token, user: who[A.as] }); }
-    if (rq.method === "POST" && path === "/sign-out") { A.session = false; return send(200, { success: true }); }
+    if (rq.method === "POST" && path === "/sign-out") { if (A.signOutRefused) return send(500, { message: "the stand-in refuses the sign-out" }); A.session = false; return send(200, { success: true }); }
+    if (rq.method === "POST" && path === "/sign-in/social") {
+      let asked = {}; try { asked = JSON.parse(Buffer.concat(pieces).toString("utf8")) || {}; } catch { /* not what the client sends */ }
+      const back = { provider: asked.provider, callbackURL: asked.callbackURL, names: Object.keys(asked).sort().join() }; A.social.push(back);
+      if (typeof back.callbackURL !== "string" || !A.trusted || !(back.callbackURL === A.trusted || back.callbackURL.startsWith(A.trusted + "/"))) return send(403, { message: "the stand-in returns to the site's own addresses only" });
+      A.session = true;
+      const to = new URL(back.callbackURL); to.searchParams.set("neon_auth_session_verifier", WORD);
+      return send(200, { url: to.href, redirect: true });
+    }
     return send(404, { message: "the stand-in does not know this address" });
   });
   A.origin = "http://127.0.0.1:" + (await listenLocal(A.server));
@@ -1241,6 +1293,7 @@ async function startSite(A, publicJwk) {
     } catch (e) { SITE.broken.push(String(e && e.message)); rs.writeHead(500); rs.end("the test's own server failed"); }
   });
   SITE.origin = "http://127.0.0.1:" + (await listenLocal(SITE.server));
+  A.trusted = SITE.origin;   // the one origin the stand-in's Google sign-in returns to
   return SITE;
 }
 
@@ -1264,14 +1317,16 @@ function readPage(o) {
   // "top": the middle of the square is the square itself (or something in it) - nothing see-through lies over it
   const squares = o.squares.map((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return { id, shown: shown(e), w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= -0.5 && r.right <= vw + 0.5, top: Boolean(at) && e.contains(at) }; });
-  const ended = document.getElementById("ehpa-ended"), link = document.getElementById("ehpa-ended-link");
+  const ended = document.getElementById("ehpa-ended"), link = document.getElementById("ehpa-ended-link"), second = document.getElementById("ehpa-ended-apps");
   const every = [...document.querySelectorAll("#ehpa-apps")], ap = every[0] || null, row = document.querySelector("#bar .ctl"), fresh = document.getElementById("refresh");
   const apps = { n: every.length, tag: ap ? ap.tagName.toLowerCase() : "", cls: ap ? ap.className : "", text: ap ? tidy(ap.textContent) : "", href: ap ? ap.getAttribute("href") : null, target: ap ? ap.getAttribute("target") : null,
     title: ap ? ap.getAttribute("title") || "" : "", attrs: ap ? [...ap.attributes].map((x) => x.name).sort().join() : "", last: Boolean(ap && row) && row.lastElementChild === ap, after: Boolean(ap && fresh) && ap.previousElementSibling === fresh, shown: shown(ap) };
   return { apps, blocks, squares, order: [...document.querySelectorAll("[id]")].map((e) => e.id).filter((id) => o.squares.includes(id)),
     links: [...document.querySelectorAll("a")].map((a) => ({ href: a.getAttribute("href"), text: tidy(a.textContent) })),
     body: tidy(document.body ? document.body.textContent : ""), visible: tidy(document.body ? document.body.innerText : ""), cock: Boolean(document.getElementById("cock")),
-    notice: ended ? { why: ended.getAttribute("data-why"), text: tidy(ended.innerText), alone: document.body.children.length === 1, shown: shown(ended), link: link ? link.getAttribute("href") : null } : null,
+    // (after the review) "apps": where the notice's second link goes (null: it has none), whether that link is in view, and how many links the notice has in all
+    notice: ended ? { why: ended.getAttribute("data-why"), text: tidy(ended.innerText), alone: document.body.children.length === 1, shown: shown(ended), link: link ? link.getAttribute("href") : null,
+      apps: second ? second.getAttribute("href") : null, appsShown: shown(second), links: ended.querySelectorAll("a").length } : null,
     policy: window.__policy || [], unseen: getComputedStyle(document.documentElement).visibility === "hidden",
     kept: JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), document.cookie, location.href]) };
 }
@@ -1410,7 +1465,9 @@ async function partBrowser() {
     // ... and "drew": every time the hub ("/") SHOWS one of its own parts - its sign-in form (gate), its application frame (app,
     // appbar, session, links, nav) or something in its page area (main). The page itself tells, the moment it happens, so a part
     // that was on screen for an instant before the browser left is on the list too.
-    const W = { said: [], failed: [], outside: [], lines: [], answers: [], drew: [] };
+    // (after the review) ... and "status": every text the hub writes into its status line (#status) - "Signing in…", an error, a
+    // sentence it might say before it leaves. At start-up the hub must leave without a word there.
+    const W = { said: [], failed: [], outside: [], lines: [], answers: [], drew: [], status: [] };
     // o.clock "moved": a clock the test moves by hand (to let half an hour pass in a moment); otherwise the moment the fixture was
     // written for, fixed, with timers running as always. o.fonts: the page is given its own font files (--fonts).
     const openContext = async (width, height, o = {}) => {
@@ -1419,12 +1476,14 @@ async function partBrowser() {
       if (o.clock === "moved") await ctx.clock.install({ time: new Date(NOW) }); else await ctx.clock.setFixedTime(new Date(NOW));
       await ctx.addInitScript(() => { window.__policy = []; document.addEventListener("securitypolicyviolation", (e) => { window.__policy.push(e.violatedDirective + " <- " + e.blockedURI + " at " + e.sourceFile + ":" + e.lineNumber + ":" + e.columnNumber); }); });
       await ctx.exposeBinding("__hubDrew", (_from, what) => { W.drew.push(String(what)); });
+      await ctx.exposeBinding("__hubSaid", (_from, what) => { W.status.push(String(what)); });
       await ctx.addInitScript(() => {
         if (location.pathname !== "/") return;   // the hub only
         const was = {}, parts = ["gate", "app", "appbar", "session", "links", "nav"];
         const look = () => {
           for (const id of parts) { const e = document.getElementById(id), on = Boolean(e) && !e.hidden; if (on && !was[id]) window.__hubDrew(id); was[id] = on; }
           const main = document.getElementById("main"), full = Boolean(main) && main.childNodes.length > 0; if (full && !was.main) window.__hubDrew("main"); was.main = full;
+          const line = document.getElementById("status"), words = line ? line.textContent : ""; if (words && words !== was.status) window.__hubSaid(words); was.status = words;
         };
         new MutationObserver(look).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
       });
@@ -1445,10 +1504,10 @@ async function partBrowser() {
       });
       return ctx;
     };
-    const mark = () => [W.said.length, W.failed.length, W.outside.length, SITE.asked.length, A.asked.length];
-    const since = ([a, b, c, d, e]) => ({ said: W.said.slice(a), failed: W.failed.slice(b), outside: W.outside.slice(c), site: SITE.asked.slice(d), auth: A.asked.slice(e) });
+    const mark = () => [W.said.length, W.failed.length, W.outside.length, SITE.asked.length, A.asked.length, W.status.length];
+    const since = ([a, b, c, d, e, f]) => ({ said: W.said.slice(a), failed: W.failed.slice(b), outside: W.outside.slice(c), site: SITE.asked.slice(d), auth: A.asked.slice(e), status: W.status.slice(f) });
     const calm = (d) => d.said.length === 0 && d.failed.length === 0 && d.outside.length === 0;
-    const tell = (d) => JSON.stringify({ console: d.said, failed: d.failed, outside: d.outside, site: d.site.map((r) => r.method + " " + r.path + (r.bearer ? " [token]" : "")), signin: d.auth });
+    const tell = (d) => JSON.stringify({ console: d.said, failed: d.failed, outside: d.outside, site: d.site.map((r) => r.method + " " + r.path + (r.bearer ? " [token]" : "")), signin: d.auth, status: d.status });
     // the only console lines a refused or failed request may leave: the browser's own note of the answer's status
     const onlyStatus = (d, status, n) => d.failed.length === 0 && d.outside.length === 0 && d.said.length === n && d.said.every((x) => x.includes("Failed to load resource: the server responded with a status of " + status));
     // a refused request the page itself cancels when it ends shows as one "failed" request: that one is the page's doing
@@ -1480,10 +1539,15 @@ async function partBrowser() {
     const noFigure = (p) => FIGURES.every((f) => !p.body.includes(f));
     // a page that has ENDED: the notice alone, its link to the hub as "/?from=dashboard" (12/10/2026; it was "/"), and the
     // Applications link gone with everything else
-    const over = (p, why, head) => Boolean(p.notice) && p.notice.why === why && p.notice.alone && p.notice.shown && p.notice.text.includes(head) && p.notice.link === "/?from=dashboard" && p.apps.n === 0 && !p.cock && !p.unseen && noFigure(p);
+    // (after the review: that link is the notice's only one - it leads to the hub already)
+    const over = (p, why, head) => Boolean(p.notice) && p.notice.why === why && p.notice.alone && p.notice.shown && p.notice.text.includes(head) && p.notice.link === "/?from=dashboard" && p.notice.apps === null && p.notice.links === 1 && p.apps.n === 0 && !p.cock && !p.unseen && noFigure(p);
     // "The page did not load completely": the notice is the ONLY thing in view. The site's script puts it in the page's place; the
     // guard (when the site's script is the file that is missing) keeps what the page drew in the document, out of sight.
-    const unloaded = (p, byGuard) => Boolean(p.notice) && p.notice.why === "unloaded" && p.notice.shown && p.notice.text.includes("The page did not load completely") && p.notice.link === "/dashboard" && p.apps.n === 0 && p.visible === p.notice.text && !p.unseen && noFigure(p) && (byGuard ? p.cock : p.notice.alone && !p.cock);
+    // (after the review) It has TWO links: the one that opens /dashboard again, and Applications, to "/#home" - in view, the way
+    // to the hub while the Main Dashboard cannot be shown.
+    const unloaded = (p, byGuard) => Boolean(p.notice) && p.notice.why === "unloaded" && p.notice.shown && p.notice.text.includes("The page did not load completely") && p.notice.link === "/dashboard"
+      && p.notice.apps === "/#home" && p.notice.appsShown && p.notice.links === 2 && p.notice.text.includes("For the practice's other applications, and to sign out: Applications")
+      && p.apps.n === 0 && p.visible === p.notice.text && !p.unseen && noFigure(p) && (byGuard ? p.cock : p.notice.alone && !p.cock);
     // the Applications link as the design has it: ONE link, an <a class="btn">, the last item of the header's controls row, right
     // after Refresh, in view; to "/#home", in the same tab; nothing on it but its id, class, address, title and the one style
     const linked = (p) => p.apps.n === 1 && p.apps.tag === "a" && p.apps.cls === "btn" && p.apps.text === "Applications" && p.apps.href === "/#home" && p.apps.target === null && p.apps.attrs === "class,href,id,style,title"
@@ -1789,7 +1853,8 @@ async function partBrowser() {
     const lenBack = cameBack ? await tab.evaluate(() => history.length) : -1;
     check("signing in with the form there brings the person BACK to the Main Dashboard (the address had a \"?...\" part and no \"#...\" part): the hub asks GET /api/me once, with the new session's token, gets 200 and replaces itself with /dashboard - the figures are there, and the browser's history is no longer than before (replace, not a new entry)",
       cameBack && tab.url() === DASH && meAsked(d).length === 1 && meAsked(d)[0].bearer && d.auth.includes("POST /neondb/auth/sign-in/email") && lenBack === lenGate && d.site.filter((r) => r.path === "/api/dash" && r.bearer).length === 1 && calm(d), tell(d) + " history " + lenGate + " -> " + lenBack + " " + tab.url());
-    check("... and on the way the hub drew nothing of its own: its application frame and its home page were never shown, and it asked for none of their data", W.drew.slice(k).length === 0 && !d.site.some((r) => /^\/api\/(links|upo|ccm|views|view)\b/.test(r.path)), "drew: " + W.drew.slice(k).join() + " " + tell(d));
+    check("... and on the way the hub drew nothing of its own: its application frame and its home page were never shown, it asked for none of their data, and its status line said \"Signing in…\" and nothing after it",
+      W.drew.slice(k).length === 0 && !d.site.some((r) => /^\/api\/(links|upo|ccm|views|view)\b/.test(r.path)) && same(d.status, ["Signing in…"]), "drew: " + W.drew.slice(k).join() + " " + tell(d));
     // the way to the practice's other applications: ONE click on the link in the header
     const tabs = ctxD.pages().length; m = mark(); k = W.drew.length;
     if (cameBack) await tab.click("#ehpa-apps");
@@ -1892,8 +1957,28 @@ async function partBrowser() {
         check((byGuard ? "the site's own script (" + lost + ") does not arrive: the guard at the end of the page" : "a file of the page (" + lost + ") does not arrive: the site's script")
           + " shows \"The page did not load completely\" with a link that opens /dashboard again - nothing else is in view, no figure is in the document, and nobody is signed out",
           gone && unloaded(U, byGuard) && U.policy.length === 0 && lostOnly(d) && !d.auth.some((x) => x.startsWith("POST")) && part.url() === DASH, tell(d) + " " + JSON.stringify(U.notice) + " in view: " + U.visible.slice(0, 200));
+        if (byGuard) await shot(part, "dashboard-did-not-load");
+        // (12/10/2026, after the review) The way OUT while the file still does not arrive. The bare address is no way out: it
+        // sends a signed-in person on to the Main Dashboard, which ends on this notice again - and the notice's first link opens
+        // /dashboard once more. Its SECOND link, Applications, is: one click, and the hub's home page with the practice's other
+        // applications and the Sign out button is there. Before this link a person in this state could reach neither.
+        m = mark();
+        await part.goto(HUB, { waitUntil: "commit" });
+        const again = await waited((timeout) => part.waitForURL(DASH, { timeout })) && await ended(part, "unloaded"), U2 = await read(part);
+        d = since(m);
+        check("... while that file still does not arrive, the bare address \"/\" leads to the same notice again (the hub asks /api/me once, gets 200 and sends the signed-in person on to the Main Dashboard, which cannot be shown)",
+          again && unloaded(U2, byGuard) && part.url() === DASH && meAsked(d).length === 1 && lostOnly(d), part.url() + " " + tell(d) + " " + JSON.stringify(U2.notice));
+        m = mark(); k = W.drew.length;
+        const second = again && Boolean(U2.notice) && U2.notice.apps !== null;   // (no second link: nothing to click, and the check fails by its words)
+        if (second) await part.click("#ehpa-ended-apps");
+        const wayOut = second && await visible(part, homeDrawn) && await visible(part, "#signout");
+        await part.waitForTimeout(300);
+        d = since(m);
+        check("... and the notice's second link, Applications, is the way out: one click opens the hub's home page (/#home) in the same tab, with the practice's applications and the Sign out button - and the hub STAYS there (it asks /api/me nothing and does not open /dashboard again)",
+          wayOut && part.url() === HOME && meAsked(d).length === 0 && !d.site.some((r) => r.path === "/dashboard") && W.drew.slice(k).includes("app") && calm(butCancelled(d)), part.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
         if (byGuard) {
-          await shot(part, "dashboard-did-not-load");
+          await part.goto(DASH);   // the notice again, the file still missing - for its first link, tried now that the file arrives
+          await ended(part, "unloaded");
           await part.unroute(address);
           m = mark();
           await part.click("#ehpa-ended-link");
@@ -1924,6 +2009,44 @@ async function partBrowser() {
       calm(d) && Y.policy.length === 0 && same(numbers, [0, 0]), tell(d) + " timers: " + JSON.stringify(numbers));
     A.session = true;
     await ctxH.close();
+    // (12/10/2026, after the review) The same flag in front of the HUB's start-up. The landing rule put a second thing after the
+    // hub's first line - reading the session, then asking the gate and leaving for the Main Dashboard - so the order is held
+    // here: a sign-out that was never confirmed is finished FIRST, and while it cannot be, the session the browser still holds
+    // is not restored - no account is shown, the gate is asked nothing and the browser is sent nowhere.
+    const ctxF = await openContext(1440, 900), flagged = await ctxF.newPage();
+    // (a page that has LEFT the hub has neither element: "status" and "frameHidden" are null then, and the check fails by its words)
+    const hubSays = (pg) => pg.evaluate((key) => { const line = document.getElementById("status"), frame = document.getElementById("app"); return { status: line ? line.textContent : null, flag: localStorage.getItem(key), frameHidden: frame ? frame.hidden : null, url: location.href }; }, PENDING);
+    const STAYS_OUT = "The last sign-out could not be confirmed with the sign-in service, so this page stays signed out. Check the connection and reload.";
+    A.session = true; A.as = "owner"; A.signOutRefused = true;
+    await flagged.goto(SITE.origin + "/health");
+    await flagged.evaluate((key) => localStorage.setItem(key, "1"), PENDING);
+    m = mark(); k = W.drew.length;
+    await flagged.goto(HUB);
+    const heldOut = await visible(flagged, "#form-signin") && await waited((timeout) => flagged.waitForFunction(() => document.getElementById("status").textContent !== "", null, { timeout, polling: 50 }));
+    await flagged.waitForTimeout(300);
+    d = since(m);
+    const F1 = await hubSays(flagged);
+    check("the flag of a sign-out that was never confirmed is set when the HUB starts at the bare address, the browser still holds the session, and the sign-in service still does not confirm: the hub tries that sign-out first and, refused, stays signed out - its sign-in form with \"" + STAYS_OUT + "\" - the flag is still there, no token and no /api/me were asked for, and /dashboard was not opened",
+      heldOut && F1.status === STAYS_OUT && F1.flag === "1" && F1.frameHidden === true && flagged.url() === HUB && A.session === true && d.auth.includes("POST /neondb/auth/sign-out") && !d.auth.includes("GET /neondb/auth/token")
+      && !d.site.some((r) => r.path.startsWith("/api/") || r.path === "/dashboard") && same(W.drew.slice(k), ["gate"]) && d.failed.length === 0 && d.outside.length === 0 && d.said.length >= 1 && d.said.every((x) => x.includes("Failed to load resource: the server responded with a status of 500")),
+      flagged.url() + " " + JSON.stringify(F1) + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    A.signOutRefused = false; m = mark(); k = W.drew.length;
+    await flagged.reload();
+    const freed = await visible(flagged, "#form-signin");
+    await flagged.waitForTimeout(300);
+    d = since(m);
+    const F2 = await hubSays(flagged);
+    check("... and once the sign-in service answers again, the next load finishes that sign-out before anything else: the session is ended there, the flag is taken away, and the hub shows its plain sign-in form - /api/me not asked, /dashboard not opened",
+      freed && F2.flag === null && F2.status === "" && F2.frameHidden === true && flagged.url() === HUB && A.session === false && d.auth.includes("POST /neondb/auth/sign-out") && !d.site.some((r) => r.path.startsWith("/api/") || r.path === "/dashboard") && same(W.drew.slice(k), ["gate"]) && calm(d),
+      flagged.url() + " " + JSON.stringify(F2) + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    m = mark(); k = W.drew.length;
+    if (freed) await signInWith(flagged);   // (no sign-in form: nothing to fill in, and the check fails by its words)
+    const afterFlag = freed && await waited((timeout) => flagged.waitForURL(DASH, { timeout })) && await drawn(flagged, "#fresh", EXPECT["#fresh"]);
+    d = since(m);
+    check("... after which a sign-in with the form works as always: the gate lets the account in and the hub sends it on to the Main Dashboard",
+      afterFlag && flagged.url() === DASH && meAsked(d).length === 1 && W.drew.slice(k).length === 0 && calm(d), flagged.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    A.session = true;
+    await ctxF.close();
 
     // ---- 3j. an account that is signed in but is not on the site's list ---------------------------------------------------------------
     const ctxJ = await openContext(1440, 900), other = await ctxJ.newPage();
@@ -2032,7 +2155,6 @@ async function partBrowser() {
     // the real sign-in client. Situation 1: the hub STARTS at the bare address "/" with a session. Situation 2: a person has just
     // signed in or signed up with the form on the hub, at an address with no "#..." part. In both, only after GET /api/me
     // answered 200. Everything else must stay on the hub.
-    const WORD = "an-invented-one-time-word";   // what the sign-in service puts on the address when it returns from Google
     const ctxL = await openContext(1440, 900), land = await ctxL.newPage();
     A.session = true; A.as = "owner"; S.jwks = goodKeys; S.table = rows();
     await land.goto(SITE.origin + "/health");
@@ -2046,7 +2168,7 @@ async function partBrowser() {
     check("the bare address \"/\" with a session: the hub asks the sign-in service who is signed in, then GET /api/me ONCE with the session token, gets 200, and sends the browser on to /dashboard - where the figures are drawn, with a calm console and no policy violation. Before it left, the hub asked the site for itself, its two scripts and /api/me, and nothing else",
       sentOn && land.url() === DASH && same(byHub.map((r) => r.method + " " + r.path).sort(), ["GET /", "GET /api/me", "GET /app.js", "GET /theme.js"]) && byHub.filter((r) => r.bearer).map((r) => r.path).join() === "/api/me"
       && d.auth[0] === "GET /neondb/auth/get-session" && d.auth.every((x) => x === "GET /neondb/auth/get-session" || x === "GET /neondb/auth/token") && calm(d) && LP.policy.length === 0 && linked(LP), land.url() + " " + tell(d));
-    check("... the hub drew nothing of its own before it left: neither its sign-in form nor its home page was on screen for a moment", sentOn && W.drew.slice(k).length === 0, "drew: " + W.drew.slice(k).join());
+    check("... the hub drew nothing of its own before it left: neither its sign-in form nor its home page was on screen for a moment, and its status line said nothing", sentOn && W.drew.slice(k).length === 0 && d.status.length === 0, "drew: " + W.drew.slice(k).join() + " said: " + JSON.stringify(d.status));
     const landKept = sentOn ? keptAfter(LP.kept) : { ok: false, said: "the browser was not sent on" };
     check("... and nothing was kept for the rule: on /dashboard the browser holds for the site only names the site already had - nothing in the tab's own storage, no cookie, no token. The hub decides anew each time it starts", landKept.ok, landKept.said);
     await land.goBack();
@@ -2113,8 +2235,8 @@ async function partBrowser() {
     await signInWith(land);
     const formOn = await waited((timeout) => land.waitForURL(DASH, { timeout })) && await drawn(land, "#fresh", EXPECT["#fresh"]);
     d = since(m);
-    check("a sign-in with the form at the bare address \"/\": the hub asks /api/me once with the new session's token, gets 200 and replaces itself with /dashboard - the figures are drawn, the hub drew nothing of its own on the way, and the browser's history is no longer than before",
-      formOn && land.url() === DASH && meAsked(d).length === 1 && meAsked(d)[0].bearer && W.drew.slice(k).length === 0 && (await land.evaluate(() => history.length)) === lenForm && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    check("a sign-in with the form at the bare address \"/\": the hub asks /api/me once with the new session's token, gets 200 and replaces itself with /dashboard - the figures are drawn, the hub drew nothing of its own on the way (its status line said \"Signing in…\" and nothing after it), and the browser's history is no longer than before",
+      formOn && land.url() === DASH && meAsked(d).length === 1 && meAsked(d)[0].bearer && W.drew.slice(k).length === 0 && same(d.status, ["Signing in…"]) && (await land.evaluate(() => history.length)) === lenForm && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
     const formKept = formOn ? keptAfter((await read(land)).kept) : { ok: false, said: "the browser was not sent on" };
     check("... and nothing was kept for that either: after the form's landing the browser holds for the site only names the site already had (the sign-in client's own note at most) - nothing in the tab's own storage, no cookie, no token", formKept.ok, formKept.said);
     // ... at a deep link: the hub stays and draws the page of that address
@@ -2146,7 +2268,7 @@ async function partBrowser() {
     const signUpOn = await waited((timeout) => land.waitForURL(DASH, { timeout })) && await drawn(land, "#fresh", EXPECT["#fresh"]);
     d = since(m);
     check("the page's other form, Create account, at \"/\": once the gate lets the new account in (GET /api/me, 200) the hub sends it on to /dashboard as well, having drawn nothing of its own",
-      signUpGate.up && signUpOn && land.url() === DASH && d.auth.includes("POST /neondb/auth/sign-up/email") && meAsked(d).length === 1 && W.drew.slice(k).length === 0 && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+      signUpGate.up && signUpOn && land.url() === DASH && d.auth.includes("POST /neondb/auth/sign-up/email") && meAsked(d).length === 1 && W.drew.slice(k).length === 0 && same(d.status, ["Creating the account…"]) && calm(d), land.url() + " drew: " + W.drew.slice(k).join() + " " + tell(d));
 
     // The return from Google sign-in. The hub asks Google to come back to the bare address (callbackURL: origin + "/"); the sign-in
     // service returns there with a one-time word on the address ("?neon_auth_session_verifier=..."), the sign-in client reads the
@@ -2163,8 +2285,77 @@ async function partBrowser() {
     A.session = false;
     const noGoogle = await opened(land, HUB + "?neon_auth_session_verifier=" + WORD, "#form-signin");
     check("... and the same address when the sign-in did not produce a session: the hub shows its sign-in form and stays (/api/me is not asked)", noGoogle.up && new URL(noGoogle.url).pathname === "/" && noGoogle.me === 0 && same(noGoogle.drew, ["gate"]), noGoogle.url + " drew: " + noGoogle.drew.join() + " " + tell(noGoogle.d));
+    // (12/10/2026, after the review) ... and the whole trip, from the BUTTON. Nothing held where the hub tells Google to come back
+    // to, and the words about it were wrong: a Google sign-in started at an address with a "#..." part does NOT stay there. The
+    // hub names the bare address from wherever the button is pressed (it always has), so the return is situation 1 and the
+    // account ends on the Main Dashboard. The stand-in plays the service and Google in one answer (startSignIn).
+    for (const [address, what] of [[HOME, "the home page's own address, with a \"#...\" part"], [HUB + "#db/overview", "a deep link"], [HUB, "the bare address"], [FROM, "where the Main Dashboard's notices lead"]]) {
+      A.session = false;
+      const gateG = await opened(land, address, "#form-signin"), n0 = A.social.length;
+      m = mark(); k = W.drew.length;
+      if (gateG.up) await land.click("#google");   // (no sign-in form: no button to press, and the check fails by its words)
+      const tripDone = gateG.up && await waited((timeout) => land.waitForURL(DASH, { timeout })) && await drawn(land, "#fresh", EXPECT["#fresh"]);
+      d = since(m);
+      const G = A.social.slice(n0);
+      check("\"Continue with Google\" pressed at \"" + address.slice(SITE.origin.length) + "\" (" + what + "): the hub asks the sign-in service ONCE for a Google sign-in that comes back to the bare address of the site (its origin and \"/\", nothing after it) - and the return ends on the Main Dashboard, address /dashboard with nothing after it: /api/me asked once, nothing of the hub drawn on the way back, and its status line said only \"Opening Google sign-in…\"",
+        gateG.up && G.length === 1 && G[0].provider === "google" && G[0].callbackURL === HUB && tripDone && land.url() === DASH && d.site.some((r) => r.path === "/?neon_auth_session_verifier=" + WORD) && meAsked(d).length === 1
+        && W.drew.slice(k).length === 0 && same(d.status, ["Opening Google sign-in…"]) && calm(d), land.url() + " asked for: " + JSON.stringify(G) + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+    }
     A.session = true;
     await ctxL.close();
+
+    // (12/10/2026, after the review) A sign-out in ANOTHER tab while this one waits for the gate's answer. The hub has drawn
+    // nothing then, and the word on the tabs' channel used to be dropped: when the wait ended in "stay" the tab came up signed
+    // in, and took away the flag of a sign-out that had not been confirmed. Two tabs of one browser: the first shows the hub's
+    // home page; the second is opened at the bare address and its GET /api/me is held by the test; the first signs out - the
+    // sign-in service confirms it, or does not; then the held request ends - dropped (the wait ends in "stay"), or let through
+    // and answered 200 (the wait ends in "go": the rule holds, and the Main Dashboard is the one that finds the session gone).
+    for (const [refused, answered] of [[true, false], [false, false], [false, true], [true, true]]) {
+      const ctxT = await openContext(1440, 900), one = await ctxT.newPage(), two = await ctxT.newPage();
+      A.session = true; A.as = "owner"; A.signOutRefused = refused;
+      await one.goto(HOME);
+      const oneUp = await visible(one, homeDrawn) && await visible(one, "#signout");
+      let letGo = () => {}, came = () => {}; const held = new Promise((done) => { letGo = done; }), reached = new Promise((done) => { came = done; });
+      await two.route(SITE.origin + "/api/me", async (route) => { came(); await held; try { if (answered) await route.continue(); else await route.abort("connectionreset"); } catch { /* the tab is gone */ } });
+      m = mark(); k = W.drew.length;
+      await two.goto(HUB, { waitUntil: "commit" });
+      const waiting = await Promise.race([reached.then(() => true), new Promise((done) => setTimeout(() => done(false), patience))]);
+      const before = waiting ? await two.evaluate(() => { const gate = document.getElementById("gate"), frame = document.getElementById("app"); return { gate: gate ? gate.hidden : null, app: frame ? frame.hidden : null }; }) : null;
+      const outAt = A.asked.length;
+      if (oneUp) await one.click("#signout");
+      const oneOut = oneUp && await visible(one, "#form-signin");
+      // the first tab has the service's answer: refused, it says so; confirmed, it has taken its flag away again. (The word on
+      // the channel was sent before the service was even asked, so the second tab has long heard it.)
+      const oneKnows = oneOut && await waited((timeout) => one.waitForFunction(([key, no]) => (no ? /did not confirm the sign-out/.test(document.getElementById("status").textContent) : localStorage.getItem(key) === null), [PENDING, refused], { timeout, polling: 50 }));
+      await one.waitForTimeout(300);
+      const flagThen = await one.evaluate((key) => localStorage.getItem(key), PENDING), outAsked = A.asked.slice(outAt).filter((x) => x === "POST /neondb/auth/sign-out").length;
+      const setUp = oneUp && waiting && before.gate === true && before.app === true && oneOut && oneKnows && outAsked >= 1 && flagThen === (refused ? "1" : null);
+      const story = "two tabs: the second starts at the bare address and waits for the gate's answer (nothing drawn yet); the first signs out and the sign-in service " + (refused ? "does NOT confirm it - the flag is set" : "confirms it") + "; then the second tab's request " + (answered ? "is answered 200" : "is dropped");
+      letGo();
+      if (!answered) {
+        const twoOut = waiting && await visible(two, "#form-signin");
+        await two.waitForTimeout(500);
+        d = since(m);
+        const T = await hubSays(two);
+        check(story + " - the second tab stays, and it stays signed OUT: its sign-in form with \"Signed out in another tab.\", at the bare address. It shows no account, asks for none of the hub's data, does not open /dashboard, and the flag is " + (refused ? "still there for the one who finishes that sign-out" : "not set"),
+          setUp && twoOut && T.status === "Signed out in another tab." && T.frameHidden === true && T.url === HUB && T.flag === flagThen && A.session === refused
+          && !d.site.some((r) => r.path === "/dashboard" || r.path.startsWith("/api/")) && W.drew.slice(k).every((x) => x === "gate") && d.outside.length === 0 && d.failed.length === 1 && d.failed[0].startsWith("GET " + SITE.origin + "/api/me "),
+          JSON.stringify({ oneUp, waiting, before, oneOut, oneKnows, outAsked, twoOut, T, flagThen, session: A.session }) + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+      } else {
+        const why = refused ? "pending" : "nosession", head = refused ? "This page stays signed out" : "Sign in to see the Main Dashboard";
+        const onDash = waiting && await waited((timeout) => two.waitForURL(DASH, { timeout })) && await ended(two, why);
+        await two.waitForTimeout(300);
+        d = since(m);
+        const P = await read(two), flagNow = await two.evaluate((key) => localStorage.getItem(key), PENDING);
+        check(story + " - the rule holds: the second tab goes on to /dashboard, and the hub has drawn nothing and shown no account. There the Main Dashboard's own script " + (refused ? "finds the flag and stays signed out (\"This page stays signed out\"; the flag is still there)" : "finds the session gone (\"Sign in to see the Main Dashboard\")")
+          + ": no figure, /api/dash never asked, and the notice's link leads to the hub at /?from=dashboard",
+          setUp && onDash && two.url() === DASH && over(P, why, head) && meAsked(d).length === 1 && !d.site.some((r) => r.path.startsWith("/api/") && r.path !== "/api/me") && W.drew.slice(k).every((x) => x === "gate")
+          && flagNow === flagThen && A.session === refused && d.failed.length === 0 && d.outside.length === 0,
+          two.url() + " " + JSON.stringify({ oneUp, waiting, before, oneOut, oneKnows, outAsked, onDash, flagThen, flagNow, session: A.session, notice: P.notice }) + " drew: " + W.drew.slice(k).join() + " " + tell(d));
+      }
+      A.signOutRefused = false; A.session = true;
+      await ctxT.close();
+    }
 
     // /api/me does not answer in time. The hub waits 8 seconds and no longer: then it is drawn as always, and an answer that
     // comes later moves nothing. The test browser's clock stands still and is moved by hand; the request is held by the test.

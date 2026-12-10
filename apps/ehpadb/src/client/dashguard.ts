@@ -4,7 +4,9 @@
 // run without the site's database and without its session handling, and the page then says what it says outside this site
 // ("Open this page inside claude.ai to read the database"). On this site that sentence is wrong. So this script puts everything
 // the page drew out of sight and shows the site's notice in its place: the page did not load completely, with a link that opens
-// /dashboard again.
+// /dashboard again and (12/10/2026, after the review) a second link, Applications, to the hub's home page ("/#home") - the bare
+// address of the site leads a signed-in person to /dashboard, so the way to the practice's other applications and to Sign out
+// must be on the notice itself (src/client/dashnotice.ts holds the words and both addresses, fixed texts).
 // When dashshim.ts did run it leaves a mark on <html> (data-ehpa-shim="on") and this script does nothing at all: a file of the
 // PAGE that did not arrive is then dashshim.ts's to notice (it hears the failed load), and it shows the same notice.
 // What the page drew is kept in the document, unseen (not removed): no figure can be in it - without dashshim.ts the page was
