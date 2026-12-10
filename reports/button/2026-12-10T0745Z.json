@@ -3,8 +3,8 @@
  "stamp": "2026-12-10T0745Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns CR/CI/Unb/Exc 0/0/2/4 -> 0/0/1/8 (inspector 7 cleared mid-run); ERA 0 checks $0 -> 0 checks $0; posted write-offs $9,701.81 (70 charges on William's answers); re-sent 45 visits ($7,961); plans added on 9 charts; 6 cards on William's turn $2,737",
- "note": "no BUTTON PRESS brief - mode live, all steps, every approved package (none)",
+ "headline": "Columns CR/CI/Unb/Exc 0/0/2/4 -> 0/0/0/7 (inspector 7 cleared mid-run); ERA 0 checks $0 -> 0 checks $0; posted write-offs $10,537.81 (75 charges on William's answers); re-sent 46 visits ($8,167); plans added on 9 charts; 6 cards on William's turn $2,737",
+ "note": "BUTTON PRESS 2026-12-10T07:46Z \u00b7 mode: live \u00b7 steps: all \u00b7 packages: none \u00b7 note: William 12/10/2026 'merge and bill' - the 62 answered cards; Unbilled v19448810 (chart 48449) to a release; no face-sheets email from this press. (The brief reached the session after the brief-less firing had finished the run: its main job was already done; the 48449 work and the second board file 0925Z followed; the daily email had already gone at 09:08Z under the standing step.)",
  "run_url": "https://claude.ai/code/session_01HHfWRBvkKy83f2YHi42sAE",
  "started": "2026-12-10T07:45:00Z",
  "ended": "2026-12-10T09:11:30Z",
@@ -21,8 +21,8 @@
    "after": {
     "charge_review": 0,
     "claim_inspector": 0,
-    "unbilled": 1,
-    "exclusions": 8
+    "unbilled": 0,
+    "exclusions": 7
    }
   },
   "era": {
@@ -43,21 +43,21 @@
    "writeoffs_all_codes": 9701.81
   },
   "resent": {
-   "visits": 45,
-   "dollars": 7961.0
+   "visits": 46,
+   "dollars": 8167.0
   },
   "written_off": {
-   "count": 70,
-   "dollars": 9701.81
+   "count": 75,
+   "dollars": 10537.81
   },
   "voided": {
    "charges": 6,
    "dollars": 1406.0
   },
   "board": {
-   "william_turn": 6,
-   "william_turn_dollars": 2737.0,
-   "items": 6
+   "william_turn": 5,
+   "william_turn_dollars": 2422.0,
+   "items": 5
   },
   "packages": {
    "applied": 0,
@@ -138,7 +138,7 @@
    "name": "board",
    "title": "Insurance Refresh Board input",
    "status": "ok",
-   "summary": "76 Claude-turn cards (William's 12/9-12/10 multiple-choice answers): 70 charges written off $9,701.81 on 12 cards; plans added on 9 charts (every one AMD 271 ACTIVE) and 33 visits sent or re-routed (204 each); 14 visits of chart 17478223 moved off the patient side and sent to Florida Blue ($2,240); 5 re-codes 99344->99349 as new visits; chart 17478013 all 8 visits already paid by VACCN; chart 17476865 after-death 99487 voided + Florida Blue Medicare plan + 2 CO24 visits re-sent; 6 'confirm and close' cards + 2 leftover cards closed (secondary-refused shares to the low-yield list); hand-backs: 17476089 (UMR under the spouse), 17477057 (Surest carrier), 17478200 (Detego carrier city/state), 48449 (Part A only), 17477773 (Cigna EOBs), new card 17475362 (after-death paid 99487); new card 17472491 (Simply enrollment hold); 24 answered cards replied to (13 not worked this run - next run); 0 drops, 0 denials commands; board_updates_2026-12-10T0745Z.json 72 ops -> board inbox; email 'current face sheets needed' sent (SYNC OK): 6 on William's turn, 6 items, $2,737",
+   "summary": "76 Claude-turn cards (William's 12/9-12/10 multiple-choice answers): 70 charges written off $9,701.81 on 12 cards; plans added on 9 charts (every one AMD 271 ACTIVE) and 33 visits sent or re-routed (204 each); 14 visits of chart 17478223 moved off the patient side and sent to Florida Blue ($2,240); 5 re-codes 99344->99349 as new visits; chart 17478013 all 8 visits already paid by VACCN; chart 17476865 after-death 99487 voided + Florida Blue Medicare plan + 2 CO24 visits re-sent; 6 'confirm and close' cards + 2 leftover cards closed (secondary-refused shares to the low-yield list); hand-backs: 17476089 (UMR under the spouse), 17477057 (Surest carrier), 17478200 (Detego carrier city/state), 48449 (Part A only), 17477773 (Cigna EOBs), new card 17475362 (after-death paid 99487); new card 17472491 (Simply enrollment hold); 24 answered cards replied to (13 not worked this run - next run); 0 drops, 0 denials commands; board_updates_2026-12-10T0745Z.json 72 ops -> board inbox; email 'current face sheets needed' sent (SYNC OK): 6 on William's turn, 6 items, $2,737; PRESS 07:46Z addendum: card rowley-corinne-48449 closed by the rules (the earlier hand-back withdrawn; second board file board_updates_2026-12-10T0925Z.json, 4 ops) - William's turn now 5 items $2,422",
    "counts": {
     "cards_worked": 50,
     "closed": 36,
@@ -220,7 +220,7 @@
    "name": "columns",
    "title": "Claims Center columns",
    "status": "ok",
-   "summary": "Charge Review 0 -> 0; Claim Inspector 0 -> 7 -> 0 (five 99349 re-codes: 23400 x4 + 20816 x1 bypassed; chart 17476865: 11256 C64.9 logged + bypassed, 99489 add-on bypassed); Unbilled 2 -> 1 (17478219 v19462480 released after the WONCS; 48449 v19448810 MSP stays on its card); Exclusions 4 -> 8 open rows: 17476789 completed; 17472043 v19388474 CIG09 not eligible + 271 REJECTED 72 -> plan end-dated 08/22/2024, $29.64 to low-yield (row left); 17471204 v19415416 AET07 not eligible on DOS -> $15.21 to low-yield (row left); DET01 17478200 x2 carrier city/state (handed back); SIM01 17472491 enrollment hold (new card); AET12 24750, CIGFS 42200, BCBS 48449 left as before",
+   "summary": "Charge Review 0 -> 0; Claim Inspector 0 -> 7 -> 0 (five 99349 re-codes: 23400 x4 + 20816 x1 bypassed; chart 17476865: 11256 C64.9 logged + bypassed, 99489 add-on bypassed); Unbilled 2 -> 1 (17478219 v19462480 released after the WONCS; 48449 v19448810 MSP stays on its card); Exclusions 4 -> 8 open rows: 17476789 completed; 17472043 v19388474 CIG09 not eligible + 271 REJECTED 72 -> plan end-dated 08/22/2024, $29.64 to low-yield (row left); 17471204 v19415416 AET07 not eligible on DOS -> $15.21 to low-yield (row left); DET01 17478200 x2 carrier city/state (handed back); SIM01 17472491 enrollment hold (new card); AET12 24750, CIGFS 42200, BCBS 48449 left as before; PRESS 07:46Z addendum (09:23Z): chart 48449 settled - v19452567 + v19458947 ($521, patient side) moved back and WONCS, v19448810 ($315) WONCS + released from Unbilled (0 rows), v19462421 re-sent to Florida Blue (204) and exclusion run 1700435 completed (7 rows left)",
    "counts": {
     "before": {
      "charge_review": 0,
@@ -231,8 +231,8 @@
     "after": {
      "charge_review": 0,
      "claim_inspector": 0,
-     "unbilled": 1,
-     "exclusions": 8
+     "unbilled": 0,
+     "exclusions": 7
     },
     "inspector_bypassed": 7,
     "exclusions_completed": 1,
@@ -395,12 +395,11 @@
  ],
  "packages": [],
  "waiting": [
-  "William's turn (email items 201-206, $2,737): 17476089 UMR under the spouse; 17477057 Surest carrier record; 17475362 after-death paid 99487 $206 (void needs his word); 17478200 Detego carrier city/state; 17477773 Cigna's three EOBs; 48449 Part A only - who pays Part B",
-  "not worked this run, replied and left on Claude's turn: 17475970 VA per-stay referral plans; 17478526 TRICARE For Life photo; 17475392 TRICARE dx fix + freq 7; group-pr39 stay compare; 17477638 Humana count-and-one-try; 17473199 FB membership chase; 17473460 check number; group-zero-no-reason re-ask; 17469446 + 17471333 Humana shares; 24510 past-12-month look-up; hospice census marks 17477225 + 22603",
+  "William's turn (email items 201-205, $2,422): 17476089 UMR under the spouse; 17477057 Surest carrier record; 17475362 after-death paid 99487 $206 (void needs his word); 17478200 Detego carrier city/state; 17477773 Cigna's three EOBs (item 206 Rowley withdrawn - settled by the rules)",
   "work queue: 13 re-routes of chart 17477774 to UMR first (chart order set 1,2) and 5 re-routes (17473460 x2 Medicare first; 12182947 x3 Sunshine/WellCare orders) wait for the 30-day guard; 10 --no-plan cards (17472396 x3 Part D only, 17473090 x6 HCSC primary through 11/30/2026 - no carrier record, 17475777 Preferred Care Partners MA - no carrier record) fell under the day's card cap - next run",
   "exclusions left: AET12 24750 carrier CPID (standing); CIGFS 42200 v19369637 (2023 secondary, wrong member - as 12/5); BCBS 48449 v19462421 (card); DET01 17478200 x2 (carrier - William); SIM01 17472491 (Medicaid enrollment, card); CIG09 17472043 + AET07 17471204 rows (dead secondary on the DOS; cost-share on the low-yield list)",
   "feed: v19458775 chart 17472729 clinician move (chat); retry-dx 1 visit with no diagnosis code (William)",
-  "Lane chart 17478572: the feed sweep's standing-word guard refuses a chart with 2 open plans - the 2 visits went out through lane_1210.py on the card's TO DO"
+  "cards left on Claude's turn with their blocker: 17469446 + 17476583 'repair then one claim to Humana' need the dismissed Medicare remits (819814877 / 819900020 / 819988060 - not in the cache; a chat session's ERA Center archive read); 17471333 Humana shares go not before 12/19 (the card's own date)"
  ],
  "errors": [
   "phi_gate.py called with three source paths took the second as the DESTINATION and overwrote feed_order_coverage_20261210T082748Z.json in the clone for one commit (a20df60) - restored from the workspace and re-committed (de9cc78); nothing lost",

@@ -1,0 +1,63 @@
+{
+ "stamp": "2026-12-10T0745Z",
+ "live": true,
+ "rows": [
+  {
+   "visit": "19452567",
+   "cid": "23362875",
+   "cpt": "pcode492676",
+   "ins": 0.0,
+   "pat": 206.0,
+   "moved": "moved 206.00 -> {'patbalance': '0.00', 'insbalance': '206.00', 'insorder': '2'}",
+   "wonc": 206.0,
+   "ok": true,
+   "result": "LIVE <?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-5fnmp\" lst=\"12/10/2026 01:23:23\"><Resu"
+  },
+  {
+   "visit": "19458947",
+   "cid": "23371223",
+   "cpt": "pcode492676",
+   "ins": 0.0,
+   "pat": 206.0,
+   "moved": "moved 315.00 -> {'patbalance': '0.00', 'insbalance': '206.00', 'insorder': '2'}",
+   "wonc": 206.0,
+   "ok": true,
+   "result": "LIVE <?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-5fnmp\" lst=\"12/10/2026 01:23:31\"><Resu"
+  },
+  {
+   "visit": "19458947",
+   "cid": "23371224",
+   "cpt": "pcode492677",
+   "ins": 109.0,
+   "pat": 0.0,
+   "wonc": 109.0,
+   "ok": true,
+   "result": "LIVE <?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-xjz6b\" lst=\"12/10/2026 01:23:34\"><Resu"
+  },
+  {
+   "visit": "19448810",
+   "cid": "23358225",
+   "cpt": "pcode492676",
+   "ins": 206.0,
+   "pat": 0.0,
+   "wonc": 206.0,
+   "ok": true,
+   "result": "LIVE <?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-f5png\" lst=\"12/10/2026 01:23:36\"><Resu"
+  },
+  {
+   "visit": "19448810",
+   "cid": "23358226",
+   "cpt": "pcode492677",
+   "ins": 109.0,
+   "pat": 0.0,
+   "wonc": 109.0,
+   "ok": true,
+   "result": "LIVE <?xml version='1.0' encoding='ISO-8859-1'?><PPMDResults s=\"advancedmd-api-processrequest-3-844db7d4dc-xjz6b\" lst=\"12/10/2026 01:23:38\"><Resu"
+  },
+  {
+   "visit": "19462421",
+   "cid": "23375541",
+   "resend": "freq1 + rebill seq 2 -> 204"
+  }
+ ]
+}

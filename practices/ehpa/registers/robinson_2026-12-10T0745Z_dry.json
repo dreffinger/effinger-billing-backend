@@ -1,0 +1,64 @@
+{
+ "stamp": "2026-12-10T0745Z",
+ "live": false,
+ "rows": [
+  {
+   "visit": "19452567",
+   "cid": "23362875",
+   "cpt": "pcode492676",
+   "ins": 0.0,
+   "pat": 206.0,
+   "moved": "DRY move 206.00 seq 2",
+   "wonc": 206.0,
+   "ok": false,
+   "result": "DRY over-apply: pay 0.00 + wo 206.00 > insbalance 0.00"
+  },
+  {
+   "visit": "19458947",
+   "cid": "23371223",
+   "cpt": "pcode492676",
+   "ins": 0.0,
+   "pat": 206.0,
+   "moved": "DRY move 315.00 seq 2",
+   "wonc": 206.0,
+   "ok": false,
+   "result": "DRY over-apply: pay 0.00 + wo 206.00 > insbalance 0.00"
+  },
+  {
+   "visit": "19458947",
+   "cid": "23371224",
+   "cpt": "pcode492677",
+   "ins": 0.0,
+   "pat": 109.0,
+   "moved": "DRY move 315.00 seq 2",
+   "wonc": 109.0,
+   "ok": false,
+   "result": "DRY over-apply: pay 0.00 + wo 109.00 > insbalance 0.00"
+  },
+  {
+   "visit": "19448810",
+   "cid": "23358225",
+   "cpt": "pcode492676",
+   "ins": 206.0,
+   "pat": 0.0,
+   "wonc": 206.0,
+   "ok": true,
+   "result": "DRY DRY bal 206.00 prof prof13 pid 48449 -> pay 0.00 wo 206.00"
+  },
+  {
+   "visit": "19448810",
+   "cid": "23358226",
+   "cpt": "pcode492677",
+   "ins": 109.0,
+   "pat": 0.0,
+   "wonc": 109.0,
+   "ok": true,
+   "result": "DRY DRY bal 109.00 prof prof13 pid 48449 -> pay 0.00 wo 109.00"
+  },
+  {
+   "visit": "19462421",
+   "cid": "23375541",
+   "resend": "DRY freq1 + rebill seq 2 (Florida Blue)"
+  }
+ ]
+}
