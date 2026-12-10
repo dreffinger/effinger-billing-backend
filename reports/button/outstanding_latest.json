@@ -1,34 +1,34 @@
 {
  "schema": "outstanding-claims/1",
- "at": "2026-12-10T08:40:09Z",
+ "at": "2026-12-10T18:47:38Z",
  "as_of": "2026-12-10",
- "total": 358083.37,
- "visits": 2790,
- "charts": 508,
+ "total": 357203.05,
+ "visits": 2781,
+ "charts": 505,
  "over_365": {
   "n": 516,
   "dollars": 24741.26
  },
  "by_bucket": {
   "0-30": {
-   "n": 786,
-   "dollars": 160320.18
+   "n": 785,
+   "dollars": 160114.18
   },
   "31-60": {
-   "n": 386,
-   "dollars": 61335.06
+   "n": 382,
+   "dollars": 61261.66
   },
   "61-90": {
-   "n": 220,
-   "dollars": 29963.1
+   "n": 219,
+   "dollars": 29943.18
   },
   "91-180": {
-   "n": 360,
-   "dollars": 34061.73
+   "n": 359,
+   "dollars": 33901.73
   },
   "181-365": {
-   "n": 522,
-   "dollars": 47662.04
+   "n": 520,
+   "dollars": 47241.04
   },
   "over 365": {
    "n": 516,
@@ -39,13 +39,13 @@
   {
    "carrier": "FLO02",
    "name": "[name]",
-   "n": 1298,
-   "dollars": 168313.53,
+   "n": 1297,
+   "dollars": 168153.53,
    "buckets": {
     "0-30": 93128.98,
     "31-60": 19084.06,
     "61-90": 8071.73,
-    "91-180": 19100.34,
+    "91-180": 18940.34,
     "181-365": 23124.87,
     "over 365": 5803.55
    },
@@ -99,10 +99,10 @@
   {
    "carrier": "BCBS",
    "name": "[name]",
-   "n": 330,
-   "dollars": 19134.93,
+   "n": 329,
+   "dollars": 18928.93,
    "buckets": {
-    "0-30": 4805.45,
+    "0-30": 4599.45,
     "31-60": 5875.09,
     "61-90": 1428.15,
     "91-180": 1594.92,
@@ -114,12 +114,12 @@
   {
    "carrier": "HUM01",
    "name": "[name]",
-   "n": 76,
-   "dollars": 11675.4,
+   "n": 71,
+   "dollars": 11582.08,
    "buckets": {
     "0-30": 2677.86,
-    "31-60": 4297.52,
-    "61-90": 2282.06,
+    "31-60": 4224.12,
+    "61-90": 2262.14,
     "91-180": 414.55,
     "181-365": 1826.63,
     "over 365": 176.78
@@ -187,21 +187,6 @@
    "oldest_days": 831
   },
   {
-   "carrier": "CIG09",
-   "name": "CIGNA HEALTH PLANS HMO/PPO/OTR",
-   "n": 23,
-   "dollars": 2810.02,
-   "buckets": {
-    "0-30": 0.0,
-    "31-60": 17.37,
-    "61-90": 1144.01,
-    "91-180": 1198.0,
-    "181-365": 421.0,
-    "over 365": 29.64
-   },
-   "oldest_days": 839
-  },
-  {
    "carrier": "MCAD",
    "name": "[name]",
    "n": 48,
@@ -230,6 +215,21 @@
     "over 365": 0.0
    },
    "oldest_days": 87
+  },
+  {
+   "carrier": "CIG09",
+   "name": "CIGNA HEALTH PLANS HMO/PPO/OTR",
+   "n": 21,
+   "dollars": 2389.02,
+   "buckets": {
+    "0-30": 0.0,
+    "31-60": 17.37,
+    "61-90": 1144.01,
+    "91-180": 1198.0,
+    "181-365": 0.0,
+    "over 365": 29.64
+   },
+   "oldest_days": 839
   },
   {
    "carrier": "AET07",
@@ -760,8 +760,8 @@
   },
   {
    "month": "2026-05",
-   "n": 97,
-   "dollars": 5962.01
+   "n": 95,
+   "dollars": 5541.01
   },
   {
    "month": "2026-06",
@@ -775,8 +775,8 @@
   },
   {
    "month": "2026-08",
-   "n": 130,
-   "dollars": 12706.85
+   "n": 129,
+   "dollars": 12546.85
   },
   {
    "month": "2026-09",
@@ -785,13 +785,13 @@
   },
   {
    "month": "2026-10",
-   "n": 334,
-   "dollars": 51237.62
+   "n": 329,
+   "dollars": 51144.3
   },
   {
    "month": "2026-11",
-   "n": 733,
-   "dollars": 146495.28
+   "n": 732,
+   "dollars": 146289.28
   },
   {
    "month": "2026-12",
@@ -9229,14 +9229,6 @@
    "dos": "2026-05-17"
   },
   {
-   "visitid": 19442858,
-   "patientid": 17470791,
-   "carriercode": "CIG09",
-   "insbalance": 310.0,
-   "days": 206,
-   "dos": "2026-05-18"
-  },
-  {
    "visitid": 19442869,
    "patientid": 17469446,
    "carriercode": "FLO02",
@@ -9251,14 +9243,6 @@
    "insbalance": 14.38,
    "days": 206,
    "dos": "2026-05-18"
-  },
-  {
-   "visitid": 19442855,
-   "patientid": 17470791,
-   "carriercode": "CIG09",
-   "insbalance": 111.0,
-   "days": 205,
-   "dos": "2026-05-19"
   },
   {
    "visitid": 19442874,
@@ -12005,14 +11989,6 @@
    "dos": "2026-08-23"
   },
   {
-   "visitid": 19452955,
-   "patientid": 17474741,
-   "carriercode": "FLO02",
-   "insbalance": 160.0,
-   "days": 109,
-   "dos": "2026-08-23"
-  },
-  {
    "visitid": 19452609,
    "patientid": 17477497,
    "carriercode": "FLO02",
@@ -14309,14 +14285,6 @@
    "dos": "2026-10-08"
   },
   {
-   "visitid": 19459262,
-   "patientid": 17469446,
-   "carriercode": "HUM01",
-   "insbalance": 19.92,
-   "days": 63,
-   "dos": "2026-10-08"
-  },
-  {
    "visitid": 19457472,
    "patientid": 17474046,
    "carriercode": "SIM01",
@@ -14441,14 +14409,6 @@
    "patientid": 17472594,
    "carriercode": "WEL04",
    "insbalance": 19.92,
-   "days": 59,
-   "dos": "2026-10-12"
-  },
-  {
-   "visitid": 19459271,
-   "patientid": 17469446,
-   "carriercode": "HUM01",
-   "insbalance": 13.64,
    "days": 59,
    "dos": "2026-10-12"
   },
@@ -14585,14 +14545,6 @@
    "patientid": 17476869,
    "carriercode": "FLO02",
    "insbalance": 21.8,
-   "days": 56,
-   "dos": "2026-10-15"
-  },
-  {
-   "visitid": 19459277,
-   "patientid": 17469446,
-   "carriercode": "HUM01",
-   "insbalance": 19.92,
    "days": 56,
    "dos": "2026-10-15"
   },
@@ -14769,14 +14721,6 @@
    "patientid": 17476358,
    "carriercode": "SUN01",
    "insbalance": 21.8,
-   "days": 52,
-   "dos": "2026-10-19"
-  },
-  {
-   "visitid": 19459274,
-   "patientid": 17469446,
-   "carriercode": "HUM01",
-   "insbalance": 19.92,
    "days": 52,
    "dos": "2026-10-19"
   },
@@ -15601,14 +15545,6 @@
    "patientid": 17477650,
    "carriercode": "MCAD",
    "insbalance": 21.8,
-   "days": 49,
-   "dos": "2026-10-22"
-  },
-  {
-   "visitid": 19459301,
-   "patientid": 17469446,
-   "carriercode": "HUM01",
-   "insbalance": 19.92,
    "days": 49,
    "dos": "2026-10-22"
   },
@@ -20583,14 +20519,6 @@
   {
    "visitid": 19462424,
    "patientid": 17477498,
-   "carriercode": "BCBS",
-   "insbalance": 206.0,
-   "days": 16,
-   "dos": "2026-11-24"
-  },
-  {
-   "visitid": 19462421,
-   "patientid": 48449,
    "carriercode": "BCBS",
    "insbalance": 206.0,
    "days": 16,

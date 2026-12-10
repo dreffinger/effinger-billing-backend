@@ -1,0 +1,390 @@
+{
+ "schema": "button-run/1",
+ "stamp": "2026-12-10T1839Z",
+ "mode": "live",
+ "status": "ok",
+ "headline": "Columns 0/0/0/2 -> 0/0/0/2; ERA 1 checks $93.32 -> 0 checks $0.00; recovered this week $371.30 on 16 claims",
+ "note": "columns run 1:39 PM ET 12/10",
+ "run_url": "",
+ "started": "2026-12-10T18:43:44Z",
+ "ended": "2026-12-10T18:54:05Z",
+ "summary": {
+  "columns": {
+   "before": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 0,
+    "exclusions": 2
+   },
+   "after": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 0,
+    "exclusions": 2
+   }
+  },
+  "era": {
+   "before": {
+    "checks": 1,
+    "unposted": 93.32
+   },
+   "after": {
+    "checks": 0,
+    "unposted": 0
+   }
+  },
+  "posted": {
+   "pay": 93.32,
+   "woins": 0.0,
+   "wocaid2nd": 0.0,
+   "wolate": 0.0
+  },
+  "resent": {
+   "visits": 0,
+   "dollars": 0.0
+  },
+  "written_off": {
+   "count": 0,
+   "dollars": 0.0
+  },
+  "packages": {
+   "applied": 0,
+   "refused": 0,
+   "skipped": 0
+  },
+  "outstanding": {
+   "total": 357203.05,
+   "visits": 2781,
+   "charts": 505,
+   "over_365": {
+    "n": 516,
+    "dollars": 24741.26
+   }
+  },
+  "denials": {
+   "visits": 7892,
+   "actionable": 57,
+   "actionable_amt": 10916.0,
+   "asof": "2026-12-10 18:53 UTC",
+   "recovered": {
+    "week": "2026-12-07..2026-12-13",
+    "recovered": 371.3,
+    "claims": 16,
+    "resent": 8590.45,
+    "written_off": {},
+    "written_off_total": 0,
+    "line": "Recovered this week (12/07 - 12/13): $371.30 on 16 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $8590.45; written off $0.00 by code (none)"
+   }
+  }
+ },
+ "steps": [
+  {
+   "name": "bootstrap",
+   "title": "Workspace from the repository",
+   "status": "ok",
+   "summary": "1595 helpers into /home/claude/unbilled",
+   "counts": {
+    "helpers copied": 1595,
+    "registers": 3075,
+    "python": "/usr/local/bin/python3"
+   },
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-10T18:43:44Z",
+   "ended": "2026-12-10T18:43:45Z"
+  },
+  {
+   "name": "columns",
+   "title": "Claims Center columns",
+   "status": "ok",
+   "summary": "CR 0->0, CI 0->0, Unbilled 0->0, Exclusions 2->2",
+   "counts": {
+    "charge review": 0,
+    "claim inspector": 0,
+    "unbilled": 0,
+    "exclusions": 2,
+    "inspector advisories to bypass": 0,
+    "inspector held (not advisory)": 0,
+    "inspector bypasses sent": 0,
+    "unbilled reason-code rows": 0,
+    "unbilled prior-payor rows": 0,
+    "unbilled rows left alone": 0,
+    "unbilled released": 0,
+    "exclusions dup run 1700294": 0,
+    "exclusions crossover run 1700294": "see log",
+    "exclusions dup run 1700415": 0,
+    "exclusions crossover run 1700415": "see log"
+   },
+   "dollars": {},
+   "lines": [
+    {
+     "column": "exclusions run 1700294",
+     "kind": "AET12 CH FH  PREF0288:INVALID PAYER ID/CPID    814723941",
+     "visits": 1,
+     "ids": "v19455937"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "CIGFS PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HA",
+     "visits": 1,
+     "ids": "v19369637"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-10T18:43:45Z",
+   "ended": "2026-12-10T18:47:14Z"
+  },
+  {
+   "name": "era",
+   "title": "ERA posting",
+   "status": "ok",
+   "summary": "1 checks / $93.32 -> 0 checks / $0.00",
+   "counts": {
+    "era_post lines": 1,
+    "checks the Post button posted or was offered": 1,
+    "co45 lines corrected": 0,
+    "co45 lines for review": 5,
+    "fallback posted": 0,
+    "checks dismissed": 1,
+    "checks held": 0,
+    "denial lines recorded": 3
+   },
+   "dollars": {
+    "unposted before": 93.32,
+    "unposted after": 0,
+    "posted this run": 93.32
+   },
+   "lines": [
+    {
+     "check": 1053811,
+     "payer": "HUMANA",
+     "checknumber": "209211699261209",
+     "amount": 0.0,
+     "unposted": 93.32,
+     "stage": "before"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-10T18:47:14Z",
+   "ended": "2026-12-10T18:47:36Z"
+  },
+  {
+   "name": "packages",
+   "title": "Approval packages",
+   "status": "ok",
+   "summary": "no approved package in the register",
+   "counts": {},
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-10T18:47:36Z",
+   "ended": "2026-12-10T18:47:36Z"
+  },
+  {
+   "name": "outstanding",
+   "title": "Outstanding claims summary",
+   "status": "ok",
+   "summary": "2781 visits on 505 charts, $357203.05 open; 516 over a year ($24741.26)",
+   "counts": {
+    "visits": 2781,
+    "charts": 505,
+    "over 365 days": 516
+   },
+   "dollars": {
+    "open insurance balance": 357203.05,
+    "over 365 days": 24741.26
+   },
+   "lines": [
+    {
+     "carrier": "FLO02",
+     "name": "[name]",
+     "visits": 1297,
+     "dollars": 168153.53,
+     "oldest_days": 1053
+    },
+    {
+     "carrier": "UNI20",
+     "name": "[name]",
+     "visits": 298,
+     "dollars": 57281.58,
+     "oldest_days": 1217
+    },
+    {
+     "carrier": "FLO99",
+     "name": "[name]",
+     "visits": 185,
+     "dollars": 32427.76,
+     "oldest_days": 458
+    },
+    {
+     "carrier": "UHCMA",
+     "name": "[name]",
+     "visits": 110,
+     "dollars": 22787.4,
+     "oldest_days": 1190
+    },
+    {
+     "carrier": "BCBS",
+     "name": "[name]",
+     "visits": 329,
+     "dollars": 18928.93,
+     "oldest_days": 1088
+    },
+    {
+     "carrier": "HUM01",
+     "name": "[name]",
+     "visits": 71,
+     "dollars": 11582.08,
+     "oldest_days": 694
+    },
+    {
+     "carrier": "CAP07",
+     "name": "[name]",
+     "visits": 42,
+     "dollars": 9785.0,
+     "oldest_days": 307
+    },
+    {
+     "carrier": "SIM01",
+     "name": "[name]",
+     "visits": 28,
+     "dollars": 6023.0,
+     "oldest_days": 81
+    },
+    {
+     "carrier": "SUN01",
+     "name": "[name]",
+     "visits": 41,
+     "dollars": 4443.46,
+     "oldest_days": 286
+    },
+    {
+     "carrier": "TRI05",
+     "name": "[name]",
+     "visits": 82,
+     "dollars": 2854.58,
+     "oldest_days": 831
+    },
+    {
+     "carrier": "MCAD",
+     "name": "[name]",
+     "visits": 48,
+     "dollars": 2711.91,
+     "oldest_days": 99
+    },
+    {
+     "carrier": "UMR",
+     "name": "[name]",
+     "visits": 17,
+     "dollars": 2631.0,
+     "oldest_days": 87
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-10T18:47:36Z",
+   "ended": "2026-12-10T18:47:38Z"
+  },
+  {
+   "name": "denials",
+   "title": "Working Denials refresh",
+   "status": "ok",
+   "summary": "7892 denied visits on 896 charts; 57 actionable $10916.00 (53 inside 12 months $10126.00); WRITTEN-OFF 3029, RESOLVED 4629, RESUBMITTED 162, OPEN 72; Recovered this week (12/07 - 12/13): $371.30 on 16 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $8590.45; written off $0.00 by code (none)",
+   "counts": {
+    "charts read": 896,
+    "denial lines": 13244,
+    "visits": 7892,
+    "actionable": 57,
+    "inside 12 months": 53,
+    "status WRITTEN-OFF": 3029,
+    "status RESOLVED": 4629,
+    "status RESUBMITTED": 162,
+    "status OPEN": 72,
+    "recovered claims": 16
+   },
+   "dollars": {
+    "actionable": 10916.0,
+    "inside 12 months": 10126.0,
+    "resubmitted": 29553.42,
+    "resolved since": 706944.3,
+    "recovered this week": 371.3
+   },
+   "lines": [
+    {
+     "disposition": "COB",
+     "visits": 2362,
+     "dollars": 379190.15,
+     "patients": 210
+    },
+    {
+     "disposition": "CRED",
+     "visits": 1357,
+     "dollars": 228894.3,
+     "patients": 135
+    },
+    {
+     "disposition": "FIX",
+     "visits": 1295,
+     "dollars": 203171.23,
+     "patients": 219
+    },
+    {
+     "disposition": "REVIEW",
+     "visits": 1043,
+     "dollars": 166724.27,
+     "patients": 234
+    },
+    {
+     "disposition": "DUPLICATE",
+     "visits": 485,
+     "dollars": 92027.14,
+     "patients": 220
+    },
+    {
+     "disposition": "INFO",
+     "visits": 323,
+     "dollars": 53251.35,
+     "patients": 52
+    },
+    {
+     "disposition": "TIMELY",
+     "visits": 216,
+     "dollars": 36619.38,
+     "patients": 94
+    },
+    {
+     "disposition": "CONTRACTUAL",
+     "visits": 466,
+     "dollars": 31956.18,
+     "patients": 67
+    },
+    {
+     "disposition": "PATIENT",
+     "visits": 264,
+     "dollars": 23984.21,
+     "patients": 127
+    },
+    {
+     "disposition": "WRITEOFF",
+     "visits": 61,
+     "dollars": 12566.0,
+     "patients": 24
+    },
+    {
+     "disposition": "UNCLASSIFIED",
+     "visits": 20,
+     "dollars": 3466.0,
+     "patients": 13
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-10T18:47:38Z",
+   "ended": "2026-12-10T18:54:05Z"
+  }
+ ],
+ "packages": [],
+ "waiting": [
+  "ERA CO-45 pass after the Post button: 5 line(s) left for review (registers/era_co45_relink_*)"
+ ],
+ "errors": []
+}
