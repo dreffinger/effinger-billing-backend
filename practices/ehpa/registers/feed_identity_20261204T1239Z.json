@@ -1,0 +1,87 @@
+{
+ "stamp": "20261204T1239Z",
+ "at": "2026-12-04T12:46:07.104173Z",
+ "identity_rule": "2026-11-26.6",
+ "counts": {
+  "known from the patient map": 20,
+  "looked up": 4,
+  "new charts": 3,
+  "for William": 0,
+  "no chart": 0
+ },
+ "repointed": [],
+ "patients": [
+  {
+   "feed_ids": [
+    "66436b2da09d51707e78c5bd"
+   ],
+   "chart": "pat17471619",
+   "status": "FOUND",
+   "new_chart": false,
+   "rule": 1,
+   "why": "matched by the Claimocity id on the chart",
+   "flags": [],
+   "candidates": [
+    "pat17471619"
+   ],
+   "evidence": [
+    "mrn",
+    "ssn"
+   ],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b0778b6c102fecd12dcf8eb"
+   ],
+   "chart": "pat17478591",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b0f70d86abfb2ff50e25926"
+   ],
+   "chart": "pat17478592",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b1005ad8102eb513ae2a262"
+   ],
+   "chart": "pat17478593",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  }
+ ],
+ "notes": [],
+ "not_registered": [],
+ "not_registered_unreadable": [],
+ "not_registered_refused": [],
+ "registered_anyway": [],
+ "registered_anyway_unreadable": [],
+ "registered_anyway_refused": []
+}

@@ -1,0 +1,11 @@
+# nightly cascade 2026-12-07T0535Z (Monday)
+- census: 333 charts, 19 on hospice (census 2026-12-05) - nothing held.
+- precheck --days 3 --max 120: 17 pairs, 3 new lookups, 1 flagged (chart 17471619 Anthem MA - known card, 12/04 visit 111 at Medicare; note appended).
+- STEP 2/2a skipped (not Sunday). void_rules: 1 open, no VOID.
+- ERA step: 0 checks -> 0 checks (Center empty).
+- board: board_updates_2026-12-07T0535Z.json (1 op); no drops; nothing in the applied map left to trash. Oldest waiting IRB file 2026-12-06T0535Z (~24h).
+- cred: cred_check NPPES 0 changes, revalidation TBD x3, LEIE fetch failed (connection reset); no 4b file. cred_updates_payers (5 ops) + cred_updates (4 scorecard draft notes). Credentialing Board registry last applied 11/16 - 19+ cred files waiting, oldest 10/23.
+- payers: 23 green, 9 warning, 12 never paid, 1 waiting; run_alerts pull hit the 400-call cap (1 skipped, resumes next night).
+- money ledger v91 (unpaid 361,040). practice db 6 docs + Neon 6 new, run logged ok.
+- Monday scorecard: e-mail sent, 4 Gmail drafts prepared, week doc 2026-12-07 written, Neon logged ok; 3 inputs STALE (outstanding_latest, working_denials_latest, run reports).
+- Stedi 3 calls 0.90 dollars list.

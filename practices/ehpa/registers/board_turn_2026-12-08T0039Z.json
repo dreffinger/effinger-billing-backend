@@ -1,0 +1,1407 @@
+{
+ "what": "face sheets needed (facesheets_needed.py 2026-11-25.1) - chart numbers, kinds and dollars only",
+ "stamp": "2026-12-08T0039Z",
+ "at": "2026-12-08T01:02:05Z",
+ "asof": "2026-12-08T00:42:09Z",
+ "cards_read": 750,
+ "your_turn": 171,
+ "dollars": 35994.2,
+ "facesheet": {
+  "n": 15,
+  "dollars": 7860.58
+ },
+ "decision": {
+  "n": 156,
+  "dollars": 28133.62
+ },
+ "rows": [
+  {
+   "charts": [
+    "17477851"
+   ],
+   "kind": "decision",
+   "amount": 45.29,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473236"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473199"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20716"
+   ],
+   "kind": "decision",
+   "amount": 19.53,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476912"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476748",
+    "17475777"
+   ],
+   "kind": "decision",
+   "amount": 1134.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "23847"
+   ],
+   "kind": "decision",
+   "amount": 42.17,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476089"
+   ],
+   "kind": "facesheet",
+   "amount": 842.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472396"
+   ],
+   "kind": "decision",
+   "amount": 97.59,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "46048"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478526"
+   ],
+   "kind": "facesheet",
+   "amount": 433.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469541"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477225"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17474336"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476089"
+   ],
+   "kind": "facesheet",
+   "amount": 842.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "22603"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472419"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472419"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472518"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472518"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472518"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472518"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472518"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475713"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17474046"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476789"
+   ],
+   "kind": "facesheet",
+   "amount": 31.94,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478598"
+   ],
+   "kind": "facesheet",
+   "amount": 0.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17471384"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471384"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471384"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 74.54,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 74.54,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478331"
+   ],
+   "kind": "facesheet",
+   "amount": 643.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471238"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471333"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471333"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471238"
+   ],
+   "kind": "decision",
+   "amount": 204.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476681"
+   ],
+   "kind": "decision",
+   "amount": 19.53,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478600"
+   ],
+   "kind": "facesheet",
+   "amount": 0.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17470791"
+   ],
+   "kind": "decision",
+   "amount": 421.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476583"
+   ],
+   "kind": "decision",
+   "amount": 265.47,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476583"
+   ],
+   "kind": "decision",
+   "amount": 74.54,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 275.43,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 171.98,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 159.2,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 142.17,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 142.17,
+   "new": false
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 204.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473233"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469549"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476928"
+   ],
+   "kind": "decision",
+   "amount": 133.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "23969"
+   ],
+   "kind": "decision",
+   "amount": 17.37,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 265.47,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 74.54,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 74.54,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 74.54,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 74.54,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 31.94,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 21.8,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 21.8,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 21.8,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 21.8,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 21.8,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477650"
+   ],
+   "kind": "decision",
+   "amount": 21.8,
+   "new": true
+  },
+  {
+   "charts": [
+    "17475222"
+   ],
+   "kind": "facesheet",
+   "amount": 13.64,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477773"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477773"
+   ],
+   "kind": "decision",
+   "amount": 111.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477773"
+   ],
+   "kind": "decision",
+   "amount": 111.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476727"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478219"
+   ],
+   "kind": "facesheet",
+   "amount": 521.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478572"
+   ],
+   "kind": "facesheet",
+   "amount": 470.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471619"
+   ],
+   "kind": "facesheet",
+   "amount": 421.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478218"
+   ],
+   "kind": "decision",
+   "amount": 44.09,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477777"
+   ],
+   "kind": "decision",
+   "amount": 200.7,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477777"
+   ],
+   "kind": "decision",
+   "amount": 71.66,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477498"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "45008"
+   ],
+   "kind": "decision",
+   "amount": 19.53,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 88.28,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 265.47,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 78.38,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 74.64,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 293.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 111.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477971"
+   ],
+   "kind": "decision",
+   "amount": 111.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478223"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "24510"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "24510"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "24510"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "24510"
+   ],
+   "kind": "decision",
+   "amount": 160.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477057"
+   ],
+   "kind": "facesheet",
+   "amount": 421.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478571"
+   ],
+   "kind": "facesheet",
+   "amount": 790.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469591"
+   ],
+   "kind": "decision",
+   "amount": 163.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476748"
+   ],
+   "kind": "decision",
+   "amount": 819.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476739"
+   ],
+   "kind": "decision",
+   "amount": 31.94,
+   "new": false
+  },
+  {
+   "charts": [
+    "23493"
+   ],
+   "kind": "decision",
+   "amount": 125.29,
+   "new": false
+  },
+  {
+   "charts": [
+    "17470743"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472285"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473222"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20860"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20860"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20879"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "21172"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "23215"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "23252"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "23683"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "24330"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "44987"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "45010"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472436"
+   ],
+   "kind": "decision",
+   "amount": 107.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473222"
+   ],
+   "kind": "decision",
+   "amount": 107.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "25869"
+   ],
+   "kind": "decision",
+   "amount": 107.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "45520"
+   ],
+   "kind": "decision",
+   "amount": 107.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "44954"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471832"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477499"
+   ],
+   "kind": "decision",
+   "amount": 172.83,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477375"
+   ],
+   "kind": "decision",
+   "amount": 256.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17470697"
+   ],
+   "kind": "decision",
+   "amount": 30.97,
+   "new": false
+  },
+  {
+   "charts": [
+    "17470697"
+   ],
+   "kind": "decision",
+   "amount": 30.97,
+   "new": false
+  },
+  {
+   "charts": [
+    "17470697"
+   ],
+   "kind": "decision",
+   "amount": 23.62,
+   "new": false
+  },
+  {
+   "charts": [
+    "17470697"
+   ],
+   "kind": "decision",
+   "amount": 23.62,
+   "new": false
+  },
+  {
+   "charts": [
+    "12179690"
+   ],
+   "kind": "decision",
+   "amount": 198.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478516"
+   ],
+   "kind": "facesheet",
+   "amount": 470.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473460"
+   ],
+   "kind": "decision",
+   "amount": 75.38,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476220"
+   ],
+   "kind": "facesheet",
+   "amount": 1962.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472594"
+   ],
+   "kind": "decision",
+   "amount": 19.53,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477638"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477267"
+   ],
+   "kind": "decision",
+   "amount": 184.8,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477267"
+   ],
+   "kind": "decision",
+   "amount": 184.5,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477399"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477399"
+   ],
+   "kind": "decision",
+   "amount": 111.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17473440"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471216"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477966"
+   ],
+   "kind": "decision",
+   "amount": 230.44,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475392"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475392"
+   ],
+   "kind": "decision",
+   "amount": 198.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476865"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "22047"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "21772"
+   ],
+   "kind": "decision",
+   "amount": 141.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17478217"
+   ],
+   "kind": "decision",
+   "amount": 44.09,
+   "new": false
+  }
+ ],
+ "file": {
+  "ops": 93,
+  "kept": 0,
+  "stale": 0,
+  "new": 17,
+  "failed": 0
+ },
+ "checks": {
+  "unanswered": [],
+  "sweep_missing": [],
+  "nothing_waiting": [
+   {
+    "charts": [
+     "17478331"
+    ]
+   }
+  ],
+  "short_read": []
+ }
+}

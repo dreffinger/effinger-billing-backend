@@ -1,0 +1,80 @@
+{
+ "created": [
+  {
+   "pid": "pat17478626",
+   "chart": "F261209-01",
+   "feed_ids": [
+    "6b09e95685d5a39bbcdd1316"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480181",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478627",
+   "chart": "F261209-02",
+   "feed_ids": [
+    "6b1609846063196c59fc613c"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480182",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478628",
+   "chart": "F261209-03",
+   "feed_ids": [
+    "6b160ab1405800761009ff9a"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480183",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478629",
+   "chart": "F261209-04",
+   "feed_ids": [
+    "6b16108d9fda114100f64691"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480184",
+   "respparty_named": true
+  },
+  {
+   "pid": "pat17478630",
+   "chart": "F261209-05",
+   "feed_ids": [
+    "6b1612e4f266b4ddbcf6b3e8"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "dob": "real",
+   "for_william": false,
+   "respparty": "resp21480185",
+   "respparty_named": true
+  }
+ ],
+ "failed": []
+}

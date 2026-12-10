@@ -1,0 +1,14 @@
+# nightly cascade 2026-12-02T0535Z (Wednesday)
+- precheck --days 3 --max 120: 22 pairs, 0 new Stedi lookups (all cached), 4 flagged - 3 ADVANTAGE PLAN on DOS, 1 FLO99 (no Stedi route).
+- dx_primary_fix plan on every visit before rebill: all acceptable.
+- chart 17472826: v19462988 11/29 + v19462975 11/30 99233 insorder 2,1 -> 1 (BCBS / BCBS-MI MA) -> 204 x2.
+- chart 17473090: v19463048 11/29 + v19462981 11/30 99233 insorder 2 -> 1 (BCBS / HCSC MA) -> 204 x2.
+- Total re-sent: 4 visits, 640 dollars. Chart 17478525 (CHP MA, 2 visits 222 dollars) left at Medicare - CHP member number still William's (card [name]-17478525, created by the unapplied 11/28 file).
+- Step 2/2a skipped (Wednesday). void_rules: 1 open rule, no VOID lines.
+- ERA step: 2 checks 185.87 -> 2 checks 185.87; 0 posted (Humana orphans 1053664 / 1053683).
+- cred_check: NPPES 0 changed, LEIE 84,224 rows 0 matches; 4 overdue reminder cards already on William's turn.
+- run alerts: 144 runs (400-call cap, 1 skipped); payers 23 green, 9 warning, 11 never paid, 2 waiting; 3 cred ops (TRI05, UHCMA new warning, AET07).
+- board: 3 append ops -> Drive board inbox; IRB inbox holds 11 unapplied files since 11/28 0536Z (board last opened 11/28 02:36Z); cred board registry lastCheck 11/16.
+- money ledger rebuilt (unpaid 378,239 dollars) and republished.
+- Stedi: 0 calls.
+- practice_db: 4 documents committed, 0 swept; Neon 4 new, run logged ok. Note: cascade_record/practice_db wrote into a stray /home/claude/effinger-billing-backend tree (the bootstrap path does not exist in this container); files copied into the clone by hand.

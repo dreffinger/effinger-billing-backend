@@ -1,0 +1,105 @@
+{
+ "schema": "button-run/1",
+ "stamp": "2026-12-06T0046Z",
+ "mode": "live",
+ "status": "ok",
+ "headline": "ERA 1 checks $75.92 -> 0 checks $0.00",
+ "note": "",
+ "run_url": "",
+ "started": "2026-12-06T00:46:19Z",
+ "ended": "2026-12-06T00:46:39Z",
+ "summary": {
+  "columns": {
+   "before": {},
+   "after": {}
+  },
+  "era": {
+   "before": {
+    "checks": 1,
+    "unposted": 75.92
+   },
+   "after": {
+    "checks": 0,
+    "unposted": 0
+   }
+  },
+  "posted": {
+   "pay": 75.92,
+   "woins": 0.0,
+   "wocaid2nd": 0.0,
+   "wolate": 0.0
+  },
+  "resent": {
+   "visits": 0,
+   "dollars": 0.0
+  },
+  "written_off": {
+   "count": 0,
+   "dollars": 0.0
+  },
+  "packages": {
+   "applied": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "steps": [
+  {
+   "name": "bootstrap",
+   "title": "Workspace from the repository",
+   "status": "ok",
+   "summary": "1578 helpers into /home/claude/unbilled",
+   "counts": {
+    "helpers copied": 1578,
+    "registers": 2217,
+    "python": "/usr/local/bin/python3",
+    "stedi key": "from the network proxy"
+   },
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-06T00:46:19Z",
+   "ended": "2026-12-06T00:46:20Z"
+  },
+  {
+   "name": "era",
+   "title": "ERA posting",
+   "status": "ok",
+   "summary": "1 checks / $75.92 -> 0 checks / $0.00",
+   "counts": {
+    "era_post lines": 1,
+    "checks the Post button posted or was offered": 1,
+    "co45 lines corrected": 0,
+    "co45 lines for review": 1,
+    "fallback posted": 1,
+    "checks dismissed": 1,
+    "checks held": 0,
+    "denial lines recorded": 1
+   },
+   "dollars": {
+    "fallback posted": 75.92,
+    "unposted before": 75.92,
+    "unposted after": 0,
+    "posted this run": 75.92
+   },
+   "lines": [
+    {
+     "check": 1053772,
+     "payer": "HUMANA",
+     "checknumber": "208732505261205",
+     "amount": 0.0,
+     "unposted": 75.92,
+     "stage": "before"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-06T00:46:20Z",
+   "ended": "2026-12-06T00:46:39Z"
+  }
+ ],
+ "packages": [],
+ "waiting": [
+  "ERA CO-45 pass after the Post button: 1 line(s) left for review (registers/era_co45_relink_*)"
+ ],
+ "errors": []
+}

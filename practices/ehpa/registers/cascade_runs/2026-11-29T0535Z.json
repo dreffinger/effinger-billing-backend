@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-11-29T06:17:32Z",
+ "at": "2026-11-29T05:35:00Z",
+ "changed": 26,
+ "checked": 24,
+ "commit": "d9d1156",
+ "date": "2026-11-29",
+ "dollars": 2227,
+ "done": "Work queue: 22 secondaries re-sent (957 dollars, charts 17477650, 17476874, 45447, 17475697); 2 write-offs WOINS 421 dollars chart 17474713; RULE C: 24510 UHC MA added + re-routed (310), 17477953 resent (645), 48449 to Florida Blue (315)",
+ "era_posted": 0.0,
+ "finished": "2026-11-29T06:17:32Z",
+ "flagged": 2,
+ "kind": "nightly cascade",
+ "lookups": 23,
+ "note": "24 visit-and-plan pairs checked (0 new precheck lookups), 2 flagged (known); Sunday claim status 58 checks; RULE C on 10 charts (23 Stedi calls), 4 new cards",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-11-29T0535Z.json",
+ "stamp": "2026-11-29T0535Z",
+ "stedi_cost": 33.7,
+ "writeoffs": 421.0
+}

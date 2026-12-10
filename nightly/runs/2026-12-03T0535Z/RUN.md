@@ -1,0 +1,11 @@
+# nightly cascade 2026-12-03T0535Z (Thursday)
+- precheck --days 3 --max 120: 23 pairs, 1 new Stedi lookup, 3 flagged - chart 17478525 ADVANTAGE PLAN on DOS (CHP MA, known; CHP member number still William's), chart 17477311 CAP07 payer error 42 (not a verdict), chart 17469549 FLO99 (no Stedi route).
+- No rebill tonight, so no dx_primary_fix plan needed. Step 2/2a skipped (Thursday). void_rules: 1 open rule, no VOID lines.
+- 2-hourly columns runs: no digest for the 9 PM / 11 PM ET slots -> pulled main and re-synced registers before the ERA step.
+- ERA step: 3 checks 1379.74 -> 2 checks 185.87; 1193.87 posted (Post button); Humana orphans 1053664 / 1053683 still have no matching live charge.
+- cred_check: NPPES 0 changed, LEIE 84,224 rows 0 matches; revalidation TBD x3; 4 overdue reminder cards already on William's turn.
+- run alerts: 145 runs (400-call cap, 1 skipped); payers 23 green, 9 warning, 11 never paid, 2 waiting; 3 cred ops (TRI05, UHCMA, AET07/AET12).
+- board: 1 hand-back op (crowe card) + 3 cred ops -> Drive board inbox. IRB inbox holds 15 unapplied board_updates files since 11/28 0536Z (board last opened 11/28 02:36Z); cred board registry lastCheck 11/16.
+- money ledger rebuilt (unpaid 369,815 dollars) and republished.
+- Stedi: 1 call (eligibility), 0.30 dollars list.
+- practice_db: 7 documents committed, 0 swept; Neon 7 new, run logged ok.

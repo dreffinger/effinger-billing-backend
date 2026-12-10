@@ -88,7 +88,11 @@ case "$mode" in
     for d in docs/captured_calls.md docs/api_vocabulary.json docs/MIRROR.md; do
       [ -f "$REPO/$d" ] && [ ! -e "$WS/$(basename "$d")" ] && cp -p "$REPO/$d" "$WS/$(basename "$d")"
     done
-    # 4) tools
+    # 4) tools - missing ones are added; the state-bundle tool is REPLACED by the repository's copy (11/25/2026: the prompts take
+    #    tools/ws_bundle.py from Drive first, and with 'cp -pn' an older Drive copy kept packing for ever - a fix on main never reached
+    #    a run). This script itself is not replaced here: it is running; the prompts copy it from the clone before they start it.
+    mkdir -p "$WS/tools"
+    [ -f "$REPO/tools/bootstrap/ws_bundle.py" ] && cp -p "$REPO/tools/bootstrap/ws_bundle.py" "$WS/tools/ws_bundle.py"
     [ -d "$REPO/tools/bootstrap" ] && cp -pn "$REPO"/tools/bootstrap/* "$WS/tools/" 2>/dev/null
     # 5) amd.py shim recipe (restore recipe 9/10/2026): workspace amd.py = repo core/amd.py + compat shims appended
     if [ -f "$WS/amd.py" ] && ! grep -q '^def call(' "$WS/amd.py"; then
@@ -126,7 +130,7 @@ PY
 
   check)
     hdr "workspace manifest $WS ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-    REQ="amd.py stedi.py elig271.py elig_amd.py resave.py precheck.py inspector_0907.py columns_scan.py unbilled_repair.py payreasons.py dx_primary_fix.py era_upload.py era_post.py era_fallback_0913b.py era_clear.py claimocity_in1.py add_ins.py ins_update.py freq1_visit.py patient_patch.py move_to_ins.py void_scan.py void_tx.py txh.py"
+    REQ="amd.py stedi.py elig271.py elig_amd.py resave.py precheck.py inspector_0907.py columns_scan.py unbilled_repair.py payreasons.py dx_primary_fix.py era_upload.py era_post.py era_fallback_0913b.py era_clear.py claimocity_in1.py add_ins.py ins_update.py freq1_visit.py patient_patch.py move_to_ins.py void_scan.py void_tx.py txh.py deceased_guard.py death_check_review.py"
     OPT="amdw.py manual_post.py restore_charge.py era_manual_post.py era_details_pull.py columns_inspector2_0908.py working_denials.py working_denials_act.py availity_pdf.py availity_remits.py github_sync.py carriers.json facilities.json api_vocabulary.json"
     missing=0
     for f in $REQ; do if [ -f "$WS/$f" ]; then printf '  ok       %s\n' "$f"; else printf '  MISSING  %s   (required by the standing prompt)\n' "$f"; missing=$((missing+1)); fi; done

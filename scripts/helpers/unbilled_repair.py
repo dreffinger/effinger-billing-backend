@@ -33,10 +33,10 @@ for r in rows:
         st2 = payreasons.visit_state(pid, vid)
         row["balanced_after"] = payreasons.balanced(st2)
         row["insbal_after"] = [(c["cid"], c["cpt"], c["insbalance"], c["patbalance"]) for c in st2]
-        row["release"] = payreasons.release_visit(vid) if row["balanced_after"] and all(v[2][0] for v in row["voids"]) else "held (void failed or still unbalanced)"
+        row["release"] = payreasons.release_visit(vid, pid) if row["balanced_after"] and all(v[2][0] for v in row["voids"]) else "held (void failed or still unbalanced)"
         reg["reason_rows"].append(row); print(json.dumps(row)); time.sleep(0.4)
     elif "prior payor" in errs:
-        row = {"pid": pid, "vid": vid, "release": payreasons.release_visit(vid) if LIVE else "dry: would release"}
+        row = {"pid": pid, "vid": vid, "release": payreasons.release_visit(vid, pid) if LIVE else "dry: would release"}
         reg["prior_rows"].append(row); print(json.dumps(row)); time.sleep(0.4 if LIVE else 0)
     else:
         reg["left"].append({"pid": pid, "vid": vid, "err": errs[:80]})

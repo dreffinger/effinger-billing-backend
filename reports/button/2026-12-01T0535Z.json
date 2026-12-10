@@ -1,0 +1,140 @@
+{
+ "schema": "button-run/1",
+ "stamp": "2026-12-01T0535Z",
+ "mode": "live",
+ "status": "warn",
+ "headline": "ERA 5 checks $1374.50 -> 2 checks $185.87",
+ "note": "",
+ "run_url": "",
+ "started": "2026-12-01T05:37:41Z",
+ "ended": "2026-12-01T05:38:47Z",
+ "summary": {
+  "columns": {
+   "before": {},
+   "after": {}
+  },
+  "era": {
+   "before": {
+    "checks": 5,
+    "unposted": 1374.5
+   },
+   "after": {
+    "checks": 2,
+    "unposted": 185.87
+   }
+  },
+  "posted": {
+   "pay": 1188.63,
+   "woins": 0.0,
+   "wocaid2nd": 0.0,
+   "wolate": 0.0
+  },
+  "resent": {
+   "visits": 0,
+   "dollars": 0.0
+  },
+  "written_off": {
+   "count": 0,
+   "dollars": 0.0
+  },
+  "packages": {
+   "applied": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "steps": [
+  {
+   "name": "bootstrap",
+   "title": "Workspace from the repository",
+   "status": "warn",
+   "summary": "1560 helpers into /home/claude/unbilled",
+   "counts": {
+    "helpers copied": 1560,
+    "registers": 3,
+    "python": "/usr/local/bin/python3"
+   },
+   "dollars": {},
+   "lines": [],
+   "errors": [
+    "no STEDI_API_KEY - the Stedi steps (precheck, sweep) are skipped"
+   ],
+   "started": "2026-12-01T05:37:41Z",
+   "ended": "2026-12-01T05:37:41Z"
+  },
+  {
+   "name": "era",
+   "title": "ERA posting",
+   "status": "ok",
+   "summary": "5 checks / $1374.50 -> 2 checks / $185.87",
+   "counts": {
+    "era_post lines": 3,
+    "checks the Post button posted or was offered": 3,
+    "co45 lines corrected": 0,
+    "co45 lines for review": 9,
+    "fallback orphan": 2,
+    "checks dismissed": 2,
+    "checks held": 2,
+    "denial lines recorded": 3
+   },
+   "dollars": {
+    "unposted before": 1374.5,
+    "unposted after": 185.87,
+    "posted this run": 1188.63
+   },
+   "lines": [
+    {
+     "check": 1053664,
+     "payer": "HUMANA",
+     "checknumber": "207771193261125",
+     "amount": 0.0,
+     "unposted": 88.28,
+     "stage": "before"
+    },
+    {
+     "check": 1053683,
+     "payer": "HUMANA",
+     "checknumber": "207971156261127",
+     "amount": 0.0,
+     "unposted": 97.59,
+     "stage": "before"
+    },
+    {
+     "check": 1053701,
+     "payer": "HUMANA",
+     "checknumber": "208320686261130",
+     "amount": 0.0,
+     "unposted": 216.04,
+     "stage": "before"
+    },
+    {
+     "check": 1053702,
+     "payer": "HUMANA",
+     "checknumber": "208320687261130",
+     "amount": 0.0,
+     "unposted": 774.12,
+     "stage": "before"
+    },
+    {
+     "check": 1053703,
+     "payer": "HUMANA",
+     "checknumber": "208320685261130",
+     "amount": 0.0,
+     "unposted": 198.47,
+     "stage": "before"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-01T05:37:41Z",
+   "ended": "2026-12-01T05:38:47Z"
+  }
+ ],
+ "packages": [],
+ "waiting": [
+  "ERA CO-45 pass after the Post button: 9 line(s) left for review (registers/era_co45_relink_*)",
+  "ERA fallback: 2 money line(s) with no matching live charge ($185.87) - registers/era_fallback_2026-12-01T0535Z_live.json",
+  "ERA check 1053664 held by era_clear: HUM01 207771193261125 $171.41: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the l",
+  "ERA check 1053683 held by era_clear: HUM01 207971156261127 $97.59: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the li"
+ ],
+ "errors": []
+}

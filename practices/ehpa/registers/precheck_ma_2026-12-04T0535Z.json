@@ -1,0 +1,12 @@
+[
+ {
+  "pid": "17472826",
+  "visit": "19463348",
+  "charge": "23376764",
+  "dos": "2026-12-01",
+  "carrier": "FLO02",
+  "insorder_before": "2,1",
+  "dx_action": "ok",
+  "result": "resave vst19463348 insorder 2,1 -> 1, list [2,1] -> [1], 1 live charges (was 1) | freq1 + rebill seq 1 -> 204"
+ }
+]

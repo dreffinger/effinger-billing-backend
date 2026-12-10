@@ -1,0 +1,31 @@
+{
+ "fixed": [
+  {
+   "visit": "19461270",
+   "pid": "pat17478210",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "quality line charge23374160 taken off (void), visit re-saved: released"
+   ]
+  }
+ ],
+ "bypassed": [],
+ "held": [],
+ "laterality": [],
+ "quality_removed": [
+  {
+   "visit": "19461270",
+   "pid": "pat17478210",
+   "charge": "charge23374160",
+   "code": "1123F",
+   "fee": "0.01",
+   "why": "[Pattern 2049] Per Medicare guidelines the...",
+   "void_ok": true,
+   "released": true,
+   "at": "2026-11-15T13:07:02.015814",
+   "resave_ok": true
+  }
+ ]
+}

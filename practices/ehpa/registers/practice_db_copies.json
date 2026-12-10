@@ -11,7 +11,7 @@
 "stamp": "20261107T0859Z"
 }
 },
-"last_checked": "2026-11-11T08:39:35Z",
+"last_checked": "2026-12-09T08:41:48Z",
 "last_index": {
 "doc": "billing_button-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -22,26 +22,26 @@
 "credentialing_board": {
 "collections": {
 "cred": {
-"bytes": 156916,
-"count": 45,
-"doc": "credentialing_board-cred-20261111T0838Z",
-"parts": 1,
-"sha": "8f0ae572a3eef3828e1cff7995d0910c1b969affe52d7285fa7f6437684db81b",
-"stamp": "20261111T0838Z"
+"bytes": 231207,
+"count": 54,
+"doc": "credentialing_board-cred-20261209T0838Z",
+"parts": 2,
+"sha": "6d044a03e8807154df907e6b241934f3506ba7de3cf815dc70de76717929f076",
+"stamp": "20261209T0838Z"
 },
 "meta": {
 "bytes": 335,
 "count": 1,
-"doc": "credentialing_board-meta-20261102T0440Z",
+"doc": "credentialing_board-meta-20261209T0838Z",
 "parts": 1,
-"sha": "5201fc1e6a0392ddccbba928fba86133a0cc9fd9c2912ef44c44e7a6d7d6e078",
-"stamp": "20261102T0440Z"
+"sha": "59d27b2c6228f6bf2486ded708511e623d202649ebe15abf12320311241fa2c0",
+"stamp": "20261209T0838Z"
 }
 },
-"last_checked": "2026-11-11T08:39:35Z",
+"last_checked": "2026-12-09T08:41:36Z",
 "last_index": {
-"doc": "credentialing_board-20261111T0838Z",
-"stamp": "20261111T0838Z"
+"doc": "credentialing_board-20261209T0838Z",
+"stamp": "20261209T0838Z"
 },
 "title": "Credentialing Board",
 "url": "https://claude.ai/artifact/CmAo5e3hAouWyFEqwbdo4M"
@@ -73,7 +73,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-11-11T08:39:35Z",
+"last_checked": "2026-12-09T08:41:42Z",
 "last_index": {
 "doc": "ehpa_home-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -92,26 +92,26 @@
 "stamp": "20261102T0440Z"
 },
 "items": {
-"bytes": 1965871,
-"count": 503,
-"doc": "insurance_refresh_board-items-20261111T0838Z",
-"parts": 11,
-"sha": "d96d4da0c4e8c61f387828216396a27a572b65f018ff87e7e0a98cdd217b95a5",
-"stamp": "20261111T0838Z"
+"bytes": 2773726,
+"count": 750,
+"doc": "insurance_refresh_board-items-20261206T0838Z",
+"parts": 14,
+"sha": "e662dd31d69a7c554c9720ae194aae428a4d6165ce9c74cc339495960337dacd",
+"stamp": "20261206T0838Z"
 },
 "meta": {
-"bytes": 29740,
+"bytes": 4682,
 "count": 1,
-"doc": "insurance_refresh_board-meta-20261110T0839Z",
+"doc": "insurance_refresh_board-meta-20261206T0838Z",
 "parts": 1,
-"sha": "e7452e9a7c8b30ebb55de45dbf4eb7844c6a9c97667d0fcd65d646329301ae93",
-"stamp": "20261110T0839Z"
+"sha": "3338359d5a7d684334e420d28cf5a7841456bf05f1fc1759f87f6d258f9c3425",
+"stamp": "20261206T0838Z"
 }
 },
-"last_checked": "2026-11-11T08:39:34Z",
+"last_checked": "2026-12-09T08:40:05Z",
 "last_index": {
-"doc": "insurance_refresh_board-20261111T0838Z",
-"stamp": "20261111T0838Z"
+"doc": "insurance_refresh_board-20261206T0838Z",
+"stamp": "20261206T0838Z"
 },
 "title": "Insurance Refresh Board",
 "url": "https://claude.ai/artifact/NXKjnsha2dTyGHsiB4k6zg"
@@ -127,7 +127,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-11-11T08:39:34Z",
+"last_checked": "2026-12-09T08:39:50Z",
 "last_index": {
 "doc": "mandatory_approvals-20261102T0440Z",
 "stamp": "20261102T0440Z"
@@ -138,18 +138,18 @@
 "money_ledger": {
 "collections": {
 "embedded": {
-"bytes": 9295,
+"bytes": 10198,
 "count": 1,
-"doc": "money_ledger-embedded-20261110T0839Z",
+"doc": "money_ledger-embedded-20261209T0838Z",
 "parts": 1,
-"sha": "a88ce8ca86a9b47d6d78eab96dc89efad4ad6762b2117ad25c85001efa5d775a",
-"stamp": "20261110T0839Z"
+"sha": "a8bcb24ddef841d9734c7ada3aab70670616713029d67cc63c798815638ab42f",
+"stamp": "20261209T0838Z"
 }
 },
-"last_checked": "2026-11-11T08:39:35Z",
+"last_checked": "2026-12-09T08:41:47Z",
 "last_index": {
-"doc": "money_ledger-20261110T0839Z",
-"stamp": "20261110T0839Z"
+"doc": "money_ledger-20261209T0838Z",
+"stamp": "20261209T0838Z"
 },
 "title": "Effinger Money Ledger",
 "url": "https://claude.ai/artifact/6aYHyrozpmiCCf6GbM95EN"
@@ -165,7 +165,7 @@
 "stamp": "20261107T0859Z"
 }
 },
-"last_checked": "2026-11-11T08:39:35Z",
+"last_checked": "2026-12-09T08:41:46Z",
 "last_index": {
 "doc": "outstanding_claims-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -192,7 +192,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-11-11T08:39:35Z",
+"last_checked": "2026-12-09T08:41:34Z",
 "last_index": {
 "doc": "treasury_payments-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -227,7 +227,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-11-11T08:39:35Z",
+"last_checked": "2026-12-09T08:41:32Z",
 "last_index": {
 "doc": "working_denials-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -651,6 +651,782 @@
 "index": "credentialing_board-20261111T0838Z",
 "slug": "credentialing_board",
 "stamp": "20261111T0838Z"
+},
+{
+"at": "2026-11-12T08:39:40Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261112T0838Z",
+"insurance_refresh_board-items-20261112T0838Z.p2",
+"insurance_refresh_board-items-20261112T0838Z.p3",
+"insurance_refresh_board-items-20261112T0838Z.p4",
+"insurance_refresh_board-items-20261112T0838Z.p5",
+"insurance_refresh_board-items-20261112T0838Z.p6",
+"insurance_refresh_board-items-20261112T0838Z.p7",
+"insurance_refresh_board-items-20261112T0838Z.p8",
+"insurance_refresh_board-items-20261112T0838Z.p9",
+"insurance_refresh_board-items-20261112T0838Z.p10",
+"insurance_refresh_board-items-20261112T0838Z.p11"
+],
+"index": "insurance_refresh_board-20261112T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261112T0838Z"
+},
+{
+"at": "2026-11-12T08:39:40Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261112T0838Z"
+],
+"index": "insurance_refresh_board-20261112T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261112T0838Z"
+},
+{
+"at": "2026-11-12T08:42:18Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261112T0838Z"
+],
+"index": "money_ledger-20261112T0838Z",
+"slug": "money_ledger",
+"stamp": "20261112T0838Z"
+},
+{
+"at": "2026-11-13T08:39:51Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261113T0838Z",
+"insurance_refresh_board-items-20261113T0838Z.p2",
+"insurance_refresh_board-items-20261113T0838Z.p3",
+"insurance_refresh_board-items-20261113T0838Z.p4",
+"insurance_refresh_board-items-20261113T0838Z.p5",
+"insurance_refresh_board-items-20261113T0838Z.p6",
+"insurance_refresh_board-items-20261113T0838Z.p7",
+"insurance_refresh_board-items-20261113T0838Z.p8",
+"insurance_refresh_board-items-20261113T0838Z.p9",
+"insurance_refresh_board-items-20261113T0838Z.p10",
+"insurance_refresh_board-items-20261113T0838Z.p11"
+],
+"index": "insurance_refresh_board-20261113T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261113T0838Z"
+},
+{
+"at": "2026-11-13T08:39:51Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261113T0838Z"
+],
+"index": "insurance_refresh_board-20261113T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261113T0838Z"
+},
+{
+"at": "2026-11-13T08:41:03Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261113T0838Z"
+],
+"index": "credentialing_board-20261113T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261113T0838Z"
+},
+{
+"at": "2026-11-14T08:41:22Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261114T0838Z"
+],
+"index": "money_ledger-20261114T0838Z",
+"slug": "money_ledger",
+"stamp": "20261114T0838Z"
+},
+{
+"at": "2026-11-15T08:40:19Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261115T0839Z",
+"insurance_refresh_board-items-20261115T0839Z.p2",
+"insurance_refresh_board-items-20261115T0839Z.p3",
+"insurance_refresh_board-items-20261115T0839Z.p4",
+"insurance_refresh_board-items-20261115T0839Z.p5",
+"insurance_refresh_board-items-20261115T0839Z.p6",
+"insurance_refresh_board-items-20261115T0839Z.p7",
+"insurance_refresh_board-items-20261115T0839Z.p8",
+"insurance_refresh_board-items-20261115T0839Z.p9",
+"insurance_refresh_board-items-20261115T0839Z.p10",
+"insurance_refresh_board-items-20261115T0839Z.p11"
+],
+"index": "insurance_refresh_board-20261115T0839Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261115T0839Z"
+},
+{
+"at": "2026-11-15T08:40:19Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261115T0839Z"
+],
+"index": "insurance_refresh_board-20261115T0839Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261115T0839Z"
+},
+{
+"at": "2026-11-15T08:40:19Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261115T0839Z"
+],
+"index": "credentialing_board-20261115T0839Z",
+"slug": "credentialing_board",
+"stamp": "20261115T0839Z"
+},
+{
+"at": "2026-11-15T08:40:19Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261115T0839Z"
+],
+"index": "money_ledger-20261115T0839Z",
+"slug": "money_ledger",
+"stamp": "20261115T0839Z"
+},
+{
+"at": "2026-11-16T08:40:44Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261116T0839Z",
+"insurance_refresh_board-items-20261116T0839Z.p2",
+"insurance_refresh_board-items-20261116T0839Z.p3",
+"insurance_refresh_board-items-20261116T0839Z.p4",
+"insurance_refresh_board-items-20261116T0839Z.p5",
+"insurance_refresh_board-items-20261116T0839Z.p6",
+"insurance_refresh_board-items-20261116T0839Z.p7",
+"insurance_refresh_board-items-20261116T0839Z.p8",
+"insurance_refresh_board-items-20261116T0839Z.p9",
+"insurance_refresh_board-items-20261116T0839Z.p10",
+"insurance_refresh_board-items-20261116T0839Z.p11"
+],
+"index": "insurance_refresh_board-20261116T0839Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261116T0839Z"
+},
+{
+"at": "2026-11-16T08:40:44Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261116T0839Z"
+],
+"index": "insurance_refresh_board-20261116T0839Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261116T0839Z"
+},
+{
+"at": "2026-11-16T08:40:44Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261116T0839Z"
+],
+"index": "credentialing_board-20261116T0839Z",
+"slug": "credentialing_board",
+"stamp": "20261116T0839Z"
+},
+{
+"at": "2026-11-16T08:40:44Z",
+"coll": "meta",
+"docs": [
+"credentialing_board-meta-20261116T0839Z"
+],
+"index": "credentialing_board-20261116T0839Z",
+"slug": "credentialing_board",
+"stamp": "20261116T0839Z"
+},
+{
+"at": "2026-11-16T08:40:44Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261116T0839Z"
+],
+"index": "money_ledger-20261116T0839Z",
+"slug": "money_ledger",
+"stamp": "20261116T0839Z"
+},
+{
+"at": "2026-11-17T08:40:08Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261117T0839Z",
+"insurance_refresh_board-items-20261117T0839Z.p2",
+"insurance_refresh_board-items-20261117T0839Z.p3",
+"insurance_refresh_board-items-20261117T0839Z.p4",
+"insurance_refresh_board-items-20261117T0839Z.p5",
+"insurance_refresh_board-items-20261117T0839Z.p6",
+"insurance_refresh_board-items-20261117T0839Z.p7",
+"insurance_refresh_board-items-20261117T0839Z.p8",
+"insurance_refresh_board-items-20261117T0839Z.p9",
+"insurance_refresh_board-items-20261117T0839Z.p10",
+"insurance_refresh_board-items-20261117T0839Z.p11"
+],
+"index": "insurance_refresh_board-20261117T0839Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261117T0839Z"
+},
+{
+"at": "2026-11-17T08:40:08Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261117T0839Z"
+],
+"index": "insurance_refresh_board-20261117T0839Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261117T0839Z"
+},
+{
+"at": "2026-11-17T08:40:09Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261117T0839Z"
+],
+"index": "credentialing_board-20261117T0839Z",
+"slug": "credentialing_board",
+"stamp": "20261117T0839Z"
+},
+{
+"at": "2026-11-17T08:40:09Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261117T0839Z"
+],
+"index": "money_ledger-20261117T0839Z",
+"slug": "money_ledger",
+"stamp": "20261117T0839Z"
+},
+{
+"at": "2026-11-18T08:39:53Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261118T0838Z"
+],
+"index": "money_ledger-20261118T0838Z",
+"slug": "money_ledger",
+"stamp": "20261118T0838Z"
+},
+{
+"at": "2026-11-19T08:40:02Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261119T0838Z",
+"insurance_refresh_board-items-20261119T0838Z.p2",
+"insurance_refresh_board-items-20261119T0838Z.p3",
+"insurance_refresh_board-items-20261119T0838Z.p4",
+"insurance_refresh_board-items-20261119T0838Z.p5",
+"insurance_refresh_board-items-20261119T0838Z.p6",
+"insurance_refresh_board-items-20261119T0838Z.p7",
+"insurance_refresh_board-items-20261119T0838Z.p8",
+"insurance_refresh_board-items-20261119T0838Z.p9",
+"insurance_refresh_board-items-20261119T0838Z.p10",
+"insurance_refresh_board-items-20261119T0838Z.p11"
+],
+"index": "insurance_refresh_board-20261119T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261119T0838Z"
+},
+{
+"at": "2026-11-19T08:40:02Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261119T0838Z"
+],
+"index": "insurance_refresh_board-20261119T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261119T0838Z"
+},
+{
+"at": "2026-11-19T08:41:17Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261119T0838Z"
+],
+"index": "credentialing_board-20261119T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261119T0838Z"
+},
+{
+"at": "2026-11-19T08:41:29Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261119T0838Z"
+],
+"index": "money_ledger-20261119T0838Z",
+"slug": "money_ledger",
+"stamp": "20261119T0838Z"
+},
+{
+"at": "2026-11-20T08:39:35Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261120T0838Z"
+],
+"index": "money_ledger-20261120T0838Z",
+"slug": "money_ledger",
+"stamp": "20261120T0838Z"
+},
+{
+"at": "2026-11-21T08:41:17Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261121T0838Z"
+],
+"index": "money_ledger-20261121T0838Z",
+"slug": "money_ledger",
+"stamp": "20261121T0838Z"
+},
+{
+"at": "2026-11-22T08:41:10Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261122T0838Z"
+],
+"index": "money_ledger-20261122T0838Z",
+"slug": "money_ledger",
+"stamp": "20261122T0838Z"
+},
+{
+"at": "2026-11-23T08:41:54Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261123T0839Z"
+],
+"index": "money_ledger-20261123T0839Z",
+"slug": "money_ledger",
+"stamp": "20261123T0839Z"
+},
+{
+"at": "2026-11-24T08:41:41Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261124T0838Z"
+],
+"index": "money_ledger-20261124T0838Z",
+"slug": "money_ledger",
+"stamp": "20261124T0838Z"
+},
+{
+"at": "2026-11-25T08:40:00Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261125T0838Z",
+"insurance_refresh_board-items-20261125T0838Z.p2",
+"insurance_refresh_board-items-20261125T0838Z.p3",
+"insurance_refresh_board-items-20261125T0838Z.p4",
+"insurance_refresh_board-items-20261125T0838Z.p5",
+"insurance_refresh_board-items-20261125T0838Z.p6",
+"insurance_refresh_board-items-20261125T0838Z.p7",
+"insurance_refresh_board-items-20261125T0838Z.p8",
+"insurance_refresh_board-items-20261125T0838Z.p9",
+"insurance_refresh_board-items-20261125T0838Z.p10",
+"insurance_refresh_board-items-20261125T0838Z.p11",
+"insurance_refresh_board-items-20261125T0838Z.p12"
+],
+"index": "insurance_refresh_board-20261125T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261125T0838Z"
+},
+{
+"at": "2026-11-25T08:40:00Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261125T0838Z"
+],
+"index": "insurance_refresh_board-20261125T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261125T0838Z"
+},
+{
+"at": "2026-11-25T08:41:22Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261125T0838Z"
+],
+"index": "credentialing_board-20261125T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261125T0838Z"
+},
+{
+"at": "2026-11-25T08:41:35Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261125T0838Z"
+],
+"index": "money_ledger-20261125T0838Z",
+"slug": "money_ledger",
+"stamp": "20261125T0838Z"
+},
+{
+"at": "2026-11-26T08:39:57Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261126T0838Z",
+"insurance_refresh_board-items-20261126T0838Z.p2",
+"insurance_refresh_board-items-20261126T0838Z.p3",
+"insurance_refresh_board-items-20261126T0838Z.p4",
+"insurance_refresh_board-items-20261126T0838Z.p5",
+"insurance_refresh_board-items-20261126T0838Z.p6",
+"insurance_refresh_board-items-20261126T0838Z.p7",
+"insurance_refresh_board-items-20261126T0838Z.p8",
+"insurance_refresh_board-items-20261126T0838Z.p9",
+"insurance_refresh_board-items-20261126T0838Z.p10",
+"insurance_refresh_board-items-20261126T0838Z.p11",
+"insurance_refresh_board-items-20261126T0838Z.p12",
+"insurance_refresh_board-items-20261126T0838Z.p13"
+],
+"index": "insurance_refresh_board-20261126T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261126T0838Z"
+},
+{
+"at": "2026-11-26T08:39:57Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261126T0838Z"
+],
+"index": "insurance_refresh_board-20261126T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261126T0838Z"
+},
+{
+"at": "2026-11-26T08:39:57Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261126T0838Z"
+],
+"index": "credentialing_board-20261126T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261126T0838Z"
+},
+{
+"at": "2026-11-26T08:39:57Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261126T0838Z"
+],
+"index": "money_ledger-20261126T0838Z",
+"slug": "money_ledger",
+"stamp": "20261126T0838Z"
+},
+{
+"at": "2026-11-27T08:39:53Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261127T0838Z",
+"insurance_refresh_board-items-20261127T0838Z.p2",
+"insurance_refresh_board-items-20261127T0838Z.p3",
+"insurance_refresh_board-items-20261127T0838Z.p4",
+"insurance_refresh_board-items-20261127T0838Z.p5",
+"insurance_refresh_board-items-20261127T0838Z.p6",
+"insurance_refresh_board-items-20261127T0838Z.p7",
+"insurance_refresh_board-items-20261127T0838Z.p8",
+"insurance_refresh_board-items-20261127T0838Z.p9",
+"insurance_refresh_board-items-20261127T0838Z.p10",
+"insurance_refresh_board-items-20261127T0838Z.p11",
+"insurance_refresh_board-items-20261127T0838Z.p12",
+"insurance_refresh_board-items-20261127T0838Z.p13"
+],
+"index": "insurance_refresh_board-20261127T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261127T0838Z"
+},
+{
+"at": "2026-11-27T08:39:53Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261127T0838Z"
+],
+"index": "insurance_refresh_board-20261127T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261127T0838Z"
+},
+{
+"at": "2026-11-27T08:41:21Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261127T0838Z"
+],
+"index": "credentialing_board-20261127T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261127T0838Z"
+},
+{
+"at": "2026-11-27T08:41:33Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261127T0838Z"
+],
+"index": "money_ledger-20261127T0838Z",
+"slug": "money_ledger",
+"stamp": "20261127T0838Z"
+},
+{
+"at": "2026-11-28T08:39:33Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261128T0838Z",
+"insurance_refresh_board-items-20261128T0838Z.p2",
+"insurance_refresh_board-items-20261128T0838Z.p3",
+"insurance_refresh_board-items-20261128T0838Z.p4",
+"insurance_refresh_board-items-20261128T0838Z.p5",
+"insurance_refresh_board-items-20261128T0838Z.p6",
+"insurance_refresh_board-items-20261128T0838Z.p7",
+"insurance_refresh_board-items-20261128T0838Z.p8",
+"insurance_refresh_board-items-20261128T0838Z.p9",
+"insurance_refresh_board-items-20261128T0838Z.p10",
+"insurance_refresh_board-items-20261128T0838Z.p11",
+"insurance_refresh_board-items-20261128T0838Z.p12",
+"insurance_refresh_board-items-20261128T0838Z.p13"
+],
+"index": "insurance_refresh_board-20261128T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261128T0838Z"
+},
+{
+"at": "2026-11-28T08:39:33Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261128T0838Z"
+],
+"index": "insurance_refresh_board-20261128T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261128T0838Z"
+},
+{
+"at": "2026-11-28T08:39:33Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261128T0838Z",
+"credentialing_board-cred-20261128T0838Z.p2"
+],
+"index": "credentialing_board-20261128T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261128T0838Z"
+},
+{
+"at": "2026-11-28T08:39:34Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261128T0838Z"
+],
+"index": "money_ledger-20261128T0838Z",
+"slug": "money_ledger",
+"stamp": "20261128T0838Z"
+},
+{
+"at": "2026-11-29T08:40:13Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261129T0839Z",
+"credentialing_board-cred-20261129T0839Z.p2"
+],
+"index": "credentialing_board-20261129T0839Z",
+"slug": "credentialing_board",
+"stamp": "20261129T0839Z"
+},
+{
+"at": "2026-11-29T08:40:13Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261129T0839Z"
+],
+"index": "money_ledger-20261129T0839Z",
+"slug": "money_ledger",
+"stamp": "20261129T0839Z"
+},
+{
+"at": "2026-11-30T08:40:21Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261130T0839Z"
+],
+"index": "money_ledger-20261130T0839Z",
+"slug": "money_ledger",
+"stamp": "20261130T0839Z"
+},
+{
+"at": "2026-12-01T08:39:32Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261201T0838Z",
+"credentialing_board-cred-20261201T0838Z.p2"
+],
+"index": "credentialing_board-20261201T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261201T0838Z"
+},
+{
+"at": "2026-12-01T08:39:32Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261201T0838Z"
+],
+"index": "money_ledger-20261201T0838Z",
+"slug": "money_ledger",
+"stamp": "20261201T0838Z"
+},
+{
+"at": "2026-12-02T08:40:11Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261202T0839Z",
+"credentialing_board-cred-20261202T0839Z.p2"
+],
+"index": "credentialing_board-20261202T0839Z",
+"slug": "credentialing_board",
+"stamp": "20261202T0839Z"
+},
+{
+"at": "2026-12-02T08:40:11Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261202T0839Z"
+],
+"index": "money_ledger-20261202T0839Z",
+"slug": "money_ledger",
+"stamp": "20261202T0839Z"
+},
+{
+"at": "2026-12-03T08:40:14Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261203T0839Z"
+],
+"index": "money_ledger-20261203T0839Z",
+"slug": "money_ledger",
+"stamp": "20261203T0839Z"
+},
+{
+"at": "2026-12-04T08:39:47Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261204T0838Z"
+],
+"index": "money_ledger-20261204T0838Z",
+"slug": "money_ledger",
+"stamp": "20261204T0838Z"
+},
+{
+"at": "2026-12-05T08:39:51Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261205T0838Z"
+],
+"index": "money_ledger-20261205T0838Z",
+"slug": "money_ledger",
+"stamp": "20261205T0838Z"
+},
+{
+"at": "2026-12-06T08:39:48Z",
+"coll": "items",
+"docs": [
+"insurance_refresh_board-items-20261206T0838Z",
+"insurance_refresh_board-items-20261206T0838Z.p2",
+"insurance_refresh_board-items-20261206T0838Z.p3",
+"insurance_refresh_board-items-20261206T0838Z.p4",
+"insurance_refresh_board-items-20261206T0838Z.p5",
+"insurance_refresh_board-items-20261206T0838Z.p6",
+"insurance_refresh_board-items-20261206T0838Z.p7",
+"insurance_refresh_board-items-20261206T0838Z.p8",
+"insurance_refresh_board-items-20261206T0838Z.p9",
+"insurance_refresh_board-items-20261206T0838Z.p10",
+"insurance_refresh_board-items-20261206T0838Z.p11",
+"insurance_refresh_board-items-20261206T0838Z.p12",
+"insurance_refresh_board-items-20261206T0838Z.p13",
+"insurance_refresh_board-items-20261206T0838Z.p14"
+],
+"index": "insurance_refresh_board-20261206T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261206T0838Z"
+},
+{
+"at": "2026-12-06T08:39:48Z",
+"coll": "meta",
+"docs": [
+"insurance_refresh_board-meta-20261206T0838Z"
+],
+"index": "insurance_refresh_board-20261206T0838Z",
+"slug": "insurance_refresh_board",
+"stamp": "20261206T0838Z"
+},
+{
+"at": "2026-12-06T08:39:49Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261206T0838Z"
+],
+"index": "money_ledger-20261206T0838Z",
+"slug": "money_ledger",
+"stamp": "20261206T0838Z"
+},
+{
+"at": "2026-12-07T08:40:02Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261207T0838Z"
+],
+"index": "money_ledger-20261207T0838Z",
+"slug": "money_ledger",
+"stamp": "20261207T0838Z"
+},
+{
+"at": "2026-12-08T08:39:57Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261208T0838Z",
+"credentialing_board-cred-20261208T0838Z.p2"
+],
+"index": "credentialing_board-20261208T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261208T0838Z"
+},
+{
+"at": "2026-12-08T08:39:57Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261208T0838Z"
+],
+"index": "money_ledger-20261208T0838Z",
+"slug": "money_ledger",
+"stamp": "20261208T0838Z"
+},
+{
+"at": "2026-12-09T08:41:36Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261209T0838Z",
+"credentialing_board-cred-20261209T0838Z.p2"
+],
+"index": "credentialing_board-20261209T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261209T0838Z"
+},
+{
+"at": "2026-12-09T08:41:36Z",
+"coll": "meta",
+"docs": [
+"credentialing_board-meta-20261209T0838Z"
+],
+"index": "credentialing_board-20261209T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261209T0838Z"
+},
+{
+"at": "2026-12-09T08:41:47Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261209T0838Z"
+],
+"index": "money_ledger-20261209T0838Z",
+"slug": "money_ledger",
+"stamp": "20261209T0838Z"
 }
 ],
 "runs": {
@@ -1274,6 +2050,3053 @@
 "unchanged": [
 "embedded"
 ]
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261112T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 520,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261112T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261112T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261113T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261113T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 520,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261113T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261114T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 520,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261114T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261115T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261115T0839Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 526,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261115T0839Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261115T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261116T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred",
+"meta"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261116T0839Z",
+"unchanged": []
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 528,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261116T0839Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261116T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261117T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261117T0839Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 528,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261117T0839Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261117T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261118T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 528,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261118T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261119T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261119T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 530,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261119T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261119T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261120T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 530,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261120T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261121T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 530,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261121T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261122T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 530,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261122T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261123T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 530,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261123T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261124T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 530,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261124T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261125T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261125T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 572,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261125T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261125T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261126T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261126T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 574,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261126T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261126T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261127T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 45,
+"meta": 1
+},
+"index": "credentialing_board-20261127T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 590,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261127T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261127T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261128T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": "credentialing_board-20261128T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261128T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261128T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261129T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": "credentialing_board-20261129T0839Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261129T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261130T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261130T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261201T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": "credentialing_board-20261201T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261201T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261202T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": "credentialing_board-20261202T0839Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261202T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261203T0839Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261203T0839Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261204T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261204T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261205T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 609,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261205T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261206T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [
+"items",
+"meta"
+],
+"counts": {
+"drops": 6,
+"items": 750,
+"meta": 1
+},
+"index": "insurance_refresh_board-20261206T0838Z",
+"unchanged": [
+"drops"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261206T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261207T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"cred",
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 750,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261207T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261208T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 53,
+"meta": 1
+},
+"index": "credentialing_board-20261208T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 750,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261208T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 5,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261209T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred",
+"meta"
+],
+"counts": {
+"cred": 54,
+"meta": 1
+},
+"index": "credentialing_board-20261209T0838Z",
+"unchanged": []
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 750,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261209T0838Z",
+"unchanged": []
 },
 "outstanding_claims": {
 "changed": [],

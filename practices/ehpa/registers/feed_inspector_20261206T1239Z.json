@@ -1,0 +1,258 @@
+{
+ "fixed": [
+  {
+   "visit": "19463577",
+   "pid": "pat25541",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463579",
+   "pid": "pat21172",
+   "patterns": [
+    "11256"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463594",
+   "pid": "pat21172",
+   "patterns": [
+    "11256"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463595",
+   "pid": "pat17478592",
+   "patterns": [
+    "117065068"
+   ],
+   "note": [
+    "admit 12/02/2026 written",
+    "resave ok"
+   ]
+  },
+  {
+   "visit": "19463610",
+   "pid": "pat17473346",
+   "patterns": [
+    "11256",
+    "2049"
+   ],
+   "note": [
+    "bypassed 2 advisories"
+   ]
+  },
+  {
+   "visit": "19463612",
+   "pid": "pat22880",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463614",
+   "pid": "pat21411",
+   "patterns": [
+    "11256",
+    "2049"
+   ],
+   "note": [
+    "bypassed 2 advisories"
+   ]
+  },
+  {
+   "visit": "19463615",
+   "pid": "pat17471131",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463616",
+   "pid": "pat45447",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463617",
+   "pid": "pat45052",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463618",
+   "pid": "pat17476917",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463619",
+   "pid": "pat17475536",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463621",
+   "pid": "pat42092",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19463623",
+   "pid": "pat17475993",
+   "patterns": [
+    "11256"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  }
+ ],
+ "bypassed": [
+  {
+   "visit": "19463577",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463579",
+   "patterns": [
+    "11256"
+   ]
+  },
+  {
+   "visit": "19463594",
+   "patterns": [
+    "11256"
+   ]
+  },
+  {
+   "visit": "19463610",
+   "patterns": [
+    "11256",
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463612",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463614",
+   "patterns": [
+    "11256",
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463615",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463616",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463617",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463618",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463619",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463621",
+   "patterns": [
+    "2049"
+   ]
+  },
+  {
+   "visit": "19463623",
+   "patterns": [
+    "11256"
+   ]
+  }
+ ],
+ "held": [],
+ "laterality": [
+  {
+   "visit": "19463579",
+   "pid": "pat21172",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) I69359..."
+  },
+  {
+   "visit": "19463594",
+   "pid": "pat21172",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) I69359..."
+  },
+  {
+   "visit": "19463610",
+   "pid": "pat17473346",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) C6990..."
+  },
+  {
+   "visit": "19463614",
+   "pid": "pat21411",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) H9190..."
+  },
+  {
+   "visit": "19463623",
+   "pid": "pat17475993",
+   "text": "[Pattern 11256] The ICD-10-CM code(s) H8120..."
+  }
+ ],
+ "quality_removed": []
+}

@@ -6,6 +6,7 @@
 !docs/postman_effinger_amd.json
 !docs/api_vocabulary.json
 !practices/**/*.json
+!boards/templates/irb_categories.json
 patient_db/
 secrets/
 .session.json
@@ -33,3 +34,7 @@ apps/ehpadb/dist/
 optimization/.preview_branch
 optimization/.preview_host
 *.tmp
+*.unreadable-*
+# run digests name patients: Drive "chat history" only (11/25/2026 - thirty had been committed past the privacy gate)
+chat_history/*
+!chat_history/README.md

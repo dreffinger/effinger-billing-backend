@@ -1,0 +1,139 @@
+{
+ "pat22322": {
+  "v": 4,
+  "visits": [
+   "vst19462852"
+  ],
+  "dos": [
+   "11/26/2026"
+  ],
+  "cpts": [
+   "99344"
+  ],
+  "checks": [
+   {
+    "plan": "ins9520669",
+    "car": "FLO02",
+    "seq": "2",
+    "status": "ACTIVE"
+   }
+  ],
+  "fixes": [
+   "vst19462852 insorder 2: already 2, list [2] - nothing sent"
+  ],
+  "hold": [],
+  "insorder": "2",
+  "deceased_flag": "",
+  "plans": [
+   {
+    "id": "ins499",
+    "car": "CAP07",
+    "seq": "1",
+    "end": "12/31/2025"
+   },
+   {
+    "id": "ins9520669",
+    "car": "FLO02",
+    "seq": "2",
+    "end": ""
+   }
+  ],
+  "feed_payers": [],
+  "lead": {
+   "code": "FLO02",
+   "seq": "2",
+   "why": "traditional Medicare ACTIVE, no MA replacement on the CMS 271",
+   "qmb": false
+  },
+  "order": "2",
+  "applied": {
+   "vst19462852": "2"
+  },
+  "decision": "RELEASE"
+ },
+ "pat45496": {
+  "v": 4,
+  "visits": [
+   "vst19462853"
+  ],
+  "dos": [
+   "11/25/2026"
+  ],
+  "cpts": [
+   "99349"
+  ],
+  "checks": [
+   {
+    "plan": "ins10382",
+    "car": "UNI20",
+    "seq": "1",
+    "status": "ACTIVE"
+   }
+  ],
+  "fixes": [
+   "vst19462853 insorder 1: already 1, list [1] - nothing sent"
+  ],
+  "hold": [],
+  "insorder": "1",
+  "deceased_flag": "",
+  "plans": [
+   {
+    "id": "ins10382",
+    "car": "UNI20",
+    "seq": "1",
+    "end": ""
+   }
+  ],
+  "feed_payers": [],
+  "lead": {
+   "code": "UNI20",
+   "seq": "1",
+   "why": "UNI20 ACTIVE (no traditional Medicare)",
+   "qmb": false
+  },
+  "order": "1",
+  "applied": {
+   "vst19462853": "1"
+  },
+  "decision": "RELEASE"
+ },
+ "pat17478526": {
+  "v": 4,
+  "visits": [
+   "vst19462854"
+  ],
+  "dos": [
+   "11/26/2026"
+  ],
+  "cpts": [
+   "99344",
+   "99497"
+  ],
+  "checks": [],
+  "fixes": [
+   "discovery: added FLO02 plan -> ins9521425 seq 1",
+   "chart order -> 1: insorder 1 via ins9521425 -> '1'",
+   "vst19462854 insorder 1: insorder 1 -> 1, list [] -> [1], 2 of 2 echoed charges live"
+  ],
+  "hold": [],
+  "insorder": "",
+  "deceased_flag": "",
+  "plans": [],
+  "feed_payers": [],
+  "lookup_asked": "look-up asked with the chart's birth date; Claimocity's is the same",
+  "lead": {
+   "code": "FLO02",
+   "seq": "1",
+   "why": "Stedi discovery FLO02 ACTIVE",
+   "qmb": false
+  },
+  "order": "1",
+  "applied": {
+   "vst19462854": "1"
+  },
+  "saved": [
+   "vst19462854"
+  ],
+  "decision": "RELEASE"
+ }
+}

@@ -12,7 +12,7 @@
 #   > 12 months from DOS = WOINS untimely; a secondary is timely from the primary's remit; a visit whose last-billed carrier already
 #   PAID it is a settled primary (leftover = cost-share to the chart's live secondary if the remit is < 12 months old, else WOCLTREQ /
 #   WOCAID2ND, plus any unwritten contractual = WOINS); wrong-payer denials (PR27/26/200/22/204/24/31/109) -> insurance cascade;
-#   CCM to straight Medicaid, and CCM DENIED on a hospice patient (GV / CO-B9), -> WONCS; CO-29 -> WOLATE; DOS after a Medicare
+#   CCM to straight Medicaid, and CCM DENIED for hospice (CO-B9 - 12/5/2026: only that denial; any other is worked, with GV or not), -> WONCS; CO-29 -> WOLATE; DOS after a Medicare
 #   date of death -> void. Recommendations are for William's word - this script writes nothing in AMD.
 #   A no-charge reporting line (1123F / 1124F / M0004, 11/10/2026) never makes a visit read as denied; reason 246 is informational.
 # Never touches: AMD writes, balances, claims.
@@ -22,6 +22,10 @@
 import collections, datetime, json, os, re, sys, threading, time
 import xml.etree.ElementTree as ET
 sys.path.insert(0, "/home/claude/unbilled")
+# 11/26/2026: the denial-code sets come from the ONE table both engines read - TABLE in boards/working_denials.py (the workspace copy
+#   beside this helper) - so the board and these sets can no longer disagree. Every set is what it was, plus the codes the table added
+#   (wrong payer 32/177/140/20/21/B11, correctable 146, credentialing 170/147/256/299); CO-151 on a CCM claim is a re-date.
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "boards"))
 
 WS = "/home/claude/unbilled"
 a = sys.argv
@@ -33,7 +37,19 @@ if not OFFLINE:
     import amd, era_post, requests, txh
 TODAY = datetime.date.fromisoformat(a[a.index("--today") + 1]) if "--today" in a else datetime.date.today()
 CCM = {"99490", "99491", "99487", "99489", "99439", "99437", "G0506", "G0511", "99424", "99425", "99426", "99427"}
-WRONG_PAYER = {"27", "26", "200", "31", "109", "22", "24", "204", "49"}
+try:
+    from working_denials import family as _family
+    WRONG_PAYER = _family("WRONG_PAYER")      # 27 26 200 31 109 22 24 204 49 (+ 32 177 140 20 21 B11, 11/26/2026)
+    BUNDLED = _family("BUNDLED")              # 97 234 B15 236
+    CORRECTABLE = _family("CORRECT")          # 4 16 125 11 181 MA130 5 (+ 146)
+    CRED_CODES = _family("CRED")              # 242 243 185 B7 (+ 170 147 256 299)
+    REDATE = _family("REDATE")                # 151 - on a CCM claim: re-date to the last day of its month (rules.md 10/4/2026)
+    NONCOVERED = _family("NONCOVERED") | REDATE   # 96 50 A1 151 119
+except ImportError:                          # a copy run without the board's file beside it (a self-test's throwaway copy): the sets of 11/25/2026
+    sys.stderr.write("aging_refresh: working_denials.py (the denial-code table) not found - the code sets of 11/25/2026 are used\n")
+    WRONG_PAYER = {"27", "26", "200", "31", "109", "22", "24", "204", "49"}; BUNDLED = {"97", "234", "B15", "236"}
+    CORRECTABLE = {"4", "16", "125", "11", "181", "MA130", "5"}; CRED_CODES = {"242", "243", "185", "B7"}
+    REDATE = {"151"}; NONCOVERED = {"96", "50", "A1", "151", "119"}
 BACKLOG = {"UNI20", "BCBS"}
 MEDICAID_FAMILY = {"MCAD", "SUN01", "FLO99", "SIM01", "WEL04", "UHCMA", "HUM07"}
 # REPORTING LINES (11/10/2026, second no-harm review): a no-charge quality code (1123F / 1124F) or option code (M0004) rides at $0.00 or
@@ -58,6 +74,12 @@ def norm(carc):
 def group(carc):
     c = str(carc or "").strip().upper()
     return c[:2] if c[:2] in ("CO", "OA", "PR", "PI", "CR") else ""
+SETTLE_WITH = ("45", "253", "23", "94")      # the contractual / prior-payer lines that ride along a deductible answer (any group)
+def pr_settles(reasons):
+    """A $0 answer that ADJUDICATED the line: at least one PR-1/2/3 (deductible, coinsurance, copay) and nothing but those and SETTLE_WITH."""
+    reasons = list(reasons or [])
+    cost_share = lambda c: group(c) == "PR" and norm(c) in ("1", "2", "3")
+    return any(cost_share(c) for c, a in reasons) and all(cost_share(c) or norm(c) in SETTLE_WITH for c, a in reasons)
 def bucket(days):
     if days is None: return "unknown"
     if days <= 30: return "0-30"
@@ -120,7 +142,10 @@ def decide(r, charges, plans, dod):
     real_pays = [p for p in pays if abs(f(p.get("amount"))) > 0.005]
     zero_pays = [p for p in pays if abs(f(p.get("amount"))) <= 0.005]
     zero_denials = [p for p in zero_pays if p.get("reasons")]
-    pr_only_zero = [p for p in zero_denials if all(group(code) == "PR" and norm(code) in ("1", "2", "3") for code, amt in p.get("reasons", []))]
+    # 12/5/2026 (the secondary sweep): a $0 answer that puts the line to the deductible / coinsurance WITH its contractual lines (PR-1 + CO-45,
+    # CO-253, OA-23, OA-94) settles the primary like a PR-only $0 - Medicare's usual deductible remit. Read as neither settled nor denied (its
+    # codes are all INFO_REASONS) it fell to 'sent > 120 days, no adjudication' and the work queue re-sent the claim to Medicare (10 resends)
+    pr_only_zero = [p for p in zero_denials if pr_settles(p.get("reasons", []))]
     denial_codes = sorted({norm(code) for p in zero_denials if p not in pr_only_zero for code, amt in p.get("reasons", []) if norm(code) not in INFO_REASONS})
     last_denial = max([mdy(p.get("date")) for p in zero_denials if mdy(p.get("date"))] or [None], key=lambda d: d or datetime.date.min)
     first_real = min([mdy(p.get("date")) for p in real_pays if mdy(p.get("date"))] or [None], key=lambda d: d or datetime.date.max)
@@ -146,8 +171,8 @@ def decide(r, charges, plans, dod):
         rec_, rule, why = "WRITE OFF", "DOS after the Medicare date of death -> void, never bill", ["date of service is AFTER the date of death on Medicare's record (%s) - void/write off, never bill" % dod.isoformat()]
     elif is_ccm and carrier == "MCAD":
         rec_, rule, why = "WRITE OFF", "CCM to straight Medicaid is never paid -> WONCS (10/13 rule)", ["CCM to straight Medicaid is never paid (10/13 rule) -> WONCS"]
-    elif is_ccm and not real_pays and ("B9" in denial_codes or (has_gv and denial_codes and last_denial and (not last_sent or last_sent <= last_denial))):
-        rec_, rule, why = "WRITE OFF", "CCM denied on a hospice patient (GV / CO-B9) -> WONCS, no appeal (10/15 rule)", ["CCM denied on a hospice patient (%s%s) -> WONCS, no appeal (10/15 rule)" % ("GV, " if has_gv else "", ",".join(denial_codes) or "B9")]
+    elif is_ccm and not real_pays and "B9" in denial_codes:      # 12/5/2026 (William, GV at entry on care management too): only the hospice denial - a CCM claim denied for any other reason, with GV or not, is worked like any denial (below)
+        rec_, rule, why = "WRITE OFF", "CCM denied on a hospice patient (CO-B9) -> WONCS, no appeal (10/4 and 10/15 rule, CO-B9 only since 12/5)", ["CCM denied on a hospice patient (%s%s) -> WONCS, no appeal (10/4 and 10/15 rule, CO-B9 only since 12/5)" % ("GV, " if has_gv else "", ",".join(denial_codes) or "B9")]
     elif settled_primary:
         prim_age = (TODAY - first_real).days if first_real else ((TODAY - last_denial).days if last_denial else None)
         contractual_left = round(max(0.0, bal - pr_left), 2) if real_pays else 0.0
@@ -171,10 +196,11 @@ def decide(r, charges, plans, dod):
             else: rec_, rule, why = "WRITE OFF", "hospice CO-B9 and DOS > 12 months -> untimely write-off", ["hospice CO-B9 and DOS > 12 months -> untimely write-off"]
         elif set(denial_codes) & WRONG_PAYER: rec_, rule, why = "CORRECT & RESEND", "wrong-payer denial (PR27/26/200/22/204...) -> insurance cascade, re-route, never patient balance", ["wrong-payer denial (%s) -> insurance cascade (AMD 271 / Stedi), re-route, never patient balance" % ",".join(sorted(set(denial_codes) & WRONG_PAYER))]
         elif "18" in denial_codes and len(denial_codes) == 1: rec_, rule, why = "WAIT", "CO-18 duplicate - the original is in play; confirm it paid, then close", ["CO-18 duplicate - the original is in play; confirm it paid, then close (no rebill)"]
-        elif set(denial_codes) & {"97", "234", "B15", "236"}: rec_, rule, why = "WRITE OFF", "bundled / not paid separately (97/234/B15/236) -> contractual write-off", ["bundled / not paid separately (%s) -> contractual write-off" % dc]
-        elif set(denial_codes) & {"4", "16", "125", "11", "181", "MA130", "5"}: rec_, rule, why = "CORRECT & RESEND", "correctable denial (CO-16/4/11/125/181) -> fix the flagged data, rebill as an original", ["correctable denial (%s): fix the flagged data, rebill as an original" % dc]
-        elif set(denial_codes) & {"242", "243", "185", "B7"}: rec_, rule, why = "CORRECT & RESEND", "credentialing / enrollment denial (242/243/185/B7) -> fix enrollment or write off", ["credentialing/enrollment denial (%s) - fix enrollment or write off" % dc]
-        elif set(denial_codes) & {"96", "50", "A1", "151", "119"}:
+        elif is_ccm and set(denial_codes) & REDATE and days_dos is not None and days_dos <= 365: rec_, rule, why = "CORRECT & RESEND", "CO-151 frequency denial on CCM -> re-date the claim to the last day of its month, send it as an original (10/4 rule)", ["CO-151 frequency denial on CCM (%s): re-date the claim to the last day of its month and send it as an original (rules.md 10/4/2026)" % dc]
+        elif set(denial_codes) & BUNDLED: rec_, rule, why = "WRITE OFF", "bundled / not paid separately (97/234/B15/236) -> contractual write-off", ["bundled / not paid separately (%s) -> contractual write-off" % dc]
+        elif set(denial_codes) & CORRECTABLE: rec_, rule, why = "CORRECT & RESEND", "correctable denial (CO-16/4/11/125/181) -> fix the flagged data, rebill as an original", ["correctable denial (%s): fix the flagged data, rebill as an original" % dc]
+        elif set(denial_codes) & CRED_CODES: rec_, rule, why = "CORRECT & RESEND", "credentialing / enrollment denial (242/243/185/B7) -> fix enrollment or write off", ["credentialing/enrollment denial (%s) - fix enrollment or write off" % dc]
+        elif set(denial_codes) & NONCOVERED:
             rec_ = "WRITE OFF" if days_dos and days_dos > 365 else "CORRECT & RESEND"
             rule = "non-covered / medical-necessity / frequency denial (96/50/A1/151/119) -> read the RARC; appeal or write off" + (" (DOS > 12 months)" if rec_ == "WRITE OFF" else "")
             why = ["non-covered / medical-necessity / frequency denial (%s): review the RARC; appeal or write off" % dc]

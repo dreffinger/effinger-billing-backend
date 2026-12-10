@@ -18,7 +18,12 @@ NAME_MAP = [(r"HUMANA", "HUM01"), (r"UNITED ?HEALTH|UHC|AARP MEDICARE", "UNI20")
             (r"SIMPLY", "SIM01"), (r"AMBETTER", "AMB03"), (r"FLORIDA COMMUNITY", "FLO99"), (r"^CMS$|MEDICARE", "FLO02"), (r"MEDICAI", "MCAD"),
             (r"TRICARE FOR LIFE", "TRI05"), (r"TRICARE", "TRI00"), (r"CHAMPVA", "CHA03")]
 SKIP_IN1 = r"LIABILITY|SELF PAY|PRIVATE PAY|PENDING|COINS|CO-INS|THERAPY|VACCINE|LAB\b|PART D|PDP|PRESCRIPTION|HOSPICE"
+try:
+    import feed_payer_map as _fpm      # 11/19/2026: ONE payer-name table for every feed helper (feed_payer_map.py)
+except Exception:
+    _fpm = None
 def map_name(n):
+    if _fpm: return None if (_fpm.skip(n) or _fpm.kind(n) == "ltc") else _fpm.code(n)
     for pat, c in NAME_MAP:
         if re.search(pat, (n or "").upper()): return c
     return None
@@ -69,6 +74,7 @@ for pid, rec in prev.items():
                 for it in ds.get("items") or []:
                     txt = ((it.get("plan") or "") + " " + (it.get("payer") or "")).upper()
                     if re.search(r"PDP|PRESCRIPTION|PART D", txt): continue
+                    if it.get("not_medical"): continue      # 11/19/2026: never take a dental / vision / life hit's member number for a medical plan
                     if map_name(it.get("payer")) == code and it.get("member"): member = it["member"]; break
             add(code, member, "CMS names it the MA/primary payer; member id from %s" % src)
         m = re.search(r"Medicaid 271 names SMMC MMA plan (\w+) but the chart has no", holds)
@@ -102,7 +108,7 @@ for pid, rec in prev.items():
                 ds = stedi.disc_summ(stedi.disc(first, last, msg.get("dob", "")[:8], "FL"))
                 for it in ds.get("items") or []:
                     txt = ((it.get("plan") or "") + " " + (it.get("payer") or "")).upper()
-                    if re.search(r"PDP|PRESCRIPTION|PART D", txt) or not (it.get("status") or "").upper().startswith("ACTIVE") or not it.get("member"): continue
+                    if re.search(r"PDP|PRESCRIPTION|PART D", txt) or it.get("not_medical") or not (it.get("status") or "").upper().startswith("ACTIVE") or not it.get("member"): continue      # 11/19/2026: not_medical = a dental / vision / life hit (stedi.disc_not_medical) - the path that insured chart 17478318 from a dental HMO
                     code = map_name(it.get("payer"))
                     if code and code not in chart_codes:
                         add(code, it["member"], "Stedi discovery '%s' %s" % ((it.get("payer") or "")[:25], it.get("plan") or "")); chart_codes.add(code); added = True

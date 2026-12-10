@@ -43,7 +43,35 @@ PROFILES = {
 STEP_TITLES = {"columns": "Claims Center columns", "era": "ERA posting", "cascade": "Insurance cascade",
                "sweep": "Claim-status sweep (277)", "packages": "Approval packages", "cred": "Credentialing check",
                "money": "Money ledger data", "outstanding": "Outstanding claims summary", "denials": "Working Denials refresh", "aging": "AR aging refresh"}
-ADVISORY_ERR_PATTERNS = ("20657", "11256", "33799", "35790", "7011", "3429", "35777", "4426", "4310", "27261")
+# the Claim Inspector patterns the standing rules bypass. 11/25/2026: this was a third hand-kept list (no 4311, no 692) read as a substring - so the engine
+# reported a visit as waiting for William in the very pass in which the advisory sweep released it. The engine now reads the SWEEP'S OWN list (advisory_patterns)
+# and an edit's pattern the way the sweep does (the number after "Pattern "); this tuple is only what is used when the sweep's file cannot be read.
+ADVISORY_ERR_PATTERNS = ("20657", "11256", "33799", "35790", "7011", "3429", "35777", "4426", "4310", "4311", "27261", "692")
+
+
+def advisory_patterns(ws):
+    """The patterns insp_bypass_advisories.py bypasses - read from that helper's own ADVISORY line in the workspace (the copy the engine runs right after)."""
+    try:
+        m = re.search(r"(?m)^ADVISORY = \{([^}\n]*)\}", open(os.path.join(ws, "insp_bypass_advisories.py"), encoding="utf-8", errors="replace").read())
+        got = set(re.findall(r'"(\d+)"', m.group(1))) if m else set()
+        if got:
+            return got
+    except OSError:
+        pass
+    return set(ADVISORY_ERR_PATTERNS)
+
+
+def classify_inspector(before, advs):
+    """{'advisory' | 'missing data / dx': ['v<visit>', ...]} for the Claim Inspector holds of a scan - exactly the sweep's own test: a visit is 'advisory'
+    only when EVERY edit on it carries a pattern of the list (the number after "Pattern " in the edit's words)."""
+    held = {}
+    for _bid, vs in ((before or {}).get("inspector") or {}).items():
+        for v in vs:
+            errs = v.get("errs") or []
+            pats = [(re.search(r"Pattern (\d+)", (e[1] if len(e) > 1 else "") or "") or [None, None])[1] for e in errs]
+            adv = bool(errs) and all(p in advs for p in pats)
+            held.setdefault("advisory" if adv else "missing data / dx", []).append("v%s" % v.get("vid"))
+    return held
 
 
 def utcnow():
@@ -232,8 +260,10 @@ class Run:
             self.fail(s, "AMD_PSW is not set and no .amd_cred.json exists - nothing can log in to AdvancedMD")
         if self.login_locked():
             self.fail(s, ".amd_login_lock exists - a prior login failed; a human must check the password and remove the lock")
+        # (12/5/2026: no 'no STEDI_API_KEY' warning any more - the engine starts no Stedi step itself and the network proxy supplies the key to
+        #  the routines' Stedi calls (nightly/live/cascade.txt line 5); the warning was a false alarm in 53 reports)
         if not self.stedi:
-            self.warn(s, "no STEDI_API_KEY - the Stedi steps (precheck, sweep) are skipped")
+            s["counts"]["stedi key"] = "from the network proxy"
         s["ended"] = iso()
         return s["status"] != "failed"
 
@@ -270,13 +300,7 @@ class Run:
         s["counts"].update({"charge review": cb["charge_review"], "claim inspector": cb["claim_inspector"],
                             "unbilled": cb["unbilled"], "exclusions": cb["exclusions"]})
         # what the inspector holds are (ids only) - advisories are bypassed by the helper, the rest is listed
-        held = {}
-        for bid, vs in (before.get("inspector") or {}).items():
-            for v in vs:
-                errs = v.get("errs") or []
-                kinds = sorted({(e[2] or e[0] or "?") for e in errs})
-                adv = all(any(pat in (e[2] or "") or pat in (e[1] or "") for pat in ADVISORY_ERR_PATTERNS) for e in errs) if errs else False
-                held.setdefault("advisory" if adv else "missing data / dx", []).append("v%s" % v.get("vid"))
+        held = classify_inspector(before, advisory_patterns(self.ws))      # the sweep's own list and reading (11/25/2026)
         for k, vids in held.items():
             s["lines"].append({"column": "claim inspector", "kind": k, "visits": len(vids), "ids": " ".join(vids[:25])})
         # Unbilled rows by error text, Exclusions by (carrier, error) - chart / visit ids only
@@ -328,8 +352,15 @@ class Run:
                 s["counts"]["unbilled reason-code rows"] = int(m.group(1))
                 s["counts"]["unbilled prior-payor rows"] = int(m.group(2))
                 s["counts"]["unbilled rows left alone"] = int(m.group(3))
-            s["counts"]["unbilled released" if self.live else "unbilled releasable"] = sum(
-                1 for r in rows if "releas" in str(r.get("outcome", "")).lower() and "held" not in str(r.get("outcome", "")).lower())
+            # unbilled_repair writes a live release under "release" as [ok, AdvancedMD's text] (payreasons.release_visit) - the old count read
+            # "outcome" and was always 0 (the review of 12/5/2026)
+            def _released(r):
+                rel = r.get("release")
+                if isinstance(rel, (list, tuple)):
+                    return bool(rel) and rel[0] is True
+                words = ("%s %s" % (r.get("outcome", ""), rel or "")).lower()
+                return not self.live and "release" in words and "held" not in words
+            s["counts"]["unbilled released" if self.live else "unbilled releasable"] = sum(1 for r in rows if _released(r))
             held_money = sum(1 for r in rows if "held" in str(r.get("outcome", "")).lower())
             if held_money:
                 self.waiting.append("Unbilled: %d reason-code row(s) whose code-less payment carries money - the ERA-linked re-post needs the era_details cache line" % held_money)
@@ -358,11 +389,13 @@ class Run:
                     self.warn(s, "%s run %s rc %s: %s" % (helper, rid, rc, self.tail(text, 3)))
         # 5. rescan
         rc, text, after, _ = self.scan("after")
-        ca = self.counts_of(after) if after else dict(cb)
+        ca = self.counts_of(after) if after else {}
+        if not after:      # unknown is not unchanged (the review of 12/5/2026: a failed after-read was reported as the before counts)
+            self.warn(s, "the after-scan could not be read (columns_scan rc %s) - the columns after this run are unknown" % rc)
         self.summary["columns"]["after"] = ca
         s["summary"] = "CR %s->%s, CI %s->%s, Unbilled %s->%s, Exclusions %s->%s" % (
-            cb["charge_review"], ca["charge_review"], cb["claim_inspector"], ca["claim_inspector"],
-            cb["unbilled"], ca["unbilled"], cb["exclusions"], ca["exclusions"])
+            cb["charge_review"], ca.get("charge_review", "?"), cb["claim_inspector"], ca.get("claim_inspector", "?"),
+            cb["unbilled"], ca.get("unbilled", "?"), cb["exclusions"], ca.get("exclusions", "?"))
         if cb["charge_review"]:
             self.waiting.append("Charge Review: %d visit(s) - the CCM / modifier-25 gate and approvecharges are a chat-session step" % cb["charge_review"])
         if held.get("missing data / dx"):
@@ -957,6 +990,11 @@ class Run:
             j.get("total_visits"), j.get("charts_read"), j.get("actionable_visits"), j.get("actionable_amt", 0), j.get("timely_visits"), j.get("timely_amt", 0),
             ", ".join("%s %s" % (k, v) for k, v in (j.get("bystatus") or {}).items()))
         self.summary["denials"] = {"visits": j.get("total_visits"), "actionable": j.get("actionable_visits"), "actionable_amt": j.get("actionable_amt"), "asof": j.get("asof")}
+        rec = j.get("recovered") or {}
+        if rec:      # 11/26/2026 (William's answers - the work queue): what it recovered this week, re-sent and wrote off, by code
+            s["dollars"]["recovered this week"] = rec.get("recovered", 0); s["counts"]["recovered claims"] = rec.get("claims", 0)
+            s["summary"] += "; " + str(rec.get("line") or "")
+            self.summary["denials"]["recovered"] = {k: rec.get(k) for k in ("week", "recovered", "claims", "resent", "written_off", "written_off_total", "line")}
         os.makedirs(self.out, exist_ok=True)
         gate = os.path.join(REPO, "tools", "mirror", "phi_gate.py")
         dst = os.path.join(self.out, "working_denials_latest.json")
@@ -1046,6 +1084,9 @@ class Run:
             br = ag.get("by_rec") or {}
             parts.append("Aging %s visits $%.2f open: wait $%.2f / resend $%.2f / write off $%.2f" % (ag["visits"], ag.get("total", 0),
                          (br.get("WAIT") or {}).get("amt", 0), (br.get("CORRECT & RESEND") or {}).get("amt", 0), (br.get("WRITE OFF") or {}).get("amt", 0)))
+        rv = (self.summary.get("denials") or {}).get("recovered") or {}
+        if rv:
+            parts.append("recovered this week $%.2f on %s claims" % (rv.get("recovered") or 0, rv.get("claims") or 0))
         headline = ("; ".join(parts) or "nothing ran") + ("" if self.live else " (dry run - nothing written)")
         return self.report(status, headline)
 

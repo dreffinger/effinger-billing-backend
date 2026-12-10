@@ -2214,7 +2214,7 @@ No new call shape this run. Behaviours confirmed:
 - Unbilled 'Payment reason codes are missing or do not balance' on a visit whose ERA line was MANUAL-posted (addpayments, no payreason children): payreasons.py --live --unbilled voids the code-less payment + its same-second WOINS, reposts the line through posterapayments (ERA-linked, CO45/PR2/CO253 reasons from the era_details cache) and releases the visit - and the ERA check itself (1052828, on the unposted list since 9/24 with PaymentEntry=1 refusals) LEFT GET /api/era/checks on that repost: the ERA-linked repost of the last open money line is what clears a check the Post button and era_clear both refused. Lesson: on a check the Post button refuses because one line was already partly adjudicated, post the open line ERA-linked (payreasons.repost_visit shape) rather than manual_post - the manual post draws the Unbilled reason-code error and leaves the check on the list.
 - getclaimunbillablecharges after the nightly claim run (1700236 still newest at 05:18Z): 40 rows vs 25 at 03:19Z - the 9/24 evening claim run refreshed the snapshot and re-listed 13 'prior payor' visits (charge carrier FLO02, billdate 9/5-9/13, $0 paid, a $0 BCBS/UHC denial on each) plus two 9/22 SNF visits from the Claimocity feed. One row (pat23391 v19392347) appears TWICE in the XML (a header block with no error and the BCBS block with two errors) - dedupe on visit id before releasing.
 - Claimocity feed duplicate chart: lookuppatient name="OSGOOD,[first]%" returned two charts with the same DOB (pat17470849 MARIAN, pat17477870 RAVENSCAR, chart numbers 1946 / 4826). addinsurance on the new chart worked (three plans, sequences 1-3); checkEligibility on the copied UHC plan answered AAA 73 (subscriber name) - the payer keys on the spelling, so a duplicate chart cannot bill a UHC MA plan until it is merged or renamed. family_address on a chart with NO responsible-party address answers 500 'Address is required.' (same as 9/12) - only the UI Edit address creates the first address.
-- amdw.resave_visit(pid, [both charge ids], "2") + ins_update.update(pid, insid, sequence="2") + addr_line1_fix.fix(pid, "ALF", ...) + hideunbillablevisits = the whole 'seq-1 plan end-dated, Medicare seq 2' release in four calls (Hollis pattern = Brinson 9/13); readback insorder via amdw.detail(cid)[0]["insorder"].
+- amdw.resave_visit(pid, [both charge ids], "2") + ins_update.update(pid, insid, sequence="2") + addr_line1_fix.fix(pid, "ALF", ...) + hideunbillablevisits = the whole 'seq-1 plan end-dated, Medicare seq 2' release in four calls (Hollis pattern = Brinkley 9/13); readback insorder via amdw.detail(cid)[0]["insorder"].
 
 ## 2026-09-22 chat — Medicaid/SMMC Garland-G -> Effinger, full past-year set (William)
 - Runner `billing/rebill/medicaid_garland-g_fix.py` (targets from masswriteoffsearch per Medicaid carrier id, DOS >= 1 year): A = prof15 visits -> profile swap to prof13 with refplan=rprov13 main plan in the same resave (AMD voids + recreates on a new visit; recreations start insbilled=0 = already queued); B = prof13 visits on rprov15 charts -> refplan repoint; both freq-1 + chargerebill on the balance-holding plan's sequence. FCC (FLO99) balances route to MCAD FFS when car6113 is on file and no active SMMC plan, to the SMMC plan when one exists, else kept on FLO99 and flagged.
@@ -6024,3 +6024,87 @@ No new call shapes this run (docs/api_vocabulary.json unchanged). Lessons:
 2. AMD slow at 00:47-00:50Z 11/12: `getclaimexclusioncharges` for one of the 127 claim runs the engine's columns_scan walks read-timed out at 120 s (providerapi.advancedmd.com) and the engine's columns step ended rc 1 (ERA, outstanding and denials steps ran on); the feed order sweep had one charge-detail ReadTimeout the same minute (chart pat17478199). `getclaimexclusionclaimruns` (totalcount 1) + one `getclaimexclusioncharges` answered in seconds right after - the exclusion runs are listed from that call, not from walking getclaimrunstatus (11/11 lesson), and a 150 s timeout with one re-read is enough.
 3. Stedi insurance discovery used as the TRAIL for the round-7 sweep's "for William" charts (no chart write): pat17478204 -> 1 coverage, CIGNA Dental Health HMO only (no medical payer); pat17478219 -> CMS Active (MBI) + WellCare Dividend HMO-POS inactive since 2016, no CHP record; pat17478260 -> CMS Active + WellCare PDP inactive 2024, no Humana record; pat17478332 -> CMS Active + two inactive UnitedHealthcare records, no Florida Blue record. Medicare's dated 271 naming "another primary payer" (CHP / Humana / Florida Blue) is not answered by discovery when the MA/MSP payer is CHP (needs the member id) - the card photo is the source. $6.00 spent.
 4. Evening-run board rule applied: the ten zero-plan F1028 feed charts and the five payer-question charts had NO board card although the sweep had listed them for William since 10/28 and 11/10 - fifteen cards on William's turn created through board_updates_2026-11-12T0039Z.json (board_ops.plan_new_row; DOBs/names from secrets/run_0039_ids.json, never in the helper source).
+
+# captured_calls additions - nightly cascade 2026-11-12T0536Z
+
+No new AMD or Stedi call shapes were learned tonight (vocabulary +0). Helpers run: precheck.py, void_rules.py, cred_check.py, build_money.py, cascade_record.py, practice_db.py, neon_db.py. The ERA engine step (tools/button/run_all.py --mode live --steps era) was refused by the permission system and left for William.
+
+# captured_calls additions - nightly cascade 2026-11-12T0329Z
+
+No new AMD or Stedi call shapes were learned tonight (vocabulary +0). Calls used: massrebillsearch (unpaid list, via precheck.py), getdemographic (precheck --dry chart reads), ERA Center GET /api/era/checks (empty), NPPES registry API (cred_check). Postman: unchanged.
+
+Lesson (no call shape): the nightly cascade fired at 03:29Z instead of its 05:35Z slot; the unpaid list's newest date of service was 11/8, so `precheck.py --days 3` had nothing to ask. No nightly cascade digest exists for 11/11 (nightly/runs newest = 2026-11-10T0535Z).
+
+# captured_calls additions - backend billing run 2026-11-12T0640Z (1:39 AM ET 11/12, ehpa cloud)
+
+No new AMD or Stedi call shapes were learned this run (vocabulary +0; Postman collection unchanged). Calls used: getclaimcenteroverview, getreviewcharges, getclaiminspectorbatches, getclaimunbillablecharges, getclaimrunstatus + getclaimexclusioncharges (engine columns_scan), GET /api/era/checks, posterapayments (0 checks), getdemographic, gettxhistory, getchargedetaildataicd10 (resave.visit_charges), GET/PATCH /api/demographic/patients/{id} (family_address), hideunbillablevisits.
+
+Lessons (no call shape):
+- An Unbilled 'Patient address is incomplete' row on a feed chart whose address1 / address2 / city / state / zip are ALL empty (pat17472729, Brookdale Hermitage ALF CCM): the standing ALF placeholder saves only with the text on BOTH address lines - patient_patch.family_address(pid, "ALF", "ALF", "32308-4486", "TALLAHASSEE", "FL") -> HTTP 200; the same call with address2="" answered 500 'Address is required.' first (the 11/5/2026 lesson holds). GET readback then hideunbillablevisits -> Unbilled totalcount 0.
+- Pam's admit threads can carry a SECOND photo of the same PCC Clinical Resident Profile hours later (Westminster Oaks, 17:49Z then 03:03Z): read it, compare to the chart live, and append a check on the existing card - never a second card (one card per work item).
+- The engine's columns_scan walked all 127 claim runs in 92 s this run (no ReadTimeout at 06:46Z; the 00:46Z run timed out) - AMD is fast at this hour.
+
+
+## 11/19/2026 - patient check posting (first use; William: "for whitlow just post them anyway you can")
+- `addpayments` class=paymententry with `paysource="1"` (patient), `paymethod="11"` (check), `carrierid=""`, `amount=<check total>`, `woamount="0.00"`, `checknumber`, `depositdate`; `<chargelist>` holds one `<charge id="chargeN" allowed insportion patportion insbalance patbalance profile>` per line with `<paymentlist><payment amount="<share>" id="" status="B"/></paymentlist><writeofflist/>`. Proven on pat17477639 charges 23364604 / 23364605 (300.00 + 133.00, check 9301): success="1" paymentid 10179765; gettxhistory shows each payment with source 1 and the check number, patbal 0.00. Helper `patient_pay_1119.py` (refuses a share above the live patient balance; reads back).
+- Re-entering a denied line on another date / code: `redate_recode_1119.py` = addvisit + updvisitwithnewcharges on the same chart (the feed's two-step create), then void write-off, void $0 payment, void charge on the old line (pat44944: 99344 11/05 -> 99349 11/06, new vst19461756).
+
+# captured calls additions - nightly cascade 2026-11-20T0536Z
+No new AMD or Stedi call shapes learned tonight. Calls used: precheck (plain Medicare check + payer eligibility), elig_amd (AMD free 271), Stedi insurance discovery (disc_lookup_1016_1510.py), addinsurance (add_ins), updateinsurance sequence (ins_update), freq-1 + chargerebill (rebill_patient_year), ERA list/post/clear (engine), all already in the registry.
+
+## 2026-11-21T0640Z backend billing run (1:39 AM ET six-hourly slot)
+- BEHAVIOUR (pat17478224): `PATCH /api/demographic/patients/{id}` (patient_patch.patch) with a corrected `names` list (middle name in parentheses -> same name without parentheses) also rewrote the responsible party's name (getdemographic respparty name = 'LAST,FIRST MIDDLE' right after; the follow-up `updaterespparty` echo was a no-op). Fixes Change Health 'CH 59 PNM10500 INVALID SUBSCRIBER MIDDLE NAME' (parentheses in the name) on a self-subscriber plan; then freq1_visit.run + excl_complete.py. No new call shape; vocabulary unchanged.
+- The engine's columns_scan reads getclaimrunstatus only; William's EFFINGER-user claim run 1700396 surfaced only through getclaimexclusionclaimruns (excl_list by hand) - keep the by-hand exclusion read every run.
+
+# captured_calls additions - nightly cascade 2026-11-22T0535Z
+No new AMD or Stedi call shapes were learned tonight. Calls used: freq1_visit reroute (resave + chargerebill), AMD free 271 (elig_amd), Stedi plain Medicare / payer eligibility (precheck), Stedi claim status (claim_status_sweep), AMD free 271 sweep (medicare_number_scan). Postman: unchanged.
+
+# captured_calls additions - nightly cascade 2026-11-24T0536Z
+No new AMD or Stedi call shapes learned tonight. Postman: unchanged.
+
+# captured_calls additions - 2026-11-25T0435Z (ehpa Billing Button run, ehpa cloud)
+
+No new call shapes. Behaviours learned (chart ids only):
+- `addreferralplan` (class chargeentry, ismain="0" status="stat1" ...) get-or-RETURNS the chart's existing plan whenever the refprov is the SAME as an existing plan's (pat17478013: rprov13 with every variation of sequence / preauthreq / type / facility / begin-end dates and ismain="1" returned rplan18462365). With a DIFFERENT refprov (rprov14) it INSERTS a new plan - and makes it the MAIN plan (rplan18462897 ismain=1, the old main demoted to 0). Passing the existing plan's id with ismain="1" does not re-promote it. So: one referral plan per stay is only possible per referring provider; a second VA stay with the same referring provider has to share the plan (its preauth is overwritten). Leaves the chart with a blank main plan of the third provider - UI fix.
+- A full-visit resave with `refplan=<another plan of the same chart>` + `preauth=` repoints the visit AND writes the preauth onto the target plan (re-proven pat17478013, pat17475970).
+- `resave.detail(cid)` returns ONE charge - a live-charge count after a resave must come from `resave.visit_charges(cid)` (a 2-charge visit read as 1 made va_stay_auth_1125.py skip one rebill; nothing was voided).
+- A Medicare number listed by a secondary's own 271 among the patient's other payers (BCBS 'others' block) proved to be the reissued MBI (pat17474021): written on the chart, AMD's free 271 ACTIVE - mbi_candidate_1125.py keeps it only on ACTIVE.
+
+## 2026-11-25 2:21 AM ET button run (session 01HHfWRC9DvGwFE5otvEcZJs) - no new call SHAPES; two uses worth a note
+- demographics PATCH (patient_patch.patch, the captured /api/demographic/patients/{id} PATCH) with `names: [{...lastname: "<corrected>"}]` corrects the billing surname in place (pat17473945, 11/25): the whole names[] list is echoed with the one field changed; read back by GET. The same PATCH with `dob` (pat17476479). Helper facesheet_fix_1125d.py.
+- Stedi claim status 276/277 with the EXACT date of service (claim_status_sweep.status(..., exact=True)) answers Humana's claim number (tradingPartnerClaimNumber) for a $0 NO-PAY claim - the ERA cache carries no ICN and a denial-only line is never posted; helper icn_lookup_1125.py (7 of 7 answered F0 with the number, 11/25).
+- addvisit + updvisitwithnewcharges with SEVERAL charges in one chargelist (a 99487 + 99489 pair) creates ONE visit with both lines (move_visit_1125.py, enter_visit_1125.py) - the single-charge helper move_visit_1109.py would have split the pair into two claims.
+
+# captured_calls additions - nightly cascade 2026-11-25T0535Z
+
+No new AdvancedMD or Stedi call shapes were learned tonight. Calls used were all already in the registry: Stedi plain Medicare check (CMS) and payer eligibility (95112) via precheck.py; AMD free 271 (EligibilityDetailsLegacy/checkEligibility) via elig_amd.py --all; gettxhistory read via txh.fetch (new read-only helper scripts/helpers/chart_read_1125.py lists a chart's live charges with last-billed carrier and billdate - no new call); ERA Center list/post/clear via tools/button/run_all.py --steps era.
+
+Postman: unchanged.
+
+# captured_calls additions - ehpa Billing Button run 2026-11-25T0721Z
+
+No new AdvancedMD or Stedi call shapes. Uses noted in captured_calls.md: the demographics PATCH on names[].lastname and on dob (facesheet_fix_1125d.py), Stedi exact-date claim status for a payer claim number (icn_lookup_1125.py), a multi-charge updvisitwithnewcharges create (move_visit_1125.py / enter_visit_1125.py), lookupdiagcode exact code (enter_visit_1125.py).
+
+Postman: unchanged.
+
+## 2026-11-25 (Billing Button 0809Z) - REST referral plan re-provider
+- The 10/5 REST referral-plan calls (list / read / PUT / statuscodes) were missing from main's vocabulary and helper set; `core/refplan_rest.py` and its 4 entries were recovered from the 10/5 bundle and are now in `scripts/helpers/refplan_rest.py` + docs/api_vocabulary.json.
+- NEW USE of `PUT /api/referral/inboundreferrals` (pat17478013, rplan18462897): the same whole-plan PUT also changes `byreferringproviderid` / `toreferringproviderid` (14 -> 13) and sets `authorizations[].authorizationnumber` on a blank plan AMD made - the way to give a second stay its own plan when addreferralplan get-or-returns the existing plan for that referring provider. The visit resave with `preauth=` still writes onto the previous plan; `refplan_rest.set_preauth` restores it. Helper: cowley_stay1_1125.py.
+
+# captured_calls additions - nightly cascade 2026-11-26T0536Z
+No new AMD or Stedi call shapes learned tonight. Helpers used: precheck.py, chart_read_1125.py, open_visits_1126.py (read-only gettxhistory + getchargedetail), dx_primary_fix.py --dry, freq1_visit.py reroute, elig_amd.py, disc_lookup_1016_1510.py, tools/button/run_all.py --steps era, void_rules.py, cred_check.py, build_money.py.
+
+# captured_calls additions 2026-11-27T0535Z (nightly cascade)
+No new AMD call shapes. One Stedi usage note: Humana (61101) eligibility answers with memberId = the Humana H-number when the request's memberId is the patient's MBI (chart 17478224, 11/27). Helper: nightly/runs/2026-11-27T0535Z/hum_member_1127.py.
+
+# captured_calls additions - nightly cascade 2026-11-28T0536Z
+Calls learned: none. Every call this run used a captured shape (login cached, getdemographic, gettxhistory, getchargedetaildataicd10, updvisitwithnewcharges full echo, updextrainsinfo + chargerebill via freq1_visit.reroute, EligibilityDetailsLegacy/checkEligibility, Stedi plain Medicare + payer eligibility via precheck.py, GET /api/era/checks + checkdetails, posterapayments, era fallback, checks/dismiss pass, run-alerts claim run reads). Vocabulary entries added: 0. Postman: unchanged.
+
+# captured_calls additions - nightly cascade 2026-12-01T0535Z
+No new AMD or Stedi call shapes were learned or probed tonight. Nothing to merge into captured_calls.md; Postman unchanged.
+
+# captured_calls additions - nightly cascade 2026-12-03T0535Z
+Calls learned: none. Every call this run is a captured shape (login, getdemographic, gettxhistory, Stedi eligibility via precheck, GET /api/era/checks, checkdetails, posterapayments, checks/dismiss, run_alerts claim-run reads). Vocabulary entries added: 0. Postman: unchanged.
+
+# captured_calls additions - nightly cascade 2026-12-05T0535Z
+No new call shapes tonight. One existing call used by hand: Stedi insurance discovery (POST /2024-04-01/insurance-discovery/check/v1, stedi.disc) for chart pat17471619 via the one-off nightly/runs/2026-12-05T0535Z/disc_1205.py (identity passed on the command line, not stored) - Medicare named an Anthem MA PPO without a member number; discovery returned no Anthem record. Postman: unchanged.

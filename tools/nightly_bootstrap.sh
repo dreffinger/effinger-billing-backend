@@ -10,6 +10,7 @@ cp "$R"/boards/templates/*.html "$W"/ 2>/dev/null || true
 cp "$R"/practices/ehpa/{carriers.json,facilities.json,practice.json,rules.md} "$W/registers/" 2>/dev/null || true
 cp "$R"/practices/ehpa/carriers.json "$W"/
 cp -r "$R"/practices/ehpa/registers/. "$W/registers/" 2>/dev/null || true
+cp "$R"/practices/ehpa/rules.md "$W/registers/" 2>/dev/null || true      # 12/5/2026: the current rulebook always wins - the registers folder held a copy of 11/27 (a run's copy-back) that the line above put over it
 cp "$R"/docs/captured_calls.md "$W"/ 2>/dev/null || true
 python3 -c "import openpyxl, requests" 2>/dev/null || python3 -m pip install -q openpyxl requests 2>/dev/null || true
 python3 -c "import pg8000" 2>/dev/null || python3 -m pip install -q pg8000 2>/dev/null || true   # Neon Postgres driver (pure Python); neon_db.py falls back to HTTPS SQL without it

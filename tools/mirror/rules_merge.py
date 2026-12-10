@@ -4,7 +4,7 @@
 #   apply_bundle.py both register this driver for rules.md). rules.md is append-only text, so a merge keeps the lines both sides added -
 #   git's own union merge (git merge-file --union), exactly as before. But some bullets are REWRITTEN in place when their rule is revised
 #   (REPLACED below: the place-of-service rule, the clinician and building of a feed visit, the quality code 1123F with the option code
-#   M0004, the initial nursing-facility visit). A plain union merge of a rewritten bullet with a branch that only appended a rule keeps the
+#   M0004, the initial nursing-facility visit, the 10/15/2026 care-management write-off - narrowed 12/5/2026 - and the practice census). A plain union merge of a rewritten bullet with a branch that only appended a rule keeps the
 #   OLD bullet beside the NEW one (the reviewer's test: 6,884 and 9,273 characters, both "PLACE OF SERVICE ..."). So after the union merge
 #   ONE bullet of each such rule stays: a copy that still equals the common ancestor's bullet is the stale one and is dropped - the side that
 #   rewrote the bullet wins; two copies with the same words are one. When BOTH sides rewrote the same bullet nothing is guessed: the
@@ -12,7 +12,7 @@
 # Never touches: anything but the merge result git hands it.  Usage (git runs it): python3 rules_merge.py %O %A %B  (the result goes into %A)
 import sys, subprocess
 REPLACED = ("PLACE OF SERVICE IN THE NURSING BUILDINGS (Brynwood", "CLINICIAN AND BUILDING OF A FEED VISIT", "QUALITY CODE 1123F, ADVANCE CARE PLAN",
-            "INITIAL NURSING-FACILITY VISIT")
+            "INITIAL NURSING-FACILITY VISIT", 'William in chat: "ccm denied with gv modifier write off', "THE PRACTICE CENSUS IS READ, NEVER WAITED FOR")
 def bullet_of(line):
     """The rewritten rule a rulebook line is the bullet of (its heading stands in the line's first 400 characters), or None."""
     if not line.startswith("- ("): return None

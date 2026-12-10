@@ -1,0 +1,432 @@
+{
+ "what": "face sheets needed (facesheets_needed.py 2026-11-25.1) - chart numbers, kinds and dollars only",
+ "stamp": "20261129T0041Z",
+ "at": "2026-11-29T01:02:06Z",
+ "asof": "2026-11-29T00:58:16Z",
+ "cards_read": 609,
+ "your_turn": 50,
+ "dollars": 13438.72,
+ "facesheet": {
+  "n": 3,
+  "dollars": 1004.64
+ },
+ "decision": {
+  "n": 47,
+  "dollars": 12434.08
+ },
+ "rows": [
+  {
+   "charts": [
+    "17475970"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475970"
+   ],
+   "kind": "decision",
+   "amount": 163.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "46679"
+   ],
+   "kind": "decision",
+   "amount": 192.4,
+   "new": true
+  },
+  {
+   "charts": [
+    "17472061"
+   ],
+   "kind": "decision",
+   "amount": 174.86,
+   "new": true
+  },
+  {
+   "charts": [
+    "17473199"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476912"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476021"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476021"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476021"
+   ],
+   "kind": "decision",
+   "amount": 163.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17478013"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477533"
+   ],
+   "kind": "decision",
+   "amount": 234.19,
+   "new": false
+  },
+  {
+   "charts": [
+    "46048"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17474336"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17474046"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17471384"
+   ],
+   "kind": "decision",
+   "amount": 389.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471384"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17471238"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471333"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471333"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471238"
+   ],
+   "kind": "decision",
+   "amount": 204.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17476583"
+   ],
+   "kind": "decision",
+   "amount": 265.47,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 275.43,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469028"
+   ],
+   "kind": "decision",
+   "amount": 171.98,
+   "new": true
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "20709"
+   ],
+   "kind": "decision",
+   "amount": 204.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17475222"
+   ],
+   "kind": "facesheet",
+   "amount": 13.64,
+   "new": false
+  },
+  {
+   "charts": [
+    "17476727"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17478219"
+   ],
+   "kind": "facesheet",
+   "amount": 521.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477777"
+   ],
+   "kind": "decision",
+   "amount": 200.7,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477498"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 88.28,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469446"
+   ],
+   "kind": "decision",
+   "amount": 265.47,
+   "new": false
+  },
+  {
+   "charts": [
+    "24510"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17469591"
+   ],
+   "kind": "decision",
+   "amount": 163.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "48449"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17471832"
+   ],
+   "kind": "decision",
+   "amount": 443.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477375"
+   ],
+   "kind": "decision",
+   "amount": 256.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "12179690"
+   ],
+   "kind": "decision",
+   "amount": 198.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17478516"
+   ],
+   "kind": "facesheet",
+   "amount": 470.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17477267"
+   ],
+   "kind": "decision",
+   "amount": 184.8,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477267"
+   ],
+   "kind": "decision",
+   "amount": 184.5,
+   "new": true
+  },
+  {
+   "charts": [
+    "17477399"
+   ],
+   "kind": "decision",
+   "amount": 310.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475392"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "17475392"
+   ],
+   "kind": "decision",
+   "amount": 198.0,
+   "new": true
+  },
+  {
+   "charts": [
+    "17476865"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": false
+  },
+  {
+   "charts": [
+    "22047"
+   ],
+   "kind": "decision",
+   "amount": 300.0,
+   "new": false
+  }
+ ],
+ "file": {
+  "ops": 50,
+  "kept": 0,
+  "stale": 0,
+  "new": 15,
+  "failed": 0
+ },
+ "checks": {
+  "unanswered": [],
+  "sweep_missing": [],
+  "nothing_waiting": [],
+  "short_read": []
+ }
+}

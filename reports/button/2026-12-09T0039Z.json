@@ -1,0 +1,220 @@
+{
+ "schema": "button-run/1",
+ "stamp": "2026-12-09T0039Z",
+ "mode": "live",
+ "status": "ok",
+ "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 6 checks $853.03 -> 0 checks $0.00",
+ "note": "evening columns run",
+ "run_url": "",
+ "started": "2026-12-09T00:44:08Z",
+ "ended": "2026-12-09T00:48:31Z",
+ "summary": {
+  "columns": {
+   "before": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 2,
+    "exclusions": 4
+   },
+   "after": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 2,
+    "exclusions": 4
+   }
+  },
+  "era": {
+   "before": {
+    "checks": 6,
+    "unposted": 853.03
+   },
+   "after": {
+    "checks": 0,
+    "unposted": 0
+   }
+  },
+  "posted": {
+   "pay": 853.03,
+   "woins": 0.0,
+   "wocaid2nd": 0.0,
+   "wolate": 0.0
+  },
+  "resent": {
+   "visits": 0,
+   "dollars": 0.0
+  },
+  "written_off": {
+   "count": 0,
+   "dollars": 0.0
+  },
+  "packages": {
+   "applied": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "steps": [
+  {
+   "name": "bootstrap",
+   "title": "Workspace from the repository",
+   "status": "ok",
+   "summary": "1579 helpers into /home/claude/unbilled",
+   "counts": {
+    "helpers copied": 1579,
+    "registers": 2239,
+    "python": "/usr/local/bin/python3"
+   },
+   "dollars": {},
+   "lines": [],
+   "errors": [],
+   "started": "2026-12-09T00:44:08Z",
+   "ended": "2026-12-09T00:44:09Z"
+  },
+  {
+   "name": "columns",
+   "title": "Claims Center columns",
+   "status": "ok",
+   "summary": "CR 0->0, CI 0->0, Unbilled 2->2, Exclusions 4->4",
+   "counts": {
+    "charge review": 0,
+    "claim inspector": 0,
+    "unbilled": 2,
+    "exclusions": 4,
+    "inspector advisories to bypass": 0,
+    "inspector held (not advisory)": 0,
+    "inspector bypasses sent": 0,
+    "unbilled reason-code rows": 0,
+    "unbilled prior-payor rows": 0,
+    "unbilled rows left alone": 2,
+    "unbilled released": 0,
+    "exclusions dup run 1700294": 0,
+    "exclusions crossover run 1700294": "see log",
+    "exclusions dup run 1700415": 0,
+    "exclusions crossover run 1700415": "see log",
+    "exclusions dup run 1700435": 0,
+    "exclusions crossover run 1700435": "nothing to complete"
+   },
+   "dollars": {},
+   "lines": [
+    {
+     "column": "unbilled",
+     "kind": "One or more charges within this visit have errors. Charges with errors",
+     "visits": 1,
+     "ids": "v19448810"
+    },
+    {
+     "column": "unbilled",
+     "kind": "Insurance order is missing on visit",
+     "visits": 1,
+     "ids": "v19462480"
+    },
+    {
+     "column": "exclusions run 1700294",
+     "kind": "AET12 CH FH  PREF0288:INVALID PAYER ID/CPID    814723941",
+     "visits": 1,
+     "ids": "v19455937"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "CIGFS PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HA",
+     "visits": 1,
+     "ids": "v19369637"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "VACCN PA  ACK,RETURND AS UNPRCESSBLE CLM- CLM,ENCNTER BEEN REJECTD",
+     "visits": 1,
+     "ids": "v19444459"
+    },
+    {
+     "column": "exclusions run 1700435",
+     "kind": "BCBS CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM",
+     "visits": 1,
+     "ids": "v19462421"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-09T00:44:09Z",
+   "ended": "2026-12-09T00:47:23Z"
+  },
+  {
+   "name": "era",
+   "title": "ERA posting",
+   "status": "ok",
+   "summary": "6 checks / $853.03 -> 0 checks / $0.00",
+   "counts": {
+    "era_post lines": 3,
+    "checks the Post button posted or was offered": 3,
+    "co45 lines corrected": 0,
+    "co45 lines for review": 40,
+    "fallback posted": 0,
+    "checks dismissed": 3,
+    "checks held": 0,
+    "denial lines recorded": 16
+   },
+   "dollars": {
+    "unposted before": 853.03,
+    "unposted after": 0,
+    "posted this run": 853.03
+   },
+   "lines": [
+    {
+     "check": 1053790,
+     "payer": "UNITED HEALTHCARE",
+     "checknumber": "W3605998",
+     "amount": 0.0,
+     "unposted": 85.46,
+     "stage": "before"
+    },
+    {
+     "check": 1053792,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "00150408663",
+     "amount": 0.0,
+     "unposted": 46.32,
+     "stage": "before"
+    },
+    {
+     "check": 1053793,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "00150520977",
+     "amount": 0.0,
+     "unposted": 721.25,
+     "stage": "before"
+    },
+    {
+     "check": 1053795,
+     "payer": "WELLCARE",
+     "checknumber": "T003368682",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    },
+    {
+     "check": 1053796,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "NO-PAY-202612070005323",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    },
+    {
+     "check": 1053797,
+     "payer": "HUMANA",
+     "checknumber": "NO-PAY-202612070005324",
+     "amount": 0.0,
+     "unposted": 0.0,
+     "stage": "before"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-09T00:47:23Z",
+   "ended": "2026-12-09T00:48:31Z"
+  }
+ ],
+ "packages": [],
+ "waiting": [
+  "ERA CO-45 pass after the Post button: 40 line(s) left for review (registers/era_co45_relink_*)"
+ ],
+ "errors": []
+}

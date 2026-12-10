@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1faff"/><stop offset="1" stop-color="#bbe5fa"/></linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/></pattern>
+    <clipPath id="tile"><rect x="0" y="0" width="1024" height="1024" rx="224"/></clipPath>
+  </defs>
+  <!-- the light-blue tile of the ehpa Main Dashboard (the page's ground: pale sky blue under a white grid) -->
+  <g clip-path="url(#tile)">
+    <rect width="1024" height="1024" fill="url(#sky)"/>
+    <rect width="1024" height="1024" fill="url(#grid)"/>
+    <rect x="0" y="0" width="1024" height="1024" rx="224" fill="none" stroke="#9fd8f3" stroke-width="14"/>
+  </g>
+  <!-- the ehpa cross-and-circle mark (ring open at the lower right, as on the pages' header lockup, 64-unit geometry scaled 11.2x)
+       in light purple: ring #b49cee, cross #ddd2f8, both edged in #9a80e0 -->
+  <g transform="translate(153.6 153.6) scale(11.2)" fill="none" stroke-linecap="round">
+    <g stroke="#9a80e0">
+      <path d="M55.04 32A23.04 23.04 0 1 0 47.42 49.12" stroke-width="9.6"/>
+      <path d="M32 19.84V44.16M19.84 32H44.16" stroke-width="10.4"/>
+    </g>
+    <path d="M55.04 32A23.04 23.04 0 1 0 47.42 49.12" stroke="#b49cee" stroke-width="5.4"/>
+    <path d="M32 19.84V44.16M19.84 32H44.16" stroke="#ddd2f8" stroke-width="6.2"/>
+  </g>
+</svg>
