@@ -1,13 +1,13 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-07T0039Z",
+ "stamp": "2026-12-09T1839Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 0 checks $0.00 -> 0 checks $0.00",
- "note": "backend billing run 2026-12-07T0039Z",
+ "headline": "Columns 0/0/2/4 -> 0/0/2/4; ERA 4 checks $2219.27 -> 1 checks $44.09",
+ "note": "backend billing run 18:39Z",
  "run_url": "",
- "started": "2026-12-07T00:44:13Z",
- "ended": "2026-12-07T00:47:28Z",
+ "started": "2026-12-09T18:45:07Z",
+ "ended": "2026-12-09T18:50:45Z",
  "summary": {
   "columns": {
    "before": {
@@ -25,16 +25,16 @@
   },
   "era": {
    "before": {
-    "checks": 0,
-    "unposted": 0
+    "checks": 4,
+    "unposted": 2219.27
    },
    "after": {
-    "checks": 0,
-    "unposted": 0
+    "checks": 1,
+    "unposted": 44.09
    }
   },
   "posted": {
-   "pay": 0.0,
+   "pay": 2175.18,
    "woins": 0.0,
    "wocaid2nd": 0.0,
    "wolate": 0.0
@@ -61,14 +61,15 @@
    "summary": "1579 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1579,
-    "registers": 2230,
-    "python": "/usr/local/bin/python3"
+    "registers": 2247,
+    "python": "/usr/local/bin/python3",
+    "stedi key": "from the network proxy"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-07T00:44:13Z",
-   "ended": "2026-12-07T00:44:14Z"
+   "started": "2026-12-09T18:45:07Z",
+   "ended": "2026-12-09T18:45:07Z"
   },
   {
    "name": "columns",
@@ -134,34 +135,74 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-07T00:44:14Z",
-   "ended": "2026-12-07T00:47:25Z"
+   "started": "2026-12-09T18:45:07Z",
+   "ended": "2026-12-09T18:49:05Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "0 checks / $0.00 -> 0 checks / $0.00",
+   "summary": "4 checks / $2219.27 -> 1 checks / $44.09",
    "counts": {
-    "era_post lines": 0,
-    "checks the Post button posted or was offered": 0,
-    "fallback posted": 0,
-    "checks dismissed": 0,
-    "checks held": 0,
-    "denial lines recorded": 0
+    "era_post lines": 4,
+    "checks the Post button posted or was offered": 4,
+    "co45 lines corrected": 0,
+    "co45 lines for review": 9,
+    "fallback already-posted": 12,
+    "fallback orphan": 2,
+    "checks dismissed": 1,
+    "checks held": 1,
+    "denial lines recorded": 1
    },
    "dollars": {
-    "unposted before": 0,
-    "unposted after": 0,
-    "posted this run": 0.0
+    "unposted before": 2219.27,
+    "unposted after": 44.09,
+    "posted this run": 2175.18
    },
-   "lines": [],
+   "lines": [
+    {
+     "check": 1053805,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "213616535",
+     "amount": 0.0,
+     "unposted": 1278.62,
+     "stage": "before"
+    },
+    {
+     "check": 1053806,
+     "payer": "FLORIDA BLUE",
+     "checknumber": "423878621",
+     "amount": 0.0,
+     "unposted": 611.32,
+     "stage": "before"
+    },
+    {
+     "check": 1053807,
+     "payer": "FLORIDA MEDICARE",
+     "checknumber": "190649903",
+     "amount": 0.0,
+     "unposted": 46.32,
+     "stage": "before"
+    },
+    {
+     "check": 1053808,
+     "payer": "RETIRED RAILROAD MEDICARE",
+     "checknumber": "823874053",
+     "amount": 0.0,
+     "unposted": 283.01,
+     "stage": "before"
+    }
+   ],
    "errors": [],
-   "started": "2026-12-07T00:47:25Z",
-   "ended": "2026-12-07T00:47:28Z"
+   "started": "2026-12-09T18:49:05Z",
+   "ended": "2026-12-09T18:50:45Z"
   }
  ],
  "packages": [],
- "waiting": [],
+ "waiting": [
+  "ERA CO-45 pass after the Post button: 9 line(s) left for review (registers/era_co45_relink_*)",
+  "ERA fallback: 2 money line(s) with no matching live charge ($44.09) - registers/era_fallback_2026-12-09T1839Z_live.json",
+  "ERA check 1053805 held by era_clear: FLO02 213616535 $1278.62: 1 not validated with money (the fallback era_fallback_0913b.py posts it ERA-linked; by hand: era_manual_post.py) - left on the list"
+ ],
  "errors": []
 }

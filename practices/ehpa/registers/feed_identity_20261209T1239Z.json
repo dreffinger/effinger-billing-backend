@@ -1,0 +1,119 @@
+{
+ "stamp": "20261209T1239Z",
+ "at": "2026-12-09T12:49:05.649773Z",
+ "identity_rule": "2026-11-26.6",
+ "counts": {
+  "known from the patient map": 42,
+  "looked up": 6,
+  "new charts": 5,
+  "for William": 0,
+  "no chart": 0
+ },
+ "repointed": [],
+ "patients": [
+  {
+   "feed_ids": [
+    "6aba3cbc0cd3bef489a2c5a0"
+   ],
+   "chart": "pat17477975",
+   "status": "FOUND",
+   "new_chart": false,
+   "rule": 1,
+   "why": "matched by the Claimocity id on the chart",
+   "flags": [],
+   "candidates": [
+    "pat17477975"
+   ],
+   "evidence": [
+    "mrn",
+    "ssn"
+   ],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b09e95685d5a39bbcdd1316"
+   ],
+   "chart": "pat17478626",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b1609846063196c59fc613c"
+   ],
+   "chart": "pat17478627",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b160ab1405800761009ff9a"
+   ],
+   "chart": "pat17478628",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b16108d9fda114100f64691"
+   ],
+   "chart": "pat17478629",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  },
+  {
+   "feed_ids": [
+    "6b1612e4f266b4ddbcf6b3e8"
+   ],
+   "chart": "pat17478630",
+   "status": "MISSING",
+   "new_chart": true,
+   "rule": 9,
+   "why": "new chart - no chart with this name",
+   "flags": [],
+   "candidates": [],
+   "evidence": [],
+   "feed_dob": "real",
+   "for_william": false
+  }
+ ],
+ "notes": [],
+ "not_registered": [],
+ "not_registered_unreadable": [],
+ "not_registered_refused": [],
+ "registered_anyway": [],
+ "registered_anyway_unreadable": [],
+ "registered_anyway_refused": [],
+ "not_registered_noread": [],
+ "registered_anyway_noread": []
+}

@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-07T05:47:41Z",
+ "at": "2026-12-07T05:35:00Z",
+ "changed": 0,
+ "checked": 17,
+ "commit": "73a9f91",
+ "date": "2026-12-07",
+ "dollars": 0,
+ "done": "No AdvancedMD change needed; known Anthem MA card on chart 17471619 noted (new 111 dollars hospital visit at Medicare)",
+ "era_posted": 0.0,
+ "finished": "2026-12-07T05:47:41Z",
+ "flagged": 1,
+ "kind": "nightly cascade",
+ "lookups": 3,
+ "note": "17 visit-and-plan pairs checked (3 new Stedi lookups), 1 flagged (known card); ERA 0 checks",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-07T0535Z.json",
+ "stamp": "2026-12-07T0535Z",
+ "stedi_cost": 0.9,
+ "writeoffs": 0.0
+}

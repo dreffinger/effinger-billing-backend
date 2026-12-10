@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-09T05:47:13Z",
+ "at": "2026-12-09T05:35:00Z",
+ "changed": 0,
+ "checked": 15,
+ "commit": "cd6192c",
+ "date": "2026-12-09",
+ "dollars": 0,
+ "done": "No AdvancedMD change needed; 1 CHP check answered code 42 (payer could not respond) - noted, not a coverage verdict",
+ "era_posted": 0.0,
+ "finished": "2026-12-09T05:47:13Z",
+ "flagged": 1,
+ "kind": "nightly cascade",
+ "lookups": 2,
+ "note": "15 visit-and-plan pairs checked (2 new Stedi lookups), 1 flagged (payer error 42)",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-09T0535Z.json",
+ "stamp": "2026-12-09T0535Z",
+ "stedi_cost": 0.6,
+ "writeoffs": 0.0
+}
