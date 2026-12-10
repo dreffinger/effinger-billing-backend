@@ -31,6 +31,11 @@
 #   found -> ONE secondary claim BILL-SECONDARY-NOTFOUND-1205, a denial -> its rule) - the 61-day card above stays only where the
 #   secondary cannot answer (TRICARE For Life, AARP, the VA); VA or an Advantage plan behind Original Medicare goes to the insurance
 #   look-up (LOOKUP-SEC-VA-MA-1205), and a visit it finds no plan for follows the cost-share rule (WOCLTREQ at 12 months, WO-COSTSHARE-1205).
+# 12/10/2026 (William 12/9/2026: the queue takes back the cards it no longer needs him for): the actor's evening start --stale-cards
+#   writes two more kinds of register line. CARD-BACK: a card the plan no longer gives to William went to Claude's turn or was closed;
+#   while it is newer than the visit's last CARD line of that rule the open-card hold is over (card_backs, last_actions), so a rule
+#   that needs him again makes the card again. PROOF: one read of a visit's balances in AdvancedMD. Neither counts as work on the
+#   claim (worked_visits) and neither starts the 30-day wait.
 import argparse, collections, csv, datetime, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +44,7 @@ for _p in (os.path.join(os.path.dirname(os.path.dirname(HERE)), "boards"),):
     if os.path.isdir(_p) and _p not in sys.path: sys.path.append(_p)
 from working_denials import triage_line, norm, DISPO_ORDER, CCM_CODES, REPORTING_CODES      # the ONE table (TABLE in working_denials.py) through the board's own triage
 
-WORK_QUEUE_VERSION = "2026-12-05.5"
+WORK_QUEUE_VERSION = "2026-12-10.1"
 ALLOWED_WO = ("WOLATE", "WONCS", "WOINS", "WOCLTREQ", "WOCAID2ND", "WOINSBANK")      # the codes the rulebook names (rules.md 9/11, 11/2/2026)
 MEDICAID_FAMILY = {"MCAD", "SUN01", "FLO99", "SIM01", "WEL04", "UHCMA", "HUM07"}      # as aging_refresh.py
 NO_CS_ROUTE = {"FLO02", "RET01", "VACCN", "TRI00", "TRI05", "AAR01"}                # cs_rules.py CS_NO_ROUTE + CS_OFF: claim status cannot be asked
@@ -211,9 +216,24 @@ def act_lines(dirs):
                 if k in seen: continue
                 seen.add(k); out.append(e)
     return out
+_AT = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+def card_backs(lines):
+    """(visit, rule) -> the CARD-BACK line that STANDS (William 12/9/2026: the evening sweep hands a card back when the plan no longer gives its
+    visit to him - work_queue_act.py --stale-cards). A hand-back stands while it is newer than the pair's newest CARD line that went into a
+    board file: by the line's `at`, and for one second by its place in `lines`. A card made again after it is not in the answer - its hold
+    stands again. Lines that did not go through (ok false) and dry lines (act_lines drops them) count for nothing."""
+    card, back = {}, {}
+    for i, e in enumerate(lines):
+        if not e.get("ok") or e.get("action") not in ("CARD", "CARD-BACK") or not _AT.match(str(e.get("at") or "")): continue
+        k = (str(e.get("visit") or ""), e.get("rule")); t = (e["at"], i)
+        if e["action"] == "CARD":
+            if k not in card or t > card[k]: card[k] = t
+        elif k not in back or t > back[k][0]: back[k] = (t, e)
+    return {k: dict(e) for k, (t, e) in back.items() if k not in card or t > card[k]}
 def last_actions(lines):
     """visit -> {'acted': last date it was acted on (COUNTING actions that succeeded, or any line that WROTE in AdvancedMD - the re-date's new
-    visit), 'card': {rule: date}, 'tries': n, 'death': day the deceased guard held it (a HOLD-DEATH line), 'new_visit': a re-date's new visit,
+    visit), 'card': {rule: date} of the cards that are still out (a card the sweep handed back is not in it), 'card_back': {rule: the day it was
+    handed back}, 'tries': n, 'death': day the deceased guard held it (a HOLD-DEATH line), 'new_visit': a re-date's new visit,
     'rules': {rule: last date a COUNTING action of that rule went through} (William 12/5/2026: ONE secondary claim after 'not found'),
     'noplan': the day the insurance look-up found no plan for the cost-share (a NOPLAN line - answer 4)}."""
     out = {}
@@ -233,6 +253,10 @@ def last_actions(lines):
         if e.get("wrote"):                 # a partial write counts as acted at once (the independent review of 11/26/2026: a re-date whose charge step
             s["acted"] = max(d, s["acted"] or d)      # faulted was 'not acted on', and every start made another new visit)
         if e.get("new_visit"): s["new_visit"] = str(e.get("new_visit"))
+    for (v, rule), e in card_backs(lines).items():      # a hand-back that stands ends the open-card hold: the rule may card the visit again
+        s = out.get(v)
+        if s is None: continue
+        s["card"].pop(rule, None); s.setdefault("card_back", {})[rule] = _date(e.get("at"))
     return out
 def ended_markers(lines):
     """William 12/5/2026 (rule 3): chart -> [{'code', 'end', 'first', 'at'}] - the secondaries the actor (or a chat pass) END-DATED after their
@@ -249,9 +273,11 @@ def ended_markers(lines):
 def lookup_card_charts(lines):
     """chart -> the day William's INSURANCE LOOK-UP card (OWNER-LOOKUP-NONE-1205) went into a board file: ONE card stands for every visit of
     the chart that waits on the look-up (William 12/5/2026) - the chart's look-up rows are held while it is up, no look-up bought again."""
+    back = card_backs(lines)      # 12/10/2026: a look-up card that was handed back no longer holds its chart
     out = {}
     for e in lines:
-        if e.get("action") == "CARD" and e.get("rule") == "OWNER-LOOKUP-NONE-1205" and e.get("ok") and _digits(e.get("pid")):
+        if e.get("action") == "CARD" and e.get("rule") == "OWNER-LOOKUP-NONE-1205" and e.get("ok") and _digits(e.get("pid")) \
+                and (str(e.get("visit") or ""), e.get("rule")) not in back:
             d = _date(e.get("at")); pid = _digits(e.get("pid"))
             if d: out[pid] = max(d, out.get(pid) or d)
     return out
@@ -296,7 +322,7 @@ def worked_visits(lines):
     as recovered (write-offs close a balance; they recover nothing)."""
     out = {}
     for e in sorted(lines, key=lambda x: str(x.get("at"))):
-        if e.get("action") in ("WRITE_OFF", "WOINSBANK", "HOLD-DEATH", "ENDDATE", "NOPLAN") or not e.get("ok"): continue      # a card counts once it went into a board file; a death hold, an end-date and a look-up's 'no plan' sent nothing
+        if e.get("action") in ("WRITE_OFF", "WOINSBANK", "HOLD-DEATH", "ENDDATE", "NOPLAN", "CARD-BACK", "PROOF") or not e.get("ok"): continue      # a card counts once it went into a board file; a death hold, an end-date and a look-up's 'no plan' sent nothing; a hand-back and a proof read sent nothing either
         v = str(e.get("visit") or ""); d = _date(e.get("at"))
         if not v or not d: continue
         w = out.setdefault(v, {"pid": str(e.get("pid") or ""), "at": d.isoformat(), "actions": []})
