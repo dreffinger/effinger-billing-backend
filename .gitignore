@@ -6,6 +6,7 @@
 !docs/postman_effinger_amd.json
 !docs/api_vocabulary.json
 !practices/**/*.json
+!boards/templates/irb_categories.json
 patient_db/
 secrets/
 .session.json

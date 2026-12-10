@@ -35,6 +35,10 @@ def check(name, cond, extra=""):
 
 import working_denials, work_queue as wq, work_queue_act as act
 TODAY = datetime.date.today(); D = lambda n: (TODAY - datetime.timedelta(days=n)).isoformat()
+# the date of service of the CO-151 re-date cases (A16, F5, F10): 40 days back - or 41 on the few days a year when 40 days back IS the last day of
+# its month. The re-date rightly refuses a claim "already dated the last day of its month", and these cases are about a re-date that is made:
+# with D(40) they failed on those days (12/10/2026 was one: 40 days back was 10/31) and passed on every other day.
+RD = D(41) if wq.last_day_of_month(TODAY - datetime.timedelta(days=40)) == TODAY - datetime.timedelta(days=40) else D(40)
 WD = working_denials
 
 # ------------------------------------------------------------------ T. the ONE table
@@ -299,10 +303,10 @@ PLANS["118"] = [("car1", "1", "", ""), ("car4", "2", "", "")]
 out = run([qrow("818", "118", "BILL-SECONDARY-1015", dos=D(100), secondary="UNI20")], "--live")
 check("A15 the secondary: the visit order gains its sequence (move_to_ins, no rebill), then ONE frequency-1 rebill to it",
       CALLS == [("move", "70118", "1,2", False, False), ("freq1", "818", "2")], CALLS)
-charge("70119", "119", "819", cpt="99487", dos=D(40), billdate=D(35)); charge("70120", "119", "819", cpt="99489", dos=D(40), billdate=D(35))
-out = run([qrow("819", "119", "FIX-REDATE-1004", dos=D(40))])
+charge("70119", "119", "819", cpt="99487", dos=RD, billdate=D(35)); charge("70120", "119", "819", cpt="99489", dos=RD, billdate=D(35))
+out = run([qrow("819", "119", "FIX-REDATE-1004", dos=RD)])
 check("A16 CO-151 on CCM (dry): ONE new visit on the month's last day with both lines, the old lines voided",
-      "DRY would re-enter 2 line(s) on %s" % wq.last_day_of_month(datetime.date.fromisoformat(D(40))).strftime("%m/%d/%Y") in "\n".join(out), out)
+      "DRY would re-enter 2 line(s) on %s" % wq.last_day_of_month(datetime.date.fromisoformat(RD)).strftime("%m/%d/%Y") in "\n".join(out), out)
 charge("70131", "131", "831", dos=D(100), billdate=D(90))
 os.makedirs("board/items", exist_ok=True); json.dump({"id": "other-131", "amdid": "131", "patient": "chart 131 twin", "dob": "", "status": "done"}, open("board/items/other-131.json", "w"))
 out = run([qrow("831", "131", "OWNER-APPEAL", dos=D(100), codes=["CO50"], kind="appeal: CO-50")], "--live", "--board-file", "outbox/board_updates_t.json", "--items-dir", "board")
@@ -401,11 +405,11 @@ check("F4 (finding 4) FLO99 on ANY line holds the visit; every write-off line is
       "SKIP v9401 WO-OLD-1102: FLO99 balance on a line" in J and "REFUSED v9403" in J and not any("charge79401" in p or "charge79403" in p for p in POSTS)
       and len(l4) == 1 and l4[0]["ok"] is False and "c79405 WOINS $60.00 ok" in l4[0]["result"] and any("charge79405" in p for p in POSTS), (out, l4))
 # F5 - the CO-151 re-date: a partial write is recorded at once and counts as acted; failures void what was written and card William
-charge("79501", "9501", "9501", cpt="99487", dos=D(40), billdate=D(35)); SA["newcharges_fault"] = True; n0 = NEWV[0]
-out = run([qrow("9501", "9501", "FIX-REDATE-1004", dos=D(40))], "--live"); out2 = run([qrow("9501", "9501", "FIX-REDATE-1004", dos=D(40))], "--live")
+charge("79501", "9501", "9501", cpt="99487", dos=RD, billdate=D(35)); SA["newcharges_fault"] = True; n0 = NEWV[0]
+out = run([qrow("9501", "9501", "FIX-REDATE-1004", dos=RD)], "--live"); out2 = run([qrow("9501", "9501", "FIX-REDATE-1004", dos=RD)], "--live")
 SA["newcharges_fault"] = False
-charge("79502", "9502", "9502", cpt="99487", dos=D(40), billdate=D(35)); VOID_FAIL.add("79502")
-out3 = run([qrow("9502", "9502", "FIX-REDATE-1004", dos=D(40))], "--live")
+charge("79502", "9502", "9502", cpt="99487", dos=RD, billdate=D(35)); VOID_FAIL.add("79502")
+out3 = run([qrow("9502", "9502", "FIX-REDATE-1004", dos=RD)], "--live")
 VOID_FAIL.clear(); l1, l2 = lines_of("9501"), lines_of("9502")
 check("F5 (finding 5) the CO-151 re-date records its new visit at once (wrote) and counts it as acted - a second start makes no second new visit; a failed charge step and "
       "an old line that cannot be voided end ok=False with William's card",
@@ -458,8 +462,8 @@ LOOK, ELIG = [], []
 deceased_guard.check = lambda pid, dos, carrier=None, proc=None, allow_lookup=True: (LOOK.append(allow_lookup), (False, ""))[1]
 import elig_amd
 _run_plan = elig_amd.run_plan; elig_amd.run_plan = lambda pid, insid, force=False: ELIG.append(pid) or {"status": "ACTIVE"}
-charge("79951", "9951", "9951", dos=D(130), billdate=D(110)); charge("79952", "9952", "9952", cpt="99487", dos=D(40), billdate=D(35))
-out = run([qrow("9951", "9951", "RESEND-SILENT-NOROUTE-1015", dos=D(130)), qrow("9952", "9952", "FIX-REDATE-1004", dos=D(40))])      # no --live
+charge("79951", "9951", "9951", dos=D(130), billdate=D(110)); charge("79952", "9952", "9952", cpt="99487", dos=RD, billdate=D(35))
+out = run([qrow("9951", "9951", "RESEND-SILENT-NOROUTE-1015", dos=D(130)), qrow("9952", "9952", "FIX-REDATE-1004", dos=RD)])      # no --live
 elig_amd.run_plan = _run_plan; deceased_guard.check = lambda pid, dos, carrier=None, proc=None, allow_lookup=True: (False, "no death on record")
 J = "\n".join(out)
 check("F10 (finding 10) a dry start buys no date-of-death look-up (the guard is asked with allow_lookup=False and says 'date of death not checked') and asks no eligibility "
@@ -506,10 +510,10 @@ _x3t = {f_: open(os.path.join(ROOT, "nightly", "live", f_), encoding="utf-8").re
 _x3c = _x3t["columns.txt"].splitlines(); _x3s = re.search(r"\(c\) FACE SHEETS NEEDED.*\(d\) Also", _x3c[33] if len(_x3c) > 33 else ""); _x3s = _x3s.group(0) if _x3s else ""
 _x3p = {f_: [l_[l_.find("(5) ONE ANSWER FOR A WHOLE ITEM"):] for l_ in t_.splitlines() if "ONE ANSWER FOR A WHOLE ITEM" in l_] for f_, t_ in _x3t.items()}
 _x3b = re.search(r"10b\. WORK QUEUE.*A dry run: \(1\) and \(2\) only\.", _x3t["billing_button.txt"]); _x3b = _x3b.group(0) if _x3b else ""
-check("X3 the prompts: columns.txt still has 48 lines; its line 34 starts work_queue_act.py --stale-cards before facesheets_needed.py build --repo, both between "
+check("X3 the prompts: columns.txt has 50 lines (48 plus the two of the Main Dashboard step); its line 34 starts work_queue_act.py --stale-cards before facesheets_needed.py build --repo, both between "
       "'(c) FACE SHEETS NEEDED' and '(d) Also'; part (5) ONE ANSWER FOR A WHOLE ITEM stands once in each of the three prompts and the three copies are equal; "
       "step 10b of billing_button.txt (from '10b. WORK QUEUE' to 'A dry run: (1) and (2) only.') names CARD-BACK",
-      len(_x3c) == 48 and 0 <= _x3s.find("work_queue_act.py --stale-cards") < _x3s.find("facesheets_needed.py build --repo")
+      len(_x3c) == 50 and 0 <= _x3s.find("work_queue_act.py --stale-cards") < _x3s.find("facesheets_needed.py build --repo")
       and all(t_.count("ONE ANSWER FOR A WHOLE ITEM") == 1 for t_ in _x3t.values()) and all(len(p_) == 1 and p_[0].startswith("(5) ONE ANSWER FOR A WHOLE ITEM") for p_ in _x3p.values())
       and _x3p["columns.txt"] == _x3p["billing_button.txt"] == _x3p["cascade.txt"] and "CARD-BACK" in _x3b,
       (len(_x3c), len(_x3s), _x3s.find("work_queue_act.py --stale-cards"), _x3s.find("facesheets_needed.py build --repo"), {f_: [len(p_) for p_ in v_] for f_, v_ in _x3p.items()}, "CARD-BACK" in _x3b))
