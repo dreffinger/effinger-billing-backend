@@ -315,6 +315,17 @@ check("A17 William's turn: ONE card per visit in the run's board file (status wi
       len(ops) == 1 and ops[0]["set"]["status"] == "william" and ops[0]["set"].get("twins") == ["other-131"] and "updated" not in json.dumps(bf) and "APPEAL v831" in "\n".join(out), (ops, out[-3:]))
 out = run([qrow("831", "131", "OWNER-APPEAL", dos=D(100), codes=["CO50"])], "--live", "--board-file", "outbox/board_updates_t2.json", "--items-dir", "board")
 check("A18 the card is not made twice", not os.path.exists("outbox/board_updates_t2.json") and "already on William's turn" in "\n".join(out))
+# 12/10/2026 (the review of appeal faxing): the card sends William to the fax button only once faxing works (appeal_fax.py's first sign-in
+# writes 'faxing_since' into the numbers file on main); until then it keeps the old words
+need0 = ops[0]["set"].get("need") or ""
+charge("70133", "133", "833", dos=D(100), billdate=D(90))
+os.makedirs("repo19/practices/ehpa/registers", exist_ok=True)
+json.dump({"faxing_since": "2026-12-11T09:00:00Z", "payers": {}}, open("repo19/practices/ehpa/registers/appeal_fax_numbers.json", "w"))
+out = run([qrow("833", "133", "OWNER-APPEAL", dos=D(100), codes=["CO50"])], "--live", "--board-file", "outbox/board_updates_t3.json", "--items-dir", "board", "--repo", "repo19")
+need1 = ([o for o in json.load(open("outbox/board_updates_t3.json"))["ops"] if o["id"] == "denial-133-833"] or [{"set": {}}])[0]["set"].get("need") or ""
+check("A19 the appeal card keeps 'send it yourself, then say sent' until faxing works; then it names the signed file and the fax button",
+      "send it by portal or fax, then say 'sent'" in need0 and "Fax the signed appeal" not in need0
+      and "appeal_833_FLO02_signed.pdf" in need1 and "'Fax the signed appeal'" in need1 and "say 'sent' on this card" in need1, (need0, need1))
 
 # ------------------------------------------------------------------ W. the write-off guard, WOINSBANK
 def refused(*a, **k):

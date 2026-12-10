@@ -90,8 +90,10 @@ refused: a month is supported by that month's own records.
 
 ## Where it lives
 Neon is the primary store. The documents are in `raw.documents`, source `ccm` (collections `patients`, `months`, `signed`, `evidence`,
-`faxes`, and since 11/12/2026 `addenda`, `addenda_signed`), written only through `tools/db/neon_db.py load-docs`; `tools/db/ccm_schema.sql`
+`faxes`, since 11/12/2026 `addenda`, `addenda_signed`, and since 12/10/2026 the RingCentral copy's `calls`, `voicemails`, `texts`, with
+its files under source `ccm_files`), written only through `tools/db/neon_db.py load-docs`; `tools/db/ccm_schema.sql`
 builds the `ccm.*` views over them (`ccm.patients`, `ccm.months`, `ccm.signed_notes`, `ccm.notes`, `ccm.evidence`, `ccm.faxes`,
+`ccm.calls`, `ccm.voicemails`, `ccm.texts`,
 `ccm.icd10`, `ccm.chart_diagnoses`, `ccm.addenda`, `ccm.signed_addenda`) and the trigger `ccm_signed_is_final` that skips any later change
 to, or removal of, a signed note or its month (and, since 11/12/2026, a signed addendum or its draft). Applied to the practice database on 11/11/2026 after a rehearsal
 on a temporary branch (`ccm-rehearsal-1111`) that tried to change and delete a signed note and its month (both skipped) and to change an
@@ -145,19 +147,30 @@ The daily Claimocity feed routine does it, as PHASE C of `nightly/live/feed_dail
 
 ## RingCentral history (built 12/10/2026, waiting on API access)
 William 12/10/2026: "collect all the data on that account for ccm". `scripts/helpers/ringcentral_ccm_pull.py` (sign-in and requests in
-`scripts/helpers/ringcentral_api.py`) copies, for every extension of the account and each item once: faxes received AND sent with their
-PDFs, the whole call log with recordings (`--recordings`) and RingCentral's AI notes / transcript where the plan has them (`--ringsense`),
-voicemail with audio and transcription, and texts. They land in the workspace (`ccm/ringcentral/<kind>/`, register
-`registers/ringcentral_ccm.json` - ids only), go to Drive 'CCM RingCentral', and `docs --out <dir>` writes Neon documents (source `ccm`,
-collections `faxes`, `calls`, `voicemails`, `texts`; views `ccm.faxes` - now with `direction`, `to_number`, `rc_id` -, `ccm.calls`,
-`ccm.voicemails`, `ccm.texts`, rehearsed on a throwaway local PostgreSQL 16 over the old views 12/10/2026). A call, voicemail or text gets a
-chart only from a number that belongs to ONE chart (`--phones`, a map not built yet); a fax is never matched by its number. The daily feed
-run does it as PHASE C6. Every request but the sign-in is a GET.
+`scripts/helpers/ringcentral_api.py`) copies, for every extension that has a mailbox and each item once: faxes received AND sent with their
+pages, the whole call log with every recording of a call and RingCentral's AI notes (RingSense) where the plan has them, voicemail with audio
+and transcription, and texts (with any picture). Everything goes straight into Neon: one document per item (source `ccm`, collections
+`faxes`, `calls`, `voicemails`, `texts`, doc_id = RingCentral's id) and each file in pieces (source `ccm_files`, read back and checked
+against its SHA-256 before the item counts as copied). Nothing is kept in the workspace, Drive or the repository;
+`ringcentral_ccm_pull.py get --kind <kind> --id <id> --out <folder in the workspace>` writes an item's files back out. Where the copy has got
+to is kept in Neon (`ops.settings` 'ringcentral_ccm_progress'), so every firing goes on from the last: the recent days, the items still
+pending, then the history month by month back to January 2023 (the call months RingCentral purges soonest first). Views: `ccm.faxes` (now
+with `direction`, `to_number`, `rc_id`, `status`, `error_codes`, `copy_state`, `availability`, `month`), `ccm.calls`, `ccm.voicemails`,
+`ccm.texts` (`tools/db/ccm_schema.sql`, rehearsed on a throwaway local PostgreSQL 16, 12/10/2026). The copy matches no chart: a call,
+voicemail or text can get one only from a number that belongs to ONE chart (a chart phone map, not built yet); a fax never by its number.
+The daily feed run starts it on every firing, in the background (`nightly/live/feed_daily.txt` C6, up to 25 minutes a firing). Every
+request but the sign-in is a GET.
 - Not run against the live account yet: the account's Developer Portal access is off (since 11/11/2026); William emailed RingCentral
   developer support 12/10/2026 to turn it on, allow a private JWT app with the read permissions and Faxes (send), say how far back each kind
-  is kept and whether older history can be exported, and confirm the HIPAA BAA. The key goes in `RINGCENTRAL_CLIENT_ID` /
-  `RINGCENTRAL_CLIENT_SECRET` / `RINGCENTRAL_JWT` or `secrets/ringcentral.json` in the workspace - never in the repository or in chat.
-- The first live command is `ringcentral_ccm_pull.py list`, which downloads nothing.
+  is kept and whether older history can be exported, and confirm the HIPAA BAA.
+- THE KEY: the scheduled routines see it only as the three environment variables `RINGCENTRAL_CLIENT_ID`, `RINGCENTRAL_CLIENT_SECRET` and
+  `RINGCENTRAL_JWT` of the cloud environment they run in (like `AMD_PSW` and `NEON_DATABASE_URL`), and that environment must allow
+  `platform.ringcentral.com` and `media.ringcentral.com`. A `secrets/ringcentral.json` in one workspace lasts for that container only (a
+  session by hand, never a routine), and a header added by the network proxy cannot stand in for it (the JWT travels in the sign-in's body).
+  Never in the repository or in chat. Without it the feed's digest says 'no RingCentral key in this run's environment'.
+- The copy starts by itself on the first daily firing that finds the key; `ringcentral_ccm_pull.py list` (counts only - it downloads
+  nothing and needs no Neon) can be run by hand first when the counts are wanted. The same key turns on appeal faxing
+  (`scripts/helpers/appeal_fax.py`, the fax step of `nightly/live/billing_button.txt`).
 
 ## Not built yet
 - The chart phone map (patients' and families' numbers from AdvancedMD) that lets calls, voicemail and texts be matched to a chart.

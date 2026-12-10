@@ -221,7 +221,8 @@ CODE_HINT = re.compile(r"^(import |from \S+ import |def |class |#!/|#!)", re.M)
 # in code only the comments and string literals are prose: a name list / search pattern lives in a string, never in a token
 STR_OR_COMMENT = re.compile(r'("""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|#[^\n]*)')
 # board-row slugs built from real names ("last-first-<amdid>", the BOARD ACCESS RULE's id form, with an optional initial)
-NOT_SLUG = {"ehpa", "project", "claimocity", "pull", "drive", "run", "job", "cloud", "us", "east", "west", "central"}
+NOT_SLUG = {"ehpa", "project", "claimocity", "pull", "drive", "run", "job", "cloud", "us", "east", "west", "central",
+            "cmd"}          # 12/10/2026: a board command id (cmd-card-v<visit>-<time>, appeal_fax.py) - not a board row slug
 NOT_SLUG_IDS = {"steep-rain-79347575", "sparkling-silence-16346164"}   # the Neon project id and org id (11/12/2026) - kept whole, matched exactly, not as two loose words
 SLUG_NAME = re.compile(r"\b([a-z][a-z']+)-([a-z][a-z']+)((?:-[a-z])?)-(\d{5,9})\b")
 # file names built from a name and a date of birth (patient_db/pending_admits/<last>_<first>_<yyyymmdd>.json)

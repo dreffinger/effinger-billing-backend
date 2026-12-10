@@ -441,7 +441,8 @@ const D=/*__DATA__*/null;
   const c=$('#clearsel'); if(c) c.addEventListener('click',()=>{sel=null;pick=null;renderConsole();});
  }
  function renderBtns(){
-  const set=sel?CMDS:CMDS.concat(BOARD.map(b=>[b[0],b[1],b[2],b[3],true]));
+  // a fax is for ONE visit's signed appeal: never offered board-wide (12/10/2026 review)
+  const set=sel?CMDS:CMDS.filter(b=>b[0]!=='fax').concat(BOARD.map(b=>[b[0],b[1],b[2],b[3],true]));
   $('#qbtns').innerHTML=set.map(b=>`<button class="qbtn${b[4]?' board':''}" data-pick="${b[0]}" aria-pressed="${pick===b[0]?'true':'false'}" style="--c:var(--${b[3]})" title="${esc(b[2])}"><span class="dot"></span>${esc(b[1])}</button>`).join('');
   document.querySelectorAll('#qbtns [data-pick]').forEach(btn=>btn.addEventListener('click',()=>{pick=btn.dataset.pick;renderBtns();}));
  }
@@ -469,6 +470,7 @@ const D=/*__DATA__*/null;
  async function send(){
   if(!db){ $('#sendhint').textContent='Board storage isn’t available in this view — can’t queue commands here.'; return; }
   if(!pick){ $('#sendhint').textContent='Pick an action first.'; return; }
+  if(pick==='fax' && !sel){ pick=null; renderBtns(); $('#sendhint').textContent='A fax goes for one visit: press the ⚡ button on that visit’s row first.'; return; }
   const note=$('#cmdnote').value.trim();
   const id='cmd-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
   const now=new Date().toISOString();

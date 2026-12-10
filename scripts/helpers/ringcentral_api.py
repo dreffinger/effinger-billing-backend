@@ -7,9 +7,14 @@
 #   JWT as the assertion of a jwt-bearer grant) answers with a token that lasts about an hour. The three values come from the environment
 #   (RINGCENTRAL_CLIENT_ID, RINGCENTRAL_CLIENT_SECRET, RINGCENTRAL_JWT) or from secrets/ringcentral.json in the workspace - never from the
 #   repository, and none of them, nor the token, is ever printed or written anywhere. Same names as ringcentral_fax.py (census-inputs PR).
-# Requests: GET with the token, a 'too many requests' (429) answer waited out (Retry-After, three times at most); pages followed through
-#   navigation.nextPage; a POST in multipart/form-data for a fax. Every helper passes a stand-in for _http in its self-test, so nothing
-#   here needs the network to be proven.
+# Requests (12/10/2026, after the review): the token is renewed before it runs out and once more on a 401; a 'too many requests' (429)
+#   answer is waited out (Retry-After, three times at most); a GET that meets a gateway error (502 / 503 / 504) is tried again after 2,
+#   4 and 8 seconds - a POST NEVER is (a fax whose answer was lost may still have gone: appeal_fax.py records it as 'unknown' and looks
+#   for it in RingCentral's sent faxes, it never sends it again by itself); when RingCentral says a rate group is spent
+#   (X-Rate-Limit-Remaining 0 or 1) the next request waits out the group's window (X-Rate-Limit-Window). Pages are followed through
+#   navigation.nextPage; a fax is a POST in multipart/form-data whose file names are cut to letters, digits, '.', '_' and '-' (RingCentral
+#   refuses names with & @ # $ % and the like, and a quote or a line break would break the header). Every helper passes a stand-in for
+#   _http (and the clock) in its self-test, so nothing here needs the network to be proven.
 # Never prints a key, a token, a telephone number or a patient's name; never deletes or changes a message in RingCentral.
 # NOT YET RUN AGAINST THE LIVE ACCOUNT (12/10/2026): API access is waiting on RingCentral support (Developer Portal access turned off
 #   since 11/11/2026; William emailed devsupport 12/10/2026). Written from RingCentral's API reference and proven on a stand-in.
@@ -21,9 +26,10 @@ TOKEN_PATH = "/restapi/oauth/token"
 
 
 class RCError(Exception):
-    """a RingCentral step that did not work; .code is the helper's exit code (3 network, 4 no key, 5 sign-in refused, 6 an error answer)"""
-    def __init__(self, code, line):
-        super().__init__(line); self.code = code; self.line = line
+    """a RingCentral step that did not work; .code is the helper's exit code (3 network, 4 no key, 5 sign-in refused, 6 an error answer),
+    .status the HTTP status when there was an answer, .err RingCentral's errorCode (letters, digits and '-' only)"""
+    def __init__(self, code, line, status=None, err=""):
+        super().__init__(line); self.code = code; self.line = line; self.status = status; self.err = err or ""
 
 
 def _http(method, url, headers=None, body=None):
@@ -59,15 +65,36 @@ def _err_text(body):
     return _safe(j.get("errorCode") or j.get("error") or (j.get("errors") or [{}])[0].get("errorCode") or "")
 
 
+def safe_filename(name, default="file.pdf"):
+    """a file name RingCentral accepts and a multipart header cannot be broken by: letters, digits, '.', '_' and '-' only"""
+    n = re.sub(r"[^A-Za-z0-9._-]+", "_", str(name or "")).strip("._")[:80]
+    return n or default
+
+
+def _hdr(hd, name):
+    for k, v in (hd or {}).items():
+        if k.lower() == name.lower(): return v
+    return None
+
+
+def _int(v):
+    try: return int(re.sub(r"[^0-9]", "", str(v)) or "x")
+    except ValueError: return None
+
+
 class Client:
-    """one signed-in session; http and sleep are stand-ins in the self-tests"""
-    def __init__(self, http=None, sleep=None, key=None):
-        self.http = http or _http; self.sleep = sleep or time.sleep; self.token = None; self.requests = 0
+    """one signed-in session; http, sleep and clock are stand-ins in the self-tests"""
+    GATEWAY = (502, 503, 504)
+
+    def __init__(self, http=None, sleep=None, key=None, clock=None):
+        self.http = http or _http; self.sleep = sleep or time.sleep; self.clock = clock or time.time
+        self.token = None; self.expires = 0.0; self.requests = 0; self.waited = 0.0; self._hold = 0.0
         self.key = key if key is not None else keys()
 
     def sign_in(self):
         if not self.key:
-            raise RCError(4, "ringcentral: no RingCentral key here (RINGCENTRAL_CLIENT_ID / RINGCENTRAL_CLIENT_SECRET / RINGCENTRAL_JWT, or secrets/ringcentral.json in the workspace)")
+            raise RCError(4, "ringcentral: no RingCentral key in this run's environment (RINGCENTRAL_CLIENT_ID / RINGCENTRAL_CLIENT_SECRET / "
+                             "RINGCENTRAL_JWT - environment values of the cloud environment; secrets/ringcentral.json lasts one container only)")
         cid, secret, jwt = self.key
         try:
             st, hd, body = self.http("POST", SERVER + TOKEN_PATH,
@@ -81,7 +108,11 @@ class Client:
         except Exception: ans = {}
         self.token = ans.get("access_token") if st == 200 else None
         if not self.token:
-            raise RCError(5, "ringcentral: sign-in refused (HTTP %s %s) - the app's id, secret or JWT is not accepted" % (st, _safe(ans.get("error") or ans.get("errorCode"), 40)))
+            raise RCError(5, "ringcentral: sign-in refused (HTTP %s %s) - the app's id, secret or JWT is not accepted" % (st, _safe(ans.get("error") or ans.get("errorCode"), 40)),
+                          status=st, err=_safe(ans.get("error") or ans.get("errorCode"), 40))
+        try: life = float(ans.get("expires_in") or 3600)
+        except (TypeError, ValueError): life = 3600.0
+        self.expires = self.clock() + max(60.0, life - 300.0)          # renewed five minutes before RingCentral would refuse it
         return self
 
     def _url(self, path_or_url, params=None):
@@ -89,25 +120,40 @@ class Client:
         if params: u += ("&" if "?" in u else "?") + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None}, doseq=True)
         return u
 
+    def _wait(self, s):
+        self.waited += s; self.sleep(s)
+
     def request(self, method, path_or_url, params=None, headers=None, body=None, accept="application/json"):
-        """one request with the token; 429 waited out three times at most -> (status, headers, body)"""
-        if not self.token: self.sign_in()
-        h = {"Authorization": "Bearer " + self.token, "Accept": accept}; h.update(headers or {})
+        """one request with a live token -> (status, headers, body). 429: waited out three times at most (any method - RingCentral did
+        not take the request). 401: signed in again once. 502/503/504: a GET is tried again three times; a POST never is."""
         url = self._url(path_or_url, params)
-        for _try in range(4):
+        signed_again = False; gateway = 0; throttled = 0
+        while True:
+            if not self.token or self.clock() >= self.expires: self.sign_in()
+            if self._hold > 0: self._wait(self._hold); self._hold = 0.0
+            h = {"Authorization": "Bearer " + self.token, "Accept": accept}; h.update(headers or {})
             try: st, hd, data = self.http(method, url, h, body)
             except Exception as e:
                 raise RCError(3, "ringcentral: the network stopped a request (%s)" % type(e).__name__)
             self.requests += 1
-            if st != 429: return st, hd, data
-            self.sleep(min(120, int(re.sub(r"\D", "", str((hd or {}).get("Retry-After") or "")) or 60)))
-        return st, hd, data
+            left = _int(_hdr(hd, "X-Rate-Limit-Remaining"))
+            if left is not None and left <= 1:
+                self._hold = float(min(120, _int(_hdr(hd, "X-Rate-Limit-Window")) or 60))
+            if st == 401 and not signed_again:
+                signed_again = True; self.token = None; continue
+            if st == 429 and throttled < 3:
+                throttled += 1; self._wait(min(120, _int(_hdr(hd, "Retry-After")) or 60)); continue
+            if st in self.GATEWAY and method == "GET" and gateway < 3:
+                gateway += 1; self._wait(2 ** gateway); continue
+            return st, hd, data
 
     def get_json(self, path_or_url, params=None, what="a list"):
         st, hd, data = self.request("GET", path_or_url, params)
-        if st != 200: raise RCError(6, "ringcentral: %s answered HTTP %s %s" % (what, st, _err_text(data)))
+        if st != 200:
+            code = _err_text(data)
+            raise RCError(6, "ringcentral: %s answered HTTP %s %s" % (what, st, code), status=st, err=code)
         try: return json.loads(data.decode("utf-8", "replace"))
-        except Exception: raise RCError(6, "ringcentral: %s answered something that is not JSON" % what)
+        except Exception: raise RCError(6, "ringcentral: %s answered something that is not JSON" % what, status=st)
 
     def pages(self, path, params=None, what="a list", max_pages=500):
         """every record of a paged list, page by page (navigation.nextPage)"""
@@ -123,23 +169,20 @@ class Client:
     def download(self, uri, accept="*/*"):
         """the bytes of a message attachment or a recording (media.ringcentral.com) -> (status, content type, bytes)"""
         st, hd, data = self.request("GET", uri, accept=accept)
-        ct = ""
-        for k, v in (hd or {}).items():
-            if k.lower() == "content-type": ct = v
-        return st, ct, data
+        return st, (_hdr(hd, "Content-Type") or ""), data
 
     def post_multipart(self, path, parts):
-        """parts = [(name, filename or None, content type, bytes)] -> (status, json answer or {})"""
+        """parts = [(name, filename or None, content type, bytes)] -> (status, json answer or {}); file names made safe first"""
         boundary = "rc-" + uuid.uuid4().hex
         out = b""
         for name, filename, ctype, data in parts:
-            disp = 'form-data; name="%s"' % name + ('; filename="%s"' % filename if filename else "")
+            disp = 'form-data; name="%s"' % name + ('; filename="%s"' % safe_filename(filename) if filename else "")
             out += ("--%s\r\nContent-Disposition: %s\r\nContent-Type: %s\r\n\r\n" % (boundary, disp, ctype)).encode() + data + b"\r\n"
         out += ("--%s--\r\n" % boundary).encode()
         st, hd, data = self.request("POST", path, headers={"Content-Type": "multipart/form-data; boundary=" + boundary}, body=out)
         try: ans = json.loads(data.decode("utf-8", "replace"))
         except Exception: ans = {}
-        return st, ans
+        return st, ans if isinstance(ans, dict) else {}
 
 
 def e164(number):

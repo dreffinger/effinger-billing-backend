@@ -65,34 +65,46 @@ select d.doc_id as evidence_id, d.body->>'chart' as chart_id, to_date(d.body->>'
 from raw.documents d where d.source = 'ccm' and d.collection = 'evidence';
 
 -- every fax received on the practice's number (RingCentral keeps only the newest 200 / 30 days, so this is the archive); since 12/10/2026
--- also every fax SENT (direction Outbound) - ringcentral_ccm_pull.py; the three new columns come last (create or replace view may only add)
+-- also every fax SENT (direction Outbound) - scripts/helpers/ringcentral_ccm_pull.py. The columns after loaded_at are new (create or replace
+-- view may only add columns at the end): RingCentral's status of the fax and its error codes (a sent fax that failed says why), the copy
+-- state (complete / pending / incomplete / final - final names what could not be copied), RingCentral's availability (Alive, Deleted in
+-- the app but not erased, Purged) and the Eastern month. `file` names a file kept in Neon itself (source 'ccm_files', in pieces):
+-- `python3 scripts/helpers/ringcentral_ccm_pull.py get --kind fax --id <message_id> --out <folder>` writes it out, SHA-256 checked.
 create or replace view ccm.faxes as
 select d.doc_id as message_id, nullif(d.body->>'received_at', '')::timestamptz as received_at, d.body->>'from' as from_number,
        nullif(d.body->>'pages', '')::int as pages, d.body->>'sha256' as sha256, d.body->>'file' as file, d.body->>'chart' as chart_id,
        d.body->>'kind' as kind, d.loaded_at,
-       d.body->>'direction' as direction, d.body->>'to' as to_number, d.body->>'rc_id' as rc_id
+       d.body->>'direction' as direction, d.body->>'to' as to_number, d.body->>'rc_id' as rc_id,
+       d.body->>'status' as status, d.body->'error_codes' as error_codes, d.body->>'state' as copy_state, d.body->>'availability' as availability,
+       d.body->>'month' as month
 from raw.documents d where d.source = 'ccm' and d.collection = 'faxes';
 
 -- the rest of the RingCentral account's history (scripts/helpers/ringcentral_ccm_pull.py, William 12/10/2026 "collect all the data on that
--- account for ccm"): every call of the call log (recording and AI notes files when copied), every voicemail (with RingCentral's
--- transcription) and every text message. chart_id is set only when the other party's number belongs to ONE chart; month = YYYY-MM.
+-- account for ccm"): every call of the call log (every recording - each leg of a transferred call can have its own - and RingCentral's AI
+-- notes of each where the plan has them), every voicemail (with RingCentral's transcription) and every text message. The files are kept in
+-- Neon (source 'ccm_files'); `ringcentral_ccm_pull.py get --kind call|voicemail|sms --id <id> --out <folder>` writes them out. month = the
+-- Eastern YYYY-MM. chart_id: the copy keeps RingCentral's numbers and matches no chart (a number may be matched later only when it belongs
+-- to ONE chart; a fax never by its number). copy_state as for faxes.
 create or replace view ccm.calls as
 select d.doc_id as call_id, nullif(d.body->>'start', '')::timestamptz as started_at, nullif(d.body->>'duration', '')::int as duration_s,
        d.body->>'direction' as direction, d.body->>'from' as from_number, d.body->>'to' as to_number, d.body->>'result' as result,
        (d.body->>'recorded')::boolean as recorded, d.body->>'recording_file' as recording_file, d.body->>'ai_notes_file' as ai_notes_file,
-       d.body->>'chart' as chart_id, d.body->>'month' as month, d.loaded_at
+       d.body->>'chart' as chart_id, d.body->>'month' as month, d.loaded_at,
+       d.body->'recording_files' as recording_files, d.body->'ai_notes_files' as ai_notes_files, d.body->>'state' as copy_state
 from raw.documents d where d.source = 'ccm' and d.collection = 'calls';
 
 create or replace view ccm.voicemails as
 select d.doc_id as message_id, nullif(d.body->>'received_at', '')::timestamptz as received_at, d.body->>'from' as from_number,
        nullif(d.body->>'duration', '')::int as duration_s, d.body->>'transcript' as transcript, d.body->>'audio_file' as audio_file,
-       d.body->>'chart' as chart_id, d.body->>'month' as month, d.loaded_at
+       d.body->>'chart' as chart_id, d.body->>'month' as month, d.loaded_at,
+       d.body->>'transcription_status' as transcription_status, d.body->>'state' as copy_state
 from raw.documents d where d.source = 'ccm' and d.collection = 'voicemails';
 
 create or replace view ccm.texts as
 select d.doc_id as message_id, nullif(d.body->>'at', '')::timestamptz as sent_or_received_at, d.body->>'direction' as direction,
        d.body->>'from' as from_number, d.body->>'to' as to_number, d.body->>'text' as body_text,
-       d.body->>'chart' as chart_id, d.body->>'month' as month, d.loaded_at
+       d.body->>'chart' as chart_id, d.body->>'month' as month, d.loaded_at,
+       d.body->>'status' as status, d.body->'error_codes' as error_codes, d.body->>'state' as copy_state
 from raw.documents d where d.source = 'ccm' and d.collection = 'texts';
 
 -- the ICD-10-CM descriptions of every code on a charge (CMS code files, the newest fiscal year's words; a code retired since keeps its last)
