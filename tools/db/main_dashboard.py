@@ -215,7 +215,7 @@ PAGES = (
     ("CCM Documentation Hub", "https://claude.ai/artifact/GSd9jcvXoBmxc9NkX2mWmR", "practice"),
     ("Credentialing Board", CRED_URL, "practice"),
     ("Enrollment and Contracts Calendar", CALENDAR_URL, "practice"),
-    ("Practice Optimization suite", "https://app.ehpa.dev/", "practice"),
+    ("Practice Optimization suite", "https://app.ehpa.dev/#home", "practice"),     # "#home": the site's bare address opens its own copy of this dashboard for a signed-in person; this link is for the applications page
     ("ehpa Home", "https://claude.ai/artifact/R6zTSimdzdGv9ZShvkG5GH", "practice"),
 )
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
