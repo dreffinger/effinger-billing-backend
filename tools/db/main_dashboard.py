@@ -210,6 +210,7 @@ PAGES = (
     ("Working Denials", "https://claude.ai/artifact/HDcGSG4QQHFSwt33g8E5qo", "billing"),
     ("ehpa Weekly Scorecard", "https://claude.ai/artifact/HfjNRKjgvQTctnPP3bmQ8W", "billing"),
     ("Effinger Money Ledger", "https://claude.ai/artifact/6aYHyrozpmiCCf6GbM95EN", "billing"),
+    ("Payment Worth", "https://claude.ai/artifact/3jwidJqpivRPVctE3VZA8v", "billing"),          # every payer by every code: what each pays and how often (12/10/2026)
     ("Mandatory Approvals", "https://claude.ai/artifact/HuYd2bSm2NxkFgYRqra7wR", "billing"),
     ("Current Practice Census", "https://claude.ai/artifact/EWatrc9gtCpWLtCnMF46dj", "practice"),
     ("CCM Documentation Hub", "https://claude.ai/artifact/GSd9jcvXoBmxc9NkX2mWmR", "practice"),
