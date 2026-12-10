@@ -499,6 +499,20 @@ check("X1 columns.txt agrees with billing_button.txt: no freq1_visit.run after d
 for f in ("billing_button.txt", "columns.txt"):
     t = open(os.path.join(ROOT, "nightly", "live", f)).read()
     check("X2 %s runs the planner, then the actor live" % f, "python3 work_queue.py" in t and "work_queue_act.py --live" in t)
+# X3 (12/10/2026; William 12/9/2026: one answer for a whole item, and the queue takes its stale cards back every evening). The evening step (c) of columns.txt
+#   starts the hand-back BEFORE it builds the e-mail, inside the text a Billing Button run prints (`grep -o '(c) FACE SHEETS NEEDED.*(d) Also'`); part (5) of
+#   the BOARD ACCESS RULE stands in the three prompts in the same words; step 10b of billing_button.txt, as step 5b of columns.txt prints it, names CARD-BACK.
+_x3t = {f_: open(os.path.join(ROOT, "nightly", "live", f_), encoding="utf-8").read() for f_ in ("columns.txt", "billing_button.txt", "cascade.txt")}
+_x3c = _x3t["columns.txt"].splitlines(); _x3s = re.search(r"\(c\) FACE SHEETS NEEDED.*\(d\) Also", _x3c[33] if len(_x3c) > 33 else ""); _x3s = _x3s.group(0) if _x3s else ""
+_x3p = {f_: [l_[l_.find("(5) ONE ANSWER FOR A WHOLE ITEM"):] for l_ in t_.splitlines() if "ONE ANSWER FOR A WHOLE ITEM" in l_] for f_, t_ in _x3t.items()}
+_x3b = re.search(r"10b\. WORK QUEUE.*A dry run: \(1\) and \(2\) only\.", _x3t["billing_button.txt"]); _x3b = _x3b.group(0) if _x3b else ""
+check("X3 the prompts: columns.txt still has 48 lines; its line 34 starts work_queue_act.py --stale-cards before facesheets_needed.py build --repo, both between "
+      "'(c) FACE SHEETS NEEDED' and '(d) Also'; part (5) ONE ANSWER FOR A WHOLE ITEM stands once in each of the three prompts and the three copies are equal; "
+      "step 10b of billing_button.txt (from '10b. WORK QUEUE' to 'A dry run: (1) and (2) only.') names CARD-BACK",
+      len(_x3c) == 48 and 0 <= _x3s.find("work_queue_act.py --stale-cards") < _x3s.find("facesheets_needed.py build --repo")
+      and all(t_.count("ONE ANSWER FOR A WHOLE ITEM") == 1 for t_ in _x3t.values()) and all(len(p_) == 1 and p_[0].startswith("(5) ONE ANSWER FOR A WHOLE ITEM") for p_ in _x3p.values())
+      and _x3p["columns.txt"] == _x3p["billing_button.txt"] == _x3p["cascade.txt"] and "CARD-BACK" in _x3b,
+      (len(_x3c), len(_x3s), _x3s.find("work_queue_act.py --stale-cards"), _x3s.find("facesheets_needed.py build --repo"), {f_: [len(p_) for p_ in v_] for f_, v_ in _x3p.items()}, "CARD-BACK" in _x3b))
 
 # ------------------------------------------------------------------ C. William 11/26/2026: at most 15 new cards a day across all runs, biggest dollars first
 _cwd_c = os.getcwd(); os.chdir(tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None))      # registers of their own: the cards of the checks above do not count today
