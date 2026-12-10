@@ -188,6 +188,33 @@ button.btn:disabled{opacity:.5;cursor:default}
 .sync .slog{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font:12px var(--mono);color:var(--muted)}
 .sync .slog li b{font-weight:500;color:var(--ink)}
 .sync .slog li .e{color:var(--open)}
+/* 12/7 (William: "the board is cluttered with more than just the insurances that i need to add"): ONE board, THREE lists. The tab row
+   sits right above the cards and picks which list is shown; the chips above keep filtering inside the list. The number on a tab is the
+   cards on his turn in that list (the William colours, as on the Your turn tile). Only the page's own tokens, so every palette fits. */
+/* scroll-margin-top: where a link that names a tab (#denials ...) brings the row to - clear of the Refresh pill fixed at the top right */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;scroll-margin-top:56px}
+.tab{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;min-width:0;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font:700 14.5px/1.2 var(--sans);text-align:left;cursor:pointer}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.tab .tl{overflow-wrap:anywhere}
+.tab .tn{font:600 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px;padding:4px 8px;background:var(--william-soft);color:var(--william)}
+.tab.zero .tn{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.empty .elsewhere{margin-top:4px}
+.empty .elsewhere a{display:inline-block;padding:12px 0;color:var(--accent);font-weight:700}
+/* one line under the tab row while the file's default list is open: what else that list keeps */
+.listnote{margin:-4px 0 12px;color:var(--muted);font-size:13px}
+/* under a long list: the way back up to the tab row (the row scrolls away with the cards) */
+.uplink{margin-top:12px;text-align:center}
+.uplink .btn{min-height:44px;padding:8px 16px}
+/* narrower than a desktop the four tabs share one row as equal columns, the title over its number; on a phone two rows of two */
+@media (max-width:900px){
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tab{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;padding:8px 12px}
+}
+@media (max-width:760px){
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:760px){
   .item{grid-template-columns:1fr}
   .item>*,.note>*,.trail .tr>*,.compose>*{min-width:0}
@@ -301,7 +328,11 @@ button.btn:disabled{opacity:.5;cursor:default}
     <details id="sync-det"><summary>Applied files</summary><ul class="slog" id="sync-log"><li>Nothing applied yet.</li></ul></details>
   </div>
 
-  <div class="list" id="list"><div class="empty">Loading the board…</div></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Lists of the board"></div>
+  <p class="listnote" id="list-note" hidden></p>
+
+  <div class="list" id="list" role="tabpanel"><div class="empty">Loading the board…</div></div>
+  <div class="uplink" id="uplink" hidden><button class="btn" id="uplink-go" type="button" title="Scrolls back up to the row of lists">↑ Back to the lists</button></div>
 
   <section class="add">
     <h2>Add a patient</h2>
@@ -363,6 +394,200 @@ button.btn:disabled{opacity:.5;cursor:default}
   const when=iso=>{ if(!iso) return ''; const d=new Date(iso); return isNaN(d)?'':d.toLocaleString([], {month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}); };
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const turnOf=it=> it.status==='done'?'done':(it.status==='william'?'william':'claude');
+  // ---- 12/7 (William: "the current insurance refresh board is cluttered with more than just the insurances that i need to add ...
+  // other categories that need to be broken out"): ONE board, THREE lists - Insurance / Denials / Billing Questions - shown as tabs
+  // over the same cards. Only what the page SHOWS changed: the store, the Drive sync, the notes and the buttons are as they were, so
+  // the billing runs and the evening e-mail go on unchanged.
+  // Which list a card belongs to is written in ONE file, boards/templates/irb_categories.json. The ehpa Main Dashboard's data step
+  // (tools/db/main_dashboard.py) reads the same file: its three squares link here as #insurance / #denials / #questions and must
+  // count the same cards. A page cannot read a repository file, so the file's text sits between the two markers below, put there by
+  // `python3 boards/embed_categories.py` - never by hand. Its --check, which the page self-test runs, fails when copy and file differ.
+  /*IRB_CATEGORIES_START*/
+const IRB_CATEGORIES={
+  "what": "The three lists of the Insurance Refresh Board (Insurance / Denials / Billing Questions): which list a card belongs to. Labels and word patterns only, no patient data. Read by tools/db/main_dashboard.py; the board page embeds the same file (after any edit of this file: python3 boards/embed_categories.py). A card's own 'cat' field is asked first: when it names one of the lists in order, that is the card's list (the board's 'Add a patient' form writes it). Then the rule asks in rule_order and the first answer wins: face_sheet - a card the evening e-mail 'current face sheets needed' counts as a face sheet goes to the Insurance list, by the e-mail's own test, written out in face_sheet below; by_ask - the card's other asks; by_label - the card's leading label (the capitals its 'need' starts with, read with label_pattern in the first 300 characters); denial_id - a card id that fits it from its first character to its last goes to denials; a card none of them answers goes to default. denial_id is a plain pattern from its ^ to its $ (no backslash, no (? group, no {m,n}), and label_pattern is fixed - the dashboard reads a label with that very text; the embed tool refuses a file that changes either. The id is asked last because every work-queue card carries a denial id whatever it asks for: only a card that nothing else places is filed by its id. top_labels, top_ask and top_other name the sub-groups shown under each list; every card the face_sheet test names is in the sub-group face_sheet.label, so that sub-group is the e-mail's face-sheet count.",
+  "order": ["insurance", "denials", "questions"],
+  "titles": {
+    "insurance": "Insurance",
+    "denials": "Denials",
+    "questions": "Billing Questions"
+  },
+  "rule_order": ["face_sheet", "by_ask", "by_label", "denial_id"],
+  "face_sheet": {
+    "what": "The evening e-mail's own test for a face-sheet card - kind_of() and headline() in scripts/helpers/facesheets_needed.py - as data, copied character for character (tools/selftest/test_main_dashboard.py fails when a copy differs). The card's 'ask' in small letters: one of ask_yes means yes, one of ask_no means no. Any other ask: take the card's 'need', drop the status prefix (headline.prefix), keep the first sentence (headline.first_sentence; the whole text when it has none), and cut a text longer than max_len characters at the last blank before position cut_at when that blank lies after position cut_min, else at cut_at. The answer is yes when that text does not match words_no and does match words_yes. flags: i means capitals and small letters count alike. The patterns use only what Python, a browser and PostgreSQL read alike on plain text; a blank of an unusual kind, or a letter outside English next to one of the words, may be read differently by one of them.",
+    "list": "insurance",
+    "label": "Face sheet needed",
+    "ask_yes": ["facesheet"],
+    "ask_no": ["decision"],
+    "words_yes": {
+      "pattern": "face ?sheet|\\bcard\\b|member (id|number|#)|medicare number|\\bmbi\\b|authori[sz]ation|\\bauth\\b|does not match medicare|number needed|\\bid needed",
+      "flags": "i"
+    },
+    "words_no": {
+      "pattern": "^\\s*(your call|confirm or void|add the carrier|which plan|two visits past)",
+      "flags": "i"
+    },
+    "headline": {
+      "prefix": {
+        "pattern": "^\\s*(?:WILLIAM(?: FLAG)?|CLAUDE|DONE[^:]{0,40}|RESOLVED[^:]{0,40}|CLOSED[^:]{0,40}|Rebilled[^:]{0,40})\\s*:\\s*",
+        "flags": "i"
+      },
+      "first_sentence": {
+        "pattern": "^([\\s\\S]{15,230}?[.!?])(?=\\s|$)",
+        "flags": ""
+      },
+      "max_len": 230,
+      "cut_at": 215,
+      "cut_min": 80
+    }
+  },
+  "by_ask": {
+    "carrier": "insurance"
+  },
+  "by_label": {
+    "INSURANCE LOOK-UP": "insurance",
+    "CARRIER NEEDED": "insurance",
+    "EMPLOYER PLAN CARD NEEDED": "insurance",
+    "AUTHORIZATION": "insurance",
+    "DENIAL": "denials",
+    "APPEAL": "denials",
+    "APPEAL FOLLOW-UP": "denials",
+    "RECORDS": "denials",
+    "CREDENTIALING": "denials",
+    "PLACE OF SERVICE": "denials",
+    "CORRECTED CLAIM": "denials",
+    "HOSPICE AFTER GV": "denials",
+    "RE-DATE NOT FINISHED": "denials",
+    "ASK THE PAYER": "denials",
+    "ASK THE SECONDARY": "denials",
+    "WHICH SECONDARY": "questions",
+    "PLAN IN FORCE": "questions",
+    "ONE DECISION": "questions",
+    "DECIDE": "questions",
+    "YOUR CALL": "questions",
+    "PAST 12 MONTHS": "questions"
+  },
+  "denial_id": "^(denial-[0-9x]+-[0-9]+|.+-denials)$",
+  "default": "questions",
+  "label_pattern": "^\\s*([A-Z][A-Z0-9 '&/-]*?)\\s*[(:]",
+  "top_labels": {
+    "INSURANCE LOOK-UP": "Insurance look-up",
+    "CARRIER NEEDED": "Carrier needed",
+    "EMPLOYER PLAN CARD NEEDED": "Employer plan card",
+    "AUTHORIZATION": "Authorization",
+    "DENIAL": "Denial",
+    "APPEAL": "Appeal",
+    "APPEAL FOLLOW-UP": "Appeal follow-up",
+    "RECORDS": "Records request",
+    "CREDENTIALING": "Credentialing",
+    "PLACE OF SERVICE": "Place of service",
+    "CORRECTED CLAIM": "Corrected claim",
+    "HOSPICE AFTER GV": "Hospice after GV",
+    "RE-DATE NOT FINISHED": "Re-date not finished",
+    "ASK THE PAYER": "Ask the payer",
+    "ASK THE SECONDARY": "Ask the secondary",
+    "WHICH SECONDARY": "Which secondary",
+    "PLAN IN FORCE": "Plan in force",
+    "ONE DECISION": "One decision",
+    "DECIDE": "Decision",
+    "YOUR CALL": "Your call",
+    "PAST 12 MONTHS": "Past 12 months"
+  },
+  "top_ask": {
+    "carrier": "Carrier needed",
+    "decision": "Decision"
+  },
+  "top_other": "Other"
+};
+  /*IRB_CATEGORIES_END*/
+  // The rule - the first answer wins. Keep it in step with category() in tools/db/main_dashboard.py:
+  //   0. the card's own `cat` field, when it names one of the lists. The "Add a patient" form writes cat 'insurance': a card typed
+  //      in by hand carries no label and no ask, and what William types there is an insurance request;
+  //   then the file's four questions, in the file's own rule_order (its `what` text says which order it ships with, and why):
+  //   - face_sheet: a card the evening e-mail "current face sheets needed" counts as a face sheet -> the file's face_sheet.list,
+  //     Insurance (William 12/7: the e-mail and this list "should be synced together and showing the same thing"). It is the
+  //     e-mail's own test - kind_of() in scripts/helpers/facesheets_needed.py - read from the file's face_sheet data: the `ask`
+  //     in small letters says yes or no; for any other ask the first sentence of `need` (its status prefix dropped, a long one
+  //     cut the way the e-mail cuts it) must not open like a decision and must name a face sheet, a card, a number or an
+  //     authorization. The texts are measured in whole characters, as the e-mail's Python measures them;
+  //   - by_ask: the card's `ask` looked up in by_ask;
+  //   - by_label: the leading label of `need` - the capitals it starts with, read with label_pattern in the first 300 characters
+  //     (no label is that long, and one capital before a long run of blanks would otherwise take minutes) - looked up in by_label;
+  //   - denial_id: a work-queue denial card id -> Denials. The pattern must fit the WHOLE id, from its first character to its last,
+  //     and an id that holds a line break fits nothing. Asked last: every work-queue card carries such an id whatever it asks for;
+  //   and, when none of them answers, the file's default list.
+  //   A file with no usable rule_order is asked face sheet, ask, label, id - the order RULE_ORDER in main_dashboard.py falls back to as well.
+  // A file this page cannot use in part (a pattern that does not compile, a list it does not name) skips that part, never the board.
+  // The dashboard reads the same file in Python and the two agree on plain text. A blank of an unusual kind (the byte-order mark,
+  // U+0085, the four old separator characters) or a letter outside English next to a word may be read differently there.
+  // A card's id, need, ask and cat are read only when they are TEXT: a list or an object stored there answers no rule - the way the
+  // dashboard reads it - and can never stop the page from drawing (an object in `ask` once would have).
+  const CAT=(()=>{
+    const src=(IRB_CATEGORIES&&typeof IRB_CATEGORIES==='object')?IRB_CATEGORIES:{};
+    const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
+    // the lists, in the file's order. Their names are the tab links, so only plain lower-case names count; 'all' is the page's own tab
+    const names=(Array.isArray(src.order)?src.order:[]).filter((c,i,a)=>typeof c==='string'&&/^[a-z][a-z0-9_-]*$/.test(c)&&c!=='all'&&a.indexOf(c)===i);
+    // label_pattern is read from the start of the text, as Python's re.match reads it in main_dashboard.py; denial_id must fit
+    // the text to its end as well (end '$'), as Python's fullmatch reads it there
+    const rx=(s,end)=>{ try{ return (typeof s==='string'&&s)?new RegExp('^(?:'+s+')'+end):null; }catch(e){ return null; } };
+    const label=s=>String(s??'').replace(/\s+/g,' ').trim().toUpperCase(), word=s=>String(s??'').trim().toLowerCase();
+    const table=(o,key)=>{ const out=Object.create(null); for(const [k,v] of Object.entries(obj(o))){ if(names.includes(v)) out[key(k)]=v; } return out; };
+    const titles=Object.create(null); for(const c of names){ const t=Object.prototype.hasOwnProperty.call(obj(src.titles),c)?src.titles[c]:''; titles[c]=(typeof t==='string'&&t.trim())?t.trim():c; }
+    const steps=['face_sheet','by_ask','by_label','denial_id'], ro=src.rule_order;
+    // the face-sheet test, from the file's face_sheet data: null when any piece of it is missing or unreadable (the step is then skipped)
+    const face=(()=>{
+      const f=obj(src.face_sheet), hd=obj(f.headline), words=v=>Array.isArray(v)?v.filter(a=>typeof a==='string'):[];
+      // a pattern with its flags; flag u makes the browser count whole characters, as Python does (without it where it will not compile)
+      const pat=(p,pre,post,more)=>{ p=obj(p); if(typeof p.pattern!=='string'||!p.pattern) return null; const s=pre+p.pattern+post, fl=(p.flags==='i'?'i':'')+more;
+        try{ return new RegExp(s,fl+'u'); }catch(e){ try{ return new RegExp(s,fl); }catch(e2){ return null; } } };
+      const yes=pat(f.words_yes,'','',''), no=pat(f.words_no,'','',''), prefix=pat(hd.prefix,'','','g'), first=pat(hd.first_sentence,'^(?:',')','');
+      const num=k=>Number.isInteger(hd[k])?hd[k]:-1, max=num('max_len'), at=num('cut_at'), min=num('cut_min');
+      if(!names.includes(f.list)||!yes||!no||!prefix||!first||!(min>=0&&min<at&&at<=max)) return null;
+      const askYes=words(f.ask_yes), askNo=words(f.ask_no);
+      return {list:f.list, is:it=>{
+        const k=typeof it.ask==='string'?it.ask.toLowerCase():'';
+        if(askYes.includes(k)) return true;
+        if(askNo.includes(k)) return false;
+        const s=(typeof it.need==='string'?it.need:'').replace(prefix,'').trim(); if(!s) return false;
+        const m=first.exec(s); let h=(m&&typeof m[1]==='string')?m[1]:s;
+        if(h.length>max){ const a=Array.from(h); if(a.length>max){ const cut=a.lastIndexOf(' ',at-1); h=a.slice(0,cut>min?cut:at).join('')+'…'; } }
+        return !no.test(h)&&yes.test(h);
+      }};
+    })();
+    return {names, titles, label, word, face, denial:rx(src.denial_id,'$'), lead:rx(src.label_pattern,''), byLabel:table(src.by_label,label), byAsk:table(src.by_ask,word),
+            order:(Array.isArray(ro)&&ro.length===steps.length&&steps.every(s=>ro.includes(s)))?ro:steps,
+            fallback:names.includes(src.default)?src.default:(names[names.length-1]||'all')};
+  })();
+  function catOf(it){
+    const own=typeof it.cat==='string'?CAT.word(it.cat):''; if(own&&CAT.names.includes(own)) return own;
+    for(const step of CAT.order){
+      if(step==='face_sheet'){ if(CAT.face&&CAT.face.is(it)) return CAT.face.list; }
+      else if(step==='denial_id'){ if(CAT.denial&&CAT.names.includes('denials')&&typeof it.id==='string'&&!/[\n\r\u2028\u2029]/.test(it.id)&&CAT.denial.test(it.id)) return 'denials'; }
+      else if(step==='by_label'){ const m=(CAT.lead&&typeof it.need==='string')?CAT.lead.exec(it.need.slice(0,300)):null, c=m?CAT.byLabel[CAT.label(m[1])]:undefined; if(c) return c; }
+      else{ const c=typeof it.ask==='string'?CAT.byAsk[CAT.word(it.ask)]:undefined; if(c) return c; }
+    }
+    return CAT.fallback;
+  }
+  // The tabs: the lists in the file's order with the file's titles, then All (the whole board, as it was before the tabs).
+  const TAB_NAMES=CAT.names.concat(['all']);
+  const catTitle=c=> c==='all'?'All':CAT.titles[c];
+  // Deep links: only a plain #name travels between the board's link and this page, so the tab names are the links -
+  // #insurance, #denials, #questions, #all. Any other hash (or none) is left alone and changes nothing here.
+  const hashTab=()=>{ let h=''; try{ h=String(location.hash||''); }catch(e){} h=h.replace(/^#/,'').toLowerCase(); return TAB_NAMES.includes(h)?h:''; };
+  // No link names a tab: Insurance, what the board was made for (William 12/7: "an easy list where i can open it and open the
+  // insurance sites and copy and paste insurance info there").
+  let tabNow=hashTab()||(TAB_NAMES.includes('insurance')?'insurance':TAB_NAMES[0]);
+  // Has the board store answered yet? `items` is the page's own empty list until it has, and a new list from every answer on (the
+  // three places that read the store each put a fresh one in), so the first list still being there means: no cards have arrived.
+  // Until then a list says "Loading the board…", never "No ... cards on your turn" - and where this view has no store at all
+  // (noStore, set where the page learns it), it says that instead.
+  const ITEMS0=items, loaded=()=>items!==ITEMS0;
+  let noStore=false;
+  // A link that names a tab - one of the dashboard's three squares - also brings the tab row into view: it sits about a screen down
+  // the page (more on a phone), so the link would otherwise land on the header with nothing on screen saying which list is open.
+  // `linked`: the page was opened by such a link; the row is shown ONCE, when the first cards have been drawn (before that the page
+  // is too short to scroll). A plain open, a click on a tab and the arrow keys never scroll the page.
+  let linked=!!hashTab();
+  const showTabs=()=>{ const el=$('#tabs'); if(el){ try{ el.scrollIntoView({block:'start'}); }catch(e){} } };
   // 11/2 (William): other cards carrying the same AMD chart number. Computed live, so it covers every card already on the board.
   const CHART=/^\d{4,}$/;
   const chartSibs=(amd,selfId)=>{ const a=String(amd||'').trim(); if(!CHART.test(a)) return []; return items.filter(x=>x&&x.id!==selfId&&String(x.amdid||'').trim()===a); };
@@ -379,10 +604,12 @@ button.btn:disabled{opacity:.5;cursor:default}
     return {h, rest};
   }
   // New for William = it is his turn and Claude (a run or a chat) added a note after his last note on the row, or he has never touched it.
+  // (12/7/2026) A note that is not an object is skipped: a null note used to throw here and blank the whole board, and a note that is a
+  // plain text or a list has a built-in .at (a function), which read as a time later than every date and kept the card New for ever.
   function newness(it){
     if(turnOf(it)!=='william') return false;
     let lastW='', lastC='';
-    for(const n of (Array.isArray(it.notes)?it.notes:[])){ const a=String(n.at||''); if(n.who==='William'){ if(a>lastW) lastW=a; } else if(a>lastC) lastC=a; }
+    for(const n of (Array.isArray(it.notes)?it.notes:[])){ if(!n||typeof n!=='object'||Array.isArray(n)) continue; const a=String(n.at||''); if(n.who==='William'){ if(a>lastW) lastW=a; } else if(a>lastC) lastC=a; }
     if(!lastW) return true;
     return lastC>lastW;
   }
@@ -499,14 +726,38 @@ button.btn:disabled{opacity:.5;cursor:default}
       :f.src==='guess'?'Place-of-service type from the visit codes — the actual facility name lands when the backend reads the chart':'From the AMD chart: the facility of the newest visit, with where the patient lives';
     return `<div class="facbadge${f.src==='guess'?' unknown':''}" title="${esc(title)}"><span class="fname">${esc(f.name)}</span>${lbl?`<span class="fkind ${cls}">${esc(lbl)}</span>`:''}${dos?`<span class="fdos">${esc(dos)}</span>`:''}${res}${also}</div>`;
   }
+  // the chips: Your turn / New for you / Open / Claude's turn / Done / Everything
+  const passes=(it,f)=>{ const t=turnOf(it); return f==='all' ? true : f==='open' ? t!=='done' : f==='new' ? newness(it) : t===f; };
+  // 12/7: the number on each tab - the cards on William's turn in that list and their dollars, read with the same turnOf / amt /
+  // money as the Your turn tile, so the three lists add up to the tile (and the All tab repeats it).
+  function paintTabs(){
+    const sum=Object.create(null); for(const c of TAB_NAMES) sum[c]={n:0,usd:0};
+    for(const it of items){ if(turnOf(it)!=='william') continue; const a=amt(it.amount); for(const c of [catOf(it),'all']){ if(sum[c]){ sum[c].n++; sum[c].usd+=a; } } }
+    for(const c of TAB_NAMES){
+      const b=document.getElementById('tab-'+c); if(!b) continue;
+      const on=c===tabNow, txt=sum[c].usd>0 ? sum[c].n+' · '+money(sum[c].usd) : String(sum[c].n), n=b.querySelector('.tn');
+      b.setAttribute('aria-selected', on?'true':'false'); b.tabIndex=on?0:-1; b.classList.toggle('zero', !sum[c].n);
+      if(n&&n.textContent!==txt) n.textContent=txt;
+    }
+    const list=$('#list'); if(list) list.setAttribute('aria-labelledby','tab-'+tabNow);
+  }
+  // 12/7: an empty list says so plainly, per list - and when the other lists do hold cards under the same chip it names them, as
+  // links to their tabs. The All tab reads exactly as the board did before the tabs.
+  const NOUN=Object.assign(Object.create(null),{insurance:'insurance cards',denials:'denial cards',questions:'billing questions'});
+  function emptyHtml(){
+    if(!loaded()) return `<div class="empty">${noStore?'The cards cannot be shown in this view — the board storage is not available here.':'Loading the board…'}</div>`;
+    if(tabNow==='all') return `<div class="empty">${filter==='new'?'Nothing new — every row on your turn already has your latest word on it.':'Nothing here.'}</div>`;
+    const noun=NOUN[tabNow]||(catTitle(tabNow).toLowerCase()+' cards');
+    const msg={william:`No ${noun} on your turn.`, new:`No new ${noun} — every one on your turn already has your latest word on it.`, open:`No open ${noun}.`,
+               claude:`No ${noun} on Claude's turn.`, done:`No ${noun} marked done.`}[filter]||`No ${noun} on the board.`;
+    const others=CAT.names.filter(c=>c!==tabNow).map(c=>[c, items.filter(it=>catOf(it)===c&&passes(it,filter)).length]).filter(x=>x[1]);
+    const line=others.length?`<div class="elsewhere">${others.map(([c,n])=>`<a href="#${c}" data-go="${c}">${n} in ${esc(catTitle(c))}</a>`).join(', ')}</div>`:'';
+    return `<div class="empty">${esc(msg)}${line}</div>`;
+  }
   function render(){
-    const show=items.filter(it=>{
-      const t=turnOf(it);
-      if(filter==='all') return true;
-      if(filter==='open') return t!=='done';
-      if(filter==='new') return newness(it);
-      return t===filter;
-    }).sort((a,b)=>String(a.patient||'').localeCompare(String(b.patient||''), undefined, {sensitivity:'base'}) || (amt(b.amount)-amt(a.amount)));   // A→Z by last name (William 9/14)
+    // 12/7: the tab picks the list, the chip filters inside it. The four tiles below go on counting the WHOLE board.
+    const show=(tabNow==='all'?items:items.filter(it=>catOf(it)===tabNow)).filter(it=>passes(it,filter))
+      .sort((a,b)=>String(a.patient||'').localeCompare(String(b.patient||''), undefined, {sensitivity:'base'}) || (amt(b.amount)-amt(a.amount)));   // A→Z by last name (William 9/14)
     const open=items.filter(it=>turnOf(it)!=='done');
     const mine=open.filter(it=>turnOf(it)==='william'), fresh=mine.filter(newness);
     $('#n-william').textContent=mine.length;
@@ -517,6 +768,7 @@ button.btn:disabled{opacity:.5;cursor:default}
     $('#n-claude').textContent=open.filter(it=>turnOf(it)==='claude').length;
     $('#n-amount').textContent=money(open.reduce((s,it)=>s+amt(it.amount),0));
     $('#n-done').textContent=items.filter(it=>turnOf(it)==='done').length;
+    paintTabs();
     const list=$('#list');
     // 9/24: the list is rebuilt on every store change (each run file the Drive sync applies, every note). Keep what William
     // is typing - each row's unsent draft, and the caret in the box he is in - across the rebuild instead of wiping it.
@@ -527,7 +779,7 @@ button.btn:disabled{opacity:.5;cursor:default}
       list.querySelectorAll('textarea[data-id]').forEach(ta=>{ const v=drafts[ta.dataset.id]; if(v!==undefined && ta.value!==v) ta.value=v; });
       if(focus){ const ta=list.querySelector(`textarea[data-id="${CSS.escape(focus.id)}"]`); if(ta){ try{ ta.focus({preventScroll:true}); ta.setSelectionRange(focus.s, focus.e); }catch(e){} } }
     };
-    if(!show.length){ list.innerHTML=`<div class="empty">${filter==='new'?'Nothing new — every row on your turn already has your latest word on it.':'Nothing here.'}</div>`; return; }
+    if(!show.length){ list.innerHTML=emptyHtml(); drawn(0); return; }
     list.innerHTML=show.map(it=>{
       const t=turnOf(it), isNew=newness(it);
       const label=t==='william'?'William':(t==='claude'?'Claude':'Done');
@@ -579,11 +831,58 @@ button.btn:disabled{opacity:.5;cursor:default}
       </article>`;
     }).join('');
     restore();
+    drawn(show.length);
+  }
+  // 12/7, after every draw of the list (n = the cards now listed): the line that says what else the default list keeps shows while
+  // that list is open, the "Back to the lists" button shows under a list of three cards or more, and the tab row a link asked for
+  // is brought into view - once, when the store's first answer has been drawn.
+  function drawn(n){
+    const note=$('#list-note'); if(note) note.hidden=!(loaded()&&tabNow===CAT.fallback&&!!note.textContent);
+    const up=$('#uplink'); if(up) up.hidden=n<3;
+    if(linked&&loaded()){ linked=false; showTabs(); }
   }
 
   document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
     filter=b.dataset.f; document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false')); render();
   }));
+  // ---- 12/7: the tab row. Real tabs for the keyboard and for screen readers: one tab stop, and the arrow keys (Home / End for the
+  // ends) move along the row and choose as they go. The buttons are made once and only their numbers change afterwards, so the tab
+  // in use keeps the focus through the re-render every store change fires.
+  // The list the file names as its default also keeps every card no rule places: with no label, no ask and no denial card id - older
+  // cards mostly, and cards Claude is only watching. Its tab says so in its tooltip (KEEPS) ...
+  const KEEPS='every card that fits no other list — older cards, and cards Claude is only watching';
+  const tabTip=c=> c==='all' ? 'Every list together — the number is every card on your turn, with the dollars'
+    : 'The number is the cards on your turn in this list, with their dollars'+(c===CAT.fallback?'. This list also keeps '+KEEPS+'.':'');
+  const tabsEl=$('#tabs');
+  if(tabsEl){
+    tabsEl.innerHTML=TAB_NAMES.map(c=>`<button class="tab zero" type="button" role="tab" id="tab-${c}" data-tab="${c}" aria-controls="list" aria-selected="false" tabindex="-1" title="${esc(tabTip(c))}"><span class="tl">${esc(catTitle(c))}</span><span class="vh">, on your turn: </span><span class="tn">0</span></button>`).join('');
+    tabsEl.addEventListener('click', ev=>{ const b=ev.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab,{link:true}); });
+    tabsEl.addEventListener('keydown', ev=>{
+      const b=ev.target.closest('[data-tab]'); if(!b||ev.altKey||ev.ctrlKey||ev.metaKey) return;
+      const n=TAB_NAMES.length; let i=TAB_NAMES.indexOf(b.dataset.tab);
+      if(ev.key==='ArrowRight') i=(i+1)%n; else if(ev.key==='ArrowLeft') i=(i+n-1)%n; else if(ev.key==='Home') i=0; else if(ev.key==='End') i=n-1; else return;
+      ev.preventDefault(); setTab(TAB_NAMES[i],{link:true,focus:true});
+    });
+  }
+  // ... and in words right under the row while that list is open (a tooltip does not show on a phone). Written once; drawn() shows it.
+  { const el=$('#list-note'); if(el&&CAT.names.includes(CAT.fallback)) el.textContent=catTitle(CAT.fallback)+' also keeps '+KEEPS+'.'; }
+  function setTab(name, o){
+    if(!TAB_NAMES.includes(name)) return;
+    tabNow=name;
+    // Choosing a tab puts its name in the page's link, so a reload or a copied link opens the same list. The page runs in a sandboxed
+    // frame: where the browser refuses, the tab still changes and the link is simply left as it was.
+    if(o&&o.link){ try{ if(hashTab()!==name) history.replaceState(history.state, '', '#'+name); }catch(e){} }
+    render();
+    if(o&&o.focus){ const b=document.getElementById('tab-'+name); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} } }
+  }
+  // a link that names a tab - one of the dashboard's three squares, or one typed by hand - chooses it: when the page opens (tabNow,
+  // above) and while it is open (here), and brings the tab row into view (at once, or with the first cards when none have arrived
+  // yet - see `linked`). A hash that names no tab changes nothing.
+  window.addEventListener('hashchange', ()=>{ const h=hashTab(); if(!h) return; if(h!==tabNow) setTab(h); if(loaded()) showTabs(); else linked=true; });
+  // "Back to the lists", under a long list: up to the tab row, and the keyboard goes to the tab in use
+  { const up=$('#uplink-go'); if(up) up.addEventListener('click', ()=>{ showTabs(); const b=document.getElementById('tab-'+tabNow); if(b){ try{ b.focus({preventScroll:true}); }catch(e){} } }); }
+  // the "N in Denials" links an empty list shows
+  document.addEventListener('click', ev=>{ const a=ev.target.closest('a[data-go]'); if(!a) return; ev.preventDefault(); setTab(a.dataset.go,{link:true,focus:true}); });
   // remember an opened Details fold the moment it is opened, not only at the next re-render
   document.addEventListener('toggle', ev=>{
     const d=ev.target; if(!d||d.tagName!=='DETAILS'||!d.dataset||!d.dataset.more) return;
@@ -621,8 +920,11 @@ button.btn:disabled{opacity:.5;cursor:default}
     const id=(name.replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'pt')+'-'+Date.now().toString(36);
     const now=new Date().toISOString();
     try{
-      await withRetry(()=>db.doc('items/'+id).set({patient:name,dob,facility:fac,amdid:amd,mbi:insid,insid,inscarrier:'',lastfac:fac,lastdos:'',need,why:'Added by William on the board',amount:0,status:'claude',notes:[{who:'William',text:need,at:now}],updated:now,created:now}));
-      ['#a-name','#a-dob','#a-fac','#a-amd','#a-ins','#a-need'].forEach(s=>$(s).value=''); $('#a-status').textContent='Added — Claude will pick it up.';
+      // 12/7: a card typed in here has no label and no ask, so the list rule would file it under its default list. What William adds
+      // by hand is an insurance request (the box says "new facesheet, MBI, which plan"), so the card says so itself: cat 'insurance',
+      // the field catOf() asks first. Every other field is as before.
+      await withRetry(()=>db.doc('items/'+id).set({patient:name,dob,facility:fac,amdid:amd,mbi:insid,insid,inscarrier:'',lastfac:fac,lastdos:'',need,why:'Added by William on the board',amount:0,status:'claude',cat:'insurance',notes:[{who:'William',text:need,at:now}],updated:now,created:now}));
+      ['#a-name','#a-dob','#a-fac','#a-amd','#a-ins','#a-need'].forEach(s=>$(s).value=''); $('#a-status').textContent='Added'+(CAT.names.includes('insurance')?' to '+catTitle('insurance'):'')+' — Claude will pick it up.';
     }catch(e){ $('#a-status').textContent='Could not add ('+(e.code||'error')+').'; }
   });
 
@@ -1035,7 +1337,7 @@ async function initSync(){
     try{ downloads = window.claude && window.claude.use ? await window.claude.use('downloads') : null; }catch(e){ downloads=null; }
     const use = window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null);
     db = await use;
-    if(!db){ $('#conn').textContent='Read-only view (board storage not available here).'; setSync('Drive sync needs the board store — not available in this view.'); const g=goEl(); if(g) g.disabled=true; render(); return; }
+    if(!db){ noStore=true; $('#conn').textContent='Read-only view (board storage not available here).'; setSync('Drive sync needs the board store — not available in this view.'); const g=goEl(); if(g) g.disabled=true; render(); return; }
     $('#conn').textContent='Live';
     initSync();
     subscribe();
