@@ -239,6 +239,7 @@ CRED_ROWS = [      # the cascade's export of the Credentialing Board: id, name, 
 NEON = {
     "stored": [],
     "claim_runs": [["2026-11-20", "1", "10", "1000.00", "2026-12-05 05:40:00+00"], ["2026-11-27", 2, 120, 20000.5, "2026-12-06 05:40:00+00"],
+                   ["2026-12-03", "0", "0", "0", None],          # 12/11/2026: a night whose batch request was Complete but sent no claim run
                    ["2026-12-04", "1", "30", "6000.00", "2026-12-07 05:40:00.123456+00"]],
     # the database's copy of the Insurance Refresh Board: per card the few fields of the question - `fs` is the database's own yes or no to the face-sheet test
     "items": [[json.dumps([{"id": "denial-55555-000001", "status": "william", "ask": None, "amount": 75, "label": "DENIAL (", "fs": False, "stateAt": ago(1), "updated": ago(1), "syncAt": ago(1), "created": ago(9), "w": None},
@@ -471,9 +472,10 @@ try:
     check("2e. cascade: a night with no document is null, a recorded zero is 0, the later of two documents of one night wins, a document without a date takes the Eastern day of its time",
           (casc("2026-12-01"), casc("2026-12-02"), casc("2026-12-03"), casc("2026-12-04"), casc("2026-12-05"), casc("2026-12-06"), casc("2026-12-07"))
           == ((5, 1, 160), (None, None, None), (26, 0, 0), (20, 3, 470), (0, 0, 0), (None, None, None), (None, None, None)), [casc(d) for d in days["d"][-8:]])
-    check("2f. claims submitted come from the claim runs by day: a number on a day with a listed run, null on every other day",
-          (col("sub_n", "2026-11-20"), col("sub_usd", "2026-11-20"), col("sub_n", "2026-11-27"), col("sub_usd", "2026-11-27"), col("sub_n", "2026-12-04"), col("sub_usd", "2026-12-04"), col("sub_n", "2026-12-05"))
-          == (10, 1000.0, 120, 20000.5, 30, 6000.0, None) and sum(1 for v in days["sub_n"] if v is not None) == 3, days["sub_n"])
+    check("2f. claims submitted come from the claim runs by day: a number on a day with a listed run, 0 on a night whose batch sent nothing, null on every other day",
+          (col("sub_n", "2026-11-20"), col("sub_usd", "2026-11-20"), col("sub_n", "2026-11-27"), col("sub_usd", "2026-11-27"), col("sub_n", "2026-12-03"), col("sub_usd", "2026-12-03"),
+           col("sub_n", "2026-12-04"), col("sub_usd", "2026-12-04"), col("sub_n", "2026-12-05"))
+          == (10, 1000.0, 120, 20000.5, 0, 0.0, 30, 6000.0, None) and sum(1 for v in days["sub_n"] if v is not None) == 4, days["sub_n"])
     rows5 = md.encounters(md.read_batches(repo)[0])
     check("2g. the rules themselves: 15 feed rows are 12 encounters; the page's day of a time text (a bare date is the evening before, no zone is the day as written, summer time is 4 hours)",
           len(rows5) == 12 and md.page_day("2026-12-07") == "2026-12-06" and md.page_day("2026-12-07T05:51:57") == "2026-12-07" and md.page_day("2026-12-07T03:00:00Z") == "2026-12-06"
@@ -1052,9 +1054,9 @@ try:
           and get(os.path.join(out1, "summary.json"))["remarks"] == [], {k: (v[1], v[4], v[5]) for k, v in rem.items()})
 
     # ---- 6. the AdvancedMD stand-ins ---------------------------------------------------------------------------------------------------
-    check("6a. submissions: the last 14 Eastern days, a number per day with a listed run and null otherwise, the totals, half of the dollars as expected, what the runs posted in the same days",
+    check("6a. submissions: the last 14 Eastern days, a number per day with a listed run, 0 on a night whose batch sent nothing and null otherwise, the totals, half of the dollars as expected, what the runs posted in the same days",
           (sub["from"], sub["to"], len(sub["days"]["d"]), sub["claims"], sub["dollars"], sub["expected"], sub["posted"], sub["as_of"]) == ("2026-11-24", "2026-12-07", 14, 150, 26000.5, 13000.25, 175.0, "2026-12-07T05:40:00Z")
-          and sub["days"]["n"] == [None, None, None, 120, None, None, None, None, None, None, 30, None, None, None] and sub["days"]["usd"][3] == 20000.5 and sub["days"]["usd"][10] == 6000.0, sub)
+          and sub["days"]["n"] == [None, None, None, 120, None, None, None, None, None, 0, 30, None, None, None] and sub["days"]["usd"][3] == 20000.5 and sub["days"]["usd"][9] == 0.0 and sub["days"]["usd"][10] == 6000.0, sub)
     check("6b. efficiency: the previous and the current month by the month a visit was entered; only the cells our records can give (service to feed file, service to entered, feed file to entered)",
           eff["months"] == [{"label": "Nov", "service_received": 2.0, "service_posted": 2.0, "service_billed": None, "received_posted": 0.0, "posted_billed": None},
                             {"label": "Dec", "service_received": 2.0, "service_posted": 2.2, "service_billed": None, "received_posted": 0.7, "posted_billed": None}]
@@ -1843,7 +1845,7 @@ try:
     code_only = "\n".join(ln.split("  #")[0] for ln in src.splitlines() if not ln.lstrip().startswith("#"))
     check("11b. standard library only, no web or mail module, one place that starts another program (the database tool), no connection string read anywhere",
           imports == ["argparse", "ast", "datetime", "glob", "importlib", "json", "os", "re", "subprocess", "sys", "tempfile", "time", "zoneinfo"] and code_only.count("subprocess.run(") == 1
-          and not re.search(r"urllib|http\.client|requests|socket|smtplib|NEON_DATABASE_URL|DATABASE_URL|password", code_only), imports)
+          and not re.search(r"urllib|http\.client|\brequests\b|socket|smtplib|NEON_DATABASE_URL|DATABASE_URL|password", code_only), imports)
     board_q = md.SQL["items"] % cats["fs_sql"]                          # the board question as it is sent: the face-sheet expression stands where the template leaves room
     check("11c. every database question is ONE read-only statement neon_db.py's sql accepts (it starts with select, has no semicolon) - the board question as it is sent, too - and the board "
           "question fetches no name, note or free text: it reads a card's words twice, for the leading label and for the ONE yes or no, and hands over neither; the two credentialing "
