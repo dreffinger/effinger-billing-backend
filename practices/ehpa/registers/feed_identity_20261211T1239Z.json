@@ -1,0 +1,44 @@
+{
+ "stamp": "20261211T1239Z",
+ "at": "2026-12-11T12:43:52.552932Z",
+ "identity_rule": "2026-11-26.6",
+ "counts": {
+  "known from the patient map": 4,
+  "looked up": 1,
+  "new charts": 0,
+  "for William": 0,
+  "no chart": 0
+ },
+ "repointed": [],
+ "patients": [
+  {
+   "feed_ids": [
+    "6490a6f606f64c4e95f0e9a9"
+   ],
+   "chart": "pat17468831",
+   "status": "FOUND",
+   "new_chart": false,
+   "rule": 1,
+   "why": "matched by the Claimocity id on the chart",
+   "flags": [],
+   "candidates": [
+    "pat17468831"
+   ],
+   "evidence": [
+    "mrn",
+    "ssn"
+   ],
+   "feed_dob": "real",
+   "for_william": false
+  }
+ ],
+ "notes": [],
+ "not_registered": [],
+ "not_registered_unreadable": [],
+ "not_registered_refused": [],
+ "registered_anyway": [],
+ "registered_anyway_unreadable": [],
+ "registered_anyway_refused": [],
+ "not_registered_noread": [],
+ "registered_anyway_noread": []
+}

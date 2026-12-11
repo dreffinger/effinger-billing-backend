@@ -1,0 +1,41 @@
+{
+ "fixed": [
+  {
+   "visit": "19464206",
+   "pid": "pat17478599",
+   "patterns": [
+    "692"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  },
+  {
+   "visit": "19464207",
+   "pid": "pat47039",
+   "patterns": [
+    "2049"
+   ],
+   "note": [
+    "bypassed 1 advisories"
+   ]
+  }
+ ],
+ "bypassed": [
+  {
+   "visit": "19464206",
+   "patterns": [
+    "692"
+   ]
+  },
+  {
+   "visit": "19464207",
+   "patterns": [
+    "2049"
+   ]
+  }
+ ],
+ "held": [],
+ "laterality": [],
+ "quality_removed": []
+}

@@ -1,0 +1,296 @@
+{
+ "pat17478628": {
+  "v": 4,
+  "visits": [
+   "vst19464202",
+   "vst19464203"
+  ],
+  "dos": [
+   "12/08/2026",
+   "12/09/2026"
+  ],
+  "cpts": [
+   "99233"
+  ],
+  "checks": [
+   {
+    "plan": "ins9521546",
+    "car": "FLO02",
+    "seq": "1",
+    "status": "ACTIVE"
+   }
+  ],
+  "fixes": [
+   "vst19464202 insorder 1: already 1, list [1] - nothing sent",
+   "vst19464203 insorder 1: already 1, list [1] - nothing sent"
+  ],
+  "hold": [],
+  "insorder": "1",
+  "deceased_flag": "",
+  "plans": [
+   {
+    "id": "ins9521546",
+    "car": "FLO02",
+    "seq": "1",
+    "end": ""
+   }
+  ],
+  "feed_payers": [],
+  "lead": {
+   "code": "FLO02",
+   "seq": "1",
+   "why": "traditional Medicare ACTIVE, no MA replacement on the CMS 271",
+   "qmb": false
+  },
+  "order": "1",
+  "applied": {
+   "vst19464202": "1",
+   "vst19464203": "1"
+  },
+  "decision": "RELEASE"
+ },
+ "pat12183340": {
+  "v": 4,
+  "visits": [
+   "vst19464204"
+  ],
+  "dos": [
+   "12/09/2026"
+  ],
+  "cpts": [
+   "99223"
+  ],
+  "checks": [
+   {
+    "plan": "ins6028508",
+    "car": "UNI20",
+    "seq": "1",
+    "status": "ACTIVE"
+   },
+   {
+    "plan": "ins9508579",
+    "car": "MCAD",
+    "seq": "2",
+    "status": "ACTIVE"
+   }
+  ],
+  "fixes": [
+   "vst19464204 insorder 1: insorder 1,2 -> 1, list [1,2] -> [1], 1 of 1 echoed charges live"
+  ],
+  "hold": [],
+  "insorder": "1,2",
+  "deceased_flag": "",
+  "plans": [
+   {
+    "id": "ins6028508",
+    "car": "UNI20",
+    "seq": "1",
+    "end": ""
+   },
+   {
+    "id": "ins9508579",
+    "car": "MCAD",
+    "seq": "2",
+    "end": ""
+   }
+  ],
+  "feed_payers": [],
+  "lead": {
+   "code": "UNI20",
+   "seq": "1",
+   "why": "UNI20 ACTIVE (no traditional Medicare)",
+   "qmb": false
+  },
+  "order": "1",
+  "applied": {
+   "vst19464204": "1"
+  },
+  "saved": [
+   "vst19464204"
+  ],
+  "decision": "RELEASE"
+ },
+ "pat17468831": {
+  "v": 4,
+  "visits": [
+   "vst19464205"
+  ],
+  "dos": [
+   "12/09/2026"
+  ],
+  "cpts": [
+   "99223"
+  ],
+  "checks": [
+   {
+    "plan": "ins9506899",
+    "car": "UNI20",
+    "seq": "1",
+    "status": "ACTIVE"
+   }
+  ],
+  "fixes": [
+   "vst19464205 insorder 1: already 1, list [1] - nothing sent"
+  ],
+  "hold": [],
+  "insorder": "1",
+  "deceased_flag": "",
+  "plans": [
+   {
+    "id": "ins9506899",
+    "car": "UNI20",
+    "seq": "1",
+    "end": ""
+   }
+  ],
+  "feed_payers": [],
+  "lead": {
+   "code": "UNI20",
+   "seq": "1",
+   "why": "UNI20 ACTIVE (no traditional Medicare)",
+   "qmb": false
+  },
+  "order": "1",
+  "applied": {
+   "vst19464205": "1"
+  },
+  "decision": "RELEASE"
+ },
+ "pat17478599": {
+  "v": 4,
+  "visits": [
+   "vst19464206"
+  ],
+  "dos": [
+   "12/09/2026"
+  ],
+  "cpts": [
+   "99223"
+  ],
+  "checks": [
+   {
+    "plan": "ins9521499",
+    "car": "UNI20",
+    "seq": "1",
+    "status": "ACTIVE"
+   }
+  ],
+  "fixes": [
+   "vst19464206 insorder 1: already 1, list [1] - nothing sent"
+  ],
+  "hold": [],
+  "insorder": "1",
+  "deceased_flag": "",
+  "plans": [
+   {
+    "id": "ins9521499",
+    "car": "UNI20",
+    "seq": "1",
+    "end": ""
+   }
+  ],
+  "feed_payers": [],
+  "lead": {
+   "code": "UNI20",
+   "seq": "1",
+   "why": "UNI20 ACTIVE (no traditional Medicare)",
+   "qmb": false
+  },
+  "order": "1",
+  "applied": {
+   "vst19464206": "1"
+  },
+  "decision": "RELEASE"
+ },
+ "pat47039": {
+  "v": 4,
+  "visits": [
+   "vst19464207",
+   "vst19464208",
+   "vst19464209",
+   "vst19464210",
+   "vst19464211"
+  ],
+  "dos": [
+   "11/23/2026",
+   "11/26/2026",
+   "11/30/2026",
+   "12/03/2026",
+   "12/07/2026"
+  ],
+  "cpts": [
+   "99306",
+   "99309",
+   "99497"
+  ],
+  "checks": [
+   {
+    "plan": "ins11240",
+    "car": "MCAD",
+    "seq": "1",
+    "status": "ACTIVE"
+   },
+   {
+    "plan": "ins9508480",
+    "car": "FLO02",
+    "seq": "2",
+    "status": "ACTIVE"
+   },
+   {
+    "plan": "ins9511187",
+    "car": "HUM01",
+    "seq": "3",
+    "status": "INACTIVE"
+   }
+  ],
+  "fixes": [
+   "vst19464207 insorder 2,1: already 2,1, list [2,1] - nothing sent",
+   "vst19464208 insorder 2,1: already 2,1, list [2,1] - nothing sent",
+   "vst19464209 insorder 2,1: already 2,1, list [2,1] - nothing sent",
+   "vst19464210 insorder 2,1: already 2,1, list [2,1] - nothing sent",
+   "vst19464211 insorder 2,1: already 2,1, list [2,1] - nothing sent"
+  ],
+  "hold": [],
+  "insorder": "2,1",
+  "deceased_flag": "",
+  "plans": [
+   {
+    "id": "ins11240",
+    "car": "MCAD",
+    "seq": "1",
+    "end": ""
+   },
+   {
+    "id": "ins9508480",
+    "car": "FLO02",
+    "seq": "2",
+    "end": ""
+   },
+   {
+    "id": "ins9511187",
+    "car": "HUM01",
+    "seq": "3",
+    "end": ""
+   }
+  ],
+  "feed_payers": [
+   "FLO99"
+  ],
+  "lead": {
+   "code": "FLO02",
+   "seq": "2",
+   "why": "traditional Medicare ACTIVE, no MA replacement on the CMS 271",
+   "qmb": true
+  },
+  "order": "2,1",
+  "applied": {
+   "vst19464207": "2,1",
+   "vst19464208": "2,1",
+   "vst19464209": "2,1",
+   "vst19464210": "2,1",
+   "vst19464211": "2,1"
+  },
+  "note": "feed IN1 says ['FLO99'], chart bills FLO02 first (traditional Medicare ACTIVE, no MA replacement on the CMS 271)",
+  "decision": "RELEASE"
+ }
+}

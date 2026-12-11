@@ -982,9 +982,9 @@
   "src": "stedi-medicare-271 (relearned 10/14 after the gate scrub)"
  },
  "17475638": {
-  "checked": "2026-12-01",
-  "dod": null,
-  "src": "stedi: no death on record"
+  "checked": "2026-12-11",
+  "dod": "[DOB]",
+  "src": "stedi-medicare-271 (drive copy)"
  },
  "17475697": {
   "checked": "2026-09-22",
@@ -1450,6 +1450,11 @@
  },
  "17478455": {
   "checked": "2026-12-09",
+  "dod": null,
+  "src": "stedi: no death on record (drive copy)"
+ },
+ "17478516": {
+  "checked": "2026-12-11",
   "dod": null,
   "src": "stedi: no death on record (drive copy)"
  },

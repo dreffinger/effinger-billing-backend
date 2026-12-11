@@ -1,7 +1,7 @@
 {
  "what": "read-only payment monitor of the inpatient-rehab visits at place of service 61 (pos61_monitor.py): chart ids, visit ids, dates of service, codes, carrier codes, reason codes and dollars - no name, no birth date and no member number is ever written here",
  "version": "2026-11-25.4",
- "at": "2026-12-11T06:44:42Z",
+ "at": "2026-12-11T12:45:51Z",
  "today": "12/11/2026",
  "mode": "read only - nothing is ever sent to AdvancedMD; --dry and --live are the same run",
  "baseline_21": {
@@ -20,7 +20,7 @@
  },
  "counts": {
   "at 61": {
-   "entered": 0,
+   "entered": 1,
    "billed": 0,
    "paid": 0,
    "paid_dollars": 0,
@@ -35,7 +35,7 @@
    "paid_after_codes": {},
    "unanswered": 0,
    "open": 0,
-   "not_billed": 0,
+   "not_billed": 1,
    "paid_low": 0,
    "zero_answer": 0,
    "zero_codes": {},
@@ -111,17 +111,38 @@
    }
   }
  },
- "reads": 27,
+ "reads": 28,
  "ended": "",
  "memory": "12/11/2026",
  "unreadable_registers": [],
  "lines": [
-  "REHAB AT 61: no inpatient-rehab visit has been entered at place of service 61 yet (at 21 the average was $138.67 on 95 paid of 121 sent)",
+  "REHAB AT 61: 1 visit(s) entered; 0 billed; 0 paid ($0.00, no initial visit paid yet - at 21 the average was $138.67 on 95 paid of 121 sent); 0 denied; 0 billed and unanswered for over 30 days; 1 not billed yet",
   "REHAB STAYS KEPT AT 21 (the comparison group): 29 visit(s) entered; 29 billed; 2 paid ($218.00); 0 denied; 0 billed and unanswered for over 30 days",
   "REHAB PAID PER CODE - at 61 / at 21: 99233 none yet / $109.00 x2"
  ],
  "top": [],
  "visits": [
+  {
+   "visit": "vst19464206",
+   "chart": "pat17478599",
+   "dos": "12/09/2026",
+   "cpts": [
+    "99223"
+   ],
+   "group": "61",
+   "batch": "20261211T1239Z",
+   "initial": "12/09/2026",
+   "sign": "new admission 1-2 days after an acute stay",
+   "state": "not billed",
+   "read": "12/11/2026",
+   "code": "99223",
+   "fee": 310.0,
+   "paid": 0.0,
+   "balance": 310.0,
+   "ins_balance": 310.0,
+   "answer": "none",
+   "closed": false
+  },
   {
    "visit": "vst19462769",
    "chart": "pat17469549",
