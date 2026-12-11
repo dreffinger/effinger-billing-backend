@@ -3685,7 +3685,7 @@ for _wdp in (os.path.join(ROOT, "boards", "working_denials.py"), os.path.join(RO
     _wdd = tempfile.mkdtemp(prefix="posrule_wd_"); _cwd0 = os.getcwd()
     json.dump([{"pid": "9201", "visitid": "700001", "patient": "x", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "1123F", "billed": "0.00", "carc": "CO96", "group": "CO", "reason": "x", "check": "1", "amt": 0.0, "rarc": []},
                {"pid": "9202", "visitid": "700002", "patient": "y", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99309", "billed": "141.00", "carc": "CO96", "group": "CO", "reason": "x", "check": "1", "amt": 141.0, "rarc": []}],
-              open(os.path.join(_wdd, "denials_20261120.json"), "w"))
+              open(os.path.join(_wdd, "denials_%s.json" % _dt.date.today().strftime("%Y%m%d")), "w"))      # 12/11/2026: main() reads only today's scan
     try:
         os.chdir(_wdd); _argv0 = sys.argv; sys.argv = ["working_denials.py"]
         with contextlib.redirect_stdout(io.StringIO()): _wout = _m.main()
@@ -3698,7 +3698,7 @@ for _wdp in (os.path.join(ROOT, "boards", "working_denials.py"), os.path.join(RO
     json.dump([{"pid": "9211", "visitid": "700011", "patient": "x", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99487", "mods": "", "billed": "80.00", "carc": "COB9", "group": "CO", "reason": "x", "check": "1", "amt": 80.0, "rarc": []},
                {"pid": "9212", "visitid": "700012", "patient": "y", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99487", "mods": "GV", "billed": "80.00", "carc": "CO16", "group": "CO", "reason": "x", "check": "1", "amt": 80.0, "rarc": []},
                {"pid": "9213", "visitid": "700013", "patient": "z", "carrier": "FLO02", "dos": "2026-11-02", "cpt": "99309", "mods": "", "billed": "141.00", "carc": "COB9", "group": "CO", "reason": "x", "check": "1", "amt": 141.0, "rarc": []}],
-              open(os.path.join(_wdd2, "denials_20261120.json"), "w"))
+              open(os.path.join(_wdd2, "denials_%s.json" % _dt.date.today().strftime("%Y%m%d")), "w"))
     try:
         os.chdir(_wdd2); _argv0 = sys.argv; sys.argv = ["working_denials.py"]
         with contextlib.redirect_stdout(io.StringIO()): _wout2 = _m.main()
@@ -7579,7 +7579,7 @@ _DROWS = [{"pid": p_, "visitid": v_, "patient": ("ZZ" "TEST ") + v_, "carrier": 
                                              ("9003", "v3", "2026-11-02", "99309", 60, "CO45", []), ("9003", "v3", "2026-11-02", "99309", 81, "CO58", []), ("9004", "v4", "2026-11-02", "99309", 141, "CO4", []), ("9004", "v4", "2026-11-02", "99497", 133, "CO58", []),
                                              ("9005", "v5", "2026-11-02", "1123F", 0, "CO58", []), ("9005", "v5", "2026-11-02", "99309", 141, "CO16", []))]
 for _wdp in (os.path.join(ROOT, "boards", "working_denials.py"), os.path.join(ROOT, "scripts", "helpers", "working_denials.py")):
-    _dd = tempfile.mkdtemp(prefix="posrule_den_", dir=tmp); json.dump(_DROWS, open(os.path.join(_dd, "denials_20261110.json"), "w"))
+    _dd = tempfile.mkdtemp(prefix="posrule_den_", dir=tmp); json.dump(_DROWS, open(os.path.join(_dd, "denials_%s.json" % _dt.date.today().strftime("%Y%m%d")), "w"))      # today's scan: main() reads no other
     _wsp = importlib.util.spec_from_file_location("wd_t_%d" % len(_dd), _wdp); _wdm = importlib.util.module_from_spec(_wsp); _wsp.loader.exec_module(_wdm)
     _oc = os.getcwd(); _oa = sys.argv[:]; os.chdir(_dd); sys.argv = ["working_denials.py"]
     try:

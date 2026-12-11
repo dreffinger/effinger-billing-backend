@@ -8,7 +8,7 @@
 #   actionable line. Read-only: it never posts, rebills or writes off. It emits working_denials_<date>.json + renders
 #   the Working Denials board. Correcting/rebilling/writing-off stays a deliberate step (cascade rules or William).
 # Never touches: AMD. Pure triage + report.
-import json, sys, datetime, collections, glob, os
+import json, sys, datetime, collections, glob, os, re
 
 # CARC (reason code, group-independent) -> (disposition, what to do). Groups: CO contractual, PR patient, OA other, PI payer-initiated.
 # 11/26/2026 (William's answers - the work queue): this is the ONE denial-code table of the practice. Each row carries the board's
@@ -199,9 +199,19 @@ def amd_status(visits):
 
 def main():
     stamp = datetime.date.today().strftime("%Y%m%d")
-    src = sorted(glob.glob("denials_*.json"))
-    if not src: print("no denials_*.json - run the scan first"); return
-    rows = json.load(open(src[-1]))
+    # 12/11/2026 (the review of the board's 'rerun'): ONLY today's scan is read - denials_<YYYYMMDD>.json, the name denials_scan.py gives
+    #   it with the same datetime.date.today(). sorted(glob('denials_*.json'))[-1] also took the run's denials_updates_<stamp>.json (a
+    #   dict: the rebuild crashed) and quietly rebuilt the live board from an old scan kept in the workspace. No scan of today = ONE line
+    #   saying why, ending '- nothing written': no working_denials_<date>.json, no page, no 'board ->' line.
+    today = "denials_%s.json" % stamp
+    scans = sorted(f for f in glob.glob("denials_*.json") if re.fullmatch(r"denials_[0-9]{8}\.json", f))
+    if today not in scans:
+        older = [f for f in scans if f < today]
+        if not scans: print("no denials scan here (today's would be %s) - run python3 denials_scan.py first - nothing written" % today)
+        else: print("no scan from today (%s) - only %s (not read) - run python3 denials_scan.py first - nothing written"
+                    % (today, ("the older " + older[-1]) if older else (scans[0] + ", dated after today")))
+        return None
+    rows = json.load(open(today))
     # roll up to per-visit: keep the most actionable line, and list all codes
     byv = {}
     for r in rows:
