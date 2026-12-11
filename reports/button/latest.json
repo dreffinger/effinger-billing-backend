@@ -1,22 +1,32 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-11T0535Z",
+ "stamp": "2026-12-11T0639Z",
  "mode": "live",
  "status": "ok",
- "headline": "ERA 1 checks $0.00 -> 0 checks $0.00",
- "note": "",
+ "headline": "Columns 0/0/23/2 -> 0/0/5/2; ERA 0 checks $0.00 -> 0 checks $0.00",
+ "note": "six-hourly columns run",
  "run_url": "",
- "started": "2026-12-11T05:39:19Z",
- "ended": "2026-12-11T05:39:27Z",
+ "started": "2026-12-11T06:45:02Z",
+ "ended": "2026-12-11T06:48:58Z",
  "summary": {
   "columns": {
-   "before": {},
-   "after": {}
+   "before": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 23,
+    "exclusions": 2
+   },
+   "after": {
+    "charge_review": 0,
+    "claim_inspector": 0,
+    "unbilled": 5,
+    "exclusions": 2
+   }
   },
   "era": {
    "before": {
-    "checks": 1,
-    "unposted": 0.0
+    "checks": 0,
+    "unposted": 0
    },
    "after": {
     "checks": 0,
@@ -48,50 +58,99 @@
    "name": "bootstrap",
    "title": "Workspace from the repository",
    "status": "ok",
-   "summary": "1599 helpers into /home/claude/unbilled",
+   "summary": "1602 helpers into /home/claude/unbilled",
    "counts": {
-    "helpers copied": 1599,
-    "registers": 3,
-    "python": "/usr/local/bin/python3",
-    "stedi key": "from the network proxy"
+    "helpers copied": 1602,
+    "registers": 3086,
+    "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-11T05:39:19Z",
-   "ended": "2026-12-11T05:39:19Z"
+   "started": "2026-12-11T06:45:02Z",
+   "ended": "2026-12-11T06:45:04Z"
+  },
+  {
+   "name": "columns",
+   "title": "Claims Center columns",
+   "status": "ok",
+   "summary": "CR 0->0, CI 0->0, Unbilled 23->5, Exclusions 2->2",
+   "counts": {
+    "charge review": 0,
+    "claim inspector": 0,
+    "unbilled": 23,
+    "exclusions": 2,
+    "inspector advisories to bypass": 0,
+    "inspector held (not advisory)": 0,
+    "inspector bypasses sent": 0,
+    "unbilled reason-code rows": 0,
+    "unbilled prior-payor rows": 16,
+    "unbilled rows left alone": 5,
+    "unbilled released": 16,
+    "exclusions dup run 1700294": 0,
+    "exclusions crossover run 1700294": "see log",
+    "exclusions dup run 1700415": 0,
+    "exclusions crossover run 1700415": "see log"
+   },
+   "dollars": {},
+   "lines": [
+    {
+     "column": "unbilled",
+     "kind": "A payment from the prior payor is required before another claim can be",
+     "visits": 16,
+     "ids": "v19389211 v19392347 v19452223 v19453682 v19455351 v19455362 v19455872 v19455895 v19455907 v19455935 v19455951 v19461773 v19461774 v19461781 v19461782 v19462776"
+    },
+    {
+     "column": "unbilled",
+     "kind": "When billing Medicare as the non-primary carrier, the MSP Code on the ",
+     "visits": 5,
+     "ids": "v19462690 v19462733 v19463497 v19463518 v19463600"
+    },
+    {
+     "column": "unbilled",
+     "kind": "?",
+     "visits": 2,
+     "ids": "v19392347 v19452223"
+    },
+    {
+     "column": "exclusions run 1700294",
+     "kind": "AET12 CH FH  PREF0288:INVALID PAYER ID/CPID    814723941",
+     "visits": 1,
+     "ids": "v19455937"
+    },
+    {
+     "column": "exclusions run 1700415",
+     "kind": "CIGFS PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HA",
+     "visits": 1,
+     "ids": "v19369637"
+    }
+   ],
+   "errors": [],
+   "started": "2026-12-11T06:45:04Z",
+   "ended": "2026-12-11T06:48:54Z"
   },
   {
    "name": "era",
    "title": "ERA posting",
    "status": "ok",
-   "summary": "1 checks / $0.00 -> 0 checks / $0.00",
+   "summary": "0 checks / $0.00 -> 0 checks / $0.00",
    "counts": {
     "era_post lines": 0,
     "checks the Post button posted or was offered": 0,
     "fallback posted": 0,
-    "checks dismissed": 1,
+    "checks dismissed": 0,
     "checks held": 0,
-    "denial lines recorded": 2
+    "denial lines recorded": 0
    },
    "dollars": {
-    "unposted before": 0.0,
+    "unposted before": 0,
     "unposted after": 0,
     "posted this run": 0.0
    },
-   "lines": [
-    {
-     "check": 1053816,
-     "payer": "OPTUM VA CCN",
-     "checknumber": "3682020126",
-     "amount": 0.0,
-     "unposted": 0.0,
-     "stage": "before"
-    }
-   ],
+   "lines": [],
    "errors": [],
-   "started": "2026-12-11T05:39:19Z",
-   "ended": "2026-12-11T05:39:27Z"
+   "started": "2026-12-11T06:48:54Z",
+   "ended": "2026-12-11T06:48:58Z"
   }
  ],
  "packages": [],
