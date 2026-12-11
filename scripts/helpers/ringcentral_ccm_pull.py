@@ -38,8 +38,9 @@
 # Pace: RingCentral's rate headers are followed (ringcentral_api.py waits out a spent rate group and a 429); --pause adds a fixed wait.
 # Needs: the three RINGCENTRAL_* environment values (ringcentral_api.py; the app needs ReadMessages, ReadCallLog, ReadCallRecording,
 #   ReadAccounts, and the key's user must be allowed to read every mailbox and the company call log) and NEON_DATABASE_URL with
-#   ops.settings hipaa_enabled = 'true'. Neon is checked first: when it cannot be reached or is not marked HIPAA-ready, nothing is
-#   downloaded (exit 8).
+#   ops.settings hipaa_enabled = 'true'. The key is looked at first (12/11/2026 - until William's key exists every daily firing ends
+#   here): with none, the run ends at once (exit 4), without a request and without asking Neon anything. With a key, Neon is checked
+#   next, before the sign-in: when it cannot be reached or is not marked HIPAA-ready, nothing is downloaded (exit 8).
 # Storage: recordings are most of it (roughly 1 MB for 4 minutes of call); --no-recordings copies calls without them (not fetched later).
 # NOT YET RUN AGAINST THE LIVE ACCOUNT (12/10/2026): RingCentral API access is still waiting on their support (ringcentral_api.py).
 #   Proven on a stand-in: tools/selftest/test_ringcentral_ccm_pull.py. The daily feed (feed_daily.txt C6) starts `fetch` on its first firing that
@@ -48,7 +49,14 @@
 #   python3 ringcentral_ccm_pull.py list  [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--kinds fax,call,voicemail,sms]   counts only (90 days by default)
 #   python3 ringcentral_ccm_pull.py fetch [--kinds ..] [--max-minutes 25] [--no-recordings] [--no-ringsense] [--ringsense-retry] [--pause 0]
 #   python3 ringcentral_ccm_pull.py get --kind fax --id <RingCentral id> --out <folder in the workspace>    an item's files, SHA-256 checked
-# Every run ends with ONE line 'RESULT ringcentral_ccm <command>: exit=<code>; ...', also when it stops on an error.
+# Every run ends with ONE line 'RESULT ringcentral_ccm <command>: exit=<code>; ...', also when it stops on an error - always the last line.
+#   Before it, a fetch that signed in writes a start line 'ringcentral_ccm fetch: started <time> - the RESULT line comes at the end' and,
+#   after each of its three passes, one line of counts so far (counts only), each straight to its log (12/11/2026: stdout to a file waits
+#   in a buffer, so the daily feed's 'still running' quoted an empty log). A fetch that ends at or before the sign-in (no key, Neon
+#   refused, the sign-in refused, a usage error) prints the RESULT line alone. So does any command line argparse cannot read
+#   (--max-minutes abc, an option this helper does not take - 12/11/2026: it printed argparse's usage block and no RESULT line, so the
+#   feed would have waited its 30 minutes): exit 2 with argparse's reason, not repeated when it could quote a number or a key typed by
+#   mistake; with no command named it reads 'RESULT ringcentral_ccm: exit=2; ...'. --help prints the usage, then its RESULT line.
 # Exit: 0 done (also when --max-minutes stopped it), 2 usage, 3 network closed, 4 no RingCentral key, 5 sign-in refused, 6 RingCentral
 #   answered an error, 7 RingCentral refused (403) a mailbox, the call log, the extension list or a kind of file - what could be read was
 #   copied and the refusal is named, 8 Neon (cannot be reached, not marked HIPAA-ready, or what was sent did not come back as sent).
@@ -105,6 +113,10 @@ class StoreError(Exception):
 
 class Interrupted(Exception):
     """the run was told to stop (SIGTERM): what is staged still goes to Neon"""
+
+
+class UsageError(Exception):
+    """argparse found the command line wrong; str() is argparse's own reason (main puts it in the RESULT line)"""
 
 
 def NOW(): return datetime.datetime.now(datetime.timezone.utc)          # the self-test sets the clock here
@@ -761,6 +773,23 @@ def result_line(cmd, run, kinds, code, notes):
     return "RESULT ringcentral_ccm %s: %s" % (cmd, "; ".join(bits))
 
 
+def pass_line(run, kinds, n):
+    """the line after pass n (1 to 3), for the log the daily feed quotes while a run goes on (12/11/2026) - counts only: what reached Neon
+    so far, what still waits in the batch, what Neon held already"""
+    what = ("the recent days", "items still pending or incomplete", "the history, month by month")[n - 1]
+    by = {k: sum(run.stored[k].values()) for k in kinds}; tot = sum(by.values())
+    return "ringcentral_ccm fetch: pass %d of 3 (%s) %s - in Neon so far: %d item(s)%s, %d file(s), %.1f MB; %d more waiting to be sent; %d listed item(s) were in Neon already" % (
+        n, what, "cut short by --max-minutes" if run.stopped else "done", tot, (" (%s)" % ", ".join("%s %d" % (k, by[k]) for k in kinds if by[k])) if tot else "",
+        run.batch.stored_files, run.batch.stored_bytes / 1048576.0, len(run.batch.items), run.already)
+
+
+def _say(line):
+    """a line written straight to the run's log (stdout to a file is block-buffered; the feed reads the log while the run goes on) -
+    a line that cannot be written never stops the copy"""
+    try: print(line, flush=True)
+    except (OSError, ValueError): pass
+
+
 # ---------------------------------------------------------------- commands
 def cmd_list(a, kinds, http, sleep):
     today = NOW().date()
@@ -797,6 +826,11 @@ def cmd_list(a, kinds, http, sleep):
 def cmd_fetch(a, kinds, http, sleep, clock, store):
     opts = {"recordings": not a.no_recordings, "ringsense": not a.no_ringsense, "ringsense_retry": a.ringsense_retry, "pause": max(0.0, a.pause),
             "max_seconds": a.max_minutes * 60.0}
+    client = rc.Client(http=http, sleep=sleep)                 # reads the key; makes no request
+    if not client.key:                                         # 12/11/2026: no key = the answer at once - Neon is not asked (two round trips every firing)
+        try: client.sign_in()                                  # without a key it stops before any request: its error is the no-key line
+        except rc.RCError as e:
+            print("RESULT ringcentral_ccm fetch: exit=%d; %s - nothing was downloaded" % (e.code, e.line)); return e.code
     try:
         if not store.ready():
             print("RESULT ringcentral_ccm fetch: exit=8; Neon is not marked HIPAA-ready (ops.settings hipaa_enabled) - nothing was downloaded"); return 8
@@ -805,14 +839,17 @@ def cmd_fetch(a, kinds, http, sleep, clock, store):
         print("RESULT ringcentral_ccm fetch: exit=8; %s - nothing was downloaded" % e.line); return 8
     if a.ringsense_retry: progress.pop("ringsense_off", None); progress["ringsense_403"] = 0
     progress.setdefault("schema", "ringcentral-ccm-progress/1"); progress.setdefault("first_run", _iso(NOW()))
-    try: client = rc.Client(http=http, sleep=sleep).sign_in()
+    try: client.sign_in()
     except rc.RCError as e:
         print("RESULT ringcentral_ccm fetch: exit=%d; %s - nothing was downloaded" % (e.code, e.line)); return e.code
     run = Run(client, store, opts, clock, progress, sleep)
     code = 0; notes = []
     try:
         try:
-            recent_pass(run, kinds); retry_pass(run, kinds); backfill(run, kinds)
+            _say("ringcentral_ccm fetch: started %s - the RESULT line comes at the end" % _iso(NOW()))
+            recent_pass(run, kinds); _say(pass_line(run, kinds, 1))
+            retry_pass(run, kinds); _say(pass_line(run, kinds, 2))
+            backfill(run, kinds); _say(pass_line(run, kinds, 3))
         except rc.RCError as e: code = e.code; notes.append(e.line)
         except StoreError as e: code = 8; notes.append(e.line)
         except Interrupted: run.stopped = True; notes.append("told to stop (SIGTERM)")
@@ -858,16 +895,35 @@ def cmd_get(a, store):
     return 8 if bad else 0
 
 
+class Args(argparse.ArgumentParser):
+    """argparse that raises UsageError instead of printing its usage block and exiting: a command line it cannot read ends with the RESULT
+    line like every other run (12/11/2026 - the daily feed waits for a line that starts 'RESULT ringcentral_ccm fetch:')"""
+    def error(self, message): raise UsageError(message)
+
+
+def _usage(msg):
+    """argparse's reason, for the RESULT line - not repeated when it could quote a telephone number or a key typed by mistake (5 digits or
+    more, or a word of 20 characters or more: argparse's own words for this command line have neither)"""
+    msg = " ".join(str(msg or "").split())
+    if not msg or len(re.findall(r"\d", msg)) >= 5 or re.search(r"[^\s'\",()]{20,}", msg): return "the command line is not one this helper reads"
+    return msg[:200]
+
+
 def main(argv, http=None, sleep=None, clock=None, store=None):
-    ap = argparse.ArgumentParser(prog="ringcentral_ccm_pull.py")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    ap = Args(prog="ringcentral_ccm_pull.py")
     ap.add_argument("cmd", choices=["list", "fetch", "get"])
     ap.add_argument("--since"); ap.add_argument("--until"); ap.add_argument("--kinds", default=",".join(KINDS))
     ap.add_argument("--no-recordings", action="store_true"); ap.add_argument("--no-ringsense", action="store_true")
     ap.add_argument("--ringsense-retry", action="store_true")
     ap.add_argument("--pause", type=float, default=0.0); ap.add_argument("--max-minutes", type=float, default=25.0)
     ap.add_argument("--kind"); ap.add_argument("--id"); ap.add_argument("--out")
+    named = next((" " + x for x in argv if x in ("list", "fetch", "get")), "")     # the command, for the RESULT line of a command line argparse cannot read
     try: a = ap.parse_args(argv)
-    except SystemExit: return 2
+    except UsageError as e:
+        print("RESULT ringcentral_ccm%s: exit=2; %s (--help shows the usage)" % (named, _usage(e))); return 2
+    except SystemExit:                                                             # --help: argparse printed the usage
+        print("RESULT ringcentral_ccm%s: exit=2; the usage was shown (--help) - nothing was done" % named); return 2
     sl = sleep or time.sleep
     if a.cmd == "get": return cmd_get(a, store or NeonStore())
     kinds = [k.strip() for k in a.kinds.split(",") if k.strip()]
