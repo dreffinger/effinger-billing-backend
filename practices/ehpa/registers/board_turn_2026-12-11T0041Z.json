@@ -1,0 +1,248 @@
+{
+ "what": "face sheets needed (facesheets_needed.py 2026-12-10.1) - chart numbers, kinds, dollars, item numbers, problem keys and the work queue's own card ids only",
+ "stamp": "2026-12-11T0041Z",
+ "at": "2026-12-11T01:02:07Z",
+ "asof": "2026-12-11T00:44:04Z",
+ "cards_read": 840,
+ "your_turn": 10,
+ "dollars": 3052.0,
+ "items_n": 8,
+ "next_item": 215,
+ "facesheet": {
+  "n": 2,
+  "dollars": 1263.0,
+  "items": 2
+ },
+ "decision": {
+  "n": 8,
+  "dollars": 1789.0,
+  "items": 6
+ },
+ "left": {
+  "n": 0,
+  "dollars": 0.0,
+  "claude": 0,
+  "done": 0
+ },
+ "rows": [
+  {
+   "charts": [
+    "17476089"
+   ],
+   "kind": "facesheet",
+   "amount": 842.0,
+   "new": true,
+   "item": 207
+  },
+  {
+   "charts": [
+    "17477057"
+   ],
+   "kind": "facesheet",
+   "amount": 421.0,
+   "new": true,
+   "item": 208
+  },
+  {
+   "charts": [
+    "17473160"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true,
+   "item": 209,
+   "wq": "denial-17473160-19442323",
+   "pk": "k63eda4b"
+  },
+  {
+   "charts": [
+    "17475362"
+   ],
+   "kind": "decision",
+   "amount": 206.0,
+   "new": true,
+   "item": 210
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 211,
+   "wq": "denial-17475638-19461238",
+   "pk": "k1779a23"
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 211,
+   "wq": "denial-17475638-19461216",
+   "pk": "k1779a23"
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 211,
+   "wq": "denial-17475638-19461138",
+   "pk": "k1779a23"
+  },
+  {
+   "charts": [
+    "17478200"
+   ],
+   "kind": "decision",
+   "amount": 421.0,
+   "new": true,
+   "item": 212
+  },
+  {
+   "charts": [
+    "17477773"
+   ],
+   "kind": "decision",
+   "amount": 532.0,
+   "new": true,
+   "item": 213
+  },
+  {
+   "charts": [
+    "21378"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true,
+   "item": 214,
+   "wq": "denial-21378-19462619",
+   "pk": "k63eda4b"
+  }
+ ],
+ "items": [
+  {
+   "item": 207,
+   "kind": "facesheet",
+   "cards": 1,
+   "dollars": 842.0,
+   "charts": [
+    "17476089"
+   ]
+  },
+  {
+   "item": 208,
+   "kind": "facesheet",
+   "cards": 1,
+   "dollars": 421.0,
+   "charts": [
+    "17477057"
+   ]
+  },
+  {
+   "item": 209,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 315.0,
+   "charts": [
+    "17473160"
+   ],
+   "pk": "k63eda4b",
+   "head": "DENIAL",
+   "payer": "FLO02",
+   "codes": [
+    "CO97"
+   ],
+   "dos": [
+    "2026-02-28",
+    "2026-02-28"
+   ]
+  },
+  {
+   "item": 210,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 206.0,
+   "charts": [
+    "17475362"
+   ]
+  },
+  {
+   "item": 211,
+   "kind": "decision",
+   "cards": 3,
+   "dollars": 0.0,
+   "charts": [
+    "17475638"
+   ],
+   "pk": "k1779a23",
+   "head": "CREDENTIALING",
+   "payer": "FLO02",
+   "codes": [
+    "CO256"
+   ],
+   "dos": [
+    "2026-11-11",
+    "2026-11-14"
+   ]
+  },
+  {
+   "item": 212,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 421.0,
+   "charts": [
+    "17478200"
+   ]
+  },
+  {
+   "item": 213,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 532.0,
+   "charts": [
+    "17477773"
+   ]
+  },
+  {
+   "item": 214,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 315.0,
+   "charts": [
+    "21378"
+   ],
+   "pk": "k63eda4b",
+   "head": "DENIAL",
+   "payer": "FLO02",
+   "codes": [
+    "CO97"
+   ],
+   "dos": [
+    "2026-11-24",
+    "2026-11-24"
+   ]
+  }
+ ],
+ "file": {
+  "ops": 104,
+  "kept": 0,
+  "stale": 0,
+  "new": 10,
+  "failed": 0
+ },
+ "checks": {
+  "unanswered": [],
+  "sweep_missing": [],
+  "nothing_waiting": [],
+  "short_read": [],
+  "grouping": [],
+  "all_note": []
+ }
+}
