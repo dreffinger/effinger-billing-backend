@@ -424,6 +424,7 @@ const D=/*__DATA__*/null;
   ['rebill','Rebill','correct and rebill as an original claim','cob'],
   ['find','Find insurance','run the Stedi insurance cascade and re-route to the right payer','cred'],
   ['records','Records/auth sent','I sent the records or auth — resubmit now','review'],
+  ['fax','Fax the signed appeal','I signed the appeal letter — fax it to the payer’s confirmed appeals fax number','timely'],
   ['note','Just a note','read my note and decide','patient'],
  ];
  const BOARD=[
@@ -440,7 +441,8 @@ const D=/*__DATA__*/null;
   const c=$('#clearsel'); if(c) c.addEventListener('click',()=>{sel=null;pick=null;renderConsole();});
  }
  function renderBtns(){
-  const set=sel?CMDS:CMDS.concat(BOARD.map(b=>[b[0],b[1],b[2],b[3],true]));
+  // a fax is for ONE visit's signed appeal: never offered board-wide (12/10/2026 review)
+  const set=sel?CMDS:CMDS.filter(b=>b[0]!=='fax').concat(BOARD.map(b=>[b[0],b[1],b[2],b[3],true]));
   $('#qbtns').innerHTML=set.map(b=>`<button class="qbtn${b[4]?' board':''}" data-pick="${b[0]}" aria-pressed="${pick===b[0]?'true':'false'}" style="--c:var(--${b[3]})" title="${esc(b[2])}"><span class="dot"></span>${esc(b[1])}</button>`).join('');
   document.querySelectorAll('#qbtns [data-pick]').forEach(btn=>btn.addEventListener('click',()=>{pick=btn.dataset.pick;renderBtns();}));
  }
@@ -451,7 +453,7 @@ const D=/*__DATA__*/null;
   const q=$('#queue');
   if(!queue.length){ q.hidden=true; }
   else{ q.hidden=false;
-   const label=c=>({writeoff:'write off',appeal:'appeal',rebill:'rebill',find:'find insurance',records:'records sent',note:'note','work-timely':'work all timely-filing','writeoff-aged':'write off past-window','rerun':'re-run board'}[c]||c);
+   const label=c=>({writeoff:'write off',appeal:'appeal',rebill:'rebill',find:'find insurance',records:'records sent',fax:'fax appeal',note:'note','work-timely':'work all timely-filing','writeoff-aged':'write off past-window','rerun':'re-run board'}[c]||c);
    const nameFor=c=>{ if(c.target==='board') return 'board-wide'; const v=D.visits.find(v=>String(v.visitid)===String(c.visitid)); return v?v.patient:('visit '+esc(c.visitid)); };
    q.innerHTML='<div class="qh">Command queue — what you’ve sent Claude</div>'+queue.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).map(c=>
      `<div class="qc"><span class="st ${esc(c.status||'queued')}">${esc(c.status||'queued')}</span><span class="qmain"><span class="cmdname">${esc(label(c.command))}</span> <span class="who">· ${esc(nameFor(c))}</span>${c.note?`<div class="note">“${esc(c.note)}”</div>`:''}${c.result?`<div class="res">✓ ${esc(c.result)}</div>`:''}</span><span class="at">${esc(when(c.at))}</span></div>`).join('');
@@ -468,6 +470,7 @@ const D=/*__DATA__*/null;
  async function send(){
   if(!db){ $('#sendhint').textContent='Board storage isn’t available in this view — can’t queue commands here.'; return; }
   if(!pick){ $('#sendhint').textContent='Pick an action first.'; return; }
+  if(pick==='fax' && !sel){ pick=null; renderBtns(); $('#sendhint').textContent='A fax goes for one visit: press the ⚡ button on that visit’s row first.'; return; }
   const note=$('#cmdnote').value.trim();
   const id='cmd-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
   const now=new Date().toISOString();

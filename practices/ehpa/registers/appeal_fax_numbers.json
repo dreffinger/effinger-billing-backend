@@ -1,0 +1,5 @@
+{
+ "about": "Each payer's appeals fax number (William 12/10/2026): every number read for a payer is kept as a candidate with where it was read; a payer is 'pending' (one candidate) or 'conflict' (several) until William confirms the digits he checked, then 'confirmed' (fax = the number used). appeal_fax.py faxes only to a confirmed number. faxing_since = the first time a run signed in to RingCentral (the appeal card offers the fax button from then on). Payers' business numbers only - no patient.",
+ "payers": {},
+ "schema": "appeal-fax-numbers/2"
+}

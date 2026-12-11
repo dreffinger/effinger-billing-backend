@@ -320,6 +320,21 @@ class Visit:
 
 
 # ------------------------------------------------------------------------------------------------------------------ the actor
+def faxing_on(repo):
+    """12/10/2026 (the review of appeal faxing): the appeal card sends William to the fax button only once faxing works - appeal_fax.py writes
+    'faxing_since' into the numbers file (its home is main) on its first RingCentral sign-in, and the run's fax step commits it; until then the
+    card keeps its old words (send it yourself, then say 'sent')"""
+    if not repo: return False
+    j = wq._load(os.path.join(repo, "practices", "ehpa", "registers", "appeal_fax_numbers.json"), {}) or {}
+    return bool(isinstance(j, dict) and j.get("faxing_since"))
+
+
+APPEAL_ASK = "the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and send it by portal or fax, then say 'sent' on this card - the 30-day follow-up starts"
+APPEAL_FAX_ASK = ("the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and save the signed PDF in Drive 'appeals' as %s, then press "
+                  "'Fax the signed appeal' on the visit's row of the Working Denials board (or say 'fax it' on this card or in chat) - the next run faxes it through "
+                  "RingCentral and the 30-day follow-up starts by itself; sent it yourself instead? say 'sent' on this card")
+
+
 class Actor:
     def __init__(self, a, port=None, out=print):
         self.a, self.port, self.say = a, port or Port(), out
@@ -329,6 +344,7 @@ class Actor:
         self.queue = q; self.planned = wq._date(q.get("planned")) or self.today
         dirs = [d for d in (self.regs, os.path.join(a.repo, "practices", "ehpa", "registers") if a.repo else None) if d and os.path.isdir(d)]
         self.dirs = dirs
+        self.faxing = faxing_on(a.repo)
         self.lines = wq.act_lines(dirs); self.acted = wq.last_actions(self.lines)      # 12/10/2026: the lines are read once and kept (the evening hand-back reads them too)
         # William 11/26/2026 (his answer): at most 15 NEW cards a day across all runs, biggest dollars first (the run's order puts the largest
         # first). A card counts once it went into a board file (the day's ok CARD lines), so the day's runs share the 15; --max-cards still caps one run.
@@ -1167,7 +1183,8 @@ class Actor:
             ("%.2f" % amt).rstrip("0").rstrip("."), row["visitid"], row.get("dos") or "?", row.get("cpts") or "-", row.get("payer") or "-",
             (", " + ",".join(row.get("codes") or [])) if row.get("codes") else "")
         ask = {"OWNER-HOSPICE-GV-1205": "the visit already went out with GV and Medicare denied it CO-B9 again - GV did not help (for example the visit is related to the terminal illness): say what to do (bill the hospice, GW if the visit is not related to the terminal illness, an appeal, or write off with the code) - it is never sent again unchanged",
-               "OWNER-APPEAL": "the appeal letter is drafted (Drive 'appeals' and a Gmail draft to you): sign it and send it by portal or fax, then say 'sent' on this card - the 30-day follow-up starts",
+               "OWNER-APPEAL": (APPEAL_FAX_ASK % ("appeal_%s_%s_signed.pdf" % (row["visitid"], re.sub(r"[^A-Z0-9]", "", str(row.get("payer") or "").upper()) or "<payer code>"))
+                                if getattr(self, "faxing", False) else APPEAL_ASK),      # card() is also called unbound (self None)
                "OWNER-RECORDS": "the payer asks for records: send them, or say 'write off' with the code",
                "OWNER-AUTH": "paste the authorization / referral (face sheet or VA authorization), or say 'write off' with the code",
                "OWNER-CRED": "an enrollment gap - say what to do (fix the enrollment, re-render, or write off with the code)",
