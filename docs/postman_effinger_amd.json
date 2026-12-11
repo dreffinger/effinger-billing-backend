@@ -1,6 +1,6 @@
 {
  "info": {
-  "name": "Effinger AMD — captured calls (generated 2026-12-11, 75 calls)",
+  "name": "Effinger AMD — captured calls (generated 2026-12-11, 77 calls)",
   "description": "GENERATED from docs/api_vocabulary.json by tools/mirror/postman_build.py — edit the vocabulary, not this file. Fill the collection variables (token, amd_password, stedi_key) locally; they are never stored.",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
@@ -1209,6 +1209,54 @@
        "options": {
         "raw": {
          "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "aaa35e5b-8f62-58c5-aae7-85e672cb6c4a",
+     "name": "Claims Submission > Historical - claim requests in a date window (getclaimrequests mode=History)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "text/xml"
+       }
+      ],
+      "url": "{{webserver}}/xmlrpc/processrequest.aspx",
+      "description": "READ-ONLY. The Historical tab's Claim Requests pane (William captured it from his browser 12/11/2026). Answer: <requestlist><request requestid requestdate='MM/DD/YYYY hh:mm AM' requestby status step childcount runmode='1' (Batch) .../>. No claim runs in this answer - ask each request with singlerequest=1. Proven 12/11/2026: 15 nightly batch requests 11/26-12/10.\n\nHelper: scripts/helpers/claim_history.py pull\nCaptured: 12/11/2026\nStatus: proven",
+      "body": {
+       "mode": "raw",
+       "raw": "<ppmdmsg action=\"getclaimrequests\" class=\"claimbuilder\" msgtime=\"{{msgtime}}\" mode=\"History\" startdate=\"{{MM/DD/YYYY low}}\" enddate=\"{{MM/DD/YYYY high}}\" nocookie=\"1\"><usercontext>{{token}}</usercontext></ppmdmsg>",
+       "options": {
+        "raw": {
+         "language": "xml"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "9bdc6612-8712-55da-b032-ada2f8023b8f",
+     "name": "Claims Submission > Historical - one request's Claim Run Details (singlerequest=1)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "text/xml"
+       }
+      ],
+      "url": "{{webserver}}/xmlrpc/processrequest.aspx",
+      "description": "READ-ONLY. William captured it 12/11/2026 by clicking one request row. Answer adds <submitterlist><submitter name ispaperclaimrun><submitterdetaillist><submitterdetail claimrunid claimcount claimamount status dataurl fileexpired/> - the Run #, Submitter/Template, Count, Amount, Status columns. Proven 12/11/2026 (23 runs in 15 requests).\n\nHelper: scripts/helpers/claim_history.py pull\nCaptured: 12/11/2026\nStatus: proven",
+      "body": {
+       "mode": "raw",
+       "raw": "<ppmdmsg action=\"getclaimrequests\" class=\"claimbuilder\" msgtime=\"{{msgtime}}\" mode=\"History\" startdate=\"{{MM/DD/YYYY low}}\" enddate=\"{{MM/DD/YYYY high}}\" requestid=\"{{requestid}}\" singlerequest=\"1\" nocookie=\"1\"><usercontext>{{token}}</usercontext></ppmdmsg>",
+       "options": {
+        "raw": {
+         "language": "xml"
         }
        }
       }

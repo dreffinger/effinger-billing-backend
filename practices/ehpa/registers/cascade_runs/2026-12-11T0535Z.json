@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-11T05:51:47Z",
+ "at": "2026-12-11T05:35:00Z",
+ "changed": 0,
+ "checked": 20,
+ "commit": "5599e78",
+ "date": "2026-12-11",
+ "dollars": 0,
+ "done": "No AdvancedMD change needed: chart 17478641 (2 hospital visits, 421 dollars at Medicare) has an Anthem Medicare Advantage PPO on the DOS - member number needed, card on William's turn",
+ "era_posted": 0.0,
+ "finished": "2026-12-11T05:51:47Z",
+ "flagged": 2,
+ "kind": "nightly cascade",
+ "lookups": 10,
+ "note": "20 visit-and-plan pairs checked (9 new Stedi lookups + 1 discovery), 2 flagged (1 Advantage plan, 1 CHP error 42)",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-11T0535Z.json",
+ "stamp": "2026-12-11T0535Z",
+ "stedi_cost": 4.2,
+ "writeoffs": 0.0
+}

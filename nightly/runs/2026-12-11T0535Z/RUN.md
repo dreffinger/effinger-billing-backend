@@ -1,0 +1,12 @@
+# nightly cascade 2026-12-11T0535Z (Friday)
+- AMD login OK; chart reads work again tonight (last night's POI0712 role fault did not recur).
+- CENSUS: 333 chart(s) on the practice census, 19 on hospice (the practice database, census as of 2026-12-05) - nothing is held for the census
+- precheck --days 3 --max 120: 20 pairs, 9 new lookups, 2 flagged. Chart 17478641: 2 hospital visits 12/9 (421 dollars) at Medicare, Medicare + AMD 271 name an Anthem Medicare Advantage PPO (H4036) 12/1/2025-12/31/2026; Stedi discovery found no Anthem member id -> board card on William's turn (member number needed). Chart 17469476 CAP07 error 42 (payer could not answer, not a verdict).
+- STEP 2/2a skipped (not Sunday). void_rules: 1 open, no VOID.
+- ERA step: 1 check 0.00 -> 0 checks; 0 posted; nothing waiting.
+- board: 1 IRB op (new card brinkley chart 17478641); no drops; trashed 4 inbox files the board applied 12/11 04:23Z.
+- cred: NPPES 0 changes, revalidation TBD x3, LEIE 84,316 rows 0 matches; reminder hits all already on William's turn; no cred file. payer tracker 0 ops (no file).
+- payers: 23 green, 9 warning, 12 never paid, 1 waiting; run_alerts pull hit the 400-call cap (1 skipped).
+- NEW: scripts/helpers/claim_history.py (Claims Submission > Historical, read-only): 15 batch requests since 11/25/2026, 23 claim runs (1061 claims), 1 night with nothing sent; newest run 2026-12-10. Loaded to Neon amd.claim_requests + amd.claim_runs (last_seen only on existing rows).
+- money ledger v95 (unpaid 370,455). practice db 7 docs + Neon 7 new, run logged ok. main dashboard 4 docs + Neon 4 (calendar read: 81 open entries).
+- Stedi 10 priced calls, 4.20 dollars list (eligibility 6, plain Medicare 3, discovery 1).

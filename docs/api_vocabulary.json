@@ -1438,6 +1438,48 @@
     "referral",
     "rest"
    ]
+  },
+  {
+   "id": "claims-center/claim-requests-history-window",
+   "folder": "Claims Center",
+   "name": "Claims Submission > Historical - claim requests in a date window (getclaimrequests mode=History)",
+   "method": "POST",
+   "url": "{{webserver}}/xmlrpc/processrequest.aspx",
+   "headers": {
+    "Content-Type": "text/xml"
+   },
+   "body": "<ppmdmsg action=\"getclaimrequests\" class=\"claimbuilder\" msgtime=\"{{msgtime}}\" mode=\"History\" startdate=\"{{MM/DD/YYYY low}}\" enddate=\"{{MM/DD/YYYY high}}\" nocookie=\"1\"><usercontext>{{token}}</usercontext></ppmdmsg>",
+   "body_language": "xml",
+   "description": "READ-ONLY. The Historical tab's Claim Requests pane (William captured it from his browser 12/11/2026). Answer: <requestlist><request requestid requestdate='MM/DD/YYYY hh:mm AM' requestby status step childcount runmode='1' (Batch) .../>. No claim runs in this answer - ask each request with singlerequest=1. Proven 12/11/2026: 15 nightly batch requests 11/26-12/10.",
+   "helper": "scripts/helpers/claim_history.py pull",
+   "captured": "12/11/2026",
+   "status": "proven",
+   "tags": [
+    "claims",
+    "history",
+    "read-only"
+   ]
+  },
+  {
+   "id": "claims-center/claim-request-run-details",
+   "folder": "Claims Center",
+   "name": "Claims Submission > Historical - one request's Claim Run Details (singlerequest=1)",
+   "method": "POST",
+   "url": "{{webserver}}/xmlrpc/processrequest.aspx",
+   "headers": {
+    "Content-Type": "text/xml"
+   },
+   "body": "<ppmdmsg action=\"getclaimrequests\" class=\"claimbuilder\" msgtime=\"{{msgtime}}\" mode=\"History\" startdate=\"{{MM/DD/YYYY low}}\" enddate=\"{{MM/DD/YYYY high}}\" requestid=\"{{requestid}}\" singlerequest=\"1\" nocookie=\"1\"><usercontext>{{token}}</usercontext></ppmdmsg>",
+   "body_language": "xml",
+   "description": "READ-ONLY. William captured it 12/11/2026 by clicking one request row. Answer adds <submitterlist><submitter name ispaperclaimrun><submitterdetaillist><submitterdetail claimrunid claimcount claimamount status dataurl fileexpired/> - the Run #, Submitter/Template, Count, Amount, Status columns. Proven 12/11/2026 (23 runs in 15 requests).",
+   "helper": "scripts/helpers/claim_history.py pull",
+   "captured": "12/11/2026",
+   "status": "proven",
+   "tags": [
+    "claims",
+    "history",
+    "read-only"
+   ]
   }
  ]
 }
