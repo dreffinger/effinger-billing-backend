@@ -1,7 +1,7 @@
 {
  "schema": "feed-monitor/1",
- "generated": "2026-12-11T18:42:29Z",
- "as_of": "2026-12-11",
+ "generated": "2026-12-12T12:48:51Z",
+ "as_of": "2026-12-12",
  "coverage": {
   "files": [
    {
@@ -409,13 +409,20 @@
     "stamp": "20261211T1239Z",
     "messages": 10,
     "at": "2026-12-11T12:44:59.612199Z"
+   },
+   {
+    "name": "20261212626627aa54d52f67a80d586a.hl7",
+    "date": "20261212",
+    "stamp": "20261212T1239Z",
+    "messages": 17,
+    "at": "2026-12-12T12:47:04.938621Z"
    }
   ],
-  "file_count": 58,
+  "file_count": 59,
   "first_file": "20260903",
-  "last_file": "20261211",
+  "last_file": "20261212",
   "dos_min": "2026-08-27",
-  "dos_max": "2026-12-09",
+  "dos_max": "2026-12-10",
   "batches": [
    "1028",
    "20261030T0034Z",
@@ -462,17 +469,18 @@
    "20261208T1239Z",
    "20261209T1239Z",
    "20261210T1239Z",
-   "20261211T1239Z"
+   "20261211T1239Z",
+   "20261212T1239Z"
   ],
   "note": "Feed files on hand start 10/16/2026: the old integration consumed the earlier files on the SFTP, so those encounters live in AdvancedMD only. Days with no bar inside the window are days with no feed encounter on hand, not necessarily days without visits."
  },
  "windows": {
   "week": {
-   "from": "2026-12-05",
-   "to": "2026-12-11",
+   "from": "2026-12-06",
+   "to": "2026-12-12",
    "visits": 98,
    "lines": 103,
-   "dollars": 17529.0,
+   "dollars": 17635.0,
    "patients": 33,
    "entered": 98,
    "already_in_amd": 124,
@@ -489,21 +497,21 @@
    "service": [
     {
      "name": "Hospital admission",
-     "lines": 14,
-     "visits": 14,
-     "dollars": 4340.0
+     "lines": 15,
+     "visits": 15,
+     "dollars": 4650.0
     },
     {
      "name": "Hospital follow-up",
-     "lines": 74,
-     "visits": 74,
-     "dollars": 10615.0
+     "lines": 73,
+     "visits": 73,
+     "dollars": 10455.0
     },
     {
      "name": "Hospital discharge",
-     "lines": 4,
-     "visits": 4,
-     "dollars": 652.0
+     "lines": 5,
+     "visits": 5,
+     "dollars": 815.0
     },
     {
      "name": "SNF admission",
@@ -518,12 +526,6 @@
      "dollars": 282.0
     },
     {
-     "name": "SNF discharge",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 207.0
-    },
-    {
      "name": "Advance care planning",
      "lines": 5,
      "visits": 5,
@@ -533,9 +535,9 @@
    "cpt": [
     {
      "name": "99233",
-     "lines": 49,
-     "visits": 49,
-     "dollars": 7840.0
+     "lines": 48,
+     "visits": 48,
+     "dollars": 7680.0
     },
     {
      "name": "99232",
@@ -545,9 +547,9 @@
     },
     {
      "name": "99223",
-     "lines": 14,
-     "visits": 14,
-     "dollars": 4340.0
+     "lines": 15,
+     "visits": 15,
+     "dollars": 4650.0
     },
     {
      "name": "99497",
@@ -557,9 +559,9 @@
     },
     {
      "name": "99239",
-     "lines": 4,
-     "visits": 4,
-     "dollars": 652.0
+     "lines": 5,
+     "visits": 5,
+     "dollars": 815.0
     },
     {
      "name": "99306",
@@ -572,12 +574,6 @@
      "lines": 2,
      "visits": 2,
      "dollars": 282.0
-    },
-    {
-     "name": "99316",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 207.0
     }
    ],
    "facility": [
@@ -585,7 +581,7 @@
      "name": "HCA Capital Hospital",
      "lines": 93,
      "visits": 91,
-     "dollars": 15563.0
+     "dollars": 15716.0
     },
     {
      "name": "Centre Pointe Health & Rehab",
@@ -600,16 +596,10 @@
      "dollars": 389.0
     },
     {
-     "name": "Oakes Southwood",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 207.0
-    },
-    {
      "name": "HCA Rehab",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 310.0
+     "lines": 2,
+     "visits": 2,
+     "dollars": 470.0
     },
     {
      "name": "Brynwood (Monticello)",
@@ -623,88 +613,84 @@
      "name": "Inpatient hospital",
      "lines": 93,
      "visits": 91,
-     "dollars": 15563.0
+     "dollars": 15716.0
     },
     {
      "name": "Skilled nursing facility",
-     "lines": 9,
-     "visits": 6,
-     "dollars": 1656.0
+     "lines": 8,
+     "visits": 5,
+     "dollars": 1449.0
     },
     {
      "name": "Inpatient rehab",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 310.0
+     "lines": 2,
+     "visits": 2,
+     "dollars": 470.0
     }
    ],
    "clinician": [
     {
      "name": "Dr. Effinger (DO)",
-     "lines": 101,
-     "visits": 96,
-     "dollars": 17181.0
+     "lines": 102,
+     "visits": 97,
+     "dollars": 17494.0
     },
     {
      "name": "Pamela G.",
-     "lines": 2,
-     "visits": 2,
-     "dollars": 348.0
+     "lines": 1,
+     "visits": 1,
+     "dollars": 141.0
     }
    ],
    "payer": [
     {
      "name": "Medicare",
-     "lines": 43,
-     "visits": 41,
-     "dollars": 7412.0
+     "lines": 45,
+     "visits": 42,
+     "dollars": 7909.0
     },
     {
      "name": "Medicare Advantage",
      "lines": 46,
-     "visits": 43,
-     "dollars": 7871.0
+     "visits": 44,
+     "dollars": 7800.0
     },
     {
      "name": "Commercial / other",
      "lines": 10,
      "visits": 10,
-     "dollars": 1655.0
+     "dollars": 1606.0
     },
     {
      "name": "No active plan",
-     "lines": 4,
-     "visits": 4,
-     "dollars": 591.0
+     "lines": 2,
+     "visits": 2,
+     "dollars": 320.0
     }
    ],
    "top_dx": [
     {
      "code": "I10",
-     "patients": 25
-    },
-    {
-     "code": "I639",
-     "patients": 13
-    },
-    {
-     "code": "M16.11",
-     "patients": 13
+     "patients": 23
     },
     {
      "code": "M1611",
-     "patients": 13
+     "patients": 17
+    },
+    {
+     "code": "M16.11",
+     "patients": 17
+    },
+    {
+     "code": "I639",
+     "patients": 14
     },
     {
      "code": "E119",
-     "patients": 11
+     "patients": 13
     },
     {
-     "code": "K219",
-     "patients": 10
-    },
-    {
-     "code": "D649",
+     "code": "R531",
      "patients": 10
     },
     {
@@ -712,30 +698,27 @@
      "patients": 10
     },
     {
-     "code": "R531",
+     "code": "K219",
+     "patients": 9
+    },
+    {
+     "code": "D649",
      "patients": 9
     },
     {
      "code": "G20A1",
-     "patients": 8
-    },
-    {
-     "code": "M1711",
-     "patients": 8
+     "patients": 7
     },
     {
      "code": "M17.11",
-     "patients": 8
+     "patients": 7
+    },
+    {
+     "code": "M1711",
+     "patients": 7
     }
    ],
    "days": [
-    {
-     "date": "2026-12-05",
-     "visits": 17,
-     "lines": 18,
-     "dollars": 2903.0,
-     "patients": 17
-    },
     {
      "date": "2026-12-06",
      "visits": 16,
@@ -759,20 +742,27 @@
     },
     {
      "date": "2026-12-09",
-     "visits": 19,
-     "lines": 19,
-     "dollars": 3049.0,
-     "patients": 19
+     "visits": 20,
+     "lines": 20,
+     "dollars": 3359.0,
+     "patients": 20
     },
     {
      "date": "2026-12-10",
+     "visits": 16,
+     "lines": 17,
+     "dollars": 2699.0,
+     "patients": 16
+    },
+    {
+     "date": "2026-12-11",
      "visits": 0,
      "lines": 0,
      "dollars": 0.0,
      "patients": 0
     },
     {
-     "date": "2026-12-11",
+     "date": "2026-12-12",
      "visits": 0,
      "lines": 0,
      "dollars": 0.0,
@@ -781,13 +771,13 @@
    ]
   },
   "month": {
-   "from": "2026-11-12",
-   "to": "2026-12-11",
-   "visits": 1072,
-   "lines": 1324,
-   "dollars": 222550.0,
-   "patients": 362,
-   "entered": 1072,
+   "from": "2026-11-13",
+   "to": "2026-12-12",
+   "visits": 1047,
+   "lines": 1295,
+   "dollars": 218033.0,
+   "patients": 361,
+   "entered": 1047,
    "already_in_amd": 124,
    "deceased_not_entered": 8,
    "failed": 0,
@@ -802,21 +792,21 @@
    "service": [
     {
      "name": "Hospital admission",
-     "lines": 73,
-     "visits": 73,
-     "dollars": 22630.0
+     "lines": 70,
+     "visits": 70,
+     "dollars": 21700.0
     },
     {
      "name": "Hospital follow-up",
-     "lines": 542,
-     "visits": 542,
-     "dollars": 83927.0
+     "lines": 532,
+     "visits": 532,
+     "dollars": 82474.0
     },
     {
      "name": "Hospital discharge",
-     "lines": 8,
-     "visits": 8,
-     "dollars": 1304.0
+     "lines": 9,
+     "visits": 9,
+     "dollars": 1467.0
     },
     {
      "name": "SNF admission",
@@ -826,9 +816,9 @@
     },
     {
      "name": "SNF follow-up",
-     "lines": 138,
-     "visits": 138,
-     "dollars": 19356.0
+     "lines": 125,
+     "visits": 125,
+     "dollars": 17591.0
     },
     {
      "name": "SNF discharge",
@@ -850,17 +840,17 @@
     },
     {
      "name": "Advance care planning",
-     "lines": 49,
-     "visits": 49,
-     "dollars": 6517.0
+     "lines": 45,
+     "visits": 45,
+     "dollars": 5985.0
     }
    ],
    "cpt": [
     {
      "name": "99233",
-     "lines": 485,
-     "visits": 485,
-     "dollars": 77600.0
+     "lines": 478,
+     "visits": 478,
+     "dollars": 76480.0
     },
     {
      "name": "99487",
@@ -876,27 +866,27 @@
     },
     {
      "name": "99309",
-     "lines": 135,
-     "visits": 135,
-     "dollars": 19035.0
+     "lines": 124,
+     "visits": 124,
+     "dollars": 17484.0
     },
     {
      "name": "99223",
-     "lines": 73,
-     "visits": 73,
-     "dollars": 22630.0
+     "lines": 70,
+     "visits": 70,
+     "dollars": 21700.0
     },
     {
      "name": "99232",
-     "lines": 57,
-     "visits": 57,
-     "dollars": 6327.0
+     "lines": 54,
+     "visits": 54,
+     "dollars": 5994.0
     },
     {
      "name": "99497",
-     "lines": 49,
-     "visits": 49,
-     "dollars": 6517.0
+     "lines": 45,
+     "visits": 45,
+     "dollars": 5985.0
     },
     {
      "name": "99344",
@@ -912,9 +902,9 @@
     },
     {
      "name": "99239",
-     "lines": 8,
-     "visits": 8,
-     "dollars": 1304.0
+     "lines": 9,
+     "visits": 9,
+     "dollars": 1467.0
     },
     {
      "name": "99316",
@@ -923,30 +913,30 @@
      "dollars": 828.0
     },
     {
-     "name": "99308",
-     "lines": 3,
-     "visits": 3,
-     "dollars": 321.0
-    },
-    {
      "name": "99349",
      "lines": 1,
      "visits": 1,
      "dollars": 198.0
+    },
+    {
+     "name": "99308",
+     "lines": 1,
+     "visits": 1,
+     "dollars": 107.0
     }
    ],
    "facility": [
     {
      "name": "HCA Capital Hospital",
-     "lines": 653,
-     "visits": 622,
-     "dollars": 111674.0
+     "lines": 636,
+     "visits": 609,
+     "dollars": 108762.0
     },
     {
      "name": "Brynwood (Monticello)",
-     "lines": 200,
-     "visits": 129,
-     "dollars": 31073.0
+     "lines": 187,
+     "visits": 116,
+     "dollars": 29308.0
     },
     {
      "name": "Aspire at Tallahassee",
@@ -1022,17 +1012,17 @@
     },
     {
      "name": "HCA Rehab",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 310.0
+     "lines": 2,
+     "visits": 2,
+     "dollars": 470.0
     }
    ],
    "setting": [
     {
      "name": "Inpatient hospital",
-     "lines": 653,
-     "visits": 622,
-     "dollars": 111674.0
+     "lines": 636,
+     "visits": 609,
+     "dollars": 108762.0
     },
     {
      "name": "Nursing facility",
@@ -1048,61 +1038,61 @@
     },
     {
      "name": "Skilled nursing facility",
-     "lines": 125,
-     "visits": 110,
-     "dollars": 19392.0
+     "lines": 112,
+     "visits": 97,
+     "dollars": 17627.0
     },
     {
      "name": "Inpatient rehab",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 310.0
+     "lines": 2,
+     "visits": 2,
+     "dollars": 470.0
     }
    ],
    "clinician": [
     {
      "name": "Dr. Effinger (DO)",
-     "lines": 1079,
-     "visits": 840,
-     "dollars": 181018.0
+     "lines": 1070,
+     "visits": 832,
+     "dollars": 179706.0
     },
     {
      "name": "Pamela G.",
-     "lines": 160,
-     "visits": 159,
-     "dollars": 25776.0
+     "lines": 148,
+     "visits": 148,
+     "dollars": 23991.0
     },
     {
      "name": "Clinician on file",
-     "lines": 85,
-     "visits": 73,
-     "dollars": 15756.0
+     "lines": 77,
+     "visits": 67,
+     "dollars": 14336.0
     }
    ],
    "payer": [
     {
      "name": "Medicare",
-     "lines": 785,
-     "visits": 615,
-     "dollars": 130731.0
+     "lines": 770,
+     "visits": 600,
+     "dollars": 128769.0
     },
     {
      "name": "Medicare Advantage",
-     "lines": 370,
-     "visits": 313,
-     "dollars": 62895.0
+     "lines": 362,
+     "visits": 309,
+     "dollars": 61213.0
     },
     {
      "name": "Medicaid / LTC",
-     "lines": 82,
-     "visits": 68,
-     "dollars": 13430.0
+     "lines": 79,
+     "visits": 65,
+     "dollars": 13037.0
     },
     {
      "name": "Commercial / other",
-     "lines": 55,
-     "visits": 49,
-     "dollars": 9778.0
+     "lines": 54,
+     "visits": 48,
+     "dollars": 9569.0
     },
     {
      "name": "VA / TRICARE",
@@ -1112,69 +1102,62 @@
     },
     {
      "name": "No active plan",
-     "lines": 29,
-     "visits": 25,
-     "dollars": 5290.0
+     "lines": 27,
+     "visits": 23,
+     "dollars": 5019.0
     }
    ],
    "top_dx": [
     {
      "code": "I10",
-     "patients": 373
+     "patients": 363
     },
     {
      "code": "E785",
-     "patients": 216
+     "patients": 210
     },
     {
      "code": "E119",
-     "patients": 191
+     "patients": 188
     },
     {
      "code": "I639",
-     "patients": 129
+     "patients": 127
     },
     {
      "code": "F0390",
-     "patients": 117
+     "patients": 115
     },
     {
      "code": "D649",
-     "patients": 109
+     "patients": 107
     },
     {
      "code": "K219",
-     "patients": 105
-    },
-    {
-     "code": "F32A",
      "patients": 101
     },
     {
+     "code": "F32A",
+     "patients": 100
+    },
+    {
      "code": "R531",
-     "patients": 99
+     "patients": 98
     },
     {
      "code": "N390",
-     "patients": 97
+     "patients": 93
     },
     {
      "code": "E039",
-     "patients": 95
+     "patients": 90
     },
     {
      "code": "M6281",
-     "patients": 82
+     "patients": 80
     }
    ],
    "days": [
-    {
-     "date": "2026-11-12",
-     "visits": 42,
-     "lines": 47,
-     "dollars": 7526.0,
-     "patients": 42
-    },
     {
      "date": "2026-11-13",
      "visits": 31,
@@ -1359,20 +1342,27 @@
     },
     {
      "date": "2026-12-09",
-     "visits": 19,
-     "lines": 19,
-     "dollars": 3049.0,
-     "patients": 19
+     "visits": 20,
+     "lines": 20,
+     "dollars": 3359.0,
+     "patients": 20
     },
     {
      "date": "2026-12-10",
+     "visits": 16,
+     "lines": 17,
+     "dollars": 2699.0,
+     "patients": 16
+    },
+    {
+     "date": "2026-12-11",
      "visits": 0,
      "lines": 0,
      "dollars": 0.0,
      "patients": 0
     },
     {
-     "date": "2026-12-11",
+     "date": "2026-12-12",
      "visits": 0,
      "lines": 0,
      "dollars": 0.0,
@@ -1382,12 +1372,12 @@
   },
   "all": {
    "from": "2026-08-27",
-   "to": "2026-12-11",
-   "visits": 2263,
-   "lines": 2808,
-   "dollars": 463383.0,
-   "patients": 430,
-   "entered": 2263,
+   "to": "2026-12-12",
+   "visits": 2280,
+   "lines": 2826,
+   "dollars": 466392.0,
+   "patients": 431,
+   "entered": 2280,
    "already_in_amd": 124,
    "deceased_not_entered": 8,
    "failed": 0,
@@ -1402,21 +1392,21 @@
    "service": [
     {
      "name": "Hospital admission",
-     "lines": 156,
-     "visits": 156,
-     "dollars": 48360.0
+     "lines": 158,
+     "visits": 158,
+     "dollars": 48980.0
     },
     {
      "name": "Hospital follow-up",
-     "lines": 984,
-     "visits": 984,
-     "dollars": 148411.0
+     "lines": 998,
+     "visits": 998,
+     "dollars": 150504.0
     },
     {
      "name": "Hospital discharge",
-     "lines": 17,
-     "visits": 17,
-     "dollars": 2771.0
+     "lines": 18,
+     "visits": 18,
+     "dollars": 2934.0
     },
     {
      "name": "SNF admission",
@@ -1450,17 +1440,17 @@
     },
     {
      "name": "Advance care planning",
-     "lines": 127,
-     "visits": 125,
-     "dollars": 16855.0
+     "lines": 128,
+     "visits": 126,
+     "dollars": 16988.0
     }
    ],
    "cpt": [
     {
      "name": "99233",
-     "lines": 803,
-     "visits": 803,
-     "dollars": 128320.0
+     "lines": 814,
+     "visits": 814,
+     "dollars": 130080.0
     },
     {
      "name": "99487",
@@ -1482,21 +1472,21 @@
     },
     {
      "name": "99232",
-     "lines": 181,
-     "visits": 181,
-     "dollars": 20091.0
+     "lines": 184,
+     "visits": 184,
+     "dollars": 20424.0
     },
     {
      "name": "99223",
-     "lines": 156,
-     "visits": 156,
-     "dollars": 48360.0
+     "lines": 158,
+     "visits": 158,
+     "dollars": 48980.0
     },
     {
      "name": "99497",
-     "lines": 125,
-     "visits": 125,
-     "dollars": 16625.0
+     "lines": 126,
+     "visits": 126,
+     "dollars": 16758.0
     },
     {
      "name": "99344",
@@ -1511,16 +1501,16 @@
      "dollars": 11264.0
     },
     {
+     "name": "99239",
+     "lines": 18,
+     "visits": 18,
+     "dollars": 2934.0
+    },
+    {
      "name": "99308",
      "lines": 17,
      "visits": 17,
      "dollars": 1819.0
-    },
-    {
-     "name": "99239",
-     "lines": 17,
-     "visits": 17,
-     "dollars": 2771.0
     },
     {
      "name": "99316",
@@ -1544,9 +1534,9 @@
    "facility": [
     {
      "name": "HCA Capital Hospital",
-     "lines": 1215,
-     "visits": 1158,
-     "dollars": 206820.0
+     "lines": 1232,
+     "visits": 1174,
+     "dollars": 209669.0
     },
     {
      "name": "Brynwood (Monticello)",
@@ -1628,17 +1618,17 @@
     },
     {
      "name": "HCA Rehab",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 310.0
+     "lines": 2,
+     "visits": 2,
+     "dollars": 470.0
     }
    ],
    "setting": [
     {
      "name": "Inpatient hospital",
-     "lines": 1215,
-     "visits": 1158,
-     "dollars": 206820.0
+     "lines": 1232,
+     "visits": 1174,
+     "dollars": 209669.0
     },
     {
      "name": "Skilled nursing facility",
@@ -1660,17 +1650,17 @@
     },
     {
      "name": "Inpatient rehab",
-     "lines": 1,
-     "visits": 1,
-     "dollars": 310.0
+     "lines": 2,
+     "visits": 2,
+     "dollars": 470.0
     }
    ],
    "clinician": [
     {
      "name": "Dr. Effinger (DO)",
-     "lines": 1459,
-     "visits": 1174,
-     "dollars": 244941.0
+     "lines": 1477,
+     "visits": 1191,
+     "dollars": 247950.0
     },
     {
      "name": "Clinician on file",
@@ -1688,15 +1678,15 @@
    "payer": [
     {
      "name": "Medicare",
-     "lines": 1657,
-     "visits": 1294,
-     "dollars": 269584.0
+     "lines": 1666,
+     "visits": 1302,
+     "dollars": 271248.0
     },
     {
      "name": "Medicare Advantage",
-     "lines": 713,
-     "visits": 593,
-     "dollars": 120126.0
+     "lines": 721,
+     "visits": 601,
+     "dollars": 121360.0
     },
     {
      "name": "Medicaid / LTC",
@@ -1706,9 +1696,9 @@
     },
     {
      "name": "Commercial / other",
-     "lines": 112,
-     "visits": 96,
-     "dollars": 19299.0
+     "lines": 113,
+     "visits": 97,
+     "dollars": 19410.0
     },
     {
      "name": "VA / TRICARE",
@@ -1726,7 +1716,7 @@
    "top_dx": [
     {
      "code": "I10",
-     "patients": 556
+     "patients": 559
     },
     {
      "code": "E785",
@@ -1734,11 +1724,11 @@
     },
     {
      "code": "E119",
-     "patients": 253
+     "patients": 256
     },
     {
      "code": "I639",
-     "patients": 178
+     "patients": 181
     },
     {
      "code": "F0390",
@@ -1746,7 +1736,7 @@
     },
     {
      "code": "N390",
-     "patients": 146
+     "patients": 147
     },
     {
      "code": "E039",
@@ -1754,23 +1744,23 @@
     },
     {
      "code": "D649",
-     "patients": 142
+     "patients": 143
     },
     {
      "code": "F32A",
-     "patients": 137
+     "patients": 138
     },
     {
      "code": "R531",
-     "patients": 134
+     "patients": 136
     },
     {
      "code": "K219",
-     "patients": 133
+     "patients": 134
     },
     {
      "code": "M6281",
-     "patients": 124
+     "patients": 125
     }
    ],
    "days": [
@@ -2504,20 +2494,27 @@
     },
     {
      "date": "2026-12-09",
-     "visits": 19,
-     "lines": 19,
-     "dollars": 3049.0,
-     "patients": 19
+     "visits": 20,
+     "lines": 20,
+     "dollars": 3359.0,
+     "patients": 20
     },
     {
      "date": "2026-12-10",
+     "visits": 16,
+     "lines": 17,
+     "dollars": 2699.0,
+     "patients": 16
+    },
+    {
+     "date": "2026-12-11",
      "visits": 0,
      "lines": 0,
      "dollars": 0.0,
      "patients": 0
     },
     {
-     "date": "2026-12-11",
+     "date": "2026-12-12",
      "visits": 0,
      "lines": 0,
      "dollars": 0.0,
@@ -2734,13 +2731,6 @@
  ],
  "runs": [
   {
-   "stamp": "20261129T1240Z",
-   "at": "2026-11-29T12:45:49.484931Z",
-   "files": 1,
-   "exit": 0,
-   "live": true
-  },
-  {
    "stamp": "20261130T1241Z",
    "at": "2026-11-30T12:44:18.658728Z",
    "files": 1,
@@ -2816,21 +2806,28 @@
    "files": 1,
    "exit": 0,
    "live": true
+  },
+  {
+   "stamp": "20261212T1239Z",
+   "at": "2026-12-12T12:47:04.938646Z",
+   "files": 1,
+   "exit": 0,
+   "live": true
   }
  ],
  "totals": {
-  "visits": 2263,
-  "lines": 2808,
-  "dollars": 463383.0,
-  "patients": 430,
-  "new_charts": 103,
+  "visits": 2280,
+  "lines": 2826,
+  "dollars": 466392.0,
+  "patients": 431,
+  "new_charts": 104,
   "already_in_amd": 124,
   "deceased_not_entered": 8,
   "failed": 0,
   "skipped_other": 13,
   "holds": 34,
   "verification": {
-   "active plan verified": 370,
+   "active plan verified": 371,
    "inactive only": 15,
    "no plan to check": 45
   }

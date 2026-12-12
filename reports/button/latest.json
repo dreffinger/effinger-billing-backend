@@ -1,20 +1,20 @@
 {
  "schema": "button-run/1",
- "stamp": "2026-12-12T0639Z",
+ "stamp": "2026-12-12T1239Z",
  "mode": "live",
  "status": "ok",
- "headline": "Columns 0/0/18/13 -> 0/0/0/9; ERA 0 checks $0.00 -> 0 checks $0.00; recovered this week $2774.37 on 34 claims",
- "note": "columns run 2026-12-12T0639Z (1:39 AM ET)",
- "run_url": "https://claude.ai/code/session_01HHfWRFtV1Ajnrnvcxe1dL6",
- "started": "2026-12-12T06:44:43Z",
- "ended": "2026-12-12T06:54:36Z",
+ "headline": "Columns 0/0/0/9 -> 0/0/0/9; ERA 0 checks $0.00 -> 0 checks $0.00; recovered this week $2774.37 on 34 claims",
+ "note": "columns run 7:39 AM ET 12/12",
+ "run_url": "",
+ "started": "2026-12-12T12:49:04Z",
+ "ended": "2026-12-12T12:58:18Z",
  "summary": {
   "columns": {
    "before": {
     "charge_review": 0,
     "claim_inspector": 0,
-    "unbilled": 18,
-    "exclusions": 13
+    "unbilled": 0,
+    "exclusions": 9
    },
    "after": {
     "charge_review": 0,
@@ -65,7 +65,7 @@
    "visits": 7895,
    "actionable": 31,
    "actionable_amt": 6358.0,
-   "asof": "2026-12-12 06:54 UTC",
+   "asof": "2026-12-12 12:58 UTC",
    "recovered": {
     "week": "2026-12-07..2026-12-13",
     "recovered": 2774.37,
@@ -87,53 +87,39 @@
    "summary": "1603 helpers into /home/claude/unbilled",
    "counts": {
     "helpers copied": 1603,
-    "registers": 3091,
+    "registers": 3096,
     "python": "/usr/local/bin/python3"
    },
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-12T06:44:43Z",
-   "ended": "2026-12-12T06:44:44Z"
+   "started": "2026-12-12T12:49:04Z",
+   "ended": "2026-12-12T12:49:04Z"
   },
   {
    "name": "columns",
    "title": "Claims Center columns",
    "status": "ok",
-   "summary": "CR 0->0, CI 0->0, Unbilled 18->0, Exclusions 13->9",
+   "summary": "CR 0->0, CI 0->0, Unbilled 0->0, Exclusions 9->9",
    "counts": {
     "charge review": 0,
     "claim inspector": 0,
-    "unbilled": 18,
-    "exclusions": 13,
+    "unbilled": 0,
+    "exclusions": 9,
     "inspector advisories to bypass": 0,
     "inspector held (not advisory)": 0,
     "inspector bypasses sent": 0,
     "unbilled reason-code rows": 0,
-    "unbilled prior-payor rows": 16,
+    "unbilled prior-payor rows": 0,
     "unbilled rows left alone": 0,
-    "unbilled released": 16,
+    "unbilled released": 0,
     "exclusions dup run 1700294": 0,
     "exclusions crossover run 1700294": "see log",
     "exclusions dup run 1700415": 0,
-    "exclusions crossover run 1700415": "see log",
-    "exclusions dup run 1700454": 0,
-    "exclusions crossover run 1700454": 5
+    "exclusions crossover run 1700415": "see log"
    },
    "dollars": {},
    "lines": [
-    {
-     "column": "unbilled",
-     "kind": "A payment from the prior payor is required before another claim can be",
-     "visits": 16,
-     "ids": "v19389211 v19392347 v19452223 v19453682 v19455351 v19455362 v19455872 v19455895 v19455907 v19455935 v19455951 v19461773 v19461774 v19461781 v19461782 v19462776"
-    },
-    {
-     "column": "unbilled",
-     "kind": "?",
-     "visits": 2,
-     "ids": "v19392347 v19452223"
-    },
     {
      "column": "exclusions run 1700294",
      "kind": "AET12 CH FH  PREF0288:INVALID PAYER ID/CPID    814723941",
@@ -151,17 +137,11 @@
      "kind": "CIGFS PA  ACK, ACCEPTANCE INTO ADJUDICATION [name] HA",
      "visits": 1,
      "ids": "v19369637"
-    },
-    {
-     "column": "exclusions run 1700454",
-     "kind": "BCBS CH FH  PREF0283:MISSING PAYER DOC CONTROL NUM",
-     "visits": 4,
-     "ids": "v19427050 v19462513 v19462541 v19462847"
     }
    ],
    "errors": [],
-   "started": "2026-12-12T06:44:44Z",
-   "ended": "2026-12-12T06:48:29Z"
+   "started": "2026-12-12T12:49:04Z",
+   "ended": "2026-12-12T12:52:21Z"
   },
   {
    "name": "era",
@@ -183,8 +163,8 @@
    },
    "lines": [],
    "errors": [],
-   "started": "2026-12-12T06:48:29Z",
-   "ended": "2026-12-12T06:48:33Z"
+   "started": "2026-12-12T12:52:21Z",
+   "ended": "2026-12-12T12:52:25Z"
   },
   {
    "name": "packages",
@@ -195,8 +175,8 @@
    "dollars": {},
    "lines": [],
    "errors": [],
-   "started": "2026-12-12T06:48:33Z",
-   "ended": "2026-12-12T06:48:33Z"
+   "started": "2026-12-12T12:52:25Z",
+   "ended": "2026-12-12T12:52:25Z"
   },
   {
    "name": "outstanding",
@@ -299,8 +279,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-12T06:48:33Z",
-   "ended": "2026-12-12T06:48:35Z"
+   "started": "2026-12-12T12:52:25Z",
+   "ended": "2026-12-12T12:52:27Z"
   },
   {
    "name": "denials",
@@ -309,7 +289,7 @@
    "summary": "7895 denied visits on 901 charts; 31 actionable $6358.00 (27 inside 12 months $5568.00); WRITTEN-OFF 3026, RESOLVED 4664, RESUBMITTED 159, OPEN 46; Recovered this week (12/07 - 12/13): $2774.37 on 34 claims (insurance payments posted Mon-Sun on claims the queue worked, after the action); re-sent $8655.85; written off $17.65 by code (WOCLTREQ $17.65)",
    "counts": {
     "charts read": 901,
-    "denial lines": 13248,
+    "denial lines": 13245,
     "visits": 7895,
     "actionable": 31,
     "inside 12 months": 27,
@@ -395,8 +375,8 @@
     }
    ],
    "errors": [],
-   "started": "2026-12-12T06:48:35Z",
-   "ended": "2026-12-12T06:54:36Z"
+   "started": "2026-12-12T12:52:27Z",
+   "ended": "2026-12-12T12:58:18Z"
   }
  ],
  "packages": [],
