@@ -1,0 +1,22 @@
+{
+ "created": [
+  {
+   "pid": "pat17478659",
+   "chart": "F261212-01",
+   "feed_ids": [
+    "6b1a050ce780f305d10917bf"
+   ],
+   "plans": [],
+   "rule": 9,
+   "why": "new chart - same-name charts not used",
+   "flags": [
+    "same-name charts not used"
+   ],
+   "dob": "real",
+   "for_william": true,
+   "respparty": "resp21480214",
+   "respparty_named": true
+  }
+ ],
+ "failed": []
+}
