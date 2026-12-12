@@ -302,7 +302,7 @@ REMARKS = {
     "calendar_newer": "calendar read not kept (stored copy is newer)",
     "cred_notes": "card list used without its next-step notes (a dropped task may show)",
 }
-NOTE_SUBS = "Claims and dollars AdvancedMD lists as sent in its claim runs, by the date it stamps on each run; a night whose batch sent nothing shows 0, and a day with no record at all is left empty."
+NOTE_SUBS = "Claims and dollars AdvancedMD sent in each nightly batch, by the date its Claims Submission Historical tab shows for the batch; a night whose batch sent nothing shows 0, and a day with no record at all is left empty."
 NOTE_EFF = "Average days for the visits entered in AdvancedMD in each month, from the Claimocity feed: service to feed file, service to entered, feed file to entered; the billed columns are not in our records and the one-time start-up load is left out."
 NOTE_FIN = "Made from our own records, not read from AdvancedMD's tiles: the open insurance balance the runs record, the two column counts, feed visits entered and their fees (without the one-time start-up load), payments the runs posted; adjustments are not recorded."
 NEXT_STEP_BOARD = "Open this card on the Credentialing Board: its next step is written there."
@@ -567,15 +567,18 @@ SQL = {
     "stored": "select distinct on (collection) collection, body::text from raw.documents where source = 'main_dashboard' "
               "and collection in ('series','lists','amd','cred') "
               "order by collection, (case when jsonb_typeof(body->'at') = 'string' then body->>'at' end) desc nulls last, doc_id desc",
-    # (12/11/2026, William: AdvancedMD sends a batch every night "so it should have one evey day even if zero amount") the claim runs by
-    # day, plus a 0 for each night whose batch request the cascade read as Complete from Claims Submission > Historical
-    # (amd.claim_requests, STEP 5a2) but that sent no claim run. That table is read through query_to_xml only when it exists, so the
-    # question never fails before the cascade has made it; the same date goes into both %s.
-    "claim_runs": "select d::text, sum(n), sum(s), sum(a), max(ls)::text from (select run_at::date d, count(*) n, coalesce(sum(sent), 0) s, "
-                  "coalesce(sum(amount), 0) a, max(last_seen) ls from amd.claim_runs where run_at >= '%s'::date group by 1 union all "
-                  "select (x::text)::date, 0, 0, 0, null from unnest(xpath('//d/text()', case when to_regclass('amd.claim_requests') is not null "
-                  "then query_to_xml('select requested_at::date::text as d from amd.claim_requests where lower(status) = ''complete'' "
-                  "and requested_at >= ''%s''::date group by 1', false, false, '') end)) x) t group by d order by d",
+    # (12/11/2026, William: AdvancedMD sends a batch every night "so it should have one evey day even if zero amount"; 12/12/2026 "yes")
+    # the claims sent, by night: each nightly batch request of Claims Submission > Historical (amd.claim_requests, STEP 5a2) counts on
+    # the date AdvancedMD shows for it, with its claims and dollars - 0 for a night that sent nothing, whatever its status text says
+    # ("Processing Complete"). The claim runs of the Run Alerts tab (amd.claim_runs, STEP 5a) count only for days before the first
+    # batch request on record and the day before it, since Run Alerts dates a batch's run the evening before. The first %s bounds the
+    # nightly batches, the second the claim runs.
+    "claim_runs": "select d::text, sum(n), sum(s), sum(a), max(ls)::text from (select requested_at::date d, count(*) n, "
+                  "coalesce(sum(claims), 0) s, coalesce(sum(amount), 0) a, max(last_seen) ls from amd.claim_requests "
+                  "where requested_at >= '%s'::date group by 1 union all select run_at::date, count(*), coalesce(sum(sent), 0), "
+                  "coalesce(sum(amount), 0), max(last_seen) from amd.claim_runs where run_at >= '%s'::date and run_at::date < "
+                  "coalesce((select min(requested_at)::date - 1 from amd.claim_requests), 'infinity'::date) group by 1) t "
+                  "group by d order by d",
     # only what the list rule needs leaves the database: the id, the status, the ask, the amount, the leading label, the card's own list
     # name (cat - a short text, compared with the list names and never copied), ONE yes or no - does the evening e-mail count the
     # card as a face sheet (fs: the expression fs_sql() builds from the category file goes where the %s stands; the database works
@@ -941,7 +944,7 @@ def read_inputs(c):
 
 
 def read_claim_runs(c):
-    """the claim runs AdvancedMD lists, by the day it stamps on each: {day: (claims, dollars)} for the 400 days the series can hold"""
+    """the claims AdvancedMD sent, by night (each nightly batch; older days from the claim runs): {day: (claims, dollars)} for the 400 days the series can hold"""
     since = (c.today_d - 400 * DAY).isoformat()
     rows = c.neon.ask("claim_runs", since, since)
     if rows is None: return
