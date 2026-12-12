@@ -1,0 +1,427 @@
+{
+ "what": "face sheets needed (facesheets_needed.py 2026-12-10.1) - chart numbers, kinds, dollars, item numbers, problem keys and the work queue's own card ids only",
+ "stamp": "2026-12-12T0039Z",
+ "at": "2026-12-12T00:59:50Z",
+ "asof": "2026-12-12T00:41:36Z",
+ "cards_read": 850,
+ "your_turn": 17,
+ "dollars": 2441.93,
+ "items_n": 14,
+ "next_item": 229,
+ "facesheet": {
+  "n": 1,
+  "dollars": 421.0,
+  "items": 1
+ },
+ "decision": {
+  "n": 16,
+  "dollars": 2020.93,
+  "items": 13
+ },
+ "left": {
+  "n": 0,
+  "dollars": 0.0,
+  "claude": 0,
+  "done": 0
+ },
+ "rows": [
+  {
+   "charts": [
+    "17478641"
+   ],
+   "kind": "facesheet",
+   "amount": 421.0,
+   "new": true,
+   "item": 215
+  },
+  {
+   "charts": [
+    "17473160"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true,
+   "item": 216
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 217,
+   "wq": "denial-17472397-19463597",
+   "pk": "kb4a7518"
+  },
+  {
+   "charts": [
+    "17472397"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 217,
+   "wq": "denial-17472397-19463585",
+   "pk": "kb4a7518"
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 218,
+   "wq": "denial-17475638-19461262",
+   "pk": "k1779a23"
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 218,
+   "wq": "denial-17475638-19461290",
+   "pk": "k1779a23"
+  },
+  {
+   "charts": [
+    "17475638"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 218,
+   "wq": "denial-17475638-19461445",
+   "pk": "k1779a23"
+  },
+  {
+   "charts": [
+    "17478200"
+   ],
+   "kind": "decision",
+   "amount": 421.0,
+   "new": true,
+   "item": 219
+  },
+  {
+   "charts": [
+    "17477773"
+   ],
+   "kind": "decision",
+   "amount": 532.0,
+   "new": true,
+   "item": 220
+  },
+  {
+   "charts": [
+    "17478018"
+   ],
+   "kind": "decision",
+   "amount": 16.93,
+   "new": true,
+   "item": 221,
+   "wq": "denial-17478018-19462080",
+   "pk": "k12c53bd"
+  },
+  {
+   "charts": [
+    "17472420"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 222,
+   "wq": "denial-17472420-19462099",
+   "pk": "k12c53bd"
+  },
+  {
+   "charts": [
+    "20407"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 223,
+   "wq": "denial-20407-19462098",
+   "pk": "k12c53bd"
+  },
+  {
+   "charts": [
+    "17477057"
+   ],
+   "kind": "decision",
+   "amount": 421.0,
+   "new": true,
+   "item": 224
+  },
+  {
+   "charts": [
+    "17476739"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 225,
+   "wq": "denial-17476739-19462632",
+   "pk": "ka35708a"
+  },
+  {
+   "charts": [
+    "46673"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 226,
+   "wq": "denial-46673-19462093",
+   "pk": "k12c53bd"
+  },
+  {
+   "charts": [
+    "24214"
+   ],
+   "kind": "decision",
+   "amount": 0.0,
+   "new": true,
+   "item": 227,
+   "wq": "denial-24214-19462092",
+   "pk": "k12c53bd"
+  },
+  {
+   "charts": [
+    "21378"
+   ],
+   "kind": "decision",
+   "amount": 315.0,
+   "new": true,
+   "item": 228
+  }
+ ],
+ "items": [
+  {
+   "item": 215,
+   "kind": "facesheet",
+   "cards": 1,
+   "dollars": 421.0,
+   "charts": [
+    "17478641"
+   ]
+  },
+  {
+   "item": 216,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 315.0,
+   "charts": [
+    "17473160"
+   ]
+  },
+  {
+   "item": 217,
+   "kind": "decision",
+   "cards": 2,
+   "dollars": 0.0,
+   "charts": [
+    "17472397"
+   ],
+   "pk": "kb4a7518",
+   "head": "RECORDS",
+   "payer": "HUM01",
+   "codes": [
+    "PI252"
+   ],
+   "dos": [
+    "2026-12-04",
+    "2026-12-05"
+   ]
+  },
+  {
+   "item": 218,
+   "kind": "decision",
+   "cards": 3,
+   "dollars": 0.0,
+   "charts": [
+    "17475638"
+   ],
+   "pk": "k1779a23",
+   "head": "CREDENTIALING",
+   "payer": "FLO02",
+   "codes": [
+    "CO256"
+   ],
+   "dos": [
+    "2026-11-13",
+    "2026-11-16"
+   ]
+  },
+  {
+   "item": 219,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 421.0,
+   "charts": [
+    "17478200"
+   ]
+  },
+  {
+   "item": 220,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 532.0,
+   "charts": [
+    "17477773"
+   ]
+  },
+  {
+   "item": 221,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 16.93,
+   "charts": [
+    "17478018"
+   ],
+   "pk": "k12c53bd",
+   "head": "CREDENTIALING",
+   "payer": "FLO02",
+   "codes": [
+    "CO185"
+   ],
+   "dos": [
+    "2026-11-17",
+    "2026-11-17"
+   ]
+  },
+  {
+   "item": 222,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 0.0,
+   "charts": [
+    "17472420"
+   ],
+   "pk": "k12c53bd",
+   "head": "CREDENTIALING",
+   "payer": "FLO02",
+   "codes": [
+    "CO185"
+   ],
+   "dos": [
+    "2026-11-10",
+    "2026-11-10"
+   ]
+  },
+  {
+   "item": 223,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 0.0,
+   "charts": [
+    "20407"
+   ],
+   "pk": "k12c53bd",
+   "head": "CREDENTIALING",
+   "payer": "FLO02",
+   "codes": [
+    "CO185"
+   ],
+   "dos": [
+    "2026-11-10",
+    "2026-11-10"
+   ]
+  },
+  {
+   "item": 224,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 421.0,
+   "charts": [
+    "17477057"
+   ]
+  },
+  {
+   "item": 225,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 0.0,
+   "charts": [
+    "17476739"
+   ],
+   "pk": "ka35708a",
+   "head": "CREDENTIALING",
+   "payer": "WEL04",
+   "codes": [
+    "CO242"
+   ],
+   "dos": [
+    "2026-11-24",
+    "2026-11-24"
+   ]
+  },
+  {
+   "item": 226,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 0.0,
+   "charts": [
+    "46673"
+   ],
+   "pk": "k12c53bd",
+   "head": "CREDENTIALING",
+   "payer": "FLO02",
+   "codes": [
+    "CO185"
+   ],
+   "dos": [
+    "2026-11-10",
+    "2026-11-10"
+   ]
+  },
+  {
+   "item": 227,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 0.0,
+   "charts": [
+    "24214"
+   ],
+   "pk": "k12c53bd",
+   "head": "CREDENTIALING",
+   "payer": "FLO02",
+   "codes": [
+    "CO185"
+   ],
+   "dos": [
+    "2026-11-10",
+    "2026-11-10"
+   ]
+  },
+  {
+   "item": 228,
+   "kind": "decision",
+   "cards": 1,
+   "dollars": 315.0,
+   "charts": [
+    "21378"
+   ]
+  }
+ ],
+ "file": {
+  "ops": 75,
+  "kept": 0,
+  "stale": 0,
+  "new": 12,
+  "failed": 0
+ },
+ "checks": {
+  "unanswered": [],
+  "sweep_missing": [],
+  "nothing_waiting": [],
+  "short_read": [],
+  "grouping": [],
+  "all_note": []
+ }
+}
