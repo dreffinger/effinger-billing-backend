@@ -11,7 +11,7 @@
 "stamp": "20261107T0859Z"
 }
 },
-"last_checked": "2026-12-11T08:39:54Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
 "doc": "billing_button-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -22,12 +22,12 @@
 "credentialing_board": {
 "collections": {
 "cred": {
-"bytes": 234220,
+"bytes": 236039,
 "count": 54,
-"doc": "credentialing_board-cred-20261211T0838Z",
+"doc": "credentialing_board-cred-20261212T0838Z",
 "parts": 2,
-"sha": "ddeb3c5a813c5c4d54dc8e9ddfe389e26386097a81fe3e0983f7d1561c22317f",
-"stamp": "20261211T0838Z"
+"sha": "3a540f88cf6ad113f9b03ef058bfda6f7307910833fc22c70493068abdb4fcb4",
+"stamp": "20261212T0838Z"
 },
 "meta": {
 "bytes": 335,
@@ -38,10 +38,10 @@
 "stamp": "20261209T0838Z"
 }
 },
-"last_checked": "2026-12-11T08:39:53Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
-"doc": "credentialing_board-20261211T0838Z",
-"stamp": "20261211T0838Z"
+"doc": "credentialing_board-20261212T0838Z",
+"stamp": "20261212T0838Z"
 },
 "title": "Credentialing Board",
 "url": "https://claude.ai/artifact/CmAo5e3hAouWyFEqwbdo4M"
@@ -73,7 +73,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-12-11T08:39:54Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
 "doc": "ehpa_home-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -108,7 +108,7 @@
 "stamp": "20261211T0838Z"
 }
 },
-"last_checked": "2026-12-11T08:39:53Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
 "doc": "insurance_refresh_board-20261211T0838Z",
 "stamp": "20261211T0838Z"
@@ -127,7 +127,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-12-11T08:39:53Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
 "doc": "mandatory_approvals-20261102T0440Z",
 "stamp": "20261102T0440Z"
@@ -138,18 +138,18 @@
 "money_ledger": {
 "collections": {
 "embedded": {
-"bytes": 10215,
+"bytes": 10494,
 "count": 1,
-"doc": "money_ledger-embedded-20261211T0838Z",
+"doc": "money_ledger-embedded-20261212T0838Z",
 "parts": 1,
-"sha": "ff6bd3fb58ecd414c426c5a6dd559a5e013f51d0754d154f624c8d549e8afe9a",
-"stamp": "20261211T0838Z"
+"sha": "3b8f160c0dd35f260f630abe5a8e606de0c992005fc4a2258adc620cfe96e0c0",
+"stamp": "20261212T0838Z"
 }
 },
-"last_checked": "2026-12-11T08:39:54Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
-"doc": "money_ledger-20261211T0838Z",
-"stamp": "20261211T0838Z"
+"doc": "money_ledger-20261212T0838Z",
+"stamp": "20261212T0838Z"
 },
 "title": "Effinger Money Ledger",
 "url": "https://claude.ai/artifact/6aYHyrozpmiCCf6GbM95EN"
@@ -165,7 +165,7 @@
 "stamp": "20261107T0859Z"
 }
 },
-"last_checked": "2026-12-11T08:39:54Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
 "doc": "outstanding_claims-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -192,7 +192,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-12-11T08:39:53Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
 "doc": "treasury_payments-20261107T0859Z",
 "stamp": "20261107T0859Z"
@@ -227,7 +227,7 @@
 "stamp": "20261102T0440Z"
 }
 },
-"last_checked": "2026-12-11T08:39:53Z",
+"last_checked": "2026-12-12T08:39:44Z",
 "last_index": {
 "doc": "working_denials-20261210T0838Z",
 "stamp": "20261210T0838Z"
@@ -1549,6 +1549,27 @@
 "index": "money_ledger-20261211T0838Z",
 "slug": "money_ledger",
 "stamp": "20261211T0838Z"
+},
+{
+"at": "2026-12-12T08:39:44Z",
+"coll": "cred",
+"docs": [
+"credentialing_board-cred-20261212T0838Z",
+"credentialing_board-cred-20261212T0838Z.p2"
+],
+"index": "credentialing_board-20261212T0838Z",
+"slug": "credentialing_board",
+"stamp": "20261212T0838Z"
+},
+{
+"at": "2026-12-12T08:39:44Z",
+"coll": "embedded",
+"docs": [
+"money_ledger-embedded-20261212T0838Z"
+],
+"index": "money_ledger-20261212T0838Z",
+"slug": "money_ledger",
+"stamp": "20261212T0838Z"
 }
 ],
 "runs": {
@@ -5439,6 +5460,115 @@
 "embedded": 1
 },
 "index": "money_ledger-20261211T0838Z",
+"unchanged": []
+},
+"outstanding_claims": {
+"changed": [],
+"counts": {
+"embedded": 3
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"treasury_payments": {
+"changed": [],
+"counts": {
+"embedded": 1,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta"
+]
+},
+"working_denials": {
+"changed": [],
+"counts": {
+"commands": 6,
+"embedded": 5,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"commands",
+"embedded",
+"meta"
+]
+}
+},
+"20261212T0838Z": {
+"billing_button": {
+"changed": [],
+"counts": {
+"embedded": 1
+},
+"index": null,
+"unchanged": [
+"embedded"
+]
+},
+"credentialing_board": {
+"changed": [
+"cred"
+],
+"counts": {
+"cred": 54,
+"meta": 1
+},
+"index": "credentialing_board-20261212T0838Z",
+"unchanged": [
+"meta"
+]
+},
+"ehpa_home": {
+"changed": [],
+"counts": {
+"embedded": 2,
+"meta": 1,
+"questions": 20
+},
+"index": null,
+"unchanged": [
+"embedded",
+"meta",
+"questions"
+]
+},
+"insurance_refresh_board": {
+"changed": [],
+"counts": {
+"drops": 6,
+"items": 850,
+"meta": 1
+},
+"index": null,
+"unchanged": [
+"drops",
+"items",
+"meta"
+]
+},
+"mandatory_approvals": {
+"changed": [],
+"counts": {
+"approvals": 97
+},
+"index": null,
+"unchanged": [
+"approvals"
+]
+},
+"money_ledger": {
+"changed": [
+"embedded"
+],
+"counts": {
+"embedded": 1
+},
+"index": "money_ledger-20261212T0838Z",
 "unchanged": []
 },
 "outstanding_claims": {
