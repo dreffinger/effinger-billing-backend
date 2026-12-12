@@ -6149,3 +6149,7 @@ No new call shapes tonight. One observation for the registry:
 # captured_calls additions - columns run 2026-12-11T1239Z
 
 No new AMD call shapes (vocabulary +0). The UMR "Source of Payment not typical" inspector advisory (error number 117070083, no Pattern text) seen again on chart pat17476089 x4 after last run added the UMR plan - bypassed by error id with insp_bypass_sop_1211.py (insp_bypass_1112.py with this run's visit set). Engine pass run_all.py --profile columns ran past 30 min (AMD slow: era_co45_relink 321 s per check) - the denials refresh step was cut by the background limit; columns and ERA steps had finished.
+
+# captured_calls additions 2026-12-12T0535Z (nightly cascade)
+
+No new AdvancedMD or Stedi call shapes were captured tonight. Calls used are already in the registry (precheck/Stedi eligibility, era_post, era_co45_relink, era_clear, run_alerts, claim_history getclaimrequests).
