@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Working Denials</title>
+<meta name="claude:search" content="A worklist of denied insurance claims for a medical billing office, grouped by what each denial needs: fix and rebill, another payer, a timely-filing appeal, credentialing or a human read. A person presses Command on a visit and queues an action such as appeal, rebill, write-off or faxing a signed appeal, which the next billing run carries out. Dark teal header with cyan and magenta glows with totals above collapsible groups and a command queue. Also called a denials board or claims follow-up queue.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap&family=Quicksand:wght@300..700">
 <style>
 /* ===== default palette: Indigo Night ===== */
@@ -226,7 +227,7 @@ h1{font-family:var(--disp);font-weight:800;font-size:clamp(30px,4.6vw,46px);lett
 .qc .qmain .cmdname{font-weight:700;text-transform:capitalize}
 .qc .qmain .who{color:var(--muted);font-size:12px}
 .qc .qmain .note{color:var(--ink);margin-top:2px}
-.qc .qmain .res{color:var(--fix);margin-top:2px;font-size:12.5px}
+.qc .qmain .res{color:var(--fix);margin-top:2px;font-size:12.5px} .qc .qmain .res.wait{color:var(--muted)}
 .qc .at{font:500 11px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
 .leg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
 .leg span{font:700 11.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:6px 11px;border-radius:999px;background:var(--s);color:var(--c)}
@@ -455,8 +456,10 @@ const D=/*__DATA__*/null;
   else{ q.hidden=false;
    const label=c=>({writeoff:'write off',appeal:'appeal',rebill:'rebill',find:'find insurance',records:'records sent',fax:'fax appeal',note:'note','work-timely':'work all timely-filing','writeoff-aged':'write off past-window','rerun':'re-run board'}[c]||c);
    const nameFor=c=>{ if(c.target==='board') return 'board-wide'; const v=D.visits.find(v=>String(v.visitid)===String(c.visitid)); return v?v.patient:('visit '+esc(c.visitid)); };
+   // 12/11/2026: the ✓ and the done green only on a done command - a still-queued fax whose run answered 'waiting: ...' (or a command a run is
+   // still working on) carries a result too, and looked finished; its line is muted
    q.innerHTML='<div class="qh">Command queue — what you’ve sent Claude</div>'+queue.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).map(c=>
-     `<div class="qc"><span class="st ${esc(c.status||'queued')}">${esc(c.status||'queued')}</span><span class="qmain"><span class="cmdname">${esc(label(c.command))}</span> <span class="who">· ${esc(nameFor(c))}</span>${c.note?`<div class="note">“${esc(c.note)}”</div>`:''}${c.result?`<div class="res">✓ ${esc(c.result)}</div>`:''}</span><span class="at">${esc(when(c.at))}</span></div>`).join('');
+     `<div class="qc"><span class="st ${esc(c.status||'queued')}">${esc(c.status||'queued')}</span><span class="qmain"><span class="cmdname">${esc(label(c.command))}</span> <span class="who">· ${esc(nameFor(c))}</span>${c.note?`<div class="note">“${esc(c.note)}”</div>`:''}${c.result?`<div class="res${c.status==='done'?'':' wait'}">${c.status==='done'?'✓ ':''}${esc(c.result)}</div>`:''}</span><span class="at">${esc(when(c.at))}</span></div>`).join('');
   }
   renderGroups();
  }
@@ -614,20 +617,55 @@ const D=/*__DATA__*/null;
    throw e;
   }
  }
+ // 12/11/2026 (tracker.html's 11/25 listing ported): the WHOLE inbox, page by page. Drive answers as few files per page as it likes - 5 on
+ // 11/25/2026 whatever pageSize asked, unless the listing is ordered - and a nextPageToken; this page read one page only, so run files past
+ // it were never applied. The folder is listed (no title clause - the Insurance Refresh Board's files share it) and the name is tested here.
+ // Returns this page's run files oldest first, the array carrying every file id in the folder as .listed (for tidying the registry - saveReg).
+ // Any failure part way THROWS: a partial listing is never applied and never used to tidy the registry.
+ const MAX_LIST_PAGES=80, NO_RETRY=/^(needs_reauth|server_not_connected|selection_required|server_not_found|not_in_manifest|consent_required|blocked_by_policy|approval_required|not_granted|capability_disabled|capability_removed|cancelled|user_changed)$/;
  async function listInbox(){
-  const r=await drive('search_files',{query:"parentId = '"+INBOX_ID+"' and title contains '"+PREFIX+"'", excludeContentSnippets:true, pageSize:100});
-  const p=r&&r.payload; const files=(p&&Array.isArray(p.files))?p.files:[];
-  return files.filter(f=>f&&f.id&&String(f.title||'').startsWith(PREFIX)&&/\.json$/i.test(String(f.title||''))).sort((a,b)=>String(a.createdTime||'').localeCompare(String(b.createdTime||''))||String(a.title||'').localeCompare(String(b.title||'')));
+  const all=[], listed={}; let token='', pages=0, ordered=true;
+  for(;;){
+   const input={query:"parentId = '"+INBOX_ID+"'", excludeContentSnippets:true, pageSize:100};
+   if(ordered) input.orderBy='modifiedTime desc';
+   if(token) input.pageToken=token;
+   let r;
+   try{ r=await drive('search_files', input); }
+   catch(e){
+    // if the ordered listing is refused, ask once more without the order (pages of 5 - slower, same result). Only on the first
+    // page, and never for an access problem (those have their own message and nothing to retry).
+    if(ordered && !token && !(e && NO_RETRY.test(String(e.code||'')))){ ordered=false; continue; }
+    throw e;
+   }
+   const p=r&&r.payload; if(!p||typeof p!=='object'||!Array.isArray(p.files)) throw new Error('unreadable Drive listing');
+   for(const f of p.files){ if(f&&f.id&&!listed[f.id]){ listed[f.id]=1; all.push(f); } }
+   token=(typeof p.nextPageToken==='string'&&p.nextPageToken)?p.nextPageToken:''; pages++;
+   if(!token) break;
+   if(pages>=MAX_LIST_PAGES) throw new Error('the Drive inbox listing did not end after '+MAX_LIST_PAGES+' pages');
+  }
+  const files=all.filter(f=>f&&f.id&&String(f.title||'').startsWith(PREFIX)&&/\.json$/i.test(String(f.title||''))).sort((a,b)=>String(a.createdTime||'').localeCompare(String(b.createdTime||''))||String(a.title||'').localeCompare(String(b.title||'')));
+  files.listed=listed; return files;
  }
  async function readUpdate(fileId){
   const r=await drive('download_file_content',{fileId});
   const p=r&&r.payload; if(!p||typeof p.content!=='string') throw new Error('empty download');
   return JSON.parse(b64utf8(p.content));
  }
- async function loadReg(){ const s=await withRetry(()=>db.doc(REG_PATH).get()); return s.exists?Object.assign({},s.data()):null; }
- async function saveReg(reg, existed){
-  const applied=isObj(reg.applied)?reg.applied:{}; const ids=Object.keys(applied); let full=!existed;
-  if(ids.length>300){ ids.sort((a,b)=>String((applied[a]||{}).at||'').localeCompare(String((applied[b]||{}).at||''))); ids.slice(0, ids.length-300).forEach(k=>delete applied[k]); full=true; }
+ // 12/11/2026 (tracker.html's 11/25 fix ported): a DEEP copy. The store's data() is frozen, so the shallow copy kept reg.applied frozen and every
+ // reg.applied[id]=entry was dropped without an error - nothing recorded since 9/13/2026, every inbox file applied again on each check, never trashed.
+ async function loadReg(){ const s=await withRetry(()=>db.doc(REG_PATH).get()); return s.exists?JSON.parse(JSON.stringify(s.data())):null; }
+ // 12/11/2026 (tracker.html's 11/25 rule ported): `listed` = every file id in the inbox right now (listInbox's .listed - always from a COMPLETE
+ // listing), or null when there is none to go by. An entry is forgotten only once its file has LEFT the inbox (the runs trash recorded files) and
+ // three days have passed. The old rule kept the newest 300 whatever was still in the inbox: now that the map saves, more than 300 waiting files
+ // would push out the entries of files still listed, and those were applied again on every check - an old file's word over the newest one's.
+ // The cap stays only for the page database's 256 KB document limit: errors are cut to 80 characters so 900 entries stay under it, and the
+ // entries of files no longer listed go first.
+ async function saveReg(reg, existed, listed){
+  const applied=isObj(reg.applied)?reg.applied:{}; let full=!existed;
+  for(const k of Object.keys(applied)){ const e=applied[k]; if(isObj(e)&&typeof e.error==='string'&&e.error.length>80) e.error=e.error.slice(0,80); }
+  if(listed){ const cut=new Date(Date.now()-3*864e5).toISOString(); for(const k of Object.keys(applied)){ if(!listed[k] && String((applied[k]||{}).at||'')<cut){ delete applied[k]; full=true; } } }
+  const ids=Object.keys(applied), on=k=>listed&&listed[k]?1:0, at=k=>String((applied[k]||{}).at||'');
+  if(ids.length>900){ ids.sort((a,b)=>on(a)-on(b)||at(a).localeCompare(at(b))); ids.slice(0, ids.length-900).forEach(k=>delete applied[k]); full=true; }
   reg.applied=applied;
   if(full) await withRetry(()=>db.doc(REG_PATH).set(reg)); else await withRetry(()=>db.doc(REG_PATH).update(reg));
  }
@@ -664,7 +702,7 @@ const D=/*__DATA__*/null;
    const todo=files.filter(f=>!reg.applied[f.id]);
    lastSyncAt=Date.now();
    if(!todo.length){
-    reg.lastCheck=new Date().toISOString(); try{ await saveReg(reg, existed); }catch(e){}
+    reg.lastCheck=new Date().toISOString(); try{ await saveReg(reg, existed, files.listed); }catch(e){}
     renderSyncLog(reg);
     setSync('Up to date — nothing new from the billing run (checked '+when(reg.lastCheck)+').','ok'); return;
    }
@@ -683,16 +721,17 @@ const D=/*__DATA__*/null;
      }
     }
     reg.applied[f.id]=entry; nFiles++; nOps+=entry.ops; nFail+=entry.failed;
-    try{ await saveReg(reg, existed); existed=true; }catch(e){}
+    try{ await saveReg(reg, existed, files.listed); existed=true; }catch(e){}
    }
-   reg.lastCheck=new Date().toISOString(); try{ await saveReg(reg, existed); }catch(e){}
+   reg.lastCheck=new Date().toISOString(); try{ await saveReg(reg, existed, files.listed); }catch(e){}
    renderSyncLog(reg);
    setSync('Applied '+nFiles+' file'+(nFiles===1?'':'s')+' from the billing run — '+nOps+' change'+(nOps===1?'':'s')+(nFail?' ('+nFail+' failed — see Applied files)':'')+' at '+when(reg.lastCheck)+'.', nFail?'err':'ok');
   }catch(e){
    setSync(mcpMsg(e),'err');
   }finally{ syncing=false; const g=goEl(); if(g) g.disabled=false; }
  }
- async function initSync(){
+ window.__ehpaRefresh=async function(){ let did=false; if(ghTok){ try{ did=!!(await loadSnapshot(true)); }catch(e){} } if(db&&mcp){ await runSync('manual'); did=true; } if(!did) return 'reload'; };
+async function initSync(){
   try{ mcp = window.claude && window.claude.use ? await window.claude.use('mcp') : null; }catch(e){ mcp=null; }
   if(!mcp){ setSync('Drive sync is not available in this view — run results apply when the board is opened in claude.ai.'); const g=goEl(); if(g) g.disabled=true; return; }
   try{ renderSyncLog(await loadReg()); }catch(e){}
@@ -733,7 +772,51 @@ const D=/*__DATA__*/null;
 </style>
 
 <div class="ehpa-run-fab" id="ehpa-run-fab" role="complementary" aria-label="Billing buttons">
-  <a class="run" href="https://claude.ai/artifact/5Eyw5K3ydS13uDHkR8JJyZ#trigger" target="_blank" rel="noopener" title="Opens the ehpa Billing Button page at its trigger: one tap there runs every billing script on GitHub - the columns, ERA posting, the cascade, the approved packages - with no approval prompts. The report comes back to that page."><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg><span class="txt">Run all billing<small>columns · ERA · cascade · packages</small></span></a>
+  <a class="run" href="https://claude.ai/artifact/5Eyw5K3ydS13uDHkR8JJyZ#trigger" target="_blank" rel="noopener" title="Opens the ehpa Billing Button page at its trigger: one tap there starts a Claude billing run that works the board, every Claims Center column, ERA posting, the cascade and the approved packages by the standing prompts; the run may ask for an approval. The report comes back to that page."><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg><span class="txt">Run all billing<small>Claude · columns · ERA · cascade · packages</small></span></a>
   <a class="chat" href="https://claude.ai/project/01a083fd-4e9a-75fc-be20-7d5bcd7ddbd9" target="_blank" rel="noopener" title="Opens the ehpa cloud project in a new tab - a billing chat with the repo, the skills, the captured-calls vocabulary and the AMD login."><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.2-4.2A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span class="txt">Open a billing chat<small>ehpa cloud · repo, skills, AMD login</small></span></a>
 </div>
+
+<style id="ehpa-refresh-css">
+/* the Refresh control (top right): re-fetches the page's live data through window.__ehpaRefresh, or reloads the page when it has no loader - Midnight colours, independent of the page's own styles */
+.ehpa-refresh-top{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:2147483001;display:flex;align-items:center;gap:8px;font-family:'Quicksand',system-ui,-apple-system,'Segoe UI',sans-serif;pointer-events:none}
+.ehpa-refresh-top>*{pointer-events:auto}
+.ehpa-refresh{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 'Quicksand',system-ui,-apple-system,'Segoe UI',sans-serif;color:#082f35;background:#70d6f8;border:1px solid rgba(8,47,53,.35);border-radius:999px;padding:8px 13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap}
+.ehpa-refresh:hover{filter:brightness(1.07)}
+.ehpa-refresh:focus-visible{outline:3px solid #f841e0;outline-offset:2px}
+.ehpa-refresh[disabled]{opacity:.75;cursor:wait}
+.ehpa-refresh .ico{display:inline-block;font-size:15px;line-height:1}
+.ehpa-refresh.spin .ico{animation:ehpaspin .8s linear infinite}
+.ehpa-rf-stamp{display:none;font:600 12px/1.2 'Quicksand',system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;background:rgba(8,47,53,.94);border:1px solid #70d6f8;border-radius:999px;padding:6px 10px;white-space:nowrap;max-width:min(62vw,340px);overflow:hidden;text-overflow:ellipsis}
+.ehpa-rf-stamp.show{display:inline-block}
+.ehpa-rf-stamp.err{border-color:#ff8a80;color:#ffd2cf}
+@keyframes ehpaspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ehpa-refresh.spin .ico{animation:none}}
+@media (max-width:520px){.ehpa-refresh .txt{display:none} .ehpa-refresh{padding:7px 10px}}
+</style>
+<style id="ehpa-refresh-nudge">@media (min-width:761px){.pal{padding-top:42px}}</style>
+<div class="ehpa-refresh-top" id="ehpa-refresh-top" role="group" aria-label="Refresh this page">
+  <span class="ehpa-rf-stamp" id="ehpa-rf-stamp" role="status" aria-live="polite"></span>
+  <button type="button" class="ehpa-refresh" id="ehpa-rf-btn" aria-label="Refresh" title="Re-fetches this page's live data (or reloads the page when it has nothing to re-fetch)"><span class="ico" aria-hidden="true">↻</span><span class="txt">Refresh</span></button>
+</div>
+<script id="ehpa-refresh-js">
+(function(){
+  var btn=document.getElementById('ehpa-rf-btn'), st=document.getElementById('ehpa-rf-stamp'); if(!btn||!st) return;
+  var busy=false, timer=null, KEY='ehpa-refreshed-at';
+  function hhmm(d){ try{ return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }catch(e){ return d.getHours()+':'+('0'+d.getMinutes()).slice(-2); } }
+  function stamp(text,cls,ms){ st.textContent=text; st.className='ehpa-rf-stamp show'+(cls?' '+cls:''); clearTimeout(timer); if(ms!==0) timer=setTimeout(function(){ st.className='ehpa-rf-stamp'; }, ms||12000); }
+  function reload(){ try{ sessionStorage.setItem(KEY,String(Date.now())); }catch(e){} location.reload(); }
+  try{ var t=sessionStorage.getItem(KEY); if(t){ sessionStorage.removeItem(KEY); if(Date.now()-Number(t)<30000) stamp('refreshed '+hhmm(new Date())); } }catch(e){}
+  btn.addEventListener('click', function(){
+    if(busy) return; var hook=window.__ehpaRefresh;
+    if(typeof hook!=='function'){ stamp('reloading\u2026',null,0); reload(); return; }
+    busy=true; btn.disabled=true; btn.classList.add('spin'); stamp('refreshing\u2026',null,0);
+    Promise.resolve().then(function(){ return hook(); }).then(function(r){
+      if(r==='reload'){ reload(); return; }
+      stamp('refreshed '+hhmm(new Date()));
+    }).catch(function(e){ stamp('could not refresh ('+((e&&(e.code||e.message))||'error')+')','err',15000); })
+    .then(function(){ busy=false; btn.disabled=false; btn.classList.remove('spin'); });
+  });
+})();
+</script>
+
 </body></html>

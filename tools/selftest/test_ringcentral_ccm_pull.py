@@ -5,7 +5,14 @@
 #   documents the way tools/db/neon_db.py load-docs does (the same SHA-256, and Postgres' refusal of a NUL character):
 #   - `list` needs no Neon, counts what is there and downloads nothing; a mailbox RingCentral refuses (403) is named and exits 7, an
 #     extension without a mailbox (404) is counted, a type without one (a park location) is not asked;
-#   - `fetch` downloads nothing when Neon cannot be reached or is not marked HIPAA-ready (exit 8, not one RingCentral request);
+#   - `fetch` without a RingCentral key ends at once with its one RESULT line (exit 4): not one RingCentral request, Neon not asked
+#     (12/11/2026 - until William's key exists, that is every daily firing);
+#   - `fetch` downloads nothing when Neon cannot be reached or is not marked HIPAA-ready (exit 8, not one RingCentral request); a fetch
+#     that ends before or at the sign-in prints its RESULT line alone - also on a command line argparse cannot read (--max-minutes abc,
+#     an unknown command): exit 2 with argparse's reason, no usage block, never a number or a key typed by mistake; --help ends with its
+#     RESULT line too (12/11/2026);
+#   - a fetch that signed in writes its start line straight to its log (flushed: the log shows it before the copy's first request) and
+#     one line of counts after each of its three passes; the RESULT line is always the last (12/11/2026);
 #   - night 1 copies faxes both ways (PDF and TIFF, deleted-in-the-app included, a purged one recorded without files), every recording of
 #     a call (each leg's, each once), RingSense notes (404 on a new recording = pending, on an old one = none), voicemail (duration from
 #     its audio, transcription; still transcribing = pending), texts (the 'Text' part not fetched again, an MMS picture kept, a file at an
@@ -17,12 +24,13 @@
 #   - a piece that does not come back from Neon as sent stops the run (exit 8) without marking its item copied; the next run repairs it;
 #   - RingSense refusing (403) three times in a row turns AI notes off; --ringsense-retry asks again, recent calls included;
 #   - nothing printed carries a telephone number, the key or the token; every request but the sign-in is a GET.
-# Never touches: RingCentral, Neon, Drive. The network is closed first.
+# Never touches: RingCentral, Neon, Drive. The network is closed first. Its own temporary folder (/tmp/rc_ccm_test_*) is removed when it
+#   ends, also after a failure (12/11/2026); older ones are left alone.
 # CCM_TEST_PG=postgresql://... runs the same nights against a real Postgres through tools/db/neon_db.py, to prove the SQL too. Only a
 #   THROW-AWAY UTF-8 database (as Neon's are): `neon_db.py init` and `set --key hipaa_enabled --value true` first; the test leaves its
 #   rows there under source names of its own (ccmt<process>_<n>).
 # Run: python3 tools/selftest/test_ringcentral_ccm_pull.py   (exit 1 on any failure)
-import os, sys, re, io, json, base64, tempfile, contextlib, datetime, urllib.parse
+import os, sys, re, io, json, base64, shutil, atexit, tempfile, contextlib, datetime, urllib.parse
 import socket as _socket
 def _no_network(*a, **k): raise RuntimeError("the self-test must not use the network")
 _socket.socket.connect = _no_network; _socket.socket.connect_ex = _no_network; _socket.create_connection = _no_network
@@ -37,6 +45,7 @@ def check(name, cond, extra=""):
 
 REAL = os.environ.get("CCM_TEST_PG", "").strip()
 WS = tempfile.mkdtemp(prefix="rc_ccm_test_")
+atexit.register(shutil.rmtree, WS, ignore_errors=True)        # 12/11/2026: this run's own folder only, at the end - also after a failed check or a crash
 os.environ["BILLING_WORKSPACE"] = WS
 os.environ.update({"RINGCENTRAL_CLIENT_ID": "cid", "RINGCENTRAL_CLIENT_SECRET": "csecret", "RINGCENTRAL_JWT": "S3CRET-jwt"})
 os.environ.pop("RINGCENTRAL_SERVER", None)
@@ -260,9 +269,9 @@ def fresh_store():
 
 
 OUTS = []
-def run(argv, fake, store, clock=None, now=N1):
+def run(argv, fake, store, clock=None, now=N1, log=None):
     rp.NOW = lambda: now
-    buf = io.StringIO()
+    buf = log if log is not None else io.StringIO()
     with contextlib.redirect_stdout(buf): code = rp.main(argv, http=fake, sleep=lambda s: None, clock=clock or (lambda: 0.0), store=store)
     out = buf.getvalue(); OUTS.append(out)
     return code, out
@@ -317,6 +326,21 @@ check("an extension without a mailbox (404) is counted; a park location is not a
       "mailboxes: 1 read, 1 without one, 1 refused; 1 extension(s) of a type without a mailbox not asked" in out
       and not any("/extension/103/" in u for _, u in fake.calls), out)
 
+# ---------------------------------------------------------------- fetch without a RingCentral key (12/11/2026: every daily firing until the key exists)
+KEYS = ("RINGCENTRAL_CLIENT_ID", "RINGCENTRAL_CLIENT_SECRET", "RINGCENTRAL_JWT")
+saved = {k: os.environ.pop(k) for k in KEYS if k in os.environ}       # the fake keys set above - back right after this run
+try:
+    nokey = not os.path.exists(os.path.join(WS, "secrets", "ringcentral.json")) and rp.rc.keys() is None
+    fk = FakeRC(); asked = Runner([(0, '[["true"]]\n', ""), (0, "[[null]]\n", "")])   # a Neon that is up and HIPAA-ready, were it asked
+    code, out = run(["fetch"], fk, rp.NeonStore(asked))
+finally:
+    os.environ.update(saved)
+check("fetch without a RingCentral key ends at once: exit 4 and one line - its RESULT line, naming the missing key",
+      nokey and code == 4 and len(out.splitlines()) == 1 and out.startswith("RESULT ringcentral_ccm fetch: exit=4;") and "no RingCentral key" in out
+      and out.rstrip().endswith("- nothing was downloaded"), (nokey, code, out))
+check("... without one RingCentral request and without asking Neon anything - the key is looked at before Neon",
+      not fk.calls and not asked.seen, (fk.calls, asked.seen))
+
 # ---------------------------------------------------------------- fetch refuses without a HIPAA-ready Neon
 fake = FakeRC()
 code, out = run(["fetch"], fake, rp.NeonStore(lambda args: (1, "", "neon_db: no path to the database (psycopg not installed; pg8000 not installed)")))
@@ -326,6 +350,30 @@ fake = FakeRC(); code, out = run(["fetch"], fake, FakeStore(hipaa=False))
 check("... or when Neon is not marked HIPAA-ready", code == 8 and not fake.calls and "HIPAA-ready" in out, out)
 codes = [run(a, FakeRC(), FakeStore())[0] for a in (["fetch", "--since", "2026-10-01"], ["fetch", "--kinds", "fax,email"], ["fetch", "--max-minutes", "0"])]
 check("fetch keeps its own place (--since is for list), an unknown kind and --max-minutes 0 are usage errors", codes == [2, 2, 2], codes)
+refused = lambda method, url, headers=None, body=None: (400, {}, b'{"error":"invalid_grant"}')
+before = [run(["fetch"], FakeRC(), FakeStore(hipaa=False)), run(["fetch", "--max-minutes", "0"], FakeRC(), FakeStore()), run(["fetch"], refused, FakeStore())]
+check("a fetch that ends before or at the sign-in (Neon not ready, a usage error, the sign-in refused) prints its RESULT line alone",
+      [c for c, _ in before] == [8, 2, 5] and all(len(o.splitlines()) == 1 and o.startswith("RESULT ringcentral_ccm fetch: exit=") for _, o in before), before)
+# a command line argparse cannot read (12/11/2026: it printed argparse's usage block and no RESULT line - the feed waits for that line)
+err = io.StringIO(); fu = FakeRC(); asked = Runner([])
+with contextlib.redirect_stderr(err): code, out = run(["fetch", "--max-minutes", "abc"], fu, rp.NeonStore(asked))
+check("a command line argparse cannot read (fetch --max-minutes abc) ends with its RESULT line alone: exit 2 and argparse's reason, no usage block, "
+      "nothing asked of RingCentral or Neon", code == 2 and len(out.splitlines()) == 1 and out.startswith("RESULT ringcentral_ccm fetch: exit=2;")
+      and "argument --max-minutes: invalid float value: 'abc'" in out and not err.getvalue() and not fu.calls and not asked.seen, (code, out, err.getvalue(), asked.seen))
+err = io.StringIO()
+with contextlib.redirect_stderr(err):
+    other = [run(a, FakeRC(), FakeStore()) for a in (["fetc"], [], ["list", "--since"], ["get", "--kind"], ["fetch", "--help"])]
+lh = other[-1][1].splitlines()
+check("... so do an unknown command, a missing command and an option without its value - the RESULT line names the command when there is one; "
+      "--help prints the usage, then its RESULT line",
+      [c for c, _ in other] == [2] * 5 and all(len(o.splitlines()) == 1 for _, o in other[:4]) and not err.getvalue()
+      and [o.split(" exit=")[0] for _, o in other[:4]] == ["RESULT ringcentral_ccm:", "RESULT ringcentral_ccm:", "RESULT ringcentral_ccm list:", "RESULT ringcentral_ccm get:"]
+      and len(lh) > 2 and lh[0].startswith("usage: ") and lh[-1] == "RESULT ringcentral_ccm fetch: exit=2; the usage was shown (--help) - nothing was done",
+      (other, err.getvalue()))
+typed = [run(a, FakeRC(), FakeStore()) for a in (["fetch", PATIENT], ["fetch", "--jwt", "invented-key-abcdefghijklmnopqrstuvwxyz"])]
+check("argparse's reason is not repeated when it could quote a telephone number or a key typed by mistake",
+      [c for c, _ in typed] == [2, 2] and all(o == "RESULT ringcentral_ccm fetch: exit=2; the command line is not one this helper reads (--help shows the usage)\n"
+                                             for _, o in typed) and not any(PATIENT[2:] in o or "invented-key" in o for _, o in typed), typed)
 
 # ---------------------------------------------------------------- night 1
 store = fresh_store()
@@ -419,6 +467,10 @@ fb = FakeRC(night=1); code_b, outb = run(["fetch"], fb, store)
 check("a run stopped by --max-minutes says so and keeps what it downloaded", code_a == 0 and "STOPPED at --max-minutes 1" in outa and 0 < n_a < 17, (n_a, outa))
 check("the next run goes on and copies the rest - no file is downloaded twice", code_b == 0 and total(store) == 17
       and not set(fa.ok_media) & set(fb.ok_media) and fa.ok_media, (total(store), set(fa.ok_media) & set(fb.ok_media)))
+la = outa.splitlines()
+check("the lines after the passes of a run cut short say so; its RESULT line is still the last",
+      len(la) == 5 and la[0].startswith("ringcentral_ccm fetch: started ") and "pass 3 of 3 (the history, month by month) cut short by --max-minutes" in la[3]
+      and la[-1].startswith("RESULT ringcentral_ccm fetch: exit=0;"), la)
 
 # ---------------------------------------------------------------- a piece that does not come back as sent
 class Tamper:
@@ -456,6 +508,36 @@ c1, c2 = store.doc("call", "c-1"), store.doc("call", "c-2")
 check("--ringsense-retry asks again - for calls of earlier months and of the recent days",
       c1.get("ai") == "asked" and c1.get("ai_notes_files") == ["c-1_ai_notes_555.json"] and c2.get("ai") == "asked" and "557" in asked_ai(fr3)
       and "AI notes off" not in out and not store.progress().get("ringsense_off"), (c1.get("ai"), c2.get("ai"), asked_ai(fr3)))
+
+# ---------------------------------------------------------------- what the log shows while a run goes on (12/11/2026)
+class LogFile(io.StringIO):
+    """stands in for the log file the daily feed reads while a run goes on: .flushed holds what had reached the file at each flush -
+    anything printed after the last flush is still in the buffer, out of the feed's sight"""
+    def __init__(self): super().__init__(); self.flushed = [""]
+    def flush(self): super().flush(); self.flushed.append(self.getvalue())
+
+
+class Watch:
+    """the http stand-in, noting what the log showed when each request went out"""
+    def __init__(self, inner, log): self.inner, self.log, self.seen = inner, log, []
+    def __call__(self, method, url, headers=None, body=None):
+        self.seen.append((method, self.log.flushed[-1])); return self.inner(method, url, headers, body)
+
+
+log = LogFile(); fw = Watch(FakeRC(night=1), log)
+code, outw = run(["fetch"], fw, fresh_store(), log=log)
+lw = outw.splitlines()
+first_get = next((shown for m, shown in fw.seen if m == "GET"), None)
+check("a fetch that signed in starts its log with one line, flushed - the log shows it before the copy's first request, not before the sign-in",
+      code == 0 and lw[:1] == ["ringcentral_ccm fetch: started 2026-11-02T15:00:00Z - the RESULT line comes at the end"] and fw.seen[:1] == [("POST", "")]
+      and first_get == lw[0] + "\n", (lw[:1], fw.seen[:1], first_get))
+m3 = re.search(r"in Neon so far: (\d+) item\(s\).*?; (\d+) more waiting to be sent", lw[3] if len(lw) > 3 else "")
+check("after each of the three passes one line of counts so far, flushed at once (in Neon + still waiting = the 17 items); the RESULT line is the last",
+      len(lw) == 5 and [l.split(" - ")[0] for l in lw[1:4]] == ["ringcentral_ccm fetch: pass 1 of 3 (the recent days) done",
+                                                            "ringcentral_ccm fetch: pass 2 of 3 (items still pending or incomplete) done",
+                                                            "ringcentral_ccm fetch: pass 3 of 3 (the history, month by month) done"]
+      and all("\n".join(lw[:i + 1]) + "\n" in log.flushed for i in (1, 2, 3)) and bool(m3) and int(m3.group(1)) + int(m3.group(2)) == 17
+      and lw[-1].startswith("RESULT ringcentral_ccm fetch: exit=0;") and "into Neon: 17 item(s)" in lw[-1], lw)
 
 # ---------------------------------------------------------------- what is printed, what is asked
 allout = "".join(OUTS)
