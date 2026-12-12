@@ -1,0 +1,12 @@
+# nightly cascade 2026-12-12T0535Z (Saturday)
+- AMD login OK (one attempt, cached token).
+- CENSUS: 333 chart(s) on the practice census, 19 on hospice (the practice database, census as of 2026-12-05) - nothing is held for the census
+- precheck --days 3 --max 120: 19 pairs, 2 new lookups, 2 flagged. Chart 17478641: 12/9 visit still at Medicare while Medicare names an Anthem Medicare Advantage PPO (H4036) - same work item as 12/11, card on William's turn for the member number, no AMD change. Chart 17469476 CAP07 error 42 (payer could not answer, not a verdict).
+- STEP 2/2a skipped (not Sunday); 5c skipped (not Monday). void_rules: 1 open, no VOID.
+- ERA step: 1 check 386.69 -> 0 checks; 386.69 posted by the Post button; 19 CO-45 lines left for review (registers/era_co45_relink_*).
+- board: 1 IRB op (append on the chart 17478641 card); no drops; nothing to trash (no applied file left in the inbox). Waiting for board sync: board_updates_2026-12-11T0535Z (24h), 2026-12-11T0639Z (23h), 2026-12-12T0039Z (5h) - none over 2 days.
+- cred: NPPES 0 changes, revalidation TBD x3, LEIE 84,316 rows 0 matches. Public FL Medicaid status for ATN 1127554: APPLICATION DEFICIENT 12/02 (provider agreement rejected, Livescan not received) -> pg-medicaid card to William; we-medicaid reminder (agreement ends 12/27) -> William. cred file 2 ops. payer tracker 0 ops.
+- payers: 23 green, 9 warning, 12 never paid, 1 waiting; run_alerts pull hit the 400-call cap (1 skipped).
+- claims history: 16 batch requests since 11/26/2026, 19 claim runs (739 claims), 2 nights with nothing sent; newest run 2026-12-11.
+- money ledger v96 (unpaid 308,450 on 2,685 claims; 12/11 was 370,455 on 2,857). practice db 7 docs + Neon 7 new, run logged ok. main dashboard 4 docs + Neon 4 (calendar read: 81 open entries).
+- Stedi 2 priced calls, 0.60 dollars list (eligibility 1, plain Medicare 1).

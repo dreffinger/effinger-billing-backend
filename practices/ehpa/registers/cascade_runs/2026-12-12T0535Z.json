@@ -1,0 +1,23 @@
+{
+ "_recorded": "2026-12-12T05:47:27Z",
+ "at": "2026-12-12T05:35:00Z",
+ "changed": 0,
+ "checked": 19,
+ "commit": "df5a115",
+ "date": "2026-12-12",
+ "dollars": 0,
+ "done": "No AdvancedMD change needed; 1 AARP ERA check posted (386.69 dollars); chart 17478641 Anthem Advantage card still waiting on the member number",
+ "era_posted": 386.69,
+ "finished": "2026-12-12T05:47:27Z",
+ "flagged": 2,
+ "kind": "nightly cascade",
+ "lookups": 2,
+ "note": "19 visit-and-plan pairs checked (2 new Stedi lookups), 2 flagged (chart 17478641 Anthem MA, chart 17469476 CAP07 error 42)",
+ "routine": "trig_01XVrVN9dpSdvAbB1ZrsAzFU",
+ "schema": "practice-cascade-run/1",
+ "session": "",
+ "source": "practices/ehpa/registers/cascade_runs/2026-12-12T0535Z.json",
+ "stamp": "2026-12-12T0535Z",
+ "stedi_cost": 0.6,
+ "writeoffs": 0.0
+}
